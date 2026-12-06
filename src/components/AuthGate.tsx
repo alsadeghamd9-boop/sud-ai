@@ -35,12 +35,13 @@ function getPasswordStrength(pwd: string): { score: number; label: string; tone:
   if (pwd.length >= 12) score += 1;
   if (/[A-Za-zÀ-ÿ]/.test(pwd) && /\d/.test(pwd)) score += 1;
   if (/[^A-Za-zÀ-ÿ0-9]/.test(pwd)) score += 1;
-  if (score <= 1) return { score: 1, label: 'Fraca', tone: 'weak' };
-  if (score <= 2) return { score: 2, label: 'Boa', tone: 'mid' };
-  return { score: 3, label: 'Forte', tone: 'strong' };
+  if (score <= 1) return { score: 1, label: 'ضعيفة', tone: 'weak' };
+  if (score <= 2) return { score: 2, label: 'متوسطة', tone: 'mid' };
+  return { score: 3, label: 'قوية', tone: 'strong' };
 }
 
 export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated, preview = false }) => {
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [step, setStep] = useState<1 | 2>(1);
   const [previewDone, setPreviewDone] = useState(false);
   const [aceitouTermos, setAceitouTermos] = useState(false);
@@ -75,10 +76,37 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
         body: JSON.stringify({ email, password }),
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error || `Erro HTTP ${res.status}`);
+      if (!res.ok) throw new Error(json.error || `خطأ في الخادم: ${res.status}`);
       onAuthenticated(json.user);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao entrar.');
+      setError(err instanceof Error ? err.message : 'تعذّر تسجيل الدخول.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    if (name.trim().length < 2) return setError('يرجى إدخال الاسم الكامل.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError('يرجى إدخال بريد إلكتروني صحيح.');
+    if (password.length < 8 || !/[A-Za-zÀ-ÿ]/.test(password) || !/\d/.test(password)) {
+      return setError('يجب أن تتكون كلمة المرور من 8 أحرف على الأقل وتحتوي على أحرف وأرقام.');
+    }
+    if (password !== confirmPassword) return setError('كلمتا المرور غير متطابقتين.');
+
+    setBusy(true);
+    try {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name.trim(), email: email.trim(), password }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || `خطأ في الخادم: ${res.status}`);
+      onAuthenticated(json.user);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'تعذّر إنشاء الحساب.');
     } finally {
       setBusy(false);
     }
@@ -87,12 +115,12 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
   const handleNextStep = (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (name.trim().length < 2) return setError('Informe seu nome completo.');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError('Informe um e-mail válido.');
+    if (name.trim().length < 2) return setError('يرجى إدخال الاسم الكامل.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError('يرجى إدخال بريد إلكتروني صحيح.');
     if (password.length < 8 || !/[A-Za-zÀ-ÿ]/.test(password) || !/\d/.test(password)) {
-      return setError('A senha precisa ter pelo menos 8 caracteres, com letras e números.');
+      return setError('يجب أن تتكون كلمة المرور من 8 أحرف على الأقل وتحتوي على أحرف وأرقام.');
     }
-    if (password !== confirmPassword) return setError('As senhas não coincidem.');
+    if (password !== confirmPassword) return setError('كلمتا المرور غير متطابقتين.');
     setStep(2);
   };
 
@@ -124,10 +152,10 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
         }),
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error || `Erro HTTP ${res.status}`);
+      if (!res.ok) throw new Error(json.error || `خطأ في الخادم: ${res.status}`);
       onAuthenticated(json.user, { firstSetup: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao criar conta.');
+      setError(err instanceof Error ? err.message : 'تعذّر إنشاء الحساب.');
     } finally {
       setBusy(false);
     }
@@ -135,11 +163,11 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
 
   if (!initialized) {
     const railSteps = [
-      { id: 'conta', label: 'حساب المدير', sub: 'Acesso protegido da operação', icon: <Lock size={15} />, state: step === 1 ? 'active' : 'done' },
-      { id: 'empresa', label: 'ملف المنشأة', sub: 'Ficha que guia os agentes', icon: <Building2 size={15} />, state: step === 2 ? 'active' : '' },
-      { id: 'whatsapp', label: 'WhatsApp', sub: 'Oficial (Meta) ou QR', icon: <MessageSquare size={15} />, state: '' },
-      { id: 'ia', label: 'IA (BYOK)', sub: 'Provedor e modelo', icon: <Sparkles size={15} />, state: '' },
-      { id: 'pix', label: 'Checkout / Pix', sub: 'Recebimento direto', icon: <CreditCard size={15} />, state: '' },
+      { id: 'conta', label: 'حساب المسؤول', sub: 'دخول محمي للنظام', icon: <Lock size={15} />, state: step === 1 ? 'active' : 'done' },
+      { id: 'empresa', label: 'ملف الشركة', sub: 'بيانات تساعد الوكلاء', icon: <Building2 size={15} />, state: step === 2 ? 'active' : '' },
+      { id: 'whatsapp', label: 'واتساب', sub: 'ميتا الرسمي أو رمز QR', icon: <MessageSquare size={15} />, state: '' },
+      { id: 'ia', label: 'الذكاء الاصطناعي', sub: 'مزود ونموذج', icon: <Sparkles size={15} />, state: '' },
+      { id: 'pix', label: 'الدفع', sub: 'استلام مباشر', icon: <CreditCard size={15} />, state: '' },
     ];
     return (
       <div className="onb-overlay is-setup" role="main" aria-label="Instalação do ZapFlow">
@@ -186,14 +214,14 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
           <form className="auth-form" onSubmit={handleNextStep}>
 
             <div className="auth-head">
-              <h1>احمِ إعداد النظام</h1>
-              <p>أنشئ حساب المدير. بعد هذه الخطوة يُغلق التسجيل العام نهائياً.</p>
+              <h1>Proteja sua instalação</h1>
+              <p>Crie a conta administradora. Depois desta etapa, o cadastro público fica bloqueado permanentemente.</p>
             </div>
 
             {error && <div className="auth-error" role="alert">{error}</div>}
 
             <label className="auth-field">
-              <span>اسمك</span>
+              <span>Seu nome</span>
               <input
                 className="input"
                 placeholder="Ex.: Matheus Mongarde"
@@ -205,7 +233,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
             </label>
 
             <label className="auth-field">
-              <span>البريد الإلكتروني للدخول</span>
+              <span>E-mail de acesso</span>
               <input
                 className="input"
                 type="email"
@@ -218,7 +246,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
             </label>
 
             <label className="auth-field">
-              <span>كلمة مرور قوية (8 أحرف على الأقل، حرف ورقم)</span>
+              <span>Senha forte (mín. 8 caracteres, letra e número)</span>
               <div className="auth-pwd-wrap">
                 <input
                   className="input"
@@ -251,7 +279,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
             </label>
 
             <label className="auth-field">
-              <span>تأكيد كلمة المرور</span>
+              <span>Confirmar senha</span>
               <input
                 className="input"
                 type={showPwd ? 'text' : 'password'}
@@ -264,7 +292,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
             </label>
 
             <button type="submit" className="btn btn-acao auth-submit">
-              المتابعة إلى ملف المنشأة <ArrowRight size={15} />
+              Continuar para Ficha da Empresa <ArrowRight size={15} />
             </button>
           </form>
         ) : (
@@ -390,68 +418,127 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
             <ZapFlowLogo size={34} />
           </div>
           <div>
-            <strong>ZapFlow OS</strong>
-            <span>{initialized ? 'Acesso protegido' : 'Instalação inicial segura'}</span>
+            <strong>sud-ai</strong>
+            <span>{initialized ? 'دخول آمن للحسابات' : 'تهيئة آمنة للتطبيق'}</span>
           </div>
-          <span className="auth-sec-pill" title="Sessão HttpOnly, hash scrypt, proteção CSRF e anti-força-bruta">
-            <ShieldCheck size={13} /> VPS Blindado
+          <span className="auth-sec-pill" title="جلسة HttpOnly وتشفير scrypt وحماية CSRF ومقاومة التخمين">
+            <ShieldCheck size={13} /> محمي
           </span>
         </div>
 
         {initialized ? (
-          <form className="auth-form" onSubmit={handleLogin}>
-            <div className="auth-head">
-              <h1>Entrar na operação</h1>
-              <p>Use seu e-mail e senha de administrador para acessar o CRM.</p>
+          <>
+            <div className="auth-actions-row" style={{ marginBottom: '8px' }}>
+              <button
+                type="button"
+                className={`btn ${authMode === 'login' ? 'btn-acao' : ''}`}
+                onClick={() => { setAuthMode('login'); setError(''); }}
+              >
+                تسجيل الدخول
+              </button>
+              <button
+                type="button"
+                className={`btn ${authMode === 'register' ? 'btn-acao' : ''}`}
+                onClick={() => { setAuthMode('register'); setError(''); }}
+              >
+                إنشاء حساب جديد
+              </button>
             </div>
 
-            {error && <div className="auth-error" role="alert">{error}</div>}
-
-            <label className="auth-field">
-              <span>E-mail</span>
-              <input
-                className="input"
-                type="email"
-                autoComplete="username"
-                placeholder="voce@suaempresa.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                autoFocus
-              />
-            </label>
-
-            <label className="auth-field">
-              <span>Senha</span>
-              <div className="auth-pwd-wrap">
-                <input
-                  className="input"
-                  type={showPwd ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-                <button
-                  type="button"
-                  className="auth-pwd-eye"
-                  onClick={() => setShowPwd((v) => !v)}
-                  aria-label={showPwd ? 'Ocultar senha' : 'Mostrar senha'}
-                >
-                  {showPwd ? <EyeOff size={15} /> : <Eye size={15} />}
+            {authMode === 'login' ? (
+              <form className="auth-form" onSubmit={handleLogin}>
+                <div className="auth-head">
+                  <h1>تسجيل الدخول</h1>
+                  <p>أدخل بريدك الإلكتروني وكلمة المرور للوصول إلى النظام.</p>
+                </div>
+                {error && <div className="auth-error" role="alert">{error}</div>}
+                <label className="auth-field">
+                  <span>البريد الإلكتروني</span>
+                  <input
+                    className="input"
+                    type="email"
+                    autoComplete="username"
+                    placeholder="name@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    autoFocus
+                  />
+                </label>
+                <label className="auth-field">
+                  <span>كلمة المرور</span>
+                  <div className="auth-pwd-wrap">
+                    <input
+                      className="input"
+                      type={showPwd ? 'text' : 'password'}
+                      autoComplete="current-password"
+                      placeholder="••••••••"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                    />
+                    <button
+                      type="button"
+                      className="auth-pwd-eye"
+                      onClick={() => setShowPwd((v) => !v)}
+                      aria-label={showPwd ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
+                    >
+                      {showPwd ? <EyeOff size={15} /> : <Eye size={15} />}
+                    </button>
+                  </div>
+                </label>
+                <button type="submit" className="btn btn-acao auth-submit" disabled={busy}>
+                  <Lock size={14} /> {busy ? 'جاري التحقق…' : 'تسجيل الدخول'}
                 </button>
-              </div>
-            </label>
-
-            <button type="submit" className="btn btn-acao auth-submit" disabled={busy}>
-              <Lock size={14} /> {busy ? 'Verificando…' : 'Entrar no ZapFlow'}
-            </button>
-          </form>
+              </form>
+            ) : (
+              <form className="auth-form" onSubmit={handleRegister}>
+                <div className="auth-head">
+                  <h1>إنشاء حساب جديد</h1>
+                  <p>أنشئ حساباً جديداً للوصول إلى العمليات المحفوظة في هذا النظام.</p>
+                </div>
+                {error && <div className="auth-error" role="alert">{error}</div>}
+                <label className="auth-field">
+                  <span>الاسم الكامل</span>
+                  <input className="input" autoComplete="name" placeholder="اسمك الكامل" value={name} onChange={(e) => setName(e.target.value)} required autoFocus />
+                </label>
+                <label className="auth-field">
+                  <span>البريد الإلكتروني</span>
+                  <input className="input" type="email" autoComplete="username" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                </label>
+                <label className="auth-field">
+                  <span>كلمة المرور</span>
+                  <div className="auth-pwd-wrap">
+                    <input className="input" type={showPwd ? 'text' : 'password'} autoComplete="new-password" placeholder="8 أحرف على الأقل" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                    <button type="button" className="auth-pwd-eye" onClick={() => setShowPwd((v) => !v)} aria-label={showPwd ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}>
+                      {showPwd ? <EyeOff size={15} /> : <Eye size={15} />}
+                    </button>
+                  </div>
+                  {password && (
+                    <div className={`auth-strength is-${strength.tone}`}>
+                      <div className="auth-strength-bars">
+                        <i className={strength.score >= 1 ? 'on' : ''} />
+                        <i className={strength.score >= 2 ? 'on' : ''} />
+                        <i className={strength.score >= 3 ? 'on' : ''} />
+                      </div>
+                      <span>قوة كلمة المرور: {strength.label}</span>
+                    </div>
+                  )}
+                </label>
+                <label className="auth-field">
+                  <span>تأكيد كلمة المرور</span>
+                  <input className="input" type={showPwd ? 'text' : 'password'} autoComplete="new-password" placeholder="أعد كتابة كلمة المرور" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
+                </label>
+                <button type="submit" className="btn btn-acao auth-submit" disabled={busy}>
+                  <Check size={15} /> {busy ? 'جاري إنشاء الحساب…' : 'إنشاء الحساب والدخول'}
+                </button>
+              </form>
+            )}
+          </>
         ) : null}
 
         <footer className="auth-footer">
-          <span>Cookie HttpOnly · Senha scrypt · Proteção CSRF · Rate limit anti-força-bruta</span>
+          <span>جلسة آمنة · كلمة مرور مشفرة · حماية ضد التخمين</span>
         </footer>
       </div>
     </div>

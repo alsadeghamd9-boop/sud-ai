@@ -67,10 +67,10 @@ export function verifyPassword(password, stored) {
 
 export function validatePasswordStrength(password) {
   const s = String(password || '');
-  if (s.length < 8) return 'A senha precisa ter pelo menos 8 caracteres.';
-  if (s.length > 128) return 'A senha excede o limite máximo de 128 caracteres.';
+  if (s.length < 8) return 'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.';
+  if (s.length > 128) return 'كلمة المرور تتجاوز الحد الأقصى وهو 128 حرفاً.';
   if (!/[A-Za-zÀ-ÿ]/.test(s) || !/\d/.test(s)) {
-    return 'A senha precisa conter pelo menos uma letra e um número.';
+    return 'يجب أن تحتوي كلمة المرور على أحرف وأرقام.';
   }
   return null;
 }
@@ -338,6 +338,7 @@ const PUBLIC_API_PATHS = new Set([
   '/api/health',
   '/api/auth/status',
   '/api/auth/setup',
+  '/api/auth/register',
   '/api/auth/login',
   '/api/auth/logout',
   '/api/whatsapp/webhook',
@@ -500,6 +501,45 @@ export function registerAuthRoutes(app) {
     return res.json({
       ok: true,
       user: { id: user.id, name: user.name, email: user.email, role: user.role },
+    });
+  });
+
+  app.post('/api/auth/register', authRateLimiter, (req, res) => {
+    const name = String(req.body?.name || '').trim();
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const password = String(req.body?.password || '');
+
+    if (!name || name.length < 2) {
+      return res.status(400).json({ error: 'يرجى إدخال الاسم الكامل.' });
+    }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ error: 'يرجى إدخال بريد إلكتروني صحيح.' });
+    }
+    const pwdErr = validatePasswordStrength(password);
+    if (pwdErr) return res.status(400).json({ error: pwdErr });
+
+    const existing = db.prepare('SELECT id FROM auth_users WHERE email = ?').get(email);
+    if (existing) {
+      logAudit('register_duplicate', req, email, 'محاولة إنشاء حساب ببريد مسجل');
+      return res.status(409).json({ error: 'يوجد حساب مسجل بهذا البريد الإلكتروني.' });
+    }
+
+    const now = new Date().toISOString();
+    const id = uid('usr');
+    try {
+      db.prepare(
+        'INSERT INTO auth_users (id, name, email, role, password_hash, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
+      ).run(id, name.slice(0, 120), email.slice(0, 160), 'member', hashPassword(password), now, now);
+    } catch {
+      return res.status(409).json({ error: 'تعذّر إنشاء الحساب، فقد يكون البريد مسجلاً بالفعل.' });
+    }
+
+    const token = createSession(id, req);
+    setSessionCookie(req, res, token);
+    logAudit('register', req, email, 'تم إنشاء حساب جديد');
+    return res.status(201).json({
+      ok: true,
+      user: { id, name: name.slice(0, 120), email, role: 'member' },
     });
   });
 
