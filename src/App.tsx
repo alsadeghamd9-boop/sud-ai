@@ -436,10 +436,11 @@ export default function App() {
     if (cat.includes('Produtos') || cat.includes('Veículos')) return 'Atua no Catálogo';
     return 'Atua nos Agentes IA';
   };
+
   const startMicRecording = async () => {
     if (!selectedContactId) return;
     if (!navigator.mediaDevices?.getUserMedia) {
-      showToast('O microfone só funciona com HTTPS. Acesse o sud-ai por um domínio com HTTPS (ou pelo próprio computador em 127.0.0.1).');
+      showToast('O microfone só funciona com HTTPS. Acesse o ZapFlow por um domínio com HTTPS (ou pelo próprio computador em 127.0.0.1).');
       return;
     }
     try {
