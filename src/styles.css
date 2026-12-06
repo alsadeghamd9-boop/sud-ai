@@ -165,7 +165,9 @@ body,
   min-height: 100%;
   background: var(--fundo);
   color: var(--tinta-1);
-  font-family: var(--fonte-texto);
+  direction: rtl;
+  text-align: right;
+  font-family: 'Noto Sans Arabic', 'Segoe UI', var(--fonte-texto);
   font-size: 14.5px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
