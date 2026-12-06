@@ -170,17 +170,17 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
       { id: 'pix', label: 'الدفع', sub: 'استلام مباشر', icon: <CreditCard size={15} />, state: '' },
     ];
     return (
-      <div className="onb-overlay is-setup" role="main" aria-label="Instalação do ZapFlow">
+      <div className="onb-overlay is-setup" role="main" aria-label="تهيئة التطبيق">
         <div className="onb-shell">
           <aside className="onb-rail">
             <div className="onb-rail-top">
               <span className="onb-brand">
                 <ZapFlowLogo size={28} />
-                <strong>ZapFlow OS</strong>
+                <strong>sud-ai</strong>
               </span>
-              <p className="onb-rail-desc">Primeiro a conta e o perfil da empresa. Depois WhatsApp, IA e Pix, cada um pode ser pulado e ajustado em Conexões.</p>
+              <p className="onb-rail-desc">ابدأ بالحساب وملف الشركة، ثم قم بتكوين واتساب والذكاء الاصطناعي والدفع، ويمكن تعديلها لاحقاً من الإعدادات.</p>
             </div>
-            <ol className="onb-rail-steps" aria-label="Etapas">
+            <ol className="onb-rail-steps" aria-label="خطوات التهيئة">
               {railSteps.map((r) => (
                 <li key={r.id}>
                   <div aria-current={r.state === 'active' ? 'step' : undefined} className={`onb-rail-step ${r.state}`}>
@@ -193,38 +193,38 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
                 </li>
               ))}
             </ol>
-            <span className="auth-sec-pill onb-sec-pill" title="Sessão HttpOnly, hash scrypt, proteção CSRF e anti-força-bruta">
-              <ShieldCheck size={13} /> VPS Blindado · senha scrypt · CSRF · anti-força-bruta
+            <span className="auth-sec-pill onb-sec-pill" title="جلسة HttpOnly وتشفير scrypt وحماية CSRF ومقاومة التخمين">
+              <ShieldCheck size={13} /> محمي · scrypt · CSRF · حماية التخمين
             </span>
           </aside>
           <main className="onb-main">
             <section className="onb-stage">
               {preview && (
                 <div className="onb-preview-note" role="status">
-                  <strong>Modo visualização.</strong>{' '}
+                  <strong>وضع المعاينة.</strong>{' '}
                   {previewDone
-                    ? 'Tudo certo: numa instalação nova, aqui a conta seria criada e o onboarding seguiria para o WhatsApp. Nada foi salvo.'
-                    : 'É assim que a instalação aparece para quem abre o ZapFlow pela primeira vez. Nada do que você digitar aqui é salvo.'}{' '}
-                  <a href="/">Voltar ao painel</a>
+                    ? 'تمت المعاينة: في التثبيت الجديد يُنشأ الحساب ويتبع ذلك إعداد واتساب. لم يتم حفظ أي بيانات.'
+                    : 'هذه هي شاشة التهيئة التي تظهر عند فتح التطبيق لأول مرة. لن يتم حفظ أي بيانات تدخّلها هنا.'}{' '}
+                  <a href="/">العودة إلى لوحة التحكم</a>
                 </div>
               )}
-              <p className="onb-kicker mono">{step === 1 ? 'PASSO 1 DE 5 · CONTA ADMIN' : 'PASSO 2 DE 5 · PERFIL DA EMPRESA'}</p>
+              <p className="onb-kicker mono">{step === 1 ? 'الخطوة 1 من 5 · حساب المسؤول' : 'الخطوة 2 من 5 · ملف الشركة'}</p>
               <div className="onb-card auth-in-onb">
                 {step === 1 ? (
           <form className="auth-form" onSubmit={handleNextStep}>
 
             <div className="auth-head">
-              <h1>Proteja sua instalação</h1>
-              <p>Crie a conta administradora. Depois desta etapa, o cadastro público fica bloqueado permanentemente.</p>
+              <h1>احمِ حسابك وتثبيت التطبيق</h1>
+              <p>أنشئ حساب المسؤول. بعد إنشاءه لن يمكن إنشاء حساب مسؤول آخر.</p>
             </div>
 
             {error && <div className="auth-error" role="alert">{error}</div>}
 
             <label className="auth-field">
-              <span>Seu nome</span>
+              <span>اسمك الكامل</span>
               <input
                 className="input"
-                placeholder="Ex.: Matheus Mongarde"
+                placeholder="مثال: الصادق حمد"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
@@ -233,12 +233,12 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
             </label>
 
             <label className="auth-field">
-              <span>E-mail de acesso</span>
+              <span>البريد الإلكتروني للدخول</span>
               <input
                 className="input"
                 type="email"
                 autoComplete="username"
-                placeholder="voce@suaempresa.com"
+                placeholder="name@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -246,13 +246,13 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
             </label>
 
             <label className="auth-field">
-              <span>Senha forte (mín. 8 caracteres, letra e número)</span>
+              <span>كلمة مرور قوية (8 أحرف على الأقل، حرف ورقم)</span>
               <div className="auth-pwd-wrap">
                 <input
                   className="input"
                   type={showPwd ? 'text' : 'password'}
                   autoComplete="new-password"
-                  placeholder="Crie uma senha forte"
+                  placeholder="أنشئ كلمة مرور قوية"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -261,7 +261,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
                   type="button"
                   className="auth-pwd-eye"
                   onClick={() => setShowPwd((v) => !v)}
-                  aria-label={showPwd ? 'Ocultar senha' : 'Mostrar senha'}
+                  aria-label={showPwd ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
                 >
                   {showPwd ? <EyeOff size={15} /> : <Eye size={15} />}
                 </button>
@@ -273,18 +273,18 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
                     <i className={strength.score >= 2 ? 'on' : ''} />
                     <i className={strength.score >= 3 ? 'on' : ''} />
                   </div>
-                  <span>Força: {strength.label}</span>
+                  <span>قوة كلمة المرور: {strength.label}</span>
                 </div>
               )}
             </label>
 
             <label className="auth-field">
-              <span>Confirmar senha</span>
+              <span>تأكيد كلمة المرور</span>
               <input
                 className="input"
                 type={showPwd ? 'text' : 'password'}
                 autoComplete="new-password"
-                placeholder="Repita a senha"
+                placeholder="أعد كتابة كلمة المرور"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
@@ -292,35 +292,35 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
             </label>
 
             <button type="submit" className="btn btn-acao auth-submit">
-              Continuar para Ficha da Empresa <ArrowRight size={15} />
+              المتابعة إلى ملف الشركة <ArrowRight size={15} />
             </button>
           </form>
         ) : (
           <form className="auth-form" onSubmit={handleCompleteSetup}>
 
             <div className="auth-head">
-              <h1>Conte sobre sua empresa</h1>
-              <p>O nome vai direto para a fachada de Sua Operação e todas as regras guiam os agentes no WhatsApp. Você pode editar depois.</p>
+              <h1>عرّفنا بشركتك</h1>
+              <p>يستخدم النظام اسم الشركة وتفاصيلها لتخصيص الوكلاء والعمليات. يمكنك تعديلها لاحقاً.</p>
             </div>
 
             {error && <div className="auth-error" role="alert">{error}</div>}
 
             <div className="auth-grid-2">
               <label className="auth-field">
-                <span>Nome da empresa</span>
+                <span>اسم الشركة</span>
                 <input
                   className="input"
-                  placeholder="Ex.: Clínica Prime, Studio Aurora…"
+                  placeholder="مثال: شركة النور، صيدلية الأمل…"
                   value={companyName}
                   onChange={(e) => setCompanyName(e.target.value)}
                   autoFocus
                 />
               </label>
               <label className="auth-field">
-                <span>Segmento / Nicho</span>
+                <span>المجال أو القطاع</span>
                 <input
                   className="input"
-                  placeholder="Ex.: Saúde, E-commerce, Advocacia…"
+                  placeholder="مثال: الصحة، التجارة الإلكترونية، القانون…"
                   value={segment}
                   onChange={(e) => setSegment(e.target.value)}
                 />
@@ -328,11 +328,11 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
             </div>
 
             <label className="auth-field">
-              <span>O que a empresa faz</span>
+              <span>ماذا تقدم الشركة؟</span>
               <textarea
                 className="textarea"
                 rows={2}
-                placeholder="Resumo do que você vende ou entrega…"
+                placeholder="ملخص المنتجات أو الخدمات التي تقدمها…"
                 value={whatWeDo}
                 onChange={(e) => setWhatWeDo(e.target.value)}
               />
@@ -340,19 +340,19 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
 
             <div className="auth-grid-2">
               <label className="auth-field">
-                <span>Para quem resolve (ICP)</span>
+                <span>الفئة المستهدفة</span>
                 <input
                   className="input"
-                  placeholder="Quem é o cliente ideal e qual dor resolve"
+                  placeholder="من هو العميل المثالي وما المشكلة التي تُحلها؟"
                   value={whoWeServe}
                   onChange={(e) => setWhoWeServe(e.target.value)}
                 />
               </label>
               <label className="auth-field">
-                <span>Tom de voz</span>
+                <span>أسلوب التواصل</span>
                 <input
                   className="input"
-                  placeholder="Ex.: Consultivo, direto e humano"
+                  placeholder="مثال: استشاري، مباشر وودود"
                   value={toneOfVoice}
                   onChange={(e) => setToneOfVoice(e.target.value)}
                 />
@@ -361,19 +361,19 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
 
             <div className="auth-grid-2">
               <label className="auth-field">
-                <span>Lista negra (separado por vírgula)</span>
+                <span>مواضيع أو كلمات محظورة (افصل بفواصل)</span>
                 <input
                   className="input"
-                  placeholder="Ex.: política, desconto sem aprovação"
+                  placeholder="مثال: السياسة، الخصم دون موافقة"
                   value={blacklist}
                   onChange={(e) => setBlacklist(e.target.value)}
                 />
               </label>
               <label className="auth-field">
-                <span>Jargões que não gosta de usar</span>
+                <span>عبارات لا تفضل استخدامها</span>
                 <input
                   className="input"
-                  placeholder="Ex.: oi sumiu, querido, promoção relâmpago"
+                  placeholder="مثال: تعال اشتري، عرض خاص"
                   value={forbiddenJargon}
                   onChange={(e) => setForbiddenJargon(e.target.value)}
                 />
@@ -383,20 +383,20 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
             <label className="auth-terms">
               <input type="checkbox" checked={aceitouTermos} onChange={(e) => setAceitouTermos(e.target.checked)} required />
               <span>
-                Li e aceito os{' '}
+                قرأت وأوافق على{' '}
                 <a href="/termos-de-uso.html" target="_blank" rel="noreferrer">
-                  Termos de Uso
+                  شروط الاستخدام
                 </a>
-                . Sei que o Baileys (QR) não é oficial e que sou responsável pelos dados dos meus clientes (LGPD).
+                . وأعلم أن الربط عبر رمز QR قد لا يكون رسمياً وأنني مسؤول عن بيانات عملائي.
               </span>
             </label>
 
             <div className="auth-actions-row">
               <button type="button" className="btn" onClick={() => setStep(1)} disabled={busy}>
-                <ArrowLeft size={14} /> Voltar
+                <ArrowLeft size={14} /> رجوع
               </button>
               <button type="submit" className="btn btn-acao auth-submit" disabled={busy}>
-                <Check size={15} /> {busy ? 'Criando operação…' : 'Criar conta e entrar'}
+                <Check size={15} /> {busy ? 'جاري إنشاء الحساب…' : 'إنشاء الحساب والدخول'}
               </button>
             </div>
           </form>
@@ -538,7 +538,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
         ) : null}
 
         <footer className="auth-footer">
-          <span>جلسة آمنة · كلمة مرور مشفرة · حماية ضد التخمين</span>
+          <span>مطوّر التطبيق: Alsadeg Hamd · جلسة آمنة · كلمة مرور مشفرة · حماية ضد التخمين</span>
         </footer>
       </div>
     </div>

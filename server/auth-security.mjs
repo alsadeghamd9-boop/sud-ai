@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { db, getSetting, setSetting, uid } from './db.mjs';
+import { centralDb as db, getSetting, setSetting, uid, initializeTenantDb, runWithTenant } from './db.mjs';
 
 const SESSION_COOKIE = 'zapflow_sid';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
@@ -381,7 +381,8 @@ export function requireAuthMiddleware(req, res, next) {
 
     req.authUser = user;
     req.authType = 'session';
-    return next();
+    initializeTenantDb(user.id, { legacy: user.role === 'admin' });
+    return runWithTenant(user.id, next);
   });
 }
 
@@ -446,37 +447,38 @@ export function registerAuthRoutes(app) {
     db.prepare(
       'INSERT INTO auth_users (id, name, email, role, password_hash, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
     ).run(id, name.slice(0, 120), email.slice(0, 160), 'admin', hashPassword(password), now, now);
+    initializeTenantDb(id, { legacy: true });
 
-    // Sync operator profile in system_config
-    const sysCfg = getSetting('system_config', {}) || {};
-    setSetting('system_config', {
-      ...sysCfg,
-      operatorName: name.slice(0, 120),
-      operatorEmail: email.slice(0, 160),
-    });
-
-    // Save initial Company Profile if provided during onboarding!
-    if (req.body?.companyProfile && typeof req.body.companyProfile === 'object') {
-      const cp = req.body.companyProfile;
-      const cleanList = (val) => {
-        if (Array.isArray(val)) return val.map((x) => String(x || '').trim()).filter(Boolean).slice(0, 80);
-        if (typeof val === 'string') return val.split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean).slice(0, 80);
-        return [];
-      };
-      setSetting('company_profile', {
-        companyName: String(cp.companyName || '').trim().slice(0, 120),
-        segment: String(cp.segment || '').trim().slice(0, 120),
-        whatWeDo: String(cp.whatWeDo || '').trim().slice(0, 1200),
-        whoWeServe: String(cp.whoWeServe || '').trim().slice(0, 1000),
-        differentials: String(cp.differentials || '').trim().slice(0, 1000),
-        toneOfVoice: String(cp.toneOfVoice || '').trim().slice(0, 500),
-        blacklist: cleanList(cp.blacklist),
-        forbiddenJargon: cleanList(cp.forbiddenJargon),
-        serviceRules: String(cp.serviceRules || '').trim().slice(0, 1200),
-        businessHours: String(cp.businessHours || '').trim().slice(0, 240),
-        updatedAt: now,
+    runWithTenant(id, () => {
+      const sysCfg = getSetting('system_config', {}) || {};
+      setSetting('system_config', {
+        ...sysCfg,
+        operatorName: name.slice(0, 120),
+        operatorEmail: email.slice(0, 160),
       });
-    }
+
+      if (req.body?.companyProfile && typeof req.body.companyProfile === 'object') {
+        const cp = req.body.companyProfile;
+        const cleanList = (val) => {
+          if (Array.isArray(val)) return val.map((x) => String(x || '').trim()).filter(Boolean).slice(0, 80);
+          if (typeof val === 'string') return val.split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean).slice(0, 80);
+          return [];
+        };
+        setSetting('company_profile', {
+          companyName: String(cp.companyName || '').trim().slice(0, 120),
+          segment: String(cp.segment || '').trim().slice(0, 120),
+          whatWeDo: String(cp.whatWeDo || '').trim().slice(0, 1200),
+          whoWeServe: String(cp.whoWeServe || '').trim().slice(0, 1000),
+          differentials: String(cp.differentials || '').trim().slice(0, 1000),
+          toneOfVoice: String(cp.toneOfVoice || '').trim().slice(0, 500),
+          blacklist: cleanList(cp.blacklist),
+          forbiddenJargon: cleanList(cp.forbiddenJargon),
+          serviceRules: String(cp.serviceRules || '').trim().slice(0, 1200),
+          businessHours: String(cp.businessHours || '').trim().slice(0, 240),
+          updatedAt: now,
+        });
+      }
+    });
 
     const token = createSession(id, req);
     setSessionCookie(req, res, token);
@@ -533,6 +535,7 @@ export function registerAuthRoutes(app) {
     } catch {
       return res.status(409).json({ error: 'تعذّر إنشاء الحساب، فقد يكون البريد مسجلاً بالفعل.' });
     }
+    initializeTenantDb(id, { legacy: false });
 
     const token = createSession(id, req);
     setSessionCookie(req, res, token);

@@ -3,13 +3,81 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { AsyncLocalStorage } from 'node:async_hooks';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.resolve(__dirname, '..', 'data');
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
 export const DB_PATH = process.env.NODE_ENV === 'test' && process.env.ZAPFLOW_TEST_MEMORY === '1' ? ':memory:' : path.join(DATA_DIR, 'crm.sqlite');
-export const db = new DatabaseSync(DB_PATH);
+export const centralDb = new DatabaseSync(DB_PATH);
+export const db = new Proxy(centralDb, {
+  get(target, prop) {
+    const tenant = tenantStorageStore.getStore();
+    const actual = tenant?.db || target;
+    const value = Reflect.get(actual, prop, actual);
+    return typeof value === 'function' ? value.bind(actual) : value;
+  },
+});
+
+const tenantStorageStore = new AsyncLocalStorage();
+const tenantDbs = new Map();
+
+export function runWithTenant(tenantId, callback) {
+  if (!tenantId) return callback();
+  let tenantDb = tenantDbs.get(tenantId);
+  if (!tenantDb) {
+    const tenantDir = path.join(DATA_DIR, 'tenants', tenantId);
+    fs.mkdirSync(tenantDir, { recursive: true });
+    const tenantPath = path.join(tenantDir, 'crm.sqlite');
+    tenantDb = new DatabaseSync(tenantPath);
+    tenantDb.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+    tenantDbs.set(tenantId, tenantDb);
+  }
+  return tenantStorageStore.run({ db: tenantDb }, callback);
+}
+
+export function initializeTenantDb(tenantId, { legacy = false } = {}) {
+  if (!tenantId) throw new Error('Tenant id is required');
+  const tenantDir = path.join(DATA_DIR, 'tenants', tenantId);
+  fs.mkdirSync(tenantDir, { recursive: true });
+  const tenantPath = path.join(tenantDir, 'crm.sqlite');
+  const isNewTenant = !fs.existsSync(tenantPath);
+  if (isNewTenant) {
+    centralDb.exec('PRAGMA wal_checkpoint(PASSIVE)');
+    fs.copyFileSync(DB_PATH, tenantPath);
+  }
+
+  let tenantDb = tenantDbs.get(tenantId);
+  if (!tenantDb) {
+    tenantDb = new DatabaseSync(tenantPath);
+    tenantDb.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+    tenantDbs.set(tenantId, tenantDb);
+  }
+
+  if (isNewTenant && !legacy) {
+    tenantDb.exec('BEGIN');
+    try {
+      const tables = tenantDb.prepare(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+      ).all();
+      for (const row of tables) {
+        if (/^(auth_|sqlite)/i.test(String(row.name))) continue;
+        if (/(_fts|^consult_fts)/i.test(String(row.name))) continue;
+        tenantDb.prepare(`DELETE FROM "${String(row.name).replace(/"/g, '""')}"`).run();
+      }
+      tenantDb.exec('COMMIT');
+    } catch (error) {
+      try { tenantDb.exec('ROLLBACK'); } catch {}
+      throw error;
+    }
+  }
+
+  runWithTenant(tenantId, () => {
+    seedDefaults();
+  });
+  return tenantDb;
+}
 
 db.exec(`
   PRAGMA journal_mode = WAL;
