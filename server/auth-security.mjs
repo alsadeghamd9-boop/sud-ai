@@ -536,6 +536,14 @@ export function registerAuthRoutes(app) {
       return res.status(409).json({ error: 'تعذّر إنشاء الحساب، فقد يكون البريد مسجلاً بالفعل.' });
     }
     initializeTenantDb(id, { legacy: false });
+    runWithTenant(id, () => {
+      const systemConfig = getSetting('system_config', {}) || {};
+      setSetting('system_config', {
+        ...systemConfig,
+        operatorName: name.slice(0, 120),
+        operatorEmail: email.slice(0, 160),
+      });
+    });
 
     const token = createSession(id, req);
     setSessionCookie(req, res, token);

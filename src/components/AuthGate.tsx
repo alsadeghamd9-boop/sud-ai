@@ -432,21 +432,34 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
               <button
                 type="button"
                 className={`btn ${authMode === 'login' ? 'btn-acao' : ''}`}
-                onClick={() => { setAuthMode('login'); setError(''); }}
+                onClick={() => {
+                  setAuthMode('login');
+                  setError('');
+                  setEmail('');
+                  setPassword('');
+                  setConfirmPassword('');
+                }}
               >
                 تسجيل الدخول
               </button>
               <button
                 type="button"
                 className={`btn ${authMode === 'register' ? 'btn-acao' : ''}`}
-                onClick={() => { setAuthMode('register'); setError(''); }}
+                onClick={() => {
+                  setAuthMode('register');
+                  setError('');
+                  setName('');
+                  setEmail('');
+                  setPassword('');
+                  setConfirmPassword('');
+                }}
               >
                 إنشاء حساب جديد
               </button>
             </div>
 
             {authMode === 'login' ? (
-              <form className="auth-form" onSubmit={handleLogin}>
+              <form className="auth-form" onSubmit={handleLogin} autoComplete="off">
                 <div className="auth-head">
                   <h1>تسجيل الدخول</h1>
                   <p>أدخل بريدك الإلكتروني وكلمة المرور للوصول إلى النظام.</p>
@@ -457,7 +470,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
                   <input
                     className="input"
                     type="email"
-                    autoComplete="username"
+                    autoComplete="off"
                     placeholder="name@example.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -471,7 +484,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
                     <input
                       className="input"
                       type={showPwd ? 'text' : 'password'}
-                      autoComplete="current-password"
+                      autoComplete="off"
                       placeholder="••••••••"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}

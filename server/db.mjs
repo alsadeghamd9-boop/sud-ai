@@ -24,7 +24,7 @@ const tenantStorageStore = new AsyncLocalStorage();
 const tenantDbs = new Map();
 
 export function runWithTenant(tenantId, callback) {
-  if (!tenantId) return callback();
+  if (!tenantId || DB_PATH === ':memory:') return callback();
   let tenantDb = tenantDbs.get(tenantId);
   if (!tenantDb) {
     const tenantDir = path.join(DATA_DIR, 'tenants', tenantId);
@@ -39,6 +39,10 @@ export function runWithTenant(tenantId, callback) {
 
 export function initializeTenantDb(tenantId, { legacy = false } = {}) {
   if (!tenantId) throw new Error('Tenant id is required');
+  if (DB_PATH === ':memory:') {
+    seedDefaults();
+    return centralDb;
+  }
   const tenantDir = path.join(DATA_DIR, 'tenants', tenantId);
   fs.mkdirSync(tenantDir, { recursive: true });
   const tenantPath = path.join(tenantDir, 'crm.sqlite');

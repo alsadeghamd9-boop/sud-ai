@@ -1024,6 +1024,10 @@ export default function App() {
     );
   }
 
+  const profileName =
+    data.systemConfig?.operatorName && data.systemConfig.operatorName !== 'Operador ZapFlow'
+      ? data.systemConfig.operatorName
+      : authUser.name;
   const commercialStages = data.commercialStages?.length ? data.commercialStages : STAGES;
   const operationalStages = data.operationalStages?.length ? data.operationalStages : OP_STAGES;
   const allAgentSkills = [...(data.importedAgentSkills || []), ...AGENT_SKILLS];
@@ -1471,20 +1475,20 @@ export default function App() {
                 setSystemSubTab('configuracoes');
                 setTab('connections');
               }}
-              title={`${data.systemConfig?.operatorName || 'Perfil'} — Conta e preferências`}
+              title={`${profileName || 'Perfil'} — Conta e preferências`}
               aria-label="Abrir perfil e configurações da conta"
             >
               {data.systemConfig?.operatorAvatar ? (
                 <img
                   src={data.systemConfig.operatorAvatar}
-                  alt={data.systemConfig.operatorName || 'Perfil'}
+                  alt={profileName || 'Perfil'}
                   width={30}
                   height={30}
                   className="topbar-profile-img"
                 />
               ) : (
                 <span className="topbar-profile-initials">
-                  {(data.systemConfig?.operatorName || 'ZF')
+                  {(profileName || 'ZF')
                     .trim()
                     .split(/\s+/)
                     .slice(0, 2)
