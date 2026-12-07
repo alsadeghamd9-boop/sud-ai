@@ -85,8 +85,8 @@ const DOC_TYPE_META: Record<DocType, { label: string; plural: string; icon: Reac
   aviso: { label: 'Aviso', plural: 'Avisos', icon: <Bell size={14} /> },
 };
 
-const money = (value: number) => Number(value || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-const date = (value: string) => new Date(value).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+const money = (value: number) => Number(value || 0).toLocaleString('ar', { style: 'currency', currency: 'SDG' });
+const date = (value: string) => new Date(value).toLocaleDateString('ar', { day: '2-digit', month: 'short', year: 'numeric' });
 const initials = (name: string) => {
   const parts = String(name || 'CL').trim().split(/\s+/).filter(Boolean);
   return ((parts[0]?.[0] || 'C') + (parts[1]?.[0] || parts[0]?.[1] || 'L')).toUpperCase();
@@ -169,8 +169,8 @@ export function ProposalsModule({
         const dt: DocType = p.doc_type || 'proposta';
         if (typeFilter !== 'all' && dt !== typeFilter) return false;
         if (statusFilter !== 'all' && p.status !== statusFilter) return false;
-        const q = search.trim().toLocaleLowerCase('pt-BR');
-        return !q || `${p.title} ${p.contact_name || ''} ${p.content_md}`.toLocaleLowerCase('pt-BR').includes(q);
+        const q = search.trim().toLocaleLowerCase('ar');
+        return !q || `${p.title} ${p.contact_name || ''} ${p.content_md}`.toLocaleLowerCase('ar').includes(q);
       }),
     [proposals, typeFilter, statusFilter, search]
   );
@@ -725,7 +725,7 @@ export function ProposalsModule({
               </label>
               {draft.doc_type !== 'aviso' && (
                 <label>
-                  Valor (R$) {draft.mode === 'ai' ? '(auto)' : ''}
+                  Valor (ج.س) {draft.mode === 'ai' ? '(auto)' : ''}
                   <input
                     required={draft.mode === 'manual'}
                     type="number"

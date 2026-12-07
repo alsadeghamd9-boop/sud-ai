@@ -42,13 +42,13 @@ import { emitZapFlowSync } from '../lib/liveSync';
 const KANBAN_MIME = 'application/x-zapflow-kanban';
 
 const fmtMoney = (v: number) =>
-  Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2 });
+  Number(v || 0).toLocaleString('ar', { style: 'currency', currency: 'SDG', minimumFractionDigits: 2 });
 
 const fmtDateTime = (iso?: string | null) => {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso).slice(0, 16);
-  return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString('ar', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 };
 
 interface Props {

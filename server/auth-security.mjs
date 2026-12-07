@@ -197,7 +197,7 @@ function createRateLimiter({ windowMs, max }) {
       const retrySec = Math.max(1, Math.ceil((windowMs - (now - arr[0])) / 1000));
       res.setHeader('Retry-After', String(retrySec));
       return res.status(429).json({
-        error: `Muitas tentativas. Aguarde ${retrySec}s antes de tentar novamente.`,
+        error: `محاولات كثيرة. انتظر ${retrySec} ثانية قبل المحاولة مجدداً.`,
         retryAfterSeconds: retrySec,
       });
     }
@@ -365,7 +365,7 @@ export function requireAuthMiddleware(req, res, next) {
     const user = getSessionUser(req);
     if (!user) {
       return res.status(401).json({
-        error: 'Autenticação necessária para acessar este recurso.',
+        error: 'يجب تسجيل الدخول للوصول إلى هذه الصفحة.',
         code: 'AUTH_REQUIRED',
       });
     }
@@ -375,7 +375,7 @@ export function requireAuthMiddleware(req, res, next) {
       const origin = req.headers.origin;
       if (origin && !isAllowedOrigin(origin, req)) {
         logAudit('csrf_blocked', req, user.email, `Origin rejeitada: ${origin}`);
-        return res.status(403).json({ error: 'Origem da requisição bloqueada por proteção CSRF.' });
+        return res.status(403).json({ error: 'تم حظر مصدر الطلب بواسطة حماية CSRF.' });
       }
     }
 
@@ -427,17 +427,17 @@ export function registerAuthRoutes(app) {
   app.post('/api/auth/setup', authRateLimiter, (req, res) => {
     if (hasAnyUser()) {
       logAudit('setup_blocked', req, req.body?.email, 'Tentativa de setup em instância já inicializada');
-      return res.status(403).json({ error: 'Esta instalação já possui uma conta administradora. Faça login.' });
+      return res.status(403).json({ error: 'يوجد حساب مسؤول لهذا التطبيق بالفعل. يرجى تسجيل الدخول.' });
     }
 
     const name = String(req.body?.name || '').trim();
     const email = String(req.body?.email || '').trim().toLowerCase();
     const password = String(req.body?.password || '');
     if (!name || name.length < 2) {
-      return res.status(400).json({ error: 'Informe seu nome completo.' });
+      return res.status(400).json({ error: 'يرجى إدخال الاسم الكامل.' });
     }
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return res.status(400).json({ error: 'Informe um e-mail válido.' });
+      return res.status(400).json({ error: 'يرجى إدخال بريد إلكتروني صحيح.' });
     }
     const pwdErr = validatePasswordStrength(password);
     if (pwdErr) return res.status(400).json({ error: pwdErr });
@@ -488,14 +488,14 @@ export function registerAuthRoutes(app) {
 
   app.post('/api/auth/login', authRateLimiter, (req, res) => {
     if (!hasAnyUser()) {
-      return res.status(400).json({ error: 'Nenhuma conta cadastrada ainda. Crie a conta inicial.' });
+      return res.status(400).json({ error: 'لا يوجد حساب مسجل بعد. أنشئ الحساب الأول.' });
     }
     const email = String(req.body?.email || '').trim().toLowerCase();
     const password = String(req.body?.password || '');
     const user = db.prepare('SELECT * FROM auth_users WHERE email = ?').get(email);
     if (!user || !verifyPassword(password, user.password_hash)) {
       logAudit('login_fail', req, email, 'Credenciais inválidas');
-      return res.status(401).json({ error: 'E-mail ou senha incorretos.' });
+      return res.status(401).json({ error: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.' });
     }
     const token = createSession(user.id, req);
     setSessionCookie(req, res, token);
@@ -558,7 +558,7 @@ export function registerAuthRoutes(app) {
   });
 
   app.post('/api/auth/logout-all', (req, res) => {
-    if (!req.authUser) return res.status(401).json({ error: 'Não autenticado.' });
+    if (!req.authUser) return res.status(401).json({ error: 'لم يتم تسجيل الدخول.' });
     db.prepare('DELETE FROM auth_sessions WHERE user_id = ?').run(req.authUser.id);
     clearSessionCookie(req, res);
     logAudit('logout_all', req, req.authUser.email, 'Todas as sessões encerradas');
@@ -566,12 +566,12 @@ export function registerAuthRoutes(app) {
   });
 
   app.post('/api/auth/change-password', authRateLimiter, (req, res) => {
-    if (!req.authUser) return res.status(401).json({ error: 'Não autenticado.' });
+    if (!req.authUser) return res.status(401).json({ error: 'لم يتم تسجيل الدخول.' });
     const currentPassword = String(req.body?.currentPassword || '');
     const newPassword = String(req.body?.newPassword || '');
     const user = db.prepare('SELECT * FROM auth_users WHERE id = ?').get(req.authUser.id);
     if (!user || !verifyPassword(currentPassword, user.password_hash)) {
-      return res.status(401).json({ error: 'Senha atual incorreta.' });
+      return res.status(401).json({ error: 'كلمة المرور الحالية غير صحيحة.' });
     }
     const pwdErr = validatePasswordStrength(newPassword);
     if (pwdErr) return res.status(400).json({ error: pwdErr });
@@ -588,7 +588,7 @@ export function registerAuthRoutes(app) {
   });
 
   app.get('/api/auth/audit', (req, res) => {
-    if (!req.authUser) return res.status(401).json({ error: 'Não autenticado.' });
+    if (!req.authUser) return res.status(401).json({ error: 'لم يتم تسجيل الدخول.' });
     const items = db
       .prepare('SELECT id, event, email, ip, detail, created_at FROM auth_audit_log ORDER BY created_at DESC LIMIT 30')
       .all();

@@ -34,7 +34,7 @@ export function TextoWhatsapp({ texto }: { texto: string }) {
   );
 }
 
-const dia = (d: Date) => d.toLocaleDateString('pt-BR', { timeZone: FUSO });
+const dia = (d: Date) => d.toLocaleDateString('ar', { timeZone: FUSO });
 
 export function rotuloDia(d: Date) {
   const hoje = new Date();
@@ -42,8 +42,8 @@ export function rotuloDia(d: Date) {
   if (dia(d) === dia(hoje)) return 'Hoje';
   if (dia(d) === dia(ontem)) return 'Ontem';
   const dias = (hoje.getTime() - d.getTime()) / 86_400_000;
-  if (dias < 7) return d.toLocaleDateString('pt-BR', { weekday: 'long', timeZone: FUSO });
-  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: FUSO });
+  if (dias < 7) return d.toLocaleDateString('ar', { weekday: 'long', timeZone: FUSO });
+  return d.toLocaleDateString('ar', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: FUSO });
 }
 
 export const mesmoDia = (a: Date, b: Date) => dia(a) === dia(b);
@@ -52,7 +52,7 @@ export function hora(iso?: string) {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso.slice(11, 16);
-  return d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: FUSO });
+  return d.toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit', timeZone: FUSO });
 }
 
 export function Selo({ children, forte = false }: { children: React.ReactNode; forte?: boolean }) {

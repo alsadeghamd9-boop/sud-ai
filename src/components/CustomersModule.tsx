@@ -590,7 +590,7 @@ function CustomerDrawer({
                     <span className="cli-d-oico"><ShoppingBag size={14} /></span>
                     <div>
                       <strong>{o.item_name.replace(/\s*\(.*?\)\s*/g, ' ').trim()}</strong>
-                      <span>{o.quantity}× · {new Date(o.created_at).toLocaleDateString('pt-BR')}</span>
+                      <span>{o.quantity}× · {new Date(o.created_at).toLocaleDateString('ar')}</span>
                     </div>
                     <b className="mono">{brl(o.total_amount)}</b>
                   </li>
@@ -610,7 +610,7 @@ function CustomerDrawer({
                     {ev.sub && <span>{ev.sub}</span>}
                   </div>
                   <time className="mono">
-                    <CalendarClock size={11} /> {new Date(ev.at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', '')}
+                    <CalendarClock size={11} /> {new Date(ev.at).toLocaleDateString('ar', { day: '2-digit', month: 'short' }).replace('.', '')}
                   </time>
                 </li>
               ))}

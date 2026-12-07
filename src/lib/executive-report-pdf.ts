@@ -42,7 +42,7 @@ type ExecutiveReportSpec = {
   sections: ReportSection[];
 };
 
-const money = (v: number) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const money = (v: number) => Number(v || 0).toLocaleString('ar', { style: 'currency', currency: 'SDG' });
 
 function trunc(s: string, max: number) {
   return s.length > max ? `${s.slice(0, max)}…` : s;
@@ -82,7 +82,7 @@ function buildDonutSvg(items: DonutItem[]): string {
       angle += slice;
     }
   }
-  svg += `<text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="15" font-weight="800" fill="${TEXT_PRIMARY}" font-family="Plus Jakarta Sans,Inter,sans-serif">${items.reduce((s, d) => s + d.value, 0).toLocaleString('pt-BR')}</text>`;
+  svg += `<text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="15" font-weight="800" fill="${TEXT_PRIMARY}" font-family="Plus Jakarta Sans,Inter,sans-serif">${items.reduce((s, d) => s + d.value, 0).toLocaleString('ar')}</text>`;
   svg += `<text x="${cx}" y="${cy + 12}" text-anchor="middle" font-size="8" fill="${TEXT_LABEL}" font-family="Plus Jakarta Sans,Inter,sans-serif">TOTAL</text>`;
 
   let ly = legendStartY;
@@ -136,8 +136,8 @@ function renderTable(columns: string[], rows: string[][]): string {
 
 export function buildExecutiveReportHtml(spec: ExecutiveReportSpec): string {
   const now = new Date();
-  const dateStr = now.toLocaleDateString('pt-BR');
-  const timeStr = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const dateStr = now.toLocaleDateString('ar');
+  const timeStr = now.toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' });
   const totalPages = 1 + spec.sections.length;
 
   const coverPage = `
@@ -209,7 +209,7 @@ export function buildExecutiveReportHtml(spec: ExecutiveReportSpec): string {
     .join('');
 
   return `<!doctype html>
-<html lang="pt-BR">
+<html lang="ar">
 <head>
   <meta charset="utf-8" />
   <title>${escapeHtml(spec.reportTitle)}</title>
@@ -341,7 +341,7 @@ export function openDashboardExecutiveReport(data: BootstrapData, workspaceName 
     workspaceName,
     reportTitle: 'Relatório Executivo — Operação CRM',
     subtitle: 'Panorama consolidado de funil comercial, propostas, pedidos operacionais e faturamento do ZapFlow.',
-    periodLabel: `Posição em ${new Date().toLocaleDateString('pt-BR')}`,
+    periodLabel: `Posição em ${new Date().toLocaleDateString('ar')}`,
     sections: [
       {
         kicker: 'SEÇÃO 01 · PANORAMA COMERCIAL',
@@ -385,7 +385,7 @@ export function openProposalsExecutiveReport(data: BootstrapData, workspaceName 
     workspaceName,
     reportTitle: 'Relatório Executivo — Propostas Comerciais',
     subtitle: 'Consolidado de propostas em rascunho, enviadas, aceitas e recusadas com valores e taxa de conversão.',
-    periodLabel: `Emitido em ${new Date().toLocaleDateString('pt-BR')}`,
+    periodLabel: `Emitido em ${new Date().toLocaleDateString('ar')}`,
     sections: [
       {
         kicker: 'SEÇÃO 01 · COMERCIAL / PROPOSTAS',
@@ -408,7 +408,7 @@ export function openProposalsExecutiveReport(data: BootstrapData, workspaceName 
         table: {
           title: 'Lista de propostas',
           columns: ['Título', 'Cliente', 'Status', 'Data', 'Valor'],
-          rows: data.proposals.map((p) => [p.title, p.contact_name || 'Cliente', p.status, new Date(p.created_at).toLocaleDateString('pt-BR'), money(p.amount)]),
+          rows: data.proposals.map((p) => [p.title, p.contact_name || 'Cliente', p.status, new Date(p.created_at).toLocaleDateString('ar'), money(p.amount)]),
         },
         insights: [
           `Valor total em aberto nas propostas: ${money(openAmt)}; valor já aceito: ${money(accAmt)}.`,

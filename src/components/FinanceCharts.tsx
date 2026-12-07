@@ -12,13 +12,13 @@ export interface CashflowPoint {
 function shortMoney(v: number) {
   const abs = Math.abs(v);
   const sign = v < 0 ? '−' : '';
-  if (abs >= 1_000_000) return `${sign}R$ ${(abs / 1_000_000).toFixed(1)}M`;
-  if (abs >= 1_000) return `${sign}R$ ${(abs / 1_000).toFixed(abs >= 10_000 ? 0 : 1)}k`;
-  return `${sign}R$ ${Math.round(abs)}`;
+  if (abs >= 1_000_000) return `${sign}ج.س ${(abs / 1_000_000).toFixed(1)}M`;
+  if (abs >= 1_000) return `${sign}ج.س ${(abs / 1_000).toFixed(abs >= 10_000 ? 0 : 1)}k`;
+  return `${sign}ج.س ${Math.round(abs)}`;
 }
 
 function fullMoney(v: number) {
-  return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  return Number(v || 0).toLocaleString('ar', { style: 'currency', currency: 'SDG' });
 }
 
 function fmtAxisDate(iso: string) {

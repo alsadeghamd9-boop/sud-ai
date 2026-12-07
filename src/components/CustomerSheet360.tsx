@@ -461,7 +461,7 @@ export function CustomerSheet360({
                 </div>
                 <span className="trk-kpi-ico"><Wallet size={16} /></span>
               </div>
-              <div className="bento-big">{revenue > 0 ? brl(revenue) : 'R$ 0,00'}</div>
+              <div className="bento-big">{revenue > 0 ? brl(revenue) : 'ج.س 0,00'}</div>
               <div className="bento-meta-row">
                 <span className="bento-meta-k">Ticket médio</span>
                 <span className="bento-meta-v mono">{ticket > 0 ? brl(ticket) : '—'}</span>
@@ -630,7 +630,7 @@ export function CustomerSheet360({
                       {ev.sub && <span>{cleanClientText(ev.sub)}</span>}
                     </div>
                     <time className="mono">
-                      <CalendarClock size={11} /> {new Date(ev.at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', '')}
+                      <CalendarClock size={11} /> {new Date(ev.at).toLocaleDateString('ar', { day: '2-digit', month: 'short' }).replace('.', '')}
                     </time>
                   </li>
                 ))}
@@ -811,8 +811,8 @@ export function CustomerSheet360({
               <label className="trk-field"><span>CNAE / Atividade</span><input className="input" value={form.cnae} onChange={(e) => setForm({ ...form, cnae: e.target.value })} /></label>
               <label className="trk-field"><span>Website</span><input className="input" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} placeholder="https://…" /></label>
               <label className="trk-field"><span>Instagram / Social</span><input className="input" value={form.instagram} onChange={(e) => setForm({ ...form, instagram: e.target.value })} placeholder="@empresa" /></label>
-              <label className="trk-field"><span>Valor do negócio (R$)</span><input className="input mono" type="number" min="0" step="0.01" value={form.deal_value} onChange={(e) => setForm({ ...form, deal_value: e.target.value })} /></label>
-              <label className="trk-field"><span>Orçamento estimado</span><input className="input" value={form.budget} onChange={(e) => setForm({ ...form, budget: e.target.value })} placeholder="Ex.: R$ 3.000/mês" /></label>
+              <label className="trk-field"><span>Valor do negócio (ج.س)</span><input className="input mono" type="number" min="0" step="0.01" value={form.deal_value} onChange={(e) => setForm({ ...form, deal_value: e.target.value })} /></label>
+              <label className="trk-field"><span>Orçamento estimado</span><input className="input" value={form.budget} onChange={(e) => setForm({ ...form, budget: e.target.value })} placeholder="Ex.: ج.س 3.000/mês" /></label>
               <label className="trk-field"><span>Preferência de pagamento</span><input className="input" value={form.paymentPref} onChange={(e) => setForm({ ...form, paymentPref: e.target.value })} placeholder="Pix, Cartão, Boleto…" /></label>
               <label className="trk-field"><span>utm_source</span><input className="input mono" value={form.origin_source} onChange={(e) => setForm({ ...form, origin_source: e.target.value })} /></label>
               <label className="trk-field"><span>utm_medium</span><input className="input mono" value={form.origin_medium} onChange={(e) => setForm({ ...form, origin_medium: e.target.value })} /></label>
@@ -850,7 +850,7 @@ export function CustomerSheet360({
                     <span className="cli-d-oico"><ShoppingBag size={14} /></span>
                     <div>
                       <strong>{o.item_name}</strong>
-                      <span>{o.quantity}× · {new Date(o.created_at).toLocaleDateString('pt-BR')} · {o.op_stage || 'registrado'}</span>
+                      <span>{o.quantity}× · {new Date(o.created_at).toLocaleDateString('ar')} · {o.op_stage || 'registrado'}</span>
                     </div>
                     <b className="mono">{brl(o.total_amount)}</b>
                   </li>
@@ -881,7 +881,7 @@ export function CustomerSheet360({
                     <div>
                       <strong>{p.title}</strong>
                       <span>
-                        {DOC_TYPE_LABEL[p.doc_type || 'proposta'] || 'Documento'} · {PROP_STATUS_LABEL[p.status] || p.status} · {new Date(p.created_at).toLocaleDateString('pt-BR')}
+                        {DOC_TYPE_LABEL[p.doc_type || 'proposta'] || 'Documento'} · {PROP_STATUS_LABEL[p.status] || p.status} · {new Date(p.created_at).toLocaleDateString('ar')}
                       </span>
                     </div>
                     <b className="mono">{p.doc_type === 'aviso' && !p.amount ? 'Comunicado' : brl(p.amount)}</b>
@@ -914,7 +914,7 @@ export function CustomerSheet360({
                   <div key={m.id} className={`cli360-msg ${m.sender === 'client' ? 'in' : 'out'}`}>
                     <div className="cli360-msg-meta">
                       <strong>{m.sender === 'client' ? cleanName(c.name) : m.agent_name || 'Equipe'}</strong>
-                      <span className="mono">{new Date(m.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
+                      <span className="mono">{new Date(m.created_at).toLocaleString('ar', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
                     </div>
                     <p>{cleanClientText(m.body)}</p>
                   </div>
@@ -940,7 +940,7 @@ export function CustomerSheet360({
                     <div>
                       <strong>{m.title}</strong>
                       <span>
-                        {new Date(m.scheduled_at).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })} · {m.status || 'agendada'}
+                        {new Date(m.scheduled_at).toLocaleString('ar', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })} · {m.status || 'agendada'}
                       </span>
                     </div>
                     {m.meet_url && (

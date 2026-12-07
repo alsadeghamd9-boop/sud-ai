@@ -307,7 +307,7 @@ export function AgendaModule({
     const dt = new Date(year, month + 1, d);
     cells.push({ iso: dt.toISOString().slice(0, 10), day: d, inMonth: false });
   }
-  const monthLabel = calMonth.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  const monthLabel = calMonth.toLocaleDateString('ar', { month: 'long', year: 'numeric' });
   const activeMeetings = useMemo(() => data.meetings.filter((m) => m.status !== 'canceled'), [data.meetings]);
   const dayMeetings = useMemo(
     () => data.meetings.filter((m) => m.scheduled_at.startsWith(selectedDay)),
@@ -339,7 +339,7 @@ export function AgendaModule({
           </span>
           {gcal?.lastSyncAt && (
             <span className="ag-sync-meta mono">
-              Última sync: {new Date(gcal.lastSyncAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+              Última sync: {new Date(gcal.lastSyncAt).toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' })}
             </span>
           )}
         </div>

@@ -318,7 +318,7 @@ function userInitials(name?: string) {
 function formatDatePt(iso?: string | null) {
   if (!iso) return '—';
   try {
-    return new Date(iso).toLocaleDateString('pt-BR', {
+    return new Date(iso).toLocaleDateString('ar', {
       day: '2-digit',
       month: 'short',
       hour: '2-digit',

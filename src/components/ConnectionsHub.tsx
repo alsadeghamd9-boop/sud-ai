@@ -205,7 +205,7 @@ function initials(name: string) {
 function formatDateShort(iso: string | null) {
   if (!iso) return 'nunca usada';
   try {
-    return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    return new Date(iso).toLocaleDateString('ar', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
   } catch {
     return iso;
   }
@@ -1701,7 +1701,7 @@ export function ConnectionsHub({
               title="Teto de gasto por dia"
               desc="Ao bater o valor, IA e voz paga pausam até amanhã. Voz grátis segue ativa."
               on={guardrails.teto.ligado}
-              status={guardrails.teto.ligado ? `Teto em R$ ${guardrails.teto.valorReais.toFixed(2)}/dia.` : 'Desligado: sem teto diário.'}
+              status={guardrails.teto.ligado ? `Teto em ج.س ${guardrails.teto.valorReais.toFixed(2)}/dia.` : 'Desligado: sem teto diário.'}
               onToggle={() => toggleGuardrail('teto')}
               editing={editingGuardId === 'teto'}
               onEdit={() => {
@@ -1710,7 +1710,7 @@ export function ConnectionsHub({
               }}
             >
               <label className="sys-field">
-                <span>Valor máximo por dia (R$)</span>
+                <span>Valor máximo por dia (ج.س)</span>
                 <input type="number" min={1} step="1" className="mono" value={Number(guardDraft.valorReais ?? 25)} onChange={(e) => setGuardDraft({ valorReais: Number(e.target.value) })} />
               </label>
               <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('teto', { valorReais: Number(guardDraft.valorReais) || 25 })}>Salvar</button>

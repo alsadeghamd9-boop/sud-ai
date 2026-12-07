@@ -169,35 +169,35 @@ function loadNavState(): {
 }
 
 const OP_STAGES: { id: OrderItem['op_stage']; label: string }[] = [
-  { id: 'recebido', label: 'Pedido recebido' },
-  { id: 'preparo', label: 'Em preparo / execução' },
-  { id: 'entrega', label: 'Em entrega / envio' },
-  { id: 'concluido', label: 'Entregue / Concluído' },
+  { id: 'recebido', label: 'تم استلام الطلب' },
+  { id: 'preparo', label: 'قيد التحضير / التنفيذ' },
+  { id: 'entrega', label: 'قيد التسليم / الشحن' },
+  { id: 'concluido', label: 'تم التسليم / مكتمل' },
 ];
 
 const STAGES: { id: Contact['stage']; label: string }[] = [
-  { id: 'novo', label: 'Novo' },
-  { id: 'qualificacao', label: 'Em análise' },
-  { id: 'proposta', label: 'Proposta' },
-  { id: 'reuniao', label: 'Reunião' },
-  { id: 'fechado', label: 'Fechado' },
+  { id: 'novo', label: 'جديد' },
+  { id: 'qualificacao', label: 'قيد المراجعة' },
+  { id: 'proposta', label: 'عرض سعر' },
+  { id: 'reuniao', label: 'اجتماع' },
+  { id: 'fechado', label: 'مغلق' },
 ];
 
 const SCREEN_META: Record<NavTab, { overline: string; title: string; subtitle: string }> = {
-  dashboard: { overline: 'Visão Geral', title: 'Dashboard', subtitle: '' },
-  inbox: { overline: 'Atendimento', title: 'Conversas', subtitle: '' },
-  kanban: { overline: 'Pipeline', title: 'Funil', subtitle: '' },
-  proposals: { overline: 'Comercial', title: 'Propostas', subtitle: '' },
-  customers: { overline: 'Carteira', title: 'Clientes', subtitle: '' },
-  tracking: { overline: 'Aquisição', title: 'Rastreamento', subtitle: '' },
-  cash: { overline: 'Financeiro', title: 'Financeiro', subtitle: '' },
-  workflow: { overline: 'Automação', title: 'Fluxograma', subtitle: '' },
-  agents: { overline: 'Sistema', title: 'Consulta', subtitle: '' },
-  operations: { overline: 'Operação Espacial', title: 'Sua Operação', subtitle: '' },
-  catalog: { overline: 'Ofertas', title: 'Catálogo', subtitle: '' },
-  meetings: { overline: 'Compromissos', title: 'Agenda', subtitle: '' },
-  connections: { overline: 'Sistema', title: 'Configurações', subtitle: '' },
-  pedagio: { overline: 'Comunidade', title: 'Pedágio', subtitle: '' },
+  dashboard: { overline: 'نظرة عامة', title: 'لوحة التحكم', subtitle: '' },
+  inbox: { overline: 'خدمة العملاء', title: 'المحادثات', subtitle: '' },
+  kanban: { overline: 'قمع المبيعات', title: 'مسار المبيعات والطلبات', subtitle: '' },
+  proposals: { overline: 'المبيعات', title: 'العروض', subtitle: '' },
+  customers: { overline: 'قاعدة العملاء', title: 'العملاء', subtitle: '' },
+  tracking: { overline: 'الاكتساب', title: 'التتبع', subtitle: '' },
+  cash: { overline: 'المالية', title: 'المالية', subtitle: '' },
+  workflow: { overline: 'الأتمتة', title: 'مسار العمل', subtitle: '' },
+  agents: { overline: 'النظام', title: 'الاستعلام', subtitle: '' },
+  operations: { overline: 'غرفة العمليات', title: 'تشغيلك', subtitle: '' },
+  catalog: { overline: 'العروض', title: 'الكتالوج', subtitle: '' },
+  meetings: { overline: 'المواعيد', title: 'الأجندة', subtitle: '' },
+  connections: { overline: 'النظام', title: 'الإعدادات', subtitle: '' },
+  pedagio: { overline: 'المجتمع', title: 'المجتمع', subtitle: '' },
 };
 
 export default function App() {
@@ -362,11 +362,11 @@ export default function App() {
 
   // Atalhos rápidos configuráveis pelo usuário no rodapé da Sidebar
   const ALL_QUICK_ACTIONS = [
-    { id: 'order', label: 'Novo pedido' },
-    { id: 'contact', label: 'Novo contato' },
-    { id: 'meeting', label: 'Nova reunião' },
-    { id: 'pix', label: 'Pix & Caixa' },
-    { id: 'api', label: 'Conectar API' },
+    { id: 'order', label: 'طلب جديد' },
+    { id: 'contact', label: 'جهة اتصال جديدة' },
+    { id: 'meeting', label: 'اجتماع جديد' },
+    { id: 'pix', label: 'الدفع والصندوق' },
+    { id: 'api', label: 'ربط واجهة API' },
   ];
   const [quickActionIds, setQuickActionIds] = useState<string[]>(() => {
     try {
@@ -415,7 +415,7 @@ export default function App() {
       let selic = '—';
       try {
         const u = JSON.parse(rUsd?.preview || '{}');
-        if (u?.USDBRL?.bid) usd = `R$ ${Number(u.USDBRL.bid).toFixed(2)}`;
+        if (u?.USDBRL?.bid) usd = `ج.س ${Number(u.USDBRL.bid).toFixed(2)}`;
       } catch {}
       try {
         const t = JSON.parse(rSelic?.preview || '[]');
@@ -980,7 +980,7 @@ export default function App() {
   if (!authChecked) {
     return (
       <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', color: 'var(--tinta-2)' }}>
-        Verificando sessão segura...
+        جارٍ التحقق من الجلسة الآمنة...
       </div>
     );
   }
@@ -1416,7 +1416,7 @@ export default function App() {
           <div className="topbar-left">
             <h1 className="titulo-tela">{meta.title}</h1>
             <span className="topbar-pill-date mono">
-              <Calendar size={12} /> {new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}
+              <Calendar size={12} /> {new Date().toLocaleDateString('ar', { day: '2-digit', month: 'short' })}
             </span>
           </div>
 
@@ -1516,7 +1516,7 @@ export default function App() {
           const comm = um?.commercial;
           const sys = um?.system;
           const fmtBrl = (v: number) =>
-            Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2 });
+            Number(v || 0).toLocaleString('ar', { style: 'currency', currency: 'SDG', minimumFractionDigits: 2 });
           const balanceBrl = fin?.accountsBalanceBrl ?? 0;
           const receivedBrl = fin?.receivedBrl ?? 0;
           const billedBrl = fin?.billedBrl ?? 0;
@@ -1897,7 +1897,7 @@ export default function App() {
                               title={paused ? 'Atendente na conversa: a IA não responde até esse horário.' : 'Parar a IA e as respostas automáticas nesta conversa.'}
                             >
                               {paused
-                                ? `IA pausada até ${new Date(until!).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · Devolver para IA`
+                                ? `IA pausada até ${new Date(until!).toLocaleString('ar', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · Devolver para IA`
                                 : 'Pausar IA'}
                             </button>
                           );
@@ -1929,7 +1929,7 @@ export default function App() {
                     {showPixBar && (
                       <div className="pix-drawer">
                         <div style={{ flex: '1 1 130px' }}>
-                          <label className="rotulo">Valor (R$)</label>
+                          <label className="rotulo">Valor (ج.س)</label>
                           <input
                             className="input mono"
                             type="number"
@@ -1997,7 +1997,7 @@ export default function App() {
                                   />
                                 ) : m.meta?.pix ? (
                                   <div>
-                                    <strong>Cobrança Pix · R$ {Number(m.meta.pix.amount || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</strong>
+                                    <strong>Cobrança Pix · ج.س {Number(m.meta.pix.amount || 0).toLocaleString('ar', { minimumFractionDigits: 2 })}</strong>
                                     <div style={{ fontSize: 12.5, color: 'var(--tinta-2)' }}>{m.meta.pix.description}</div>
                                     <div className="pix-card">
                                       <img src={m.meta.pix.qrDataUrl} alt="QR Code Pix" width={96} height={96} style={{ display: 'block', borderRadius: 8 }} />
@@ -2220,7 +2220,7 @@ export default function App() {
                           <span className="ficha-stat-ico" style={{ background: 'var(--pastel-azul-soft)', color: 'var(--pastel-azul-ink)' }}><Wallet size={13} /></span>
                           Negócio
                         </span>
-                        <strong className="mono">R$ {(selectedContact.deal_value || 0).toLocaleString('pt-BR')}</strong>
+                        <strong className="mono">ج.س {(selectedContact.deal_value || 0).toLocaleString('ar')}</strong>
                       </div>
                       <div className="ficha-stat-row">
                         <span className="ficha-stat-left">
@@ -2298,7 +2298,7 @@ export default function App() {
                                 <div className="oferta-card-pastel">
                                   <strong style={{ fontSize: 13.5 }}>{prod.name}</strong>
                                   <span className="mono" style={{ color: 'var(--pastel-lilas-ink)', fontWeight: 700, fontSize: 12.5 }}>
-                                    R$ {prod.price.toLocaleString('pt-BR')}
+                                    ج.س {prod.price.toLocaleString('ar')}
                                   </span>
                                   <p style={{ fontSize: 12.5, color: 'var(--tinta-2)' }}>{prod.description}</p>
                                   <button className="btn btn-acao" type="button" onClick={() => handleGenerateProposal(selectedContact.id, prod.id)}>

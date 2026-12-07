@@ -83,8 +83,8 @@ export function ChannelTag({ channel }: { channel: ChannelId }) {
 
 export const brl = (v: number, compact = false) =>
   compact && Math.abs(v) >= 10000
-    ? `R$ ${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil`
-    : v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: v % 1 === 0 ? 0 : 2 });
+    ? `ج.س ${(v / 1000).toLocaleString('ar', { maximumFractionDigits: 1 })} mil`
+    : v.toLocaleString('ar', { style: 'currency', currency: 'SDG', maximumFractionDigits: v % 1 === 0 ? 0 : 2 });
 
 export const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 1000) / 10 : 0);
 

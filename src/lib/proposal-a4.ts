@@ -60,7 +60,7 @@ export const PROPOSAL_VARIABLES: ProposalVariable[] = [
   { token: '{{cliente.dor}}', label: 'Dor / necessidade (CRM)', group: 'Cliente' },
   { token: '{{produto.nome}}', label: 'Produto / serviço', group: 'Proposta' },
   { token: '{{proposta.titulo}}', label: 'Título do documento', group: 'Proposta' },
-  { token: '{{proposta.valor}}', label: 'Valor formatado (R$)', group: 'Proposta' },
+  { token: '{{proposta.valor}}', label: 'Valor formatado (ج.س)', group: 'Proposta' },
   { token: '{{proposta.data}}', label: 'Data de emissão', group: 'Proposta' },
   { token: '{{proposta.validade}}', label: 'Validade', group: 'Proposta' },
   { token: '{{proposta.codigo}}', label: 'Código', group: 'Proposta' },
@@ -153,7 +153,7 @@ export function buildProposalPrintHtml(
   const fBottom = Math.round(cmParaPx(margins.rodapeBase));
 
   return `<!doctype html>
-<html lang="pt-BR">
+<html lang="ar">
 <head>
   <meta charset="utf-8" />
   <title>${escapeHtml(title)}</title>

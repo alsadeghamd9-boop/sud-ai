@@ -85,7 +85,7 @@ const SOURCE_LABELS: Record<string, string> = {
 };
 
 function money(amount: number, currency: string) {
-  return new Intl.NumberFormat('pt-BR', {
+  return new Intl.NumberFormat('ar', {
     style: 'currency',
     currency: /^[A-Z]{3}$/.test(currency) ? currency : 'BRL',
   }).format(amount);
@@ -95,15 +95,15 @@ function fmtDate(iso?: string | null) {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso).slice(0, 10);
-  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', '');
+  return d.toLocaleDateString('ar', { day: '2-digit', month: 'short' }).replace('.', '');
 }
 
 function fmtDateTime(iso?: string | null) {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso).slice(0, 16);
-  const day = d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', '');
-  const time = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const day = d.toLocaleDateString('ar', { day: '2-digit', month: 'short' }).replace('.', '');
+  const time = d.toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' });
   return `${day} · ${time}`;
 }
 
@@ -1008,11 +1008,11 @@ export function TrackingModule({
               </div>
               <div className="sys-form-grid">
                 <label>
-                  Orçamento planejado (R$)
+                  Orçamento planejado (ج.س)
                   <input type="number" min="0" step="0.01" className="mono" value={campForm.budget} onChange={(e) => setCampForm({ ...campForm, budget: e.target.value })} />
                 </label>
                 <label>
-                  Investimento realizado (R$)
+                  Investimento realizado (ج.س)
                   <input type="number" min="0" step="0.01" className="mono" value={campForm.spend} onChange={(e) => setCampForm({ ...campForm, spend: e.target.value })} />
                 </label>
               </div>
@@ -2106,7 +2106,7 @@ export function TrackingModule({
                     step="100"
                     value={simBudget}
                     onChange={(e) => setSimBudget(e.target.value)}
-                    placeholder={`Orçamento total em R$ (atual: ${summary.spend ?? 0})`}
+                    placeholder={`Orçamento total em ج.س (atual: ${summary.spend ?? 0})`}
                   />
                   <button type="submit" className="btn btn-acao">
                     Calcular

@@ -68,9 +68,9 @@ function fmtDate(iso?: string | null) {
 
 function fmtMoney(v: number | null | undefined, digits = 2) {
   if (v == null || !Number.isFinite(Number(v))) return 'Indisponível';
-  return Number(v).toLocaleString('pt-BR', {
+  return Number(v).toLocaleString('ar', {
     style: 'currency',
-    currency: 'BRL',
+    currency: 'SDG',
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   });
@@ -538,7 +538,7 @@ export function FinanceModule({
       (arr || []).slice(0, 10).map((x) => ({
         key: x.key,
         label: x.label,
-        sub: `${x.calls} chamadas · ${(x.inputTokens + x.outputTokens).toLocaleString('pt-BR')} tokens`,
+        sub: `${x.calls} chamadas · ${(x.inputTokens + x.outputTokens).toLocaleString('ar')} tokens`,
         value: x.costBrl || x.calls,
         display: x.unavailableCalls === x.calls ? 'Indisponível' : fmtMoney(x.costBrl, 4),
         tone: 'azul' as const,
@@ -555,7 +555,7 @@ export function FinanceModule({
         .map((x: any) => ({
           key: String(x.key).replace('consult:', ''),
           label: x.label,
-          sub: `${x.calls} chamadas · ${(x.inputTokens + x.outputTokens).toLocaleString('pt-BR')} tokens`,
+          sub: `${x.calls} chamadas · ${(x.inputTokens + x.outputTokens).toLocaleString('ar')} tokens`,
           value: x.costBrl || x.calls,
           display: fmtMoney(x.costBrl, 4),
           tone: 'ink' as const,
@@ -781,7 +781,7 @@ export function FinanceModule({
                 <button type="button" className="fin-ops-row" onClick={() => setSub('ia')}>
                   <div>
                     <strong>Consumo de IA ({days}d)</strong>
-                    <span>{s.aiCalls || 0} chamadas · {(s.aiTokens || 0).toLocaleString('pt-BR')} tokens</span>
+                    <span>{s.aiCalls || 0} chamadas · {(s.aiTokens || 0).toLocaleString('ar')} tokens</span>
                   </div>
                   <b className="mono">{s.aiCostBrl != null ? fmtMoney(s.aiCostBrl, 4) : 'Sem consumo'}</b>
                 </button>
@@ -827,7 +827,7 @@ export function FinanceModule({
               <div className="fin-macro-metrics">
                 <div>
                   <span>USD / BRL</span>
-                  <strong className="mono">{marketPulse.usd || (fxRates[0] ? `R$ ${Number(fxRates[0].rate).toFixed(2)}` : '—')}</strong>
+                  <strong className="mono">{marketPulse.usd || (fxRates[0] ? `ج.س ${Number(fxRates[0].rate).toFixed(2)}` : '—')}</strong>
                 </div>
                 <div>
                   <span>Taxa SELIC</span>
@@ -1573,14 +1573,14 @@ export function FinanceModule({
                   <div className="bento-head">
                     <div>
                       <div className="bento-title">Tokens consumidos</div>
-                      <div className="bento-sub">Cache lido: {(ai.summary.cacheReadTokens || 0).toLocaleString('pt-BR')}</div>
+                      <div className="bento-sub">Cache lido: {(ai.summary.cacheReadTokens || 0).toLocaleString('ar')}</div>
                     </div>
                     <span className="trk-kpi-ico"><Layers size={15} /></span>
                   </div>
-                  <div className="bento-big mono">{(ai.summary.totalTokens || 0).toLocaleString('pt-BR')}</div>
+                  <div className="bento-big mono">{(ai.summary.totalTokens || 0).toLocaleString('ar')}</div>
                   <div className="bento-meta-row">
                     <span className="bento-meta-k">Entrada / Saída</span>
-                    <span className="bento-meta-v mono">{(ai.summary.inputTokens || 0).toLocaleString('pt-BR')} / {(ai.summary.outputTokens || 0).toLocaleString('pt-BR')}</span>
+                    <span className="bento-meta-v mono">{(ai.summary.inputTokens || 0).toLocaleString('ar')} / {(ai.summary.outputTokens || 0).toLocaleString('ar')}</span>
                   </div>
                 </article>
 
@@ -1592,7 +1592,7 @@ export function FinanceModule({
                     </div>
                     <span className="trk-kpi-ico"><Cpu size={15} /></span>
                   </div>
-                  <div className="bento-big mono">{(ai.summary.totalCalls || 0).toLocaleString('pt-BR')}</div>
+                  <div className="bento-big mono">{(ai.summary.totalCalls || 0).toLocaleString('ar')}</div>
                   <div className="bento-meta-row">
                     <span className="bento-meta-k">Erros / Retries</span>
                     <span className="bento-meta-v mono">{ai.summary.errorCalls || 0} / {ai.summary.totalRetries || 0}</span>
@@ -1671,7 +1671,7 @@ export function FinanceModule({
                         key: p.part,
                         label: p.part,
                         value: p.tokens,
-                        display: `${p.sharePct}% · ${p.tokens.toLocaleString('pt-BR')} tok`,
+                        display: `${p.sharePct}% · ${p.tokens.toLocaleString('ar')} tok`,
                         tone: 'ink',
                       }))}
                     />
@@ -1724,7 +1724,7 @@ export function FinanceModule({
                           <td><strong>{c.module}</strong> · {c.feature}</td>
                           <td className="mono">{c.provider}/{c.usedModel}</td>
                           <td>{c.agentName || c.contactName || '—'}</td>
-                          <td className="r mono">{(c.inputTokens + c.outputTokens).toLocaleString('pt-BR')}</td>
+                          <td className="r mono">{(c.inputTokens + c.outputTokens).toLocaleString('ar')}</td>
                           <td className="r mono">{c.costBrl != null ? fmtMoney(c.costBrl, 4) : c.billingMode === 'local_infra' ? 'Infra local' : 'Indisponível'}</td>
                           <td><span className={`fin-status-dot tone-${c.status === 'ok' ? 'ok' : 'alerta'}`}>{c.status}</span></td>
                         </tr>
@@ -2077,7 +2077,7 @@ export function FinanceModule({
                 </label>
                 <div className="sys-form-grid">
                   <label>
-                    Valor (R$)
+                    Valor (ج.س)
                     <input required type="number" min="0.01" step="0.01" className="mono" value={entryForm.amount} onChange={(e) => setEntryForm({ ...entryForm, amount: e.target.value })} />
                   </label>
                   <label>
@@ -2294,7 +2294,7 @@ export function FinanceModule({
                   <label>Origem<select value={transferForm.fromAccountId} onChange={(e) => setTransferForm({ ...transferForm, fromAccountId: e.target.value })}>{accountsList.map((a: any) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
                   <label>Destino<select value={transferForm.toAccountId} onChange={(e) => setTransferForm({ ...transferForm, toAccountId: e.target.value })}>{accountsList.map((a: any) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
                 </div>
-                <label>Valor (R$)<input required type="number" min="0.01" step="0.01" className="mono" value={transferForm.amount} onChange={(e) => setTransferForm({ ...transferForm, amount: e.target.value })} /></label>
+                <label>Valor (ج.س)<input required type="number" min="0.01" step="0.01" className="mono" value={transferForm.amount} onChange={(e) => setTransferForm({ ...transferForm, amount: e.target.value })} /></label>
                 <label>Observação<input value={transferForm.note} onChange={(e) => setTransferForm({ ...transferForm, note: e.target.value })} placeholder="Opcional" /></label>
                 <div className="proposal-drawer-actions">
                   <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
@@ -2350,7 +2350,7 @@ export function FinanceModule({
                   )}
                 </label>
                 <div className="sys-form-grid">
-                  <label>Valor total (R$)<input required type="number" min="0.01" step="0.01" className="mono" value={contractForm.total} onChange={(e) => setContractForm({ ...contractForm, total: e.target.value })} /></label>
+                  <label>Valor total (ج.س)<input required type="number" min="0.01" step="0.01" className="mono" value={contractForm.total} onChange={(e) => setContractForm({ ...contractForm, total: e.target.value })} /></label>
                   <label>Parcelas<input required type="number" min="1" max="60" className="mono" value={contractForm.installments} onChange={(e) => setContractForm({ ...contractForm, installments: e.target.value })} /></label>
                 </div>
                 <div className="sys-form-grid">
@@ -2427,7 +2427,7 @@ export function FinanceModule({
                   <label>Tipo<select value={projectForm.kind} onChange={(e) => setProjectForm({ ...projectForm, kind: e.target.value })}><option value="project">Projeto</option><option value="cost_center">Centro de custo</option><option value="department">Operação</option></select></label>
                   <label>Rateio<select value={projectForm.allocation_rule} onChange={(e) => setProjectForm({ ...projectForm, allocation_rule: e.target.value })}><option value="direct">Somente diretos</option><option value="equal">Rateio igualitário</option></select></label>
                 </div>
-                <label>Orçamento previsto (R$)<input type="number" min="0" step="0.01" className="mono" value={projectForm.budget} onChange={(e) => setProjectForm({ ...projectForm, budget: e.target.value })} /></label>
+                <label>Orçamento previsto (ج.س)<input type="number" min="0" step="0.01" className="mono" value={projectForm.budget} onChange={(e) => setProjectForm({ ...projectForm, budget: e.target.value })} /></label>
                 <div className="proposal-drawer-actions">
                   <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
                   <button type="submit" className="btn btn-acao">Salvar projeto</button>
@@ -2471,7 +2471,7 @@ export function FinanceModule({
                   </div>
                   <div className="sys-form-grid">
                     <label>Identificador (* = todos)<input className="mono" value={budgetForm.scope_id} onChange={(e) => setBudgetForm({ ...budgetForm, scope_id: e.target.value })} /></label>
-                    <label>Teto (R$)<input required type="number" min="1" step="0.01" className="mono" value={budgetForm.limitBrl} onChange={(e) => setBudgetForm({ ...budgetForm, limitBrl: e.target.value })} /></label>
+                    <label>Teto (ج.س)<input required type="number" min="1" step="0.01" className="mono" value={budgetForm.limitBrl} onChange={(e) => setBudgetForm({ ...budgetForm, limitBrl: e.target.value })} /></label>
                   </div>
                   <label className="trk-check-row"><input type="checkbox" checked={budgetForm.enforce_block} onChange={(e) => setBudgetForm({ ...budgetForm, enforce_block: e.target.checked })} /> Bloquear novas chamadas de IA ao atingir 100%</label>
                   <button type="submit" className="btn btn-acao">Salvar orçamento</button>
@@ -2592,7 +2592,7 @@ export function FinanceModule({
                     <>
                       <li><span>Agente</span><strong>{selectedProfEntity.item.agentName}</strong></li>
                       <li><span>Atendimentos / Qualificados</span><strong className="mono">{selectedProfEntity.item.attendances} / {selectedProfEntity.item.qualifiedLeads}</strong></li>
-                      <li><span>Custo de IA / Tokens</span><strong className="mono">{fmtMoney(selectedProfEntity.item.costBrl, 4)} · {(selectedProfEntity.item.tokens || 0).toLocaleString('pt-BR')}</strong></li>
+                      <li><span>Custo de IA / Tokens</span><strong className="mono">{fmtMoney(selectedProfEntity.item.costBrl, 4)} · {(selectedProfEntity.item.tokens || 0).toLocaleString('ar')}</strong></li>
                       <li><span>Receita associada</span><strong className="mono">{fmtMoney(selectedProfEntity.item.associatedRevenueBrl)}</strong></li>
                     </>
                   )}
@@ -2678,7 +2678,7 @@ export function FinanceModule({
                   await loadAll(true);
                 }}
               >
-                <label>Valor (R$)<input required type="number" min="0.01" step="0.01" className="mono" value={pixChargeForm.amount} onChange={(e) => setPixChargeForm({ ...pixChargeForm, amount: e.target.value })} /></label>
+                <label>Valor (ج.س)<input required type="number" min="0.01" step="0.01" className="mono" value={pixChargeForm.amount} onChange={(e) => setPixChargeForm({ ...pixChargeForm, amount: e.target.value })} /></label>
                 <label>Descrição<input required value={pixChargeForm.description} onChange={(e) => setPixChargeForm({ ...pixChargeForm, description: e.target.value })} /></label>
                 <label>Cliente<select value={pixChargeForm.contact_id} onChange={(e) => setPixChargeForm({ ...pixChargeForm, contact_id: e.target.value })}><option value="">Opcional</option>{contacts.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
                 <div className="proposal-drawer-actions">
@@ -2729,7 +2729,7 @@ export function FinanceModule({
               >
                 <p className="trk-subcopy">Saldo em aberto: <b className="mono">{fmtMoney(targetEntry.openBrl)}</b></p>
                 <div className="sys-form-grid">
-                  <label>Valor (R$)<input required type="number" min="0.01" step="0.01" className="mono" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} /></label>
+                  <label>Valor (ج.س)<input required type="number" min="0.01" step="0.01" className="mono" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} /></label>
                   <label>Meio<select value={payMethod} onChange={(e) => setPayMethod(e.target.value)}><option value="pix">Pix</option><option value="transfer">Transferência</option><option value="card">Cartão</option><option value="boleto">Boleto</option><option value="cash">Dinheiro</option></select></label>
                 </div>
                 <label>Observação<input value={payNote} onChange={(e) => setPayNote(e.target.value)} placeholder="Opcional" /></label>
@@ -2757,7 +2757,7 @@ export function FinanceModule({
                   await loadAll(true);
                 }}
               >
-                <label>Valor do estorno (R$)<input required type="number" min="0.01" step="0.01" className="mono" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} /></label>
+                <label>Valor do estorno (ج.س)<input required type="number" min="0.01" step="0.01" className="mono" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} /></label>
                 <label>Motivo<input required value={payNote} onChange={(e) => setPayNote(e.target.value)} /></label>
                 <div className="proposal-drawer-actions">
                   <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>

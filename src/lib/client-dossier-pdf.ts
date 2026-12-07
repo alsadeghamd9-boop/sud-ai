@@ -57,21 +57,21 @@ const TEMP_LABEL: Record<string, string> = {
 };
 
 function brl(v: number): string {
-  return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  return Number(v || 0).toLocaleString('ar', { style: 'currency', currency: 'SDG' });
 }
 
 function fmtDate(iso?: string | null): string {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso);
-  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return d.toLocaleDateString('ar', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
 function fmtDateTime(iso?: string | null): string {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso);
-  return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString('ar', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
 export function cleanClientText(raw?: string | null): string {
@@ -87,7 +87,7 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
   const d = (c.dossier || {}) as Record<string, any>;
   const sysName = payload.systemConfig?.systemName || 'ZapFlow OS';
   const opName = payload.systemConfig?.operatorName || 'Equipe Comercial';
-  const nowStr = new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const nowStr = new Date().toLocaleString('ar', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const pipelineVal = payload.proposals
     .filter((p) => ['draft', 'sent'].includes(p.status))
     .reduce((s, p) => s + Number(p.amount || 0), 0);
@@ -245,7 +245,7 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
     : `<p class="a4-empty">Sem eventos na linha do tempo.</p>`;
 
   return `<!doctype html>
-<html lang="pt-BR">
+<html lang="ar">
 <head>
   <meta charset="utf-8" />
   <title>Dossiê 360° — ${escapeHtml(cleanClientText(c.name))}</title>

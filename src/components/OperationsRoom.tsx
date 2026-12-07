@@ -237,7 +237,7 @@ function patrolRoomsForAgent(agent: AgentItem): RoomId[] {
 }
 
 function formatBRL(value: number): string {
-  return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+  return value.toLocaleString('ar', { style: 'currency', currency: 'SDG', maximumFractionDigits: 0 });
 }
 
 interface AgentSimState {

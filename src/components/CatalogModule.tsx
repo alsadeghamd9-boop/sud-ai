@@ -79,13 +79,13 @@ const MOV_LABELS: Record<string, { label: string; tone: 'ok' | 'alerta' | 'warn'
 };
 
 const fmtMoney = (v: number) =>
-  Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2 });
+  Number(v || 0).toLocaleString('ar', { style: 'currency', currency: 'SDG', minimumFractionDigits: 2 });
 
 const fmtDate = (iso?: string | null) => {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso).slice(0, 16);
-  return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString('ar', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 };
 
 interface Props {
@@ -1291,11 +1291,11 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
 
               <div className="sys-form-grid">
                 <label>
-                  Preço de venda (R$)
+                  Preço de venda (ج.س)
                   <input required type="number" min="0" step="0.01" className="mono" value={prodForm.price} onChange={(e) => setProdForm({ ...prodForm, price: e.target.value })} />
                 </label>
                 <label>
-                  Custo unitário (R$) {isCompositeOrKit && prodForm.components.length > 0 ? '(calculado)' : ''}
+                  Custo unitário (ج.س) {isCompositeOrKit && prodForm.components.length > 0 ? '(calculado)' : ''}
                   <input
                     type="number"
                     min="0"
@@ -1853,7 +1853,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                   <input type="number" min="0" className="mono" value={supForm.default_lead_time_days} onChange={(e) => setSupForm({ ...supForm, default_lead_time_days: e.target.value })} />
                 </label>
                 <label>
-                  Pedido mínimo (R$)
+                  Pedido mínimo (ج.س)
                   <input type="number" min="0" step="0.01" className="mono" value={supForm.min_order_value} onChange={(e) => setSupForm({ ...supForm, min_order_value: e.target.value })} />
                 </label>
               </div>
@@ -1919,7 +1919,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
               </label>
               <div className="sys-form-grid">
                 <label>
-                  Preço de compra (R$/{selectedProduct.unit})
+                  Preço de compra (ج.س/{selectedProduct.unit})
                   <input required type="number" min="0" step="0.01" className="mono" value={linkSupForm.purchase_price} onChange={(e) => setLinkSupForm({ ...linkSupForm, purchase_price: e.target.value })} />
                 </label>
                 <label>
@@ -1943,7 +1943,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
               </div>
               <label>
                 Condição comercial
-                <input value={linkSupForm.commercial_terms} onChange={(e) => setLinkSupForm({ ...linkSupForm, commercial_terms: e.target.value })} placeholder="Ex.: Frete grátis acima de R$ 500" />
+                <input value={linkSupForm.commercial_terms} onChange={(e) => setLinkSupForm({ ...linkSupForm, commercial_terms: e.target.value })} placeholder="Ex.: Frete grátis acima de ج.س 500" />
               </label>
               <label className="trk-check-row">
                 <input type="checkbox" checked={linkSupForm.is_preferred} onChange={(e) => setLinkSupForm({ ...linkSupForm, is_preferred: e.target.checked })} />
@@ -2002,7 +2002,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                   </select>
                 </label>
                 <label>
-                  Limite financeiro por pedido (R$)
+                  Limite financeiro por pedido (ج.س)
                   <input type="number" min="0" step="10" className="mono" value={autoForm.autoRestockMaxValueBrl} onChange={(e) => setAutoForm({ ...autoForm, autoRestockMaxValueBrl: Number(e.target.value) })} />
                 </label>
               </div>
