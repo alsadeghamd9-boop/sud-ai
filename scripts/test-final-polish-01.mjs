@@ -140,7 +140,13 @@ await test('2.4 Proteção contra remoção de etapa com leads ativos (409)', ()
 let orderId = '';
 let orderEntryId = '';
 await test('2.5 Criar pedido lança título a receber pendente, concluir pedido não marca como pago, liquidar atualiza tudo', () => {
-  const prod = db.prepare("SELECT * FROM products WHERE id = 'prod_kit'").get();
+  let prod = db.prepare("SELECT * FROM products WHERE id = 'prod_kit'").get();
+  if (!prod) {
+    db.prepare(
+      'INSERT INTO products (id, name, category, price, stock, description, pitch, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)'
+    ).run('prod_kit', 'Produto funcional', 'Teste', 497, 18, 'Produto criado pelo teste funcional', 'Produto criado pelo teste', now);
+    prod = db.prepare("SELECT * FROM products WHERE id = 'prod_kit'").get();
+  }
   const stockBefore = Number(prod.stock);
   orderId = uid('ord');
   db.prepare(

@@ -287,6 +287,17 @@ export function uid(prefix = 'id') {
 }
 
 export function seedDefaults() {
+  // Remove registros de demonstração antigos. A aplicação começa vazia e só
+  // mostra dados criados pelo usuário ou recebidos de integrações reais.
+  try {
+    db.prepare("DELETE FROM messages WHERE contact_id IN ('cnt_demo1', 'cnt_demo2')").run();
+    db.prepare("DELETE FROM contacts WHERE id IN ('cnt_demo1', 'cnt_demo2')").run();
+    db.prepare("DELETE FROM orders WHERE id = 'ord_demo1'").run();
+    db.prepare("DELETE FROM expenses WHERE id = 'exp_demo1'").run();
+    db.prepare("DELETE FROM suppliers WHERE id = 'sup_demo1'").run();
+    db.prepare("DELETE FROM products WHERE id IN ('prod_site', 'prod_nutri', 'prod_adv', 'prod_kit')").run();
+  } catch {}
+
   if (!getSetting('mcp_token')) {
     setSetting('mcp_token', 'zfw_' + crypto.randomBytes(20).toString('hex'));
   }
@@ -305,27 +316,27 @@ export function seedDefaults() {
   }
   if (!getSetting('workspace_profile')) {
     setSetting('workspace_profile', {
-      businessName: 'Minha Empresa',
-      ownerName: 'Você',
+      businessName: 'شركتي',
+      ownerName: 'أنت',
       defaultMeetBase: 'https://meet.google.com/new',
-      tone: 'Consultivo, direto e humano em português do Brasil',
+      tone: 'استشاري ومباشر وإنساني',
     });
   }
   if (!getSetting('commercial_stages')) {
     setSetting('commercial_stages', [
-      { id: 'novo', label: 'Novo' },
-      { id: 'qualificacao', label: 'Em análise' },
-      { id: 'proposta', label: 'Proposta' },
-      { id: 'reuniao', label: 'Reunião' },
-      { id: 'fechado', label: 'Fechado' },
+      { id: 'novo', label: 'جديد' },
+      { id: 'qualificacao', label: 'قيد المراجعة' },
+      { id: 'proposta', label: 'عرض سعر' },
+      { id: 'reuniao', label: 'اجتماع' },
+      { id: 'fechado', label: 'مغلق' },
     ]);
   }
   if (!getSetting('operational_stages')) {
     setSetting('operational_stages', [
-      { id: 'recebido', label: 'Recebido' },
-      { id: 'preparo', label: 'Em andamento' },
-      { id: 'entrega', label: 'Pronto / Envio' },
-      { id: 'concluido', label: 'Concluído' },
+      { id: 'recebido', label: 'تم الاستلام' },
+      { id: 'preparo', label: 'قيد التنفيذ' },
+      { id: 'entrega', label: 'جاهز / قيد الشحن' },
+      { id: 'concluido', label: 'مكتمل' },
     ]);
   }
 
@@ -336,38 +347,38 @@ export function seedDefaults() {
     const defaultAgents = [
       {
         id: 'ag_sdr',
-        name: 'Clara · Triagem & SDR',
+        name: 'كلارا · استقبال وفرز',
         role: 'sdr',
         niche: 'geral',
         system_prompt:
-          'Você faz o primeiro atendimento no WhatsApp com empatia e objetividade. Descubra a dor real do cliente, urgência e orçamento com no máximo 1 pergunta por vez. Atualize o dossiê do cliente e indique o melhor produto do catálogo.',
+          'تقدمين أول رد في واتساب بتعاطف ووضوح. اكتشفي الحاجة الحقيقية والموعد والميزانية بسؤال واحد في كل مرة. حدّثي ملف العميل واقترحى الأنسب من الكتالوج.',
         tools: ['update_dossier', 'match_product', 'schedule_meet'],
       },
       {
         id: 'ag_closer',
-        name: 'Marcos · Oferta & Proposta',
+        name: 'ماركوس · عرض وعرض سعر',
         role: 'closer',
         niche: 'geral',
         system_prompt:
-          'Você analisa o dossiê do cliente e o catálogo de produtos/estoque, monta uma proposta sob medida explicando como resolve a dor específica dele e conduz para fechamento ou reunião no Meet.',
+          'تحلل ملف العميل والكتالوج والمخزون، وتجهز عرضاً مخصصاً يوضح الحل ويقود إلى الإقفال أو اجتماع عبر جوجل ميت.',
         tools: ['match_product', 'create_proposal', 'check_stock'],
       },
       {
         id: 'ag_followup',
-        name: 'Lia · Follow-up & Marketing',
+        name: 'ليا · المتابعة والتسويق',
         role: 'followup',
         niche: 'geral',
         system_prompt:
-          'Você faz follow-up inteligente baseado no contexto real do dossiê (nunca mande "oi sumiu"). Traga um dado útil, prova social ou condição especial conectada à necessidade do cliente.',
+          'تقوم بمتابعة ذكية مبنية على معلومات ملف العميل الفعلية، مع معلومة مفيدة أو دليل اجتماعي أو عرض مرتبط باحتياج العميل.',
         tools: ['read_dossier', 'send_campaign'],
       },
       {
         id: 'ag_adv',
-        name: 'Dr. IA · Triagem & DataJud',
+        name: 'المستشار الذكي · الفرز والاستعلام القضائي',
         role: 'niche',
         niche: 'advogado',
         system_prompt:
-          'Você acolhe clientes de escritório de advocacia, organiza os fatos para resumo da causa ao advogado (sem dar parecer definitivo nem prometer ganho de causa) e consulta movimentações no DataJud CNJ traduzindo o juridiquês em 2 linhas simples.',
+          'تستقبل عملاء مكتب المحاماة وتنظم الوقائع لخلاصة القضية للمحامي دون رأي نهائي أو وعد بالنتيجة، وتستعلم التحركات الرسمية وتلخصها بلغة بسيطة.',
         tools: ['datajud_lookup', 'update_dossier'],
       },
     ];
@@ -383,144 +394,34 @@ export function seedDefaults() {
   const wfCount = db.prepare('SELECT COUNT(*) as c FROM workflows').get().c;
   if (wfCount === 0) {
     const nodes = [
-      { id: 'n1', type: 'default', position: { x: 40, y: 150 }, data: { label: 'Gatilho: Nova mensagem WhatsApp', kind: 'trigger', config: 'Qualquer mensagem recebida via Baileys' } },
-      { id: 'n2', type: 'default', position: { x: 310, y: 150 }, data: { label: 'Estudo do Cliente (Dossiê Vivo)', kind: 'dossier', config: 'Extrai dor, orçamento, nicho e intenção' } },
-      { id: 'n3', type: 'default', position: { x: 590, y: 40 }, data: { label: 'Agente Triagem & SDR', kind: 'agent', agentId: 'ag_sdr', config: 'Qualifica e faz match com catálogo' } },
-      { id: 'n4', type: 'default', position: { x: 590, y: 165 }, data: { label: 'Superpoder de Nicho (DataJud / Nutri / Site)', kind: 'pack', config: 'Executa consulta externa conforme o nicho' } },
-      { id: 'n5', type: 'default', position: { x: 590, y: 290 }, data: { label: 'Agente Oferta & Proposta', kind: 'agent', agentId: 'ag_closer', config: 'Gera proposta personalizada + checa estoque' } },
-      { id: 'n6', type: 'default', position: { x: 900, y: 100 }, data: { label: 'Agenda Google Meet', kind: 'meeting', config: 'Sugere horário e gera link da reunião' } },
-      { id: 'n7', type: 'default', position: { x: 900, y: 245 }, data: { label: 'Agente Follow-up (24h)', kind: 'followup', agentId: 'ag_followup', config: 'Retoma conversa com base no dossiê' } },
+      { id: 'n1', type: 'default', position: { x: 40, y: 150 }, data: { label: 'محفز: رسالة واتساب جديدة', kind: 'trigger', config: 'أي رسالة واردة عبر واتساب' } },
+      { id: 'n2', type: 'default', position: { x: 310, y: 150 }, data: { label: 'دراسة العميل وملفه', kind: 'dossier', config: 'استخرج الحاجة والميزانية والمجال والنية' } },
+      { id: 'n3', type: 'default', position: { x: 590, y: 40 }, data: { label: 'وكيل الاستقبال والفرز', kind: 'agent', agentId: 'ag_sdr', config: 'يصنف العميل ويربطه بالكتالوج' } },
+      { id: 'n4', type: 'default', position: { x: 590, y: 165 }, data: { label: 'أداة اختصاص المجال', kind: 'pack', config: 'تنفذ الاستعلام الخارجي حسب المجال' } },
+      { id: 'n5', type: 'default', position: { x: 590, y: 290 }, data: { label: 'وكيل العرض وعرض السعر', kind: 'agent', agentId: 'ag_closer', config: 'ينشئ عرضاً مخصصاً ويتحقق من المخزون' } },
+      { id: 'n6', type: 'default', position: { x: 900, y: 100 }, data: { label: 'جدولة جوجل ميت', kind: 'meeting', config: 'يقترح وقتاً وينشئ رابط الاجتماع' } },
+      { id: 'n7', type: 'default', position: { x: 900, y: 245 }, data: { label: 'وكيل المتابعة (24 ساعة)', kind: 'followup', agentId: 'ag_followup', config: 'يعيد التواصل استناداً إلى ملف العميل' } },
     ];
     const edges = [
       { id: 'e1-2', source: 'n1', target: 'n2', animated: true },
-      { id: 'e2-3', source: 'n2', target: 'n3', label: 'Lead novo', animated: true },
-      { id: 'e2-4', source: 'n2', target: 'n4', label: 'Nº Processo / URL / Anamnese', animated: true },
-      { id: 'e2-5', source: 'n2', target: 'n5', label: 'Pediu preço / proposta', animated: true },
-      { id: 'e3-6', source: 'n3', target: 'n6', label: 'Qualificado' },
-      { id: 'e5-7', source: 'n5', target: 'n7', label: 'Sem resposta' },
+      { id: 'e2-3', source: 'n2', target: 'n3', label: 'عميل محتمل جديد', animated: true },
+      { id: 'e2-4', source: 'n2', target: 'n4', label: 'رقم الإجراء / الرابط / الاستبيان', animated: true },
+      { id: 'e2-5', source: 'n2', target: 'n5', label: 'طلب سعر / عرض', animated: true },
+      { id: 'e3-6', source: 'n3', target: 'n6', label: 'مؤهل' },
+      { id: 'e5-7', source: 'n5', target: 'n7', label: 'بلا رد' },
     ];
     db.prepare(
       'INSERT INTO workflows (id, name, description, nodes_json, edges_json, active, updated_at) VALUES (?, ?, ?, ?, ?, 1, ?)'
     ).run(
       'wf_main',
-      'Fluxo Principal · Atendimento ao Fechamento',
-      'Recebe no WhatsApp, estuda o cliente, aciona o pacote do nicho, envia proposta e agenda Meet.',
+      'مسار رئيسي · من الاستقبال إلى الإقفال',
+      'يستقبل رسائل واتساب، ويدرس العميل، وينفذ الأدوات المناسبة، ويرسل عرضاً ويحدد اجتماعاً.',
       JSON.stringify(nodes),
       JSON.stringify(edges),
       new Date().toISOString()
     );
   }
 
-  // Seed example products (clearly labeled as examples)
-  const prodCount = db.prepare('SELECT COUNT(*) as c FROM products').get().c;
-  if (prodCount === 0) {
-    const now = new Date().toISOString();
-    const prods = [
-      ['prod_site', 'Landing Page de Alta Conversão', 'Agência / Sites', 1990, -1, 'Site sob medida, rápido e integrado ao WhatsApp.', 'Ideal para negócios que perdem clientes por não terem site profissional.'],
-      ['prod_nutri', 'Acompanhamento Nutricional Trimestral', 'Nutricionista', 750, -1, '3 consultas + plano alimentar personalizado + suporte no WhatsApp.', 'Perfeito para quem busca constância e resultado sustentável.'],
-      ['prod_adv', 'Consultoria & Ação Trabalhista / Cível', 'Advocacia', 2500, -1, 'Análise completa de documentos + acompanhamento transparente.', 'Atendimento humanizado com atualizações claras no WhatsApp.'],
-      ['prod_kit', 'Kit Automação Comercial (Estoque Exemplo)', 'Loja / Produto', 497, 18, 'Produto físico/digital de exemplo com controle de estoque vivo.', 'Pronta entrega com envio imediato.'],
-    ];
-    const stmt = db.prepare(
-      'INSERT INTO products (id, name, category, price, stock, description, pitch, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)'
-    );
-    for (const p of prods) stmt.run(...p, now);
-  }
-
-  // Seed 2 example contacts so user sees Dossiê Vivo immediately on first open
-  const contactCount = db.prepare('SELECT COUNT(*) as c FROM contacts').get().c;
-  if (contactCount === 0) {
-    const now = new Date().toISOString();
-    const c1 = 'cnt_demo1';
-    const c2 = 'cnt_demo2';
-    db.prepare(
-      'INSERT INTO contacts (id, name, phone, stage, niche, deal_value, dossier_json, recommended_product_id, last_message_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-    ).run(
-      c1,
-      'Mariana Costa (Exemplo)',
-      '5511999990001',
-      'qualificacao',
-      'agencia',
-      1990,
-      JSON.stringify({
-        summary: 'Dona de clínica estética quer refazer o site porque o atual não converte no celular.',
-        pain: 'Site lento no 4G e sem botão claro de WhatsApp',
-        budget: 'Até R$ 2.500',
-        urgency: 'Alta (quer lançar campanha na próxima semana)',
-        nextStep: 'Enviar proposta da Landing Page + agendar Meet de 15 min',
-        tags: ['quente', 'site', 'clínica'],
-      }),
-      'prod_site',
-      now,
-      now
-    );
-    db.prepare(
-      'INSERT INTO messages (id, contact_id, sender, agent_name, body, created_at) VALUES (?, ?, ?, ?, ?, ?)'
-    ).run(uid('msg'), c1, 'client', null, 'Oi! Vi seu trabalho e preciso de um site novo pra minha clínica, o meu atual tá muito feio no celular.', now);
-    db.prepare(
-      'INSERT INTO messages (id, contact_id, sender, agent_name, body, created_at) VALUES (?, ?, ?, ?, ?, ?)'
-    ).run(uid('msg'), c1, 'ai', 'Clara · Triagem & SDR', 'Oi Mariana! Perfeito — pra eu já te mandar a proposta certa, você quer focar em agendamento direto no WhatsApp e já tem um prazo ideal pra colocar no ar?', now);
-
-    db.prepare(
-      'INSERT INTO contacts (id, name, phone, stage, niche, deal_value, dossier_json, recommended_product_id, last_message_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-    ).run(
-      c2,
-      'Carlos Eduardo (Exemplo)',
-      '5521988880002',
-      'proposta',
-      'advogado',
-      2500,
-      JSON.stringify({
-        summary: 'Cliente quer saber andamento do processo trabalhista e entender se cabe recurso.',
-        pain: 'Falta de clareza sobre a última movimentação do processo',
-        budget: 'A confirmar',
-        urgency: 'Média',
-        nextStep: 'Consultar nº CNJ no DataJud e traduzir a última movimentação',
-        tags: ['advocacia', 'datajud'],
-      }),
-      'prod_adv',
-      now,
-      now
-    );
-    db.prepare(
-      'INSERT INTO messages (id, contact_id, sender, agent_name, body, created_at) VALUES (?, ?, ?, ?, ?, ?)'
-    ).run(uid('msg'), c2, 'client', null, 'Doutor, saiu alguma novidade no meu processo essa semana? Não entendi nada daquele termo conclusos.', now);
-  }
-
-  // Seed 1 example supplier, 1 operational order and 1 expense so user sees Caixa & Operação alive
-  const supCount = db.prepare('SELECT COUNT(*) as c FROM suppliers').get().c;
-  if (supCount === 0) {
-    const now = new Date().toISOString();
-    db.prepare('INSERT INTO suppliers (id, name, phone, category, notes, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(
-      'sup_demo1',
-      'Distribuidora Central (Exemplo)',
-      '5511977770001',
-      'Insumos & Embalagens',
-      'Entrega no dia seguinte para pedidos até 22h.',
-      now
-    );
-    db.prepare("UPDATE products SET min_stock = 5, supplier_id = 'sup_demo1' WHERE id = 'prod_kit'").run();
-  }
-
-  const ordCount = db.prepare('SELECT COUNT(*) as c FROM orders').get().c;
-  if (ordCount === 0) {
-    const now = new Date().toISOString();
-    db.prepare(
-      'INSERT INTO orders (id, contact_id, customer_name, product_id, item_name, quantity, total_amount, op_stage, notes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-    ).run('ord_demo1', 'cnt_demo1', 'Mariana Costa (Exemplo)', 'prod_kit', 'Kit Automação Comercial (Estoque Exemplo)', 2, 994, 'preparo', 'Prioridade para entrega hoje', now);
-  }
-
-  const expCount = db.prepare('SELECT COUNT(*) as c FROM expenses').get().c;
-  if (expCount === 0) {
-    const now = new Date().toISOString();
-    db.prepare('INSERT INTO expenses (id, title, category, amount, created_at) VALUES (?, ?, ?, ?, ?)').run(
-      'exp_demo1',
-      '5 motoboys do turno (Exemplo)',
-      'Motoboy',
-      175,
-      now
-    );
-  }
 }
 
 seedDefaults();
