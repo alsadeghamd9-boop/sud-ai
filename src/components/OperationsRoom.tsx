@@ -1436,7 +1436,7 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
               </g>
 
               {/* Pedreiro 1 */}
-              <a href="https://x.com/mongarde_" target="_blank" rel="noreferrer" className="ops-builder-link">
+              <a href="https://www.facebook.com/alsadeg.hamd.2025" target="_blank" rel="noreferrer" className="ops-builder-link">
                 <g transform="translate(1038, 494)">
                   <g className="ops-agent-bob">
                     <ellipse cx="0" cy="4" rx="17" ry="8" fill="rgba(15,23,42,0.24)" />
@@ -1468,7 +1468,7 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
               </a>
 
               {/* Pedreiro 2 */}
-              <a href="https://x.com/mongarde_" target="_blank" rel="noreferrer" className="ops-builder-link">
+              <a href="https://www.facebook.com/alsadeg.hamd.2025" target="_blank" rel="noreferrer" className="ops-builder-link">
                 <g transform="translate(1108, 534)">
                   <g className="ops-agent-bob" style={{ animationDelay: '0.65s' }}>
                     <ellipse cx="0" cy="4" rx="17" ry="8" fill="rgba(15,23,42,0.24)" />
@@ -1488,10 +1488,10 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
                       <rect x="-118" y="-20" width="236" height="42" rx="12" className="ops-builder-bubble is-highlight" />
                       <polygon points="8,-20 18,-20 13,-28" className="ops-builder-bubble-tail" />
                       <text x="0" y="-3" textAnchor="middle" className="ops-builder-handle">
-                        É @mongarde_
+                        Siga-nos no Facebook
                       </text>
                       <text x="0" y="13" textAnchor="middle" className="ops-builder-sub">
-                        as novas atualizações prometem!
+                        Acompanhe as novidades do sud-ai por lá!
                       </text>
                     </g>
                   </g>
