@@ -70,10 +70,11 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
     setError('');
     setBusy(true);
     try {
+      const normalizedEmail = email.trim().toLowerCase();
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email: normalizedEmail, password }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || `خطأ في الخادم: ${res.status}`);
@@ -88,8 +89,9 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    const normalizedEmail = email.trim().toLowerCase();
     if (name.trim().length < 2) return setError('يرجى إدخال الاسم الكامل.');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError('يرجى إدخال بريد إلكتروني صحيح.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) return setError('يرجى إدخال بريد إلكتروني صحيح.');
     if (password.length < 8 || !/[A-Za-zÀ-ÿ]/.test(password) || !/\d/.test(password)) {
       return setError('يجب أن تتكون كلمة المرور من 8 أحرف على الأقل وتحتوي على أحرف وأرقام.');
     }
@@ -100,7 +102,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
       const res = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: name.trim(), email: email.trim(), password }),
+        body: JSON.stringify({ name: name.trim(), email: normalizedEmail, password }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || `خطأ في الخادم: ${res.status}`);
@@ -133,12 +135,13 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
     }
     setBusy(true);
     try {
+      const normalizedEmail = email.trim().toLowerCase();
       const res = await fetch('/api/auth/setup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: name.trim(),
-          email: email.trim(),
+          email: normalizedEmail,
           password,
           companyProfile: {
             companyName: companyName.trim(),

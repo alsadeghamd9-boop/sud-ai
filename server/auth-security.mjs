@@ -45,6 +45,10 @@ function sha256(input) {
   return crypto.createHash('sha256').update(String(input)).digest('hex');
 }
 
+function normalizeEmail(email) {
+  return String(email || '').trim().toLowerCase();
+}
+
 export function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex');
   const derived = crypto.scryptSync(String(password), salt, 64, { N: 16384, r: 8, p: 1 }).toString('hex');
@@ -431,7 +435,7 @@ export function registerAuthRoutes(app) {
     }
 
     const name = String(req.body?.name || '').trim();
-    const email = String(req.body?.email || '').trim().toLowerCase();
+    const email = normalizeEmail(req.body?.email);
     const password = String(req.body?.password || '');
     if (!name || name.length < 2) {
       return res.status(400).json({ error: 'يرجى إدخال الاسم الكامل.' });
@@ -444,9 +448,10 @@ export function registerAuthRoutes(app) {
 
     const now = new Date().toISOString();
     const id = uid('usr');
+    const passwordHash = hashPassword(password);
     db.prepare(
       'INSERT INTO auth_users (id, name, email, role, password_hash, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
-    ).run(id, name.slice(0, 120), email.slice(0, 160), 'admin', hashPassword(password), now, now);
+    ).run(id, name.slice(0, 120), email.slice(0, 160), 'admin', passwordHash, now, now);
     initializeTenantDb(id, { legacy: true });
 
     runWithTenant(id, () => {
@@ -490,10 +495,11 @@ export function registerAuthRoutes(app) {
     if (!hasAnyUser()) {
       return res.status(400).json({ error: 'لا يوجد حساب مسجل بعد. أنشئ الحساب الأول.' });
     }
-    const email = String(req.body?.email || '').trim().toLowerCase();
+    const email = normalizeEmail(req.body?.email);
     const password = String(req.body?.password || '');
-    const user = db.prepare('SELECT * FROM auth_users WHERE email = ?').get(email);
-    if (!user || !verifyPassword(password, user.password_hash)) {
+    const user = db.prepare('SELECT * FROM auth_users WHERE lower(trim(email)) = ?').get(email);
+    const passwordMatches = user ? verifyPassword(password, user.password_hash) : false;
+    if (!passwordMatches) {
       logAudit('login_fail', req, email, 'Credenciais inválidas');
       return res.status(401).json({ error: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.' });
     }
@@ -508,7 +514,7 @@ export function registerAuthRoutes(app) {
 
   app.post('/api/auth/register', authRateLimiter, (req, res) => {
     const name = String(req.body?.name || '').trim();
-    const email = String(req.body?.email || '').trim().toLowerCase();
+    const email = normalizeEmail(req.body?.email);
     const password = String(req.body?.password || '');
 
     if (!name || name.length < 2) {
@@ -520,7 +526,7 @@ export function registerAuthRoutes(app) {
     const pwdErr = validatePasswordStrength(password);
     if (pwdErr) return res.status(400).json({ error: pwdErr });
 
-    const existing = db.prepare('SELECT id FROM auth_users WHERE email = ?').get(email);
+    const existing = db.prepare('SELECT id FROM auth_users WHERE lower(trim(email)) = ?').get(email);
     if (existing) {
       logAudit('register_duplicate', req, email, 'محاولة إنشاء حساب ببريد مسجل');
       return res.status(409).json({ error: 'يوجد حساب مسجل بهذا البريد الإلكتروني.' });
@@ -528,10 +534,11 @@ export function registerAuthRoutes(app) {
 
     const now = new Date().toISOString();
     const id = uid('usr');
+    const passwordHash = hashPassword(password);
     try {
       db.prepare(
         'INSERT INTO auth_users (id, name, email, role, password_hash, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
-      ).run(id, name.slice(0, 120), email.slice(0, 160), 'member', hashPassword(password), now, now);
+      ).run(id, name.slice(0, 120), email.slice(0, 160), 'member', passwordHash, now, now);
     } catch {
       return res.status(409).json({ error: 'تعذّر إنشاء الحساب، فقد يكون البريد مسجلاً بالفعل.' });
     }
