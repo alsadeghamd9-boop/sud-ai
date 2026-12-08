@@ -1308,7 +1308,7 @@ export default function App() {
             <button
               className={`sb-rail-item ${tab === 'pedagio' ? 'active' : ''}`}
               type="button"
-              title="Pedágio (100% Grátis)"
+              title="Desenvolvedor do aplicativo"
               onClick={() => {
                 setTab('pedagio');
               }}
@@ -1323,7 +1323,7 @@ export default function App() {
                   <circle cx="4.5" cy="11" r="1.4" fill="currentColor" />
                 </svg>
               </span>
-              {!sidebarMini && <span className="sb-rail-label">Pedágio</span>}
+              {!sidebarMini && <span className="sb-rail-label">Desenvolvedor</span>}
             </button>
           </div>
 

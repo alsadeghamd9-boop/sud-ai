@@ -17362,7 +17362,7 @@ html[data-theme='dark'] .ops-rule-chip.is-warn {
   padding: 4px 12px;
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.14em;
+  letter-spacing: normal;
   text-transform: uppercase;
   box-shadow: 0 6px 14px rgba(239, 68, 68, 0.25);
 }
@@ -17383,7 +17383,7 @@ html[data-theme='dark'] .ops-rule-chip.is-warn {
   color: var(--tinta-2);
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: normal;
   text-transform: uppercase;
   margin-bottom: 12px;
 }
@@ -18013,7 +18013,7 @@ html[data-theme='dark'] .auth-error {
   background: linear-gradient(135deg, rgba(239, 68, 68, 0.08), rgba(37, 211, 102, 0.08));
   color: var(--tinta-1);
   text-decoration: none;
-  text-align: left;
+  text-align: start;
   transition: transform 160ms ease, border-color 160ms ease;
 }
 .pedagio-dedica:hover { transform: translateY(-1px); border-color: rgba(239, 68, 68, 0.5); }
