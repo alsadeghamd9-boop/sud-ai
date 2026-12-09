@@ -111,7 +111,7 @@ await test('2.2 Mover negociação para FECHADO não confirma pagamento automati
   const res = moveKanbanCard({ board: 'commercial', entityId: c1, toStage: 'fechado' });
   assert.equal(res.ok, true);
   assert.equal(res.entity.stage, 'fechado');
-  assert.ok(res.paymentNotice && res.paymentNotice.includes('pendente'), 'Deve avisar que pagamento segue pendente');
+  assert.ok(res.paymentNotice && /الدفع|المالية/.test(res.paymentNotice), 'Deve avisar que pagamento segue pendente');
   const m = computeUnifiedMetrics({ days: 30 });
   assert.equal(m.commercial.negotiationCount, 2, 'Fechado sai das negociações abertas');
   assert.equal(m.commercial.negotiationValueBrl, 5000);
@@ -159,7 +159,7 @@ await test('2.5 Criar pedido lança título a receber pendente, concluir pedido 
   const mv = moveKanbanCard({ board: 'operational', entityId: orderId, toStage: 'concluido' });
   assert.equal(mv.ok, true);
   assert.equal(mv.entity.op_stage, 'concluido');
-  assert.ok(mv.paymentNotice && mv.paymentNotice.includes('pendente'));
+  assert.ok(mv.paymentNotice && /معلّق|الدفع/.test(mv.paymentNotice));
 
   const mBeforePay = computeUnifiedMetrics({ days: 30 });
   const fBeforePay = computeFinancialOverview({ days: 30 });

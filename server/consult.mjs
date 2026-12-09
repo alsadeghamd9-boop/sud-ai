@@ -187,14 +187,14 @@ async function probeBrandOnline(subject) {
       blocks.push(
         lines(
           `Site vivo · **${host}**`,
-          page.title ? `Título: ${page.title}` : null,
+          page.title ? `العنوان: ${page.title}` : null,
           page.desc ? page.desc : null,
           `URL: ${page.url}`
         )
       );
       sources.push({ name: 'HTTP meta', ms: page.ms, note: host });
     } else {
-      blocks.push(`Domínio **${host}** resolve DNS, mas a home não abriu agora.`);
+      blocks.push(`النطاق **${host}** يُحل عبر DNS، لكن الصفحة الرئيسية لم تُفتح الآن.`);
     }
 
     const [rdapBr, rdapCom, ssl] = await Promise.all([
@@ -234,7 +234,7 @@ async function probeBrandOnline(subject) {
         `GitHub · **${gh.json.login}**`,
         gh.json.bio || null,
         gh.json.html_url,
-        gh.json.public_repos != null ? `${gh.json.public_repos} repos públicos` : null
+        gh.json.public_repos != null ? `${gh.json.public_repos} مستودع عام` : null
       )
     );
     sources.push({ name: gh.toolName, ms: gh.ms, note: 'ok' });
@@ -350,7 +350,7 @@ async function runWhoIs(subjectRaw) {
   if (known && !saved) {
     blocks.push(
       lines(
-        `**${known.name}** (na operação)`,
+        `**${known.name}** (في مساحة العمل)`,
         known.blurb,
         known.site ? `Site: ${known.site}` : null,
         known.tags?.length ? `Tags: ${known.tags.join(' · ')}` : null
@@ -375,7 +375,7 @@ async function runWhoIs(subjectRaw) {
       .all(like, like);
     if (products.length) {
       blocks.push(
-        'No catálogo CRM:\n' +
+        'في كتالوج CRM:\n' +
           products
             .map(
               (p) =>
@@ -425,7 +425,7 @@ async function runWhoIs(subjectRaw) {
     if (ml.ok && (ml.json?.products || ml.json?.results)?.length) {
       const results = ml.json.products || ml.json.results;
       blocks.push(
-        'Não achei ficha pronta. Achados de produto (demo):\n' +
+        'لم أجد بطاقة جاهزة. نتائج منتجات (تجريبية):\n' +
           results
             .slice(0, 4)
             .map((x) => `· **${x.title}** — ${x.price != null ? `US$ ${x.price}` : '—'}`)
@@ -480,7 +480,7 @@ async function runWhoIs(subjectRaw) {
         label: 'Criar lead',
         payload: {
           name: displayName,
-          note: `Consulta: quem é ${subject}`,
+          note: `استعلام: من هو ${subject}`,
           productId: productHit?.id,
           site,
         },
@@ -669,10 +669,10 @@ function formatCnpj(j) {
   return lines(
     `**${j.razao_social || j.nome || 'Empresa'}**`,
     j.nome_fantasia ? `Fantasia: ${j.nome_fantasia}` : null,
-    `CNPJ: ${j.cnpj || '—'} · Situação: ${j.descricao_situacao_cadastral || j.situacao || '—'}`,
+    `CNPJ: ${j.cnpj || '—'} · الحالة: ${j.descricao_situacao_cadastral || j.situacao || '—'}`,
     j.cnae_fiscal_descricao ? `CNAE: ${j.cnae_fiscal_descricao}` : null,
     j.municipio || j.uf ? `Local: ${[j.logradouro || j.street, j.municipio || j.cidade, j.uf].filter(Boolean).join(' · ')}` : null,
-    socios.length ? `Sócios: ${socios.join(', ')}` : null,
+    socios.length ? `الشركاء: ${socios.join(', ')}` : null,
     j.capital_social != null ? `Capital: ${j.capital_social}` : null
   );
 }
@@ -721,7 +721,7 @@ const ROUTES = [
       lines(
         `**${r.json?.scheme || 'Cartão'}** · ${r.json?.type || ''} · ${r.json?.brand || ''}`,
         `Banco: ${r.json?.bank?.name || '—'}`,
-        `País: ${r.json?.country?.name || '—'}`
+        `الدولة: ${r.json?.country?.name || '—'}`
       ),
     title: 'BIN البطاقة',
   },
@@ -817,7 +817,7 @@ const ROUTES = [
         return {
           ok: false,
           title: 'Processo CNJ',
-          answer: dj.error || 'Não achei no DataJud público.',
+          answer: dj.error || 'لم أجد في DataJud العام.',
           sources: [{ name: 'CNJ DataJud', note: 'pode dar timeout/429' }],
         };
       }
@@ -827,7 +827,7 @@ const ROUTES = [
         .join('\n');
       const linked = attachProcessEntities(dj);
       const matchLines = linked.matches.length
-        ? `\nJá na base\n${linked.matches.map((m) => `· ${m.name} (${m.phone}) — ${m.reason}`).join('\n')}`
+        ? `\nموجود في القاعدة\n${linked.matches.map((m) => `· ${m.name} (${m.phone}) — ${m.reason}`).join('\n')}`
         : '\nNenhum cliente com esse processo ainda.';
       return {
         ok: true,
@@ -835,14 +835,14 @@ const ROUTES = [
         answer: lines(
           `Nº ${dj.numeroProcesso}`,
           `Classe: ${dj.classe}`,
-          `Órgão: ${dj.orgaoJulgador}`,
+          `الجهة: ${dj.orgaoJulgador}`,
           `Grau / Formato: ${[dj.grau, dj.formato].filter(Boolean).join(' · ') || '—'}`,
           dj.assuntos?.length ? `Assuntos: ${dj.assuntos.join(', ')}` : null,
           '',
           dj.resumoCliente,
-          moves ? `\nMovimentações\n${moves}` : null,
+          moves ? `\nالحركات\n${moves}` : null,
           matchLines,
-          '\nDataJud público não traz nomes das partes (LGPD).'
+          '\nDataJud العام لا يعرض أسماء الأطراف (LGPD).'
         ),
         sources: [{ name: 'CNJ DataJud' }],
         data: dj,
@@ -919,7 +919,7 @@ const ROUTES = [
     format: (r) =>
       lines(
         `**${r.json?.fullName || r.json?.name || 'Banco'}**`,
-        `Código: ${r.json?.code} · ISPB: ${r.json?.ispb || '—'}`
+        `الرمز: ${r.json?.code} · ISPB: ${r.json?.ispb || '—'}`
       ),
     title: 'Banco (COMPE)',
   },
@@ -975,7 +975,7 @@ const ROUTES = [
     format: (r) => {
       const w = r.json?.current_weather;
       return w
-        ? `Temperatura: **${w.temperature}°C** · Vento: ${w.windspeed} km/h · Código: ${w.weathercode}`
+        ? `الحرارة: **${w.temperature}°C** · الريح: ${w.windspeed} km/h · الرمز: ${w.weathercode}`
         : summarizeJson(r.json);
     },
     title: 'Clima (Open-Meteo)',
@@ -1102,7 +1102,7 @@ const ROUTES = [
         list
           .slice(0, 20)
           .map((m) => `· ${m.nome}`)
-          .join('\n') + (list.length > 20 ? `\n… +${list.length - 20} municípios` : '')
+          .join('\n') + (list.length > 20 ? `\n… +${list.length - 20} بلدية` : '')
       );
     },
     title: 'البلديات (IBGE)',
@@ -1216,7 +1216,7 @@ const ROUTES = [
       return meta
         ? lines(
             `**${meta.symbol}** · ${meta.exchangeName || 'B3'}`,
-            `Preço: R$ ${meta.regularMarketPrice}`,
+            `السعر: R$ ${meta.regularMarketPrice}`,
             meta.previousClose != null ? `Fech. ant.: R$ ${meta.previousClose}` : null,
             meta.currency ? `Moeda: ${meta.currency}` : null
           )
@@ -1282,7 +1282,7 @@ const ROUTES = [
       const linguas = Array.isArray(c.linguas) ? c.linguas.map((l) => l.nome).join(', ') : '';
       return lines(
         `**${nome}** (${iso})`,
-        `Região: ${regiao} · Capital: ${capital}`,
+        `المنطقة: ${regiao} · العاصمة: ${capital}`,
         `العملة: ${moedas}${linguas ? ` · اللغة: ${linguas}` : ''}`
       );
     },
@@ -1364,7 +1364,7 @@ const ROUTES = [
     input: (_l, q) => (q.match(/[\w.+-]+@[\w.-]+\.\w+/i) || [])[0] || 'teste@mailinator.com',
     format: (r) =>
       r.json?.disposable === true
-        ? '⚠️ E-mail **descartável** — risco no cadastro.'
+        ? '⚠️ بريد **مؤقت** — خطر عند التسجيل.'
         : r.json?.disposable === false
           ? 'OK · E-mail parece permanente.'
           : summarizeJson(r.json),
@@ -1401,7 +1401,7 @@ const ROUTES = [
       ),
     input: (_l, q) => extractWhoSubject(q),
     run: async (input) => runWhoIs(input),
-    title: 'Quem / o quê',
+    title: 'من / ماذا',
   },
 ];
 
@@ -1523,7 +1523,7 @@ function detectRoute(raw) {
         input: () => hit.sampleInput || '',
         format: (r) => {
           if (r.ok && r.json == null && r.status === 200) {
-            return `OK · ${hit.name}\nURL: ${r.url}\n_(resposta binária/imagem — abra a URL)_`;
+            return `تم · ${hit.name}\nURL: ${r.url}\n_(استجابة ثنائية أو صورة — افتح الرابط)_`;
           }
           return summarizeJson(r.json) || r.text || 'Sem corpo.';
         },
@@ -1590,14 +1590,14 @@ function helpAnswer() {
     answer: lines(
       'اسأل بأي لغة. أستعلم بيانات عامة وأربطها في CRM.',
       '',
-      'Empresa → CNPJ',
-      'Endereço → CEP ou rua',
-      'Justiça → número do processo',
-      'Site → domínio',
-      'Dinheiro → dólar, SELIC, ação, bitcoin',
+      'شركة ← CNPJ',
+      'عنوان ← رمز بريدي أو شارع',
+      'قضية ← رقم العملية',
+      'موقع ← نطاق',
+      'مال ← دولار، SELIC، سهم، بيتكوين',
       '',
-      'Depois disso dá pra seguir no mesmo assunto: sócios, telefone, lead, esteira.',
-      'Pra trocar, manda outro dado. Sem cardápio gigante aqui.'
+      'بعد ذلك يمكن متابعة الموضوع نفسه: الشركاء، الهاتف، العميل المحتمل، المسار.',
+      'للتغيير أرسل معلومة أخرى. لا قائمة طويلة هنا.'
     ),
     sources: [],
     suggestions: [],
@@ -1618,7 +1618,7 @@ function answerFromOpsContext(question, context = {}) {
   if (brain) return brain;
 
   const l = fold(question);
-  const name = entities.fantasy || entities.name || 'esta operação';
+  const name = entities.fantasy || entities.name || 'هذه العملية';
 
   const pack = (title, answer) => ({
     ok: true,
@@ -1630,13 +1630,13 @@ function answerFromOpsContext(question, context = {}) {
     matches,
     actions: context.actions || [],
     followUps: decorateOpsResult({ entities, data: context.data, matches }).followUps,
-    sources: [{ name: 'Contexto da operação aberta', note: 'ok' }],
+    sources: [{ name: 'سياق العملية المفتوحة', note: 'ok' }],
   });
 
   if (/\bsocio|sócio|quadro|diretor|pessoas|quem (manda|controla|e o dono|é o dono)\b/.test(l)) {
     const socios = company.socios || [];
     if (!socios.length) {
-      return pack(`Sócios · ${name}`, 'As fontes públicas não trouxeram quadro societário.');
+      return pack(`الشركاء · ${name}`, 'المصادر العامة لم تُظهر هيكل الشركاء.');
     }
     return pack(
       `Sócios · ${name}`,
@@ -1653,10 +1653,10 @@ function answerFromOpsContext(question, context = {}) {
       lines(
         (entities.phones || []).length
           ? `Telefone: ${(entities.phones || []).join(' · ')}`
-          : 'Telefone público: não veio',
+          : 'هاتف عام: غير متاح',
         (entities.emails || []).length
           ? `E-mail: ${(entities.emails || []).join(' · ')}`
-          : 'E-mail público: não veio',
+          : 'بريد عام: غير متاح',
         (entities.sites || []).length ? `Site: ${(entities.sites || []).join(' · ')}` : null
       )
     );
@@ -1664,9 +1664,9 @@ function answerFromOpsContext(question, context = {}) {
 
   if (/\b(endereco|endereço|onde fica|cep|cidade|local|mapa)\b/.test(l)) {
     return pack(
-      `Endereço · ${name}`,
+      `العنوان · ${name}`,
       lines(
-        entities.address || 'Endereço não informado',
+        entities.address || 'العنوان غير مذكور',
         [entities.city, entities.uf].filter(Boolean).join(' / ') || null,
         entities.cep ? `CEP ${entities.cep}` : null
       )
@@ -1695,7 +1695,7 @@ function answerFromOpsContext(question, context = {}) {
     if (!matches.length) {
       return pack(
         `CRM · ${name}`,
-        'Não está na base. Dá pra criar lead ou colocar na esteira — é só pedir.'
+        'غير موجود في القاعدة. يمكن إنشاء عميل محتمل أو إضافته إلى المسار — اطلب فقط.'
       );
     }
     return pack(
@@ -1717,7 +1717,7 @@ function answerFromOpsContext(question, context = {}) {
       title: `Sobre · ${name}`,
       answer: lines(
         `Ainda em **${name}**.`,
-        'Sócios, site, contato, lead, esteira — ou manda outro CNPJ/domínio/processo pra trocar.'
+        'الشركاء، الموقع، التواصل، العميل المحتمل، المسار — أو أرسل CNPJ أو نطاقًا أو عملية أخرى للتغيير.'
       ),
       intent: 'chat_react',
       entities,
@@ -1808,7 +1808,7 @@ export async function consultQuery(question, context = null) {
       ok: saved.ok,
       title: 'Aprendizado',
       answer: saved.ok
-        ? lines(`Salvei o aprendizado: ${saved.learning.title}.`, 'Isso fica na memória permanente da Consulta.')
+        ? lines(`حفظت التعلّم: ${saved.learning.title}.`, 'يبقى هذا في الذاكرة الدائمة للاستعلام.')
         : saved.error || 'Não deu pra salvar.',
       intent: 'learning_save',
       learningId: saved.id,
@@ -1894,7 +1894,7 @@ export async function consultQuery(question, context = null) {
       crmIntel.answer = lines(
         crmIntel.answer,
         '',
-        'Memória relacionada:',
+        'ذاكرة ذات صلة:',
         ...mem.map((L) => `· ${L.title} (${Math.round((L.confidence || 0) * 100)}%)`)
       );
       crmIntel.data = { ...(crmIntel.data || {}), learnings: mem };
@@ -1992,7 +1992,7 @@ export async function consultQuery(question, context = null) {
             ? lines(
                 `Salvei **${draft.name}** no conhecimento da Consulta.`,
                 draft.site ? `Site: ${draft.site}` : null,
-                'Da próxima vez que alguém perguntar, eu já lembro.'
+                'في المرة القادمة التي يسأل فيها أحد، سأتذكّر.'
               )
             : saved.error || 'Não deu pra salvar.',
           intent: 'ops_command',
@@ -2109,12 +2109,12 @@ export async function consultQuery(question, context = null) {
     const byType = map.stats?.byType || {};
     return packOut({
       ok: true,
-      title: map.title || 'Mapa de inteligência',
+      title: map.title || 'خريطة الذكاء',
       answer: lines(
-        `Grafo vivo: **${map.stats?.nodes || 0} nós** · **${map.stats?.edges || 0} arestas**`,
+        `الرسم الحي: **${map.stats?.nodes || 0} عقدة** · **${map.stats?.edges || 0} حافة**`,
         ...Object.entries(byType).map(([t, n]) => `· ${t}: ${n}`),
         '',
-        'Exemplos de nós:',
+        'أمثلة العُقد:',
         ...(map.nodes || [])
           .filter((n) => n.type !== 'hub')
           .slice(0, 12)
@@ -2164,7 +2164,7 @@ export async function consultQuery(question, context = null) {
         ok: true,
         title: 'CRM',
         answer: lines(
-          'Consultei o que deu no CRM e não fechei um achado sólido.',
+          'فحصت ما هو متاح في CRM ولم أصل إلى نتيجة مؤكدة.',
           'جرّب اسم العميل المحتمل، أو «عملاء بلا رد»، أو «نظرة عامة على المسار»، أو «تشخيص CRM».'
         ),
         intent: 'crm_miss',

@@ -56,7 +56,7 @@ export function convertUnitQuantity(qty, fromUnit, toUnit) {
   const gFrom = getUnitGroup(f);
   const gTo = getUnitGroup(t);
   if (!gFrom || gFrom !== gTo) {
-    const err = new Error(`Unidades incompatíveis para conversão: "${fromUnit}" → "${toUnit}".`);
+    const err = new Error(`وحدات غير متوافقة للتحويل: "${fromUnit}" → "${toUnit}".`);
     err.statusCode = 400;
     throw err;
   }
@@ -509,7 +509,7 @@ export function setProductComponents(parentProductId, components = []) {
     const comp = db.prepare('SELECT * FROM products WHERE id = ?').get(cid);
     if (!comp) throw Object.assign(new Error(`المكوّن غير موجود: ${cid}`), { statusCode: 404 });
     if (hasCycle(parentProductId, cid)) {
-      throw Object.assign(new Error(`Composição circular detectada envolvendo "${comp.name}".`), { statusCode: 400 });
+      throw Object.assign(new Error(`تركيب دائري مكتشف يخص "${comp.name}".`), { statusCode: 400 });
     }
     const unit = normalizeUnit(item.unit || comp.unit || 'un');
     // Valida compatibilidade de unidade imediatamente!
@@ -840,7 +840,7 @@ export function recordStockMovement({
   const prod = db.prepare('SELECT * FROM products WHERE id = ?').get(product_id);
   if (!prod) throw Object.assign(new Error('المنتج غير موجود.'), { statusCode: 404 });
   if (!prod.track_stock || Number(prod.stock) < 0) {
-    return { ok: true, skipped: true, reason: 'Item sem controle de estoque (serviço/digital).' };
+    return { ok: true, skipped: true, reason: 'عنصر بلا تتبع مخزون (خدمة أو منتج رقمي).' };
   }
 
   const rawQty = Number(quantity || 0);
@@ -863,7 +863,7 @@ export function recordStockMovement({
     stockAfter = roundQty(stockBefore - qtyInProdUnit);
     if (!settings.allowNegativeStock && stockAfter < 0) {
       throw Object.assign(
-        new Error(`Estoque insuficiente para "${prod.name}": disponível ${roundQty(stockBefore - reservedBefore)} ${prodUnit}, solicitado ${qtyInProdUnit} ${prodUnit}.`),
+        new Error(`مخزون غير كافٍ لـ "${prod.name}": المتاح ${roundQty(stockBefore - reservedBefore)} ${prodUnit}، المطلوب ${qtyInProdUnit} ${prodUnit}.`),
         { statusCode: 409 }
       );
     }
@@ -871,7 +871,7 @@ export function recordStockMovement({
     const available = roundQty(stockBefore - reservedBefore);
     if (!settings.allowNegativeStock && available < qtyInProdUnit) {
       throw Object.assign(
-        new Error(`Estoque disponível insuficiente para reservar "${prod.name}": livre ${available} ${prodUnit}, solicitado ${qtyInProdUnit} ${prodUnit}.`),
+        new Error(`المتاح لا يكفي لحجز "${prod.name}": الحر ${available} ${prodUnit}، المطلوب ${qtyInProdUnit} ${prodUnit}.`),
         { statusCode: 409 }
       );
     }
@@ -881,7 +881,7 @@ export function recordStockMovement({
   } else if (movement_type === 'adjust') {
     // Em 'adjust', quantity representa o novo saldo absoluto desejado
     if (!settings.allowNegativeStock && qtyInProdUnit < 0) {
-      throw Object.assign(new Error('Política de estoque negativo desativada.'), { statusCode: 409 });
+      throw Object.assign(new Error('سياسة المخزون السالب معطّلة.'), { statusCode: 409 });
     }
     stockAfter = roundQty(qtyInProdUnit);
   }
@@ -1136,7 +1136,7 @@ export function applyOrderStockLifecycle(order, event, { actor = 'system', skipT
             reference_type: 'order',
             reference_id: order.id,
             dedupe_key: key(`ord_rel_confirm:${order.id}:${item.product_id}`),
-            notes: `Liberação de reserva na execução do pedido #${order.id}`,
+            notes: `تحرير الحجز عند تنفيذ الطلب #${order.id}`,
             actor,
             skipTransaction: true,
           });
@@ -1184,7 +1184,7 @@ export function applyOrderStockLifecycle(order, event, { actor = 'system', skipT
             reference_type: 'order',
             reference_id: order.id,
             dedupe_key: key(`ord_cancel_ret:${order.id}:${item.product_id}`),
-            notes: `Devolução de estoque por cancelamento do pedido #${order.id}`,
+            notes: `إرجاع المخزون بسبب إلغاء الطلب #${order.id}`,
             actor,
             skipTransaction: true,
           });
@@ -1480,12 +1480,12 @@ export function computeRestockSuggestions({ lookbackDays = 14 } = {}) {
           : 'medium';
 
     const reasons = [];
-    if (available <= 0) reasons.push('Estoque disponível zerado');
-    else if (available <= minStock) reasons.push(`Disponível (${available} ${p.unit}) ≤ mínimo (${minStock} ${p.unit})`);
+    if (available <= 0) reasons.push('المخزون المتاح صفر');
+    else if (available <= minStock) reasons.push(`المتاح (${available} ${p.unit}) ≤ الحد الأدنى (${minStock} ${p.unit})`);
     if (reserved > 0) reasons.push(`${reserved} ${p.unit} reservado(s) em pedidos pendentes`);
     if (daysOfCover !== null) reasons.push(`Cobertura estimada: ${daysOfCover} dia(s) para prazo de entrega de ${leadTime} dia(s)`);
-    if (incoming > 0) reasons.push(`${incoming} ${p.unit} já em pedido de compra aberto`);
-    if (!hasConsumptionHistory) reasons.push('Baseado no estoque mínimo (sem histórico recente de consumo)');
+    if (incoming > 0) reasons.push(`${incoming} ${p.unit} موجودة في طلب شراء مفتوح`);
+    if (!hasConsumptionHistory) reasons.push('بناءً على الحد الأدنى للمخزون (لا يوجد سجل استهلاك حديث)');
 
     suggestions.push({
       productId: p.id,
@@ -1619,18 +1619,18 @@ export async function sendPurchaseOrderToSupplier(poId) {
   const po = listPurchaseOrders().find((o) => o.id === poId);
   if (!po) throw Object.assign(new Error('طلب الشراء غير موجود.'), { statusCode: 404 });
   if (po.status === 'canceled' || po.status === 'received') {
-    throw Object.assign(new Error(`Pedido de compra #${po.id} já está ${po.status}.`), { statusCode: 409 });
+    throw Object.assign(new Error(`طلب الشراء #${po.id} حالته الآن ${po.status}.`), { statusCode: 409 });
   }
   const lines = po.items.map(
     (it) => `- ${it.product_name}: ${it.quantity} ${it.unit}${it.unit_cost > 0 ? ` (ref. R$ ${it.unit_cost.toFixed(2)})` : ''}`
   );
   const msg = [
-    `Olá ${po.supplier_name}! Pedido de reposição #${po.id}:`,
+    `مرحبًا ${po.supplier_name}! طلب إعادة تعبئة رقم #${po.id}:`,
     '',
     ...lines,
-    po.total_amount > 0 ? `\nValor estimado: R$ ${po.total_amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : '',
-    po.notes ? `Obs.: ${po.notes}` : '',
-    '\nPode confirmar disponibilidade e previsão de entrega?',
+    po.total_amount > 0 ? `\nالقيمة التقديرية: R$ ${po.total_amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : '',
+    po.notes ? `ملاحظة: ${po.notes}` : '',
+    '\nهل يمكنك تأكيد التوفر وموعد التسليم؟',
   ]
     .filter(Boolean)
     .join('\n');
@@ -1657,7 +1657,7 @@ export function receivePurchaseOrder(poId, { dueDate = null, markPaid = false, a
     return { ok: true, deduplicated: true, purchaseOrder: po };
   }
   if (po.status === 'canceled') {
-    throw Object.assign(new Error('Pedido de compra cancelado não pode ser recebido.'), { statusCode: 409 });
+    throw Object.assign(new Error('لا يمكن استلام طلب شراء ملغى.'), { statusCode: 409 });
   }
 
   const now = new Date().toISOString();
@@ -1701,10 +1701,10 @@ export function receivePurchaseOrder(poId, { dueDate = null, markPaid = false, a
         {
           entry_type: 'expense',
           status: markPaid ? 'paid' : 'pending',
-          title: `Compra de reposição #${po.id} · ${po.supplier_name}`,
+          title: `شراء إعادة تعبئة #${po.id} · ${po.supplier_name}`,
           description: po.items.map((i) => `${i.quantity} ${i.unit} ${i.product_name}`).join(', '),
           category_id: 'cat_suppliers',
-          category_name: 'Fornecedores & Reposição',
+          category_name: 'الموردون وإعادة التعبئة',
           cost_type: 'direct',
           supplier_id: po.supplier_id,
           origin_type: 'restock',
@@ -1769,19 +1769,19 @@ export function buildDailyOperationsReport(dateIso = null) {
   const totalConsumedCost = roundMoney(consumedRows.reduce((s, r) => s + Number(r.total_cost || 0), 0));
 
   const lines = [
-    `RELATÓRIO OPERACIONAL DO CATÁLOGO (${day})`,
-    `• Vendido hoje: R$ ${totalRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} (${soldRows.reduce((s, r) => s + Number(r.orders_count || 0), 0)} pedido(s))`,
-    `• Custo dos pedidos: R$ ${totalOrdersCost.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-    `• Itens críticos p/ reposição: ${restock.totalItemsToRestock} (estimativa R$ ${restock.totalEstimatedBrl.toLocaleString('pt-BR', { minimumFractionDigits: 2 })})`,
+    `تقرير تشغيل الكتالوج (${day})`,
+    `• المبيعات اليوم: R$ ${totalRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} (${soldRows.reduce((s, r) => s + Number(r.orders_count || 0), 0)} طلب)`,
+    `• تكلفة الطلبات: R$ ${totalOrdersCost.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+    `• العناصر الحرجة لإعادة التعبئة: ${restock.totalItemsToRestock} (تقدير R$ ${restock.totalEstimatedBrl.toLocaleString('pt-BR', { minimumFractionDigits: 2 })})`,
   ];
   if (soldRows.length > 0) {
-    lines.push('', 'Mais vendidos:');
+    lines.push('', 'الأكثر مبيعًا:');
     for (const r of soldRows.slice(0, 6)) {
       lines.push(`- ${r.item_name}: ${r.qty} un. (R$ ${Number(r.revenue).toFixed(2)})`);
     }
   }
   if (consumedRows.length > 0) {
-    lines.push('', 'Insumos / estoque consumidos:');
+    lines.push('', 'المستهلك من المخزون والمواد:');
     for (const c of consumedRows.slice(0, 6)) {
       lines.push(`- ${c.product_name}: ${roundQty(c.qty)} ${c.unit}`);
     }
@@ -1835,7 +1835,7 @@ export async function runOperationalRoutine({ sendReport = false, executeAutoRes
           unit: it.unit,
           unit_cost: it.unitCost,
         })),
-        notes: `Gerado pela rotina de reposição (${report.date})`,
+        notes: `أُنشئ بواسطة روتين إعادة التعبئة (${report.date})`,
         auto_generated: true,
         actor,
       });
@@ -1853,7 +1853,7 @@ export async function runOperationalRoutine({ sendReport = false, executeAutoRes
   }
 
   const runId = uid('crun');
-  const summary = `Vendido: R$ ${report.totalRevenueBrl.toFixed(2)} · Críticos: ${report.criticalRestockCount} · OCs criadas: ${generatedPOs.length} · Bloqueadas: ${blockedPOs.length}`;
+  const summary = `المبيعات: R$ ${report.totalRevenueBrl.toFixed(2)} · الحرجة: ${report.criticalRestockCount} · أوامر الشراء المنشأة: ${generatedPOs.length} · المحجوبة: ${blockedPOs.length}`;
   db.prepare(
     'INSERT INTO catalog_automation_runs (id, kind, status, summary, payload_json, created_at) VALUES (?, ?, ?, ?, ?, ?)'
   ).run(
@@ -1993,7 +1993,7 @@ export function checkProductAvailability({ productId = null, query = '', quantit
   const settings = getCatalogSettings();
 
   if (prod.availability === 'paused') {
-    return { ok: true, found: true, available: false, reason: 'Item pausado no catálogo.', product: prod };
+    return { ok: true, found: true, available: false, reason: 'العنصر موقوف في الكتالوج.', product: prod };
   }
   if (!prod.track_stock && !['composite', 'kit'].includes(prod.item_type)) {
     return {

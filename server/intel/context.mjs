@@ -265,15 +265,15 @@ export function formatClientDossier(ctx) {
     c.email ? `E-mail: ${c.email}` : null,
     c.doc ? `Doc: ${c.doc}` : null,
     c.city ? `Cidade: ${c.city}` : null,
-    c.dealValue ? `Negócio: R$ ${c.dealValue.toFixed(2)}` : null,
+    c.dealValue ? `الصفقة: R$ ${c.dealValue.toFixed(2)}` : null,
     o.source || o.campaign
       ? `Origem: ${[o.source, o.medium, o.campaign].filter(Boolean).join(' / ') || '—'}`
-      : 'Origem: não atribuída',
+      : 'المصدر: غير مُسنَد',
     o.ref ? `Ref rastreio: ${o.ref}` : null,
     ctx.firstAsk ? `Primeiro pedido: “${String(ctx.firstAsk).slice(0, 140)}”` : null,
     ctx.agentsTouched.length ? `Agentes: ${ctx.agentsTouched.join(', ')}` : null,
     ctx.stats.messageCount
-      ? `Conversas: ${ctx.stats.messageCount} msgs · última ${c.lastMessageAt || '—'}`
+      ? `المحادثات: ${ctx.stats.messageCount} رسالة · آخرها ${c.lastMessageAt || '—'}`
       : 'Sem mensagens no Inbox',
     ctx.orders.length
       ? `Pedidos: ${ctx.orders
@@ -313,9 +313,9 @@ export function answerCrmIntel(question) {
       'Quem comprou mais',
     ],
     followUps: extra.followUps || [
-      'Leads sem resposta há 7 dias',
+      'عملاء محتملون بلا رد منذ 7 أيام',
       'Campanhas x compradores',
-      'Visão geral do funil',
+      'نظرة عامة على المسار',
     ],
     ...extra,
   });
@@ -332,17 +332,17 @@ export function answerCrmIntel(question) {
       .map(([k, v]) => `· ${k}: ${v}`)
       .join('\n');
     return pack(
-      'CRM · visão geral',
+      'CRM · نظرة عامة',
       lines(
         `${snap.totalContacts} contatos na base`,
-        stages || '· (sem estágios)',
+        stages || '· (لا مراحل)',
         `${snap.msgCount} mensagens · ${snap.orderCount} pedidos · R$ ${Number(snap.orderSum).toFixed(0)} em pedidos`,
         snap.staleCount
-          ? `${snap.staleCount} leads parados há 7+ dias sem resposta`
-          : 'Nenhum lead parado há 7+ dias (pelo last_message_at)',
+          ? `${snap.staleCount} عميل محتمل متوقف منذ 7 أيام أو أكثر بلا رد`
+          : 'لا عميل محتمل متوقف 7 أيام أو أكثر (حسب last_message_at)',
         snap.campaigns[0]
           ? `Top campanha em leads: ${snap.campaigns[0].campaign} (${snap.campaigns[0].leads})`
-          : 'Sem campanhas atribuídas'
+          : 'لا حملات مُسنَدة'
       )
     );
   }
@@ -358,7 +358,7 @@ export function answerCrmIntel(question) {
     if (!stale.length) {
       return pack(
         `Leads · ${days} dias`,
-        `Nenhum lead aberto com última msg/criação há mais de ${days} dias.`
+        `لا عميل محتمل مفتوح آخر رسالة أو إنشاء له أقدم من ${days} يومًا.`
       );
     }
     return pack(
@@ -367,7 +367,7 @@ export function answerCrmIntel(question) {
         `${stale.length} lead(s) sem movimento recente:`,
         ...stale.map(
           (c) =>
-            `· ${c.name} · ${c.stage} · última ${c.last_message_at || 'criação'} · ${c.origin_campaign || 'sem campanha'}`
+            `· ${c.name} · ${c.stage} · آخرها ${c.last_message_at || 'الإنشاء'} · ${c.origin_campaign || 'بلا حملة'}`
         )
       ),
       {
@@ -400,7 +400,7 @@ export function answerCrmIntel(question) {
       lines(
         camps.length
           ? lines(
-              'Por origem atribuída:',
+              'حسب المصدر المُسنَد:',
               ...camps.map(
                 (c) =>
                   `· ${c.campaign}: ${c.leads} leads · ${c.won} fechados · pedidos R$ ${Number(c.orderRevenue).toFixed(0)}`
@@ -470,7 +470,7 @@ export function answerCrmIntel(question) {
       lines(
         hot.length
           ? lines(
-              'Negócios abertos com valor:',
+              'صفقات مفتوحة بقيمة:',
               ...hot.map(
                 (c) =>
                   `· ${c.name} · ${c.stage} · R$ ${Number(c.deal_value).toFixed(0)} · ${c.last_message_at || 'sem msg'}`
@@ -565,7 +565,7 @@ export function answerCrmIntel(question) {
       ) {
         return pack(
           `CRM · ${name}`,
-          `Não achei “${name}” nos contatos. Manda telefone, outro nome, ou CNPJ/domínio se for empresa.`
+          `لم أجد “${name}” في جهات الاتصال. أرسل الهاتف أو اسمًا آخر، أو CNPJ/نطاقًا إن كانت شركة.`
         );
       }
     }
@@ -599,8 +599,8 @@ export function answerCrmIntel(question) {
       .all();
     if (!lost.length && !lostMsgs.length) {
       return pack(
-        'Aprendizados · desistências',
-        'Não tem nota nem mensagem de objeção indexável ainda. Quando o Inbox/notas tiverem isso, eu cruzo aqui — sem inventar.'
+        'التعلّمات · حالات الانسحاب',
+        'لا توجد ملاحظة أو رسالة اعتراض قابلة للفهرسة بعد. عندما تتوفر في صندوق الوارد أو الملاحظات، سأربطها هنا — دون تخمين.'
       );
     }
     return pack(

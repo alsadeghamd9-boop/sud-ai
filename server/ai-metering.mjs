@@ -696,12 +696,12 @@ export function checkAndReserveBudget({ module = 'unknown', provider = '', model
       return {
         allowed: false,
         blockedBy: { id: b.id, label: b.scope_label, limitBrl: fromCents(b.limit_cents), pct },
-        warnings: [`Orçamento "${b.scope_label}" atingiu ${pct}% e possui bloqueio explícito ativo.`],
+        warnings: [`الميزانية "${b.scope_label}" بلغت ${pct}% ولديها حجب صريح مفعّل.`],
         reservationIds: [],
       };
     }
-    if (pct >= 100) warnings.push(`Orçamento "${b.scope_label}" excedido (${pct}%).`);
-    else if (pct >= 80) warnings.push(`Orçamento "${b.scope_label}" em ${pct}%.`);
+    if (pct >= 100) warnings.push(`الميزانية "${b.scope_label}" تجاوزت الحد (${pct}%).`);
+    else if (pct >= 80) warnings.push(`الميزانية "${b.scope_label}" عند ${pct}%.`);
 
     if (estimatedBrlMicro > 0) {
       const rid = uid('res');
@@ -840,7 +840,7 @@ export function detectAiWaste({ days = 30 } = {}) {
       severity: 'high',
       title: `${huge.length} chamada(s) com contexto acima de 8.000 tokens`,
       evidence: `Pico de ${Math.max(...huge.map((r) => Number(r.input_tokens || 0))).toLocaleString('pt-BR')} tokens de entrada · custo associado R$ ${(microToBrl(costMicro) || 0).toFixed(2)}.`,
-      recommendation: 'Resumir histórico de conversa e limitar resultados brutos de ferramentas antes de enviar ao modelo.',
+      recommendation: 'اختصر سجل المحادثة وحدّ من نتائج الأدوات الخام قبل إرسالها إلى النموذج.',
       affectedIds: huge.slice(0, 10).map((r) => r.id),
     });
   }
@@ -853,9 +853,9 @@ export function detectAiWaste({ days = 30 } = {}) {
       id: 'waste_retries',
       type: 'excessive_retries',
       severity: 'medium',
-      title: `${totalRetries} retry(s) concentrado(s) em ${retried.length} execução(ões)`,
-      evidence: `Módulos afetados: ${[...new Set(retried.map((r) => r.module))].join(', ')}.`,
-      recommendation: 'Verificar timeouts, limites de taxa (429) e validação de schema antes de reexecutar chamadas.',
+      title: `${totalRetries} إعادة محاولة مركّزة في ${retried.length} تنفيذ`,
+      evidence: `الوحدات المتأثرة: ${[...new Set(retried.map((r) => r.module))].join(', ')}.`,
+      recommendation: 'تحقّق من المهلات وحدود المعدل (429) وصحة المخطط قبل إعادة تنفيذ الطلبات.',
       affectedIds: retried.slice(0, 10).map((r) => r.id),
     });
   }
@@ -873,9 +873,9 @@ export function detectAiWaste({ days = 30 } = {}) {
       id: 'waste_overkill_model',
       type: 'expensive_model_simple_task',
       severity: 'medium',
-      title: `Modelo de alto custo usado em ${overkill.length} tarefa(s) curta(s)/classificação`,
+      title: `نموذج مرتفع التكلفة استُخدم في ${overkill.length} مهمة قصيرة أو تصنيف`,
       evidence: `Modelos: ${[...new Set(overkill.map((r) => r.used_model))].join(', ')} · custo acumulado R$ ${(microToBrl(costMicro) || 0).toFixed(2)}.`,
-      recommendation: 'Avaliar com o gestor a troca para um modelo econômico (ex.: gpt-4o-mini, gemini-2.0-flash ou haiku) nessas rotinas — sem alterar automaticamente.',
+      recommendation: 'ناقش مع المسؤول التحويل إلى نموذج اقتصادي (مثل gpt-4o-mini أو gemini-2.0-flash أو haiku) في هذه الروتينات — دون تغيير تلقائي.',
       affectedIds: overkill.slice(0, 10).map((r) => r.id),
     });
   }
@@ -896,9 +896,9 @@ export function detectAiWaste({ days = 30 } = {}) {
       id: 'waste_costly_consult',
       type: 'expensive_investigation',
       severity: 'medium',
-      title: `${costlyInvs.length} investigação(ões) da Consulta com alto consumo`,
-      evidence: `Maior investigação: ${costlyInvs[0].calls} chamadas · ${costlyInvs[0].tokens.toLocaleString('pt-BR')} tokens · R$ ${(microToBrl(costlyInvs[0].costMicro) || 0).toFixed(2)}.`,
-      recommendation: 'Priorizar consultas determinísticas do CRM/Financeiro antes de acionar síntese multi-rodada.',
+      title: `${costlyInvs.length} استعلام عالي الاستهلاك`,
+      evidence: `أكبر استعلام: ${costlyInvs[0].calls} طلب · ${costlyInvs[0].tokens.toLocaleString('pt-BR')} رمز · R$ ${(microToBrl(costlyInvs[0].costMicro) || 0).toFixed(2)}.`,
+      recommendation: 'قدّم استعلامات CRM والمالية المحددة قبل تشغيل التوليد متعدد الجولات.',
       affectedIds: costlyInvs.map((g) => g.id),
     });
   }
@@ -910,9 +910,9 @@ export function detectAiWaste({ days = 30 } = {}) {
       id: 'waste_unpriced',
       type: 'unpriced_model',
       severity: 'info',
-      title: `${unpriced.length} chamada(s) com custo indisponível (modelo fora da tabela de preços)`,
+      title: `${unpriced.length} طلب بلا تكلفة متاحة (النموذج غير موجود في جدول الأسعار)`,
       evidence: `Modelos sem tarifa: ${[...new Set(unpriced.map((r) => `${r.provider}/${r.used_model}`))].join(', ')}.`,
-      recommendation: 'Cadastrar os valores por 1M tokens na Tabela de Preços de IA para acompanhar o gasto real.',
+      recommendation: 'سجّل قيم كل مليون رمز في جدول أسعار الذكاء الاصطناعي لمتابعة الإنفاق الفعلي.',
       affectedIds: unpriced.slice(0, 10).map((r) => r.id),
     });
   }
@@ -934,9 +934,9 @@ export function detectAiWaste({ days = 30 } = {}) {
       id: 'waste_spike',
       type: 'consumption_spike',
       severity: 'high',
-      title: `Consumo de IA subiu ${pct}% nos últimos 7 dias`,
-      evidence: `Últimos 7d: R$ ${(microToBrl(cur7) || 0).toFixed(2)} vs 7d anteriores: R$ ${(microToBrl(prev7) || 0).toFixed(2)}.`,
-      recommendation: 'Investigar qual agente, módulo ou rotina gerou o pico na aba Consumo de IA.',
+      title: `استهلاك الذكاء الاصطناعي ارتفع ${pct}% في آخر 7 أيام`,
+      evidence: `آخر 7 أيام: R$ ${(microToBrl(cur7) || 0).toFixed(2)} مقابل 7 أيام سابقة: R$ ${(microToBrl(prev7) || 0).toFixed(2)}.`,
+      recommendation: 'افحص أي وكيل أو وحدة أو روتين سبب القمة في تبويب استهلاك الذكاء الاصطناعي.',
       affectedIds: [],
     });
   }
@@ -1363,7 +1363,7 @@ export function getAgentProfitability({ days = 30 } = {}) {
         associatedSalesShare: Number(r.associatedOrdersShare.toFixed(2)),
         associatedRevenueBrl: Number(r.associatedRevenueBrl.toFixed(2)),
         associatedReceivedBrl: Number(r.associatedReceivedBrl.toFixed(2)),
-        attributionNote: 'Receita associada dividida igualmente entre agentes que atenderam o contato (soma = 100%, não reivindica causalidade exclusiva).',
+        attributionNote: 'الإيراد المرتبط يُقسّم بالتساوي بين الوكلاء الذين خدموا جهة الاتصال (المجموع 100%، ولا يدّعي سببية حصرية).',
       };
     })
     .sort((a, b) => b.costBrl - a.costBrl || b.attendances - a.attendances);

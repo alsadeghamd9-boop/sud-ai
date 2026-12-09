@@ -44,7 +44,7 @@ async function investigate(agent, tools) {
       findings.push({
         text: top
           ? `Top origem: ${top.campaign} (${top.leads} leads, ${top.won} fechados)`
-          : 'Sem campanhas atribuídas',
+          : 'لا حملات مُسنَدة',
         confidence: 0.8,
         refs: top ? [top.campaign] : [],
       });
@@ -77,13 +77,13 @@ async function investigate(agent, tools) {
     }
     if (step.tool === 'graph_neighbors' && d.stats) {
       findings.push({
-        text: `Grafo ${d.stats.nodes} nós / ${d.stats.edges} arestas`,
+        text: `الرسم ${d.stats.nodes} عقدة / ${d.stats.edges} حافة`,
         confidence: 0.9,
       });
     }
     if (step.tool === 'operation_diagnosis' && d.snapshot) {
       findings.push({
-        text: `Ops ${d.snapshot.totalContacts} contatos · fechados ${d.conversionRatePct ?? '—'}% · faltando: ${(d.missing || []).join(', ') || 'nada crítico'}`,
+        text: `العمليات ${d.snapshot.totalContacts} جهة اتصال · المكتملة ${d.conversionRatePct ?? '—'}% · الناقص: ${(d.missing || []).join(', ') || 'لا شيء حرج'}`,
         confidence: 0.9,
       });
     }
@@ -95,19 +95,19 @@ async function investigate(agent, tools) {
     }
     if (step.tool === 'response_vs_conversion' && d.sampleSize != null) {
       findings.push({
-        text: `Resp. méd. ganho ${d.avgResponseMinutesWon ?? '—'}m vs aberto ${d.avgResponseMinutesOpen ?? '—'}m (n=${d.sampleSize})`,
+        text: `متوسط الرد في الصفقات المكسوبة ${d.avgResponseMinutesWon ?? '—'} دقيقة مقابل ${d.avgResponseMinutesOpen ?? '—'} دقيقة للمفتوحة (n=${d.sampleSize})`,
         confidence: d.sampleSize >= 5 ? 0.7 : 0.4,
       });
     }
     if (step.tool === 'objection_stats' && d.ranked?.[0]) {
       findings.push({
-        text: `Objeção top: ${d.ranked[0].label} (${d.ranked[0].count})`,
+        text: `أبرز اعتراض: ${d.ranked[0].label} (${d.ranked[0].count})`,
         confidence: 0.8,
       });
     }
   }
   if (!findings.length) {
-    findings.push({ text: 'Sem evidência nova neste agente', confidence: 0.4 });
+    findings.push({ text: 'لا دليل جديد من هذا الوكيل', confidence: 0.4 });
   }
   return { id: agent.id, label: agent.label, findings, evidence, toolsUsed };
 }
@@ -142,7 +142,7 @@ const AGENT_PLANS = {
   },
   inteligencia: {
     id: 'inteligencia',
-    label: 'Agente de Inteligência',
+    label: 'وكيل التحليل',
     tools: [
       { tool: 'hybrid_retrieve', args: { q: 'oportunidade conversão', limit: 10 } },
       { tool: 'graph_neighbors', args: { limit: 30 } },
@@ -151,7 +151,7 @@ const AGENT_PLANS = {
   },
   estrategico: {
     id: 'estrategico',
-    label: 'Agente Estratégico',
+    label: 'الوكيل الاستراتيجي',
     tools: [
       { tool: 'operation_diagnosis', args: {} },
       { tool: 'open_opportunities', args: { limit: 10 } },
@@ -215,7 +215,7 @@ export async function orchestrate(question, { context = null } = {}) {
     ) / (agents.length || 1);
 
   const answer = lines(
-    'Diagnóstico consolidado (tools reais):',
+    'التشخيص الموحّد (أدوات حقيقية):',
     ...agents.map((a) =>
       lines(
         `### ${a.label}`,
@@ -228,7 +228,7 @@ export async function orchestrate(question, { context = null } = {}) {
 
   return {
     ok: true,
-    title: 'Central de inteligência',
+    title: 'مركز التحليل',
     answer,
     intent: 'intel_orchestrate',
     confidence,
@@ -246,6 +246,6 @@ export async function orchestrate(question, { context = null } = {}) {
     ],
     data: { agents },
     followUps: ['Leads sem resposta', 'Campanhas × compradores', 'Mapa mental'],
-    suggestions: ['Quem precisa de atenção?', 'Investigue a Fernanda', 'Salvar aprendizado'],
+    suggestions: ['من يحتاج إلى متابعة؟', 'افحص العميل المحتمل الأحدث', 'حفظ التعلّم'],
   };
 }

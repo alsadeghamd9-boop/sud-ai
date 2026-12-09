@@ -673,7 +673,7 @@ export function AgendaModule({
               </label>
 
               <div className="proposal-drawer-actions">
-                <button type="button" className="btn" onClick={() => setDrawerMode('none')}>Cancelar</button>
+                <button type="button" className="btn" onClick={() => setDrawerMode('none')}>إلغاء</button>
                 <button type="submit" className="btn btn-acao" disabled={saving}>
                   <Calendar size={14} /> {saving ? 'Agendando...' : 'Confirmar agendamento'}
                 </button>

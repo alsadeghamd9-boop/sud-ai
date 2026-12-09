@@ -41,7 +41,7 @@ export async function getVoiceStudioStatus() {
       online: true,
       engine: 'builtin',
       voices: BUILTIN_VOICES,
-      detail: 'Voz neural PT-BR embutida ativa (zero dependências, grátis)',
+      detail: 'صوت عصبي مدمج نشط (بلا تبعيات، مجانًا)',
     };
   }
   if (engine === 'elevenlabs') {
@@ -49,7 +49,7 @@ export async function getVoiceStudioStatus() {
       online: Boolean(cfg.elevenLabsKey),
       engine: 'elevenlabs',
       voices: BUILTIN_VOICES,
-      detail: cfg.elevenLabsKey ? 'ElevenLabs BYOK configurada (voz clonada)' : 'Cole sua chave ElevenLabs em Conexões',
+      detail: cfg.elevenLabsKey ? 'ElevenLabs BYOK مضبوط (صوت مستنسخ)' : 'ألصق مفتاح ElevenLabs في التوصيلات',
     };
   }
   if (engine === 'openai') {
@@ -63,7 +63,7 @@ export async function getVoiceStudioStatus() {
         { id: 'alloy', name: 'Alloy (OpenAI)' },
         { id: 'shimmer', name: 'Shimmer (OpenAI)' },
       ],
-      detail: aiCfg.apiKey ? 'OpenAI TTS ativo via chave BYOK' : 'Configure sua chave OpenAI em Conexões',
+      detail: aiCfg.apiKey ? 'OpenAI TTS نشط عبر مفتاح BYOK' : 'اضبط مفتاح OpenAI في التوصيلات',
     };
   }
   // Optional: local VoiceStudio
@@ -78,7 +78,7 @@ export async function getVoiceStudioStatus() {
     online: false,
     engine: 'voicestudio',
     voices: BUILTIN_VOICES,
-    detail: `VoiceStudio local não detectado em ${base} (opcional — você pode usar o motor embutido gratuito).`,
+    detail: `لم يُعثر على VoiceStudio المحلي في ${base} (اختياري — يمكنك استخدام المحرك المدمج المجاني).`,
   };
 }
 
@@ -96,7 +96,7 @@ async function synthesizeBuiltin(text, voiceId) {
     audioStream.on('error', reject);
   });
   const buf = Buffer.concat(chunks);
-  if (buf.length < 100) throw new Error('Áudio gerado vazio.');
+  if (buf.length < 100) throw new Error('الصوت المُنشأ فارغ.');
   const file = `${uid('aud')}.mp3`;
   const full = path.join(AUDIO_DIR, file);
   fs.writeFileSync(full, buf);

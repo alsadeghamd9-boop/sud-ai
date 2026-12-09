@@ -231,15 +231,15 @@ function seedFinanceDefaults() {
   if ((db.prepare('SELECT COUNT(*) as n FROM fin_categories').get()?.n || 0) === 0) {
     const cats = [
       ['cat_sales', 'Vendas & Pedidos', 'income', 'revenue'],
-      ['cat_contracts', 'Contratos & Recorrências', 'income', 'revenue'],
-      ['cat_services', 'Serviços & Projetos', 'income', 'revenue'],
-      ['cat_ai', 'Inteligência Artificial & Tokens', 'expense', 'direct'],
-      ['cat_ads', 'Tráfego Pago & Mídia', 'expense', 'variable'],
+      ['cat_contracts', 'العقود والاشتراكات المتكررة', 'income', 'revenue'],
+      ['cat_services', 'الخدمات والمشاريع', 'income', 'revenue'],
+      ['cat_ai', 'الذكاء الاصطناعي والرموز', 'expense', 'direct'],
+      ['cat_ads', 'الإعلانات المدفوعة والوسائط', 'expense', 'variable'],
       ['cat_apis', 'APIs Externas & Dados', 'expense', 'variable'],
       ['cat_infra', 'Hospedagem & Infraestrutura', 'expense', 'fixed'],
-      ['cat_suppliers', 'Fornecedores & Reposição', 'expense', 'direct'],
+      ['cat_suppliers', 'الموردون وإعادة التعبئة', 'expense', 'direct'],
       ['cat_subs', 'Assinaturas & Ferramentas', 'expense', 'fixed'],
-      ['cat_comm', 'Comissões', 'expense', 'variable'],
+      ['cat_comm', 'العمولات', 'expense', 'variable'],
       ['cat_tax', 'Impostos & Taxas', 'expense', 'tax'],
       ['cat_admin', 'Administrativo & Operacional', 'expense', 'fixed'],
     ];
@@ -391,16 +391,16 @@ export function createFinancialEntry(payload = {}, { actor = 'owner' } = {}) {
   const currency = String(payload.currency || 'BRL').toUpperCase();
   const fx = payload.fx_rate ? Number(payload.fx_rate) : getFxRate(currency)?.rate || 1;
   const origCents = payload.amount_cents !== undefined ? Math.round(Number(payload.amount_cents)) : toCents(payload.amount || 0);
-  if (!(origCents > 0)) throw new Error('O valor do lançamento deve ser maior que zero.');
+  if (!(origCents > 0)) throw new Error('قيمة القيد يجب أن تكون أكبر من صفر.');
   const amountCents = currency === 'BRL' ? origCents : Math.round(origCents * fx);
 
   const discountCents = payload.discount_cents !== undefined ? Math.round(Number(payload.discount_cents)) : toCents(payload.discount || 0);
   const feeCents = payload.fee_cents !== undefined ? Math.round(Number(payload.fee_cents)) : toCents(payload.fee || 0);
   const taxCents = payload.tax_cents !== undefined ? Math.round(Number(payload.tax_cents)) : toCents(payload.tax || 0);
   for (const [label, cents] of [['Desconto', discountCents], ['Taxa', feeCents], ['Imposto', taxCents]]) {
-    if (!(cents >= 0)) throw new Error(`${label} não pode ter valor negativo.`);
+    if (!(cents >= 0)) throw new Error(`${label} لا يمكن أن تكون سالبة.`);
   }
-  if (discountCents > amountCents) throw new Error('O desconto não pode ser maior que o valor do lançamento.');
+  if (discountCents > amountCents) throw new Error('الخصم لا يمكن أن يتجاوز قيمة القيد.');
 
   const installments = Math.max(1, Math.min(60, Math.round(Number(payload.installments || 1))));
   const recurrenceRule = ['none', 'weekly', 'monthly', 'quarterly', 'yearly'].includes(payload.recurrence_rule) ? payload.recurrence_rule : 'none';
@@ -527,15 +527,15 @@ export function createFinancialEntry(payload = {}, { actor = 'owner' } = {}) {
 export function registerEntryPayment(entryId, { amount, amount_cents, account_id, method = 'pix', paid_at = null, note = '', actor = 'owner' } = {}) {
   const cur = db.prepare('SELECT * FROM fin_entries WHERE id = ?').get(entryId);
   if (!cur) throw new Error('القيد غير موجود.');
-  if (['canceled', 'refunded'].includes(cur.status)) throw new Error('Não é possível liquidar lançamento cancelado ou estornado.');
+  if (['canceled', 'refunded'].includes(cur.status)) throw new Error('لا يمكن تسديد قيد ملغى أو مُرجَع.');
 
   const netTarget = Math.max(0, Number(cur.amount_cents) - Number(cur.discount_cents));
   const remaining = Math.max(0, netTarget - Number(cur.paid_cents));
   const payCents = amount_cents !== undefined ? Math.round(Number(amount_cents)) : amount !== undefined && amount !== '' ? toCents(amount) : remaining;
-  if (remaining === 0) throw new Error('Este lançamento já está quitado.');
+  if (remaining === 0) throw new Error('هذا القيد مسدَّد بالكامل.');
   if (!(payCents > 0)) throw new Error('أدخل مبلغ دفع أكبر من صفر.');
   if (payCents > remaining) {
-    throw new Error(`Valor (R$ ${(payCents / 100).toFixed(2)}) excede o saldo em aberto (R$ ${(remaining / 100).toFixed(2)}).`);
+    throw new Error(`المبلغ (R$ ${(payCents / 100).toFixed(2)}) يتجاوز الرصيد المفتوح (R$ ${(remaining / 100).toFixed(2)}).`);
   }
 
   const now = new Date().toISOString();
@@ -574,7 +574,7 @@ export function registerEntryRefund(entryId, { amount, amount_cents, note = '', 
   if (!cur) throw new Error('القيد غير موجود.');
   const maxRefundable = Math.max(0, Number(cur.paid_cents) - Number(cur.refunded_cents));
   const refCents = amount_cents !== undefined ? Math.round(Number(amount_cents)) : amount !== undefined && amount !== '' ? toCents(amount) : maxRefundable;
-  if (refCents <= 0) throw new Error('Não há valor pago disponível para estorno.');
+  if (refCents <= 0) throw new Error('لا يوجد مبلغ مدفوع متاح للإرجاع.');
   if (refCents > maxRefundable) throw new Error('Estorno excede o valor efetivamente recebido/pago.');
 
   const now = new Date().toISOString();
@@ -584,7 +584,7 @@ export function registerEntryRefund(entryId, { amount, amount_cents, note = '', 
   db.prepare(
     `INSERT INTO fin_entry_payments (id, entry_id, kind, amount_cents, account_id, method, paid_at, note, created_by, created_at)
      VALUES (?, ?, 'refund', ?, ?, 'estorno', ?, ?, ?, ?)`
-  ).run(uid('fref'), cur.id, refCents, cur.account_id || 'acc_main', now, String(note || 'Estorno auditável'), actor, now);
+  ).run(uid('fref'), cur.id, refCents, cur.account_id || 'acc_main', now, String(note || 'إرجاع قابل للتدقيق'), actor, now);
 
   db.prepare('UPDATE fin_entries SET refunded_cents = ?, status = ?, updated_at = ? WHERE id = ?').run(nextRefunded, nextStatus, now, cur.id);
 
@@ -612,7 +612,7 @@ export function createAccountTransfer({ fromAccountId, toAccountId, amount, amou
   if (!fromAcc || !toAcc) throw new Error('الحساب المالي غير موجود.');
 
   const cents = amount_cents !== undefined ? Math.round(Number(amount_cents)) : toCents(amount || 0);
-  if (cents <= 0) throw new Error('Valor da transferência deve ser maior que zero.');
+  if (cents <= 0) throw new Error('قيمة التحويل يجب أن تكون أكبر من صفر.');
 
   const now = new Date().toISOString();
   const dt = String(date || now).slice(0, 10);
@@ -624,10 +624,10 @@ export function createAccountTransfer({ fromAccountId, toAccountId, amount, amou
     `INSERT INTO fin_entries
      (id, entry_type, status, title, description, category_name, cost_type, account_id, transfer_group_id, origin_type, origin_ref_id,
       amount_cents, paid_cents, currency, fx_rate, competence_date, due_date, paid_at, created_by, created_at, updated_at)
-     VALUES (?, ?, 'paid', ?, ?, 'Transferência entre contas', 'transfer', ?, ?, 'transfer', ?, ?, ?, 'BRL', 1, ?, ?, ?, ?, ?, ?)`
+     VALUES (?, ?, 'paid', ?, ?, 'تحويل بين حسابين', 'transfer', ?, ?, 'transfer', ?, ?, ?, 'BRL', 1, ?, ?, ?, ?, ?, ?)`
   );
-  ins.run(outId, 'transfer_out', `Transferência para ${toAcc.name}`, note, fromAcc.id, groupId, groupId, cents, cents, dt, dt, now, actor, now, now);
-  ins.run(inId, 'transfer_in', `Transferência de ${fromAcc.name}`, note, toAcc.id, groupId, groupId, cents, cents, dt, dt, now, actor, now, now);
+  ins.run(outId, 'transfer_out', `تحويل إلى ${toAcc.name}`, note, fromAcc.id, groupId, groupId, cents, cents, dt, dt, now, actor, now, now);
+  ins.run(inId, 'transfer_in', `تحويل من ${fromAcc.name}`, note, toAcc.id, groupId, groupId, cents, cents, dt, dt, now, actor, now, now);
 
   logFinanceAudit('transfer', groupId, 'create', { actor, after: { fromAccountId, toAccountId, amountCents: cents } });
   return { ok: true, transferGroupId: groupId, outId, inId, amountBrl: fromCents(cents) };
@@ -739,11 +739,11 @@ export function generateContractEntries(contractId, { actor = 'owner' } = {}) {
   if (!ctr) throw new Error('العقد غير موجود.');
   if (ctr.linked_order_id) {
     const ordEntry = db.prepare("SELECT id FROM fin_entries WHERE origin_type = 'order' AND origin_ref_id = ?").get(ctr.linked_order_id);
-    if (ordEntry) return { ok: true, entries: [], skippedReason: 'Receita já contabilizada no pedido vinculado.' };
+    if (ordEntry) return { ok: true, entries: [], skippedReason: 'الإيراد مُسجّل بالفعل في الطلب المرتبط.' };
   }
   const existing = db.prepare("SELECT id FROM fin_entries WHERE origin_type = 'contract' AND origin_ref_id = ? AND status != 'canceled'").all(ctr.id);
   if (existing.length > 0) {
-    return { ok: true, entries: [], skippedReason: 'Parcelas deste contrato já foram geradas.' };
+    return { ok: true, entries: [], skippedReason: 'أقساط هذا العقد أُنشئت بالفعل.' };
   }
 
   const entryType = ctr.kind === 'supplier' ? 'expense' : 'income';
@@ -774,7 +774,7 @@ export function generateContractEntries(contractId, { actor = 'owner' } = {}) {
       n > 1 ? `${ctr.title} (${i + 1}/${n})` : ctr.title,
       ctr.object || '',
       entryType === 'income' ? 'cat_contracts' : 'cat_suppliers',
-      entryType === 'income' ? 'Contratos & Recorrências' : 'Fornecedores & Reposição',
+      entryType === 'income' ? 'العقود والاشتراكات المتكررة' : 'الموردون وإعادة التعبئة',
       entryType === 'income' ? 'revenue' : 'fixed',
       ctr.project_id || null,
       ctr.project_id || null,
@@ -999,7 +999,7 @@ export function getCampaignProfitability({ days = 30, model = 'last_non_direct' 
       contributionMarginBrl,
       cashProfitBrl,
       marginPct,
-      note: 'ROAS mede apenas receita/mídia; Margem de Contribuição desconta mídia + custo de IA no atendimento.',
+      note: 'ROAS يقيس الإيراد مقابل الإعلان فقط؛ هامش المساهمة يخصم الإعلان وتكلفة الذكاء الاصطناعي في الخدمة.',
     };
   });
 }
@@ -1204,8 +1204,8 @@ export function computeFinancialOverview({ days = 30, period = 'monthly' } = {})
     const v = Math.max(0, Number(e.amount_cents || 0) - Number(e.discount_cents || 0) - Number(e.refunded_cents || 0));
     expByCat.set(k, (expByCat.get(k) || 0) + v);
   }
-  if (extraAiCents > 0) expByCat.set('Inteligência Artificial (telemetria)', (expByCat.get('Inteligência Artificial (telemetria)') || 0) + extraAiCents);
-  if (unbookedMediaCents > 0) expByCat.set('Tráfego Pago (importado)', (expByCat.get('Tráfego Pago (importado)') || 0) + unbookedMediaCents);
+  if (extraAiCents > 0) expByCat.set('الذكاء الاصطناعي (قياس)', (expByCat.get('الذكاء الاصطناعي (قياس)') || 0) + extraAiCents);
+  if (unbookedMediaCents > 0) expByCat.set('الإعلانات المدفوعة (مستوردة)', (expByCat.get('الإعلانات المدفوعة (مستوردة)') || 0) + unbookedMediaCents);
 
   const accounts = getAccountBalances();
   const totalAccountsBalanceCents = accounts.reduce((s, a) => s + a.balanceCents, 0);
@@ -1246,7 +1246,7 @@ export function computeFinancialOverview({ days = 30, period = 'monthly' } = {})
       unbookedMediaBrl: fromCents(unbookedMediaCents),
     },
     dre: {
-      disclaimer: 'Demonstrativo gerencial interno baseado nos registros do CRM — não substitui contabilidade fiscal oficial.',
+      disclaimer: 'تقرير إداري داخلي مبني على سجلات CRM — لا يغني عن المحاسبة الضريبية الرسمية.',
       grossRevenueBrl: fromCents(billedCents),
       deductionsBrl: fromCents(discountsCents + refundsCents + taxCostCents),
       netRevenueBrl: fromCents(netRevenueCents),
@@ -1322,7 +1322,7 @@ function parseOfxTransactions(text) {
     if (amt === null || amt === 0) continue;
     rows.push({
       date: parseDateIso(pick('DTPOSTED')),
-      title: pick('MEMO') || pick('NAME') || 'Lançamento OFX',
+      title: pick('MEMO') || pick('NAME') || 'قيد OFX',
       amount: Math.abs(amt),
       entry_type: amt >= 0 ? 'income' : 'expense',
       external_id: pick('FITID') || '',
@@ -1471,7 +1471,7 @@ export function previewFinanceImport({ filename = 'extrato.csv', contentBase64 =
         candidates.length === 1
           ? { status: 'suggested_match', entryId: candidates[0].id, title: candidates[0].title }
           : candidates.length > 1
-            ? { status: 'ambiguous', count: candidates.length, note: 'Múltiplos lançamentos compatíveis — requer confirmação manual.' }
+            ? { status: 'ambiguous', count: candidates.length, note: 'عدة قيود مطابقة — تحتاج تأكيدًا يدويًا.' }
             : { status: 'new' },
     };
   });
@@ -1499,7 +1499,7 @@ export function previewFinanceImport({ filename = 'extrato.csv', contentBase64 =
 export function commitFinanceImport({ filename = 'extrato.csv', contentBase64 = '', rawText = '', mapping = null, accountId = 'acc_main', allowDuplicateFile = false, actor = 'owner' } = {}) {
   const prev = previewFinanceImport({ filename, contentBase64, rawText, mapping });
   if (prev.alreadyImportedFile && !allowDuplicateFile) {
-    throw new Error('Este arquivo financeiro já foi importado anteriormente (bloqueado para evitar duplicação).');
+    throw new Error('هذا الملف المالي استُورد سابقًا (محجوب لمنع التكرار).');
   }
   const importId = uid('fimp');
   const now = new Date().toISOString();
@@ -1581,7 +1581,7 @@ export function getFinancialForecast({ horizonDays = 30 } = {}) {
     scheduledPayablesBrl: fromCents(scheduledOutCents),
     projectedAiCostBrl: projectedAiBrl,
     projectedEndBalanceBrl: fromCents(projectedEndBalanceCents),
-    basis: 'Baseado apenas em contas a receber/pagar já cadastradas e no ritmo real de consumo de IA dos últimos 14 dias. Não inclui vendas futuras não contratadas.',
+    basis: 'مبني فقط على المستحقات والمستحقات الواجبة المسجلة ومعدل استهلاك الذكاء الاصطناعي الفعلي في آخر 14 يومًا. لا يشمل مبيعات مستقبلية غير متعاقد عليها.',
   };
 }
 
@@ -1607,17 +1607,17 @@ export function getCostOptimization({ days = 30 } = {}) {
       recommendations.push({
         area: 'campanhas',
         severity: 'high',
-        title: `Campanha "${c.name}" gastou R$ ${c.mediaSpendBrl.toFixed(2)} sem receita atribuída`,
+        title: `الحملة "${c.name}" أنفقت R$ ${c.mediaSpendBrl.toFixed(2)} بلا إيراد مُسنَد`,
         evidence: `Leads: ${c.leads} · Vendas: ${c.sales} · Custo de IA nos leads: R$ ${c.aiCostBrl.toFixed(2)}.`,
-        action: 'Revisar segmentação, criativos ou gargalo de atendimento antes de manter a verba.',
+        action: 'راجع الاستهداف والتصاميم أو اختناق الخدمة قبل إبقاء الميزانية.',
       });
     } else if (c.contributionMarginBrl < 0 && c.totalCostBrl > 0) {
       recommendations.push({
         area: 'campanhas',
         severity: 'medium',
         title: `Margem negativa em "${c.name}" (R$ ${c.contributionMarginBrl.toFixed(2)})`,
-        evidence: `Receita R$ ${c.attributedRevenueBrl.toFixed(2)} vs Mídia+IA R$ ${c.totalCostBrl.toFixed(2)}.`,
-        action: 'Comparar ROAS aparente contra margem líquida considerando custo de atendimento.',
+        evidence: `الإيراد R$ ${c.attributedRevenueBrl.toFixed(2)} مقابل الإعلان + الذكاء الاصطناعي R$ ${c.totalCostBrl.toFixed(2)}.`,
+        action: 'قارن ROAS الظاهر بهامش الربح الصافي بعد خصم تكلفة الخدمة.',
       });
     }
   }
@@ -1640,7 +1640,7 @@ export function getCostOptimization({ days = 30 } = {}) {
       severity: 'high',
       title: `R$ ${overview.summary.apOverdueBrl.toFixed(2)} em contas a pagar vencidas`,
       evidence: `Total a pagar em aberto: R$ ${overview.summary.apOpenBrl.toFixed(2)}.`,
-      action: 'Regularizar títulos vencidos para evitar juros e multas.',
+      action: 'سوِّ المستحقات المتأخرة لتجنّب الفوائد والغرامات.',
     });
   }
 

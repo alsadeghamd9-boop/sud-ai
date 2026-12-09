@@ -1275,7 +1275,7 @@ async function executeToolBody(name, args, { allowSensitive }) {
       if (!windows) {
         return {
           ok: false,
-          error: 'Não entendi o período. Ex.: últimos 7 dias vs anteriores, este mês vs passado.',
+          error: 'لم أفهم الفترة. مثال: آخر 7 أيام مقابل السابقة، هذا الشهر مقابل الماضي.',
         };
       }
       const data = comparePeriods({
@@ -1580,7 +1580,7 @@ export async function runTool(name, args = {}, { allowSensitive = false } = {}) 
   });
 
   if (def?.sensitive && !allowSensitive && name !== 'propose_crm_action') {
-    return pack(false, null, 'Tool sensível bloqueada sem aprovação.');
+    return pack(false, null, 'أداة حساسة محجوبة دون موافقة.');
   }
 
   try {

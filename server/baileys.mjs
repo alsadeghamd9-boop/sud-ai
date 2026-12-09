@@ -63,7 +63,7 @@ async function readIncomingMedia(m) {
     } catch (err) {
       console.error('[baileys] تعذّر تفريغ الصوت نصًا:', err?.message || err);
     }
-    return { text: transcription || '🎤 Áudio recebido (sem transcrição)', hasText: Boolean(transcription), meta: { audioUrl: url, transcription } };
+    return { text: transcription || '🎤 وصل صوت (بلا تفريغ نصي)', hasText: Boolean(transcription), meta: { audioUrl: url, transcription } };
   }
   if (kind === 'image') return { text: caption || '📷 Imagem recebida', hasText: Boolean(caption), meta: { imageUrl: url, caption } };
   return { text: caption || `📄 ${part.fileName || 'Documento recebido'}`, hasText: Boolean(caption), meta: { fileUrl: url, fileName: part.fileName || '' } };
@@ -123,7 +123,7 @@ function rememberSent(result) {
  */
 function humanSend(jid, content, textLength = 0, presence = 'composing') {
   return enqueueSend(jid, async () => {
-    if (!sock || status !== 'connected') throw new Error('WhatsApp não conectado (salvo na inbox local).');
+    if (!sock || status !== 'connected') throw new Error('واتساب غير متصل (حُفظت الرسالة في صندوق الوارد المحلي).');
     if (textLength >= 0) {
       try {
         await sock.sendPresenceUpdate(presence, jid);
@@ -205,10 +205,10 @@ export async function connectWhatsApp() {
         connectedUser = null;
         sock = null;
         if (code === DisconnectReason.loggedOut) {
-          lastError = 'Sessão desconectada no celular. Clique em Conectar para gerar novo QR.';
+          lastError = 'انقطعت الجلسة من الهاتف. اضغط اتصال لإنشاء رمز QR جديد.';
         } else if (shouldReconnect && !manualStop) {
           // 515 (restartRequired) é normal logo depois de ler o QR: reconecta sozinho.
-          lastError = code === DisconnectReason.restartRequired ? null : `Conexão interrompida (código ${code || 'desconhecido'}). Reconectando…`;
+          lastError = code === DisconnectReason.restartRequired ? null : `انقطع الاتصال (الرمز ${code || 'غير معروف'}). إعادة الاتصال…`;
           reconnectTries += 1;
           const wait = Math.min(30_000, 1000 * 2 ** Math.min(reconnectTries, 5));
           setTimeout(() => connectWhatsApp().catch(() => {}), code === DisconnectReason.restartRequired ? 500 : wait);
@@ -252,7 +252,7 @@ export async function connectWhatsApp() {
             media = await readIncomingMedia(m);
           } catch (err) {
             console.error('[baileys] تعذّر تنزيل الوسائط المستلمة:', err?.message || err);
-            media = { text: '📎 Mídia recebida (não foi possível baixar)', hasText: false, meta: {} };
+            media = { text: '📎 وصلت وسائط (تعذّر تنزيلها)', hasText: false, meta: {} };
           }
           if (!media) continue;
           body = media.text;
@@ -273,7 +273,7 @@ export async function connectWhatsApp() {
             meta,
             skipAutomation,
             send: async (text) => {
-              if (!sock || status !== 'connected') return { sent: false, reason: 'WhatsApp não conectado (salvo na inbox local).' };
+              if (!sock || status !== 'connected') return { sent: false, reason: 'واتساب غير متصل (حُفظت في صندوق الوارد المحلي).' };
               const sent = await humanSend(remoteJid, { text }, text.length);
               rememberSent(sent);
               return { sent: true, waId: sent?.key?.id || null };
@@ -324,7 +324,7 @@ export async function disconnectWhatsApp(wipeSession = false) {
 export async function sendWhatsAppText(phone, text, { typing = true } = {}) {
   const clean = String(phone || '').replace(/\D/g, '');
   if (!sock || status !== 'connected') {
-    return { sentViaWhatsApp: false, reason: 'WhatsApp não conectado (salvo na inbox local).' };
+    return { sentViaWhatsApp: false, reason: 'واتساب غير متصل (حُفظت في صندوق الوارد المحلي).' };
   }
   try {
     const sent = await humanSend(jidForPhone(clean), { text }, typing ? String(text).length : -1);

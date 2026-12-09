@@ -585,7 +585,7 @@ export function CustomerSheet360({
                     <li><span>إجمالي الإنفاق:</span> <b className="mono">{brl(revenue)}</b></li>
                     <li><span>الطلبات:</span> <b className="mono">{liveOrders.length}</b></li>
                     <li><span>متوسط قيمة الطلب:</span> <b className="mono">{ticket > 0 ? brl(ticket) : '—'}</b></li>
-                    <li><span>الدفع:</span> <b>{d.paymentPref || 'Pix / padrão'}</b></li>
+                    <li><span>الدفع:</span> <b>{d.paymentPref || 'Pix / الافتراضي'}</b></li>
                   </ul>
                 </button>
 
@@ -700,7 +700,7 @@ export function CustomerSheet360({
               </button>
             ) : (
               <div style={{ display: 'flex', gap: 8 }}>
-                <button type="button" className="btn" onClick={() => setEditing(false)}>Cancelar</button>
+                <button type="button" className="btn" onClick={() => setEditing(false)}>إلغاء</button>
                 <button
                   type="button"
                   className="btn btn-acao"

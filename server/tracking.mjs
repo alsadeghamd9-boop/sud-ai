@@ -30,7 +30,7 @@ export function getTrackingConfig() {
   return {
     publicBaseUrl: '',
     waNumber: '',
-    defaultMessage: 'Olá! Quero saber mais.',
+    defaultMessage: 'مرحبًا! أريد معرفة المزيد.',
     ...getSetting('tracking_config', {}),
   };
 }
@@ -316,9 +316,9 @@ export function registerTrackingRoutes(app, { getConnectedNumber } = {}) {
     );
     const number = String(cfg.waNumber || getConnectedNumber?.() || '').replace(/\D/g, '');
     if (!number) {
-      return res.status(503).type('html').send('<p style="font-family:sans-serif">WhatsApp de destino não configurado no ZapFlow.</p>');
+      return res.status(503).type('html').send('<p style="font-family:sans-serif">رقم واتساب الهدف غير مضبوط في sud-ai.</p>');
     }
-    const message = `${(link?.message || cfg.defaultMessage || 'Olá!').trim()} (cód. ${ref})`;
+    const message = `${(link?.message || cfg.defaultMessage || 'مرحبًا!').trim()} (رمز ${ref})`;
     res.redirect(302, `https://wa.me/${number}?text=${encodeURIComponent(message)}`);
   });
 
@@ -528,7 +528,7 @@ export function registerTrackingRoutes(app, { getConnectedNumber } = {}) {
     const orders = db.prepare("SELECT * FROM orders WHERE op_stage != 'cancelado'").all().map((r) => ({ ...r }));
     const byContact = new Map();
     for (const o of orders) if (o.contact_id) (byContact.get(o.contact_id) || byContact.set(o.contact_id, []).get(o.contact_id)).push(o);
-    const head = ['Nome', 'Telefone', 'E-mail', 'CPF/CNPJ', 'Cidade', 'Etapa', 'Pedidos', 'Receita', 'Origem', 'Mídia', 'Campanha', 'Cliente desde'];
+    const head = ['الاسم', 'الهاتف', 'البريد الإلكتروني', 'CPF/CNPJ', 'المدينة', 'المرحلة', 'الطلبات', 'الإيراد', 'المصدر', 'الوسيط', 'الحملة', 'عميل منذ'];
     const lines = [head.join(';')];
     for (const c of contacts) {
       lines.push([

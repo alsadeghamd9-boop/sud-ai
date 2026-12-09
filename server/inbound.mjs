@@ -24,21 +24,21 @@ export const AUTO_REPLY_DEFAULTS = {
   aiDebounceSec: 8,
   welcome: {
     enabled: true,
-    text: 'Oi, {nome}! 👋 Recebemos sua mensagem e já vamos te atender. Enquanto isso, me conta: como posso te ajudar?',
+    text: 'مرحبًا {nome}! 👋 وصلتنا رسالتك وسنخدمك حالًا. أخبرني: كيف يمكنني مساعدتك؟',
   },
   away: {
     enabled: false,
     start: '08:00',
     end: '18:00',
     days: [1, 2, 3, 4, 5],
-    text: 'Oi, {nome}! Nosso horário é de seg a sex, 08h às 18h. Deixa sua mensagem que respondemos assim que abrir. 🙏',
+    text: 'مرحبًا {nome}! ساعات عملنا من الاثنين إلى الجمعة، من 08:00 إلى 18:00. اترك رسالتك وسنرد بمجرد الفتح. 🙏',
   },
   // Modelo do botão "Follow-up" da conversa. Com chave de IA, ele serve de base para a IA escrever.
   followup: {
-    text: 'Oi, {nome}! Lembrei do que conversamos sobre {assunto}. Consegui separar um horário rápido essa semana para te mostrar como resolvemos isso. Faz sentido para você?',
+    text: 'مرحبًا {nome}! تذكّرت ما تحدثنا عنه بخصوص {assunto}. خصّصت لك وقتًا قصيرًا هذا الأسبوع لأوضح كيف نحل ذلك. هل يناسبك؟',
   },
   keywords: [
-    { id: 'kw_preco', words: 'preço, valor, quanto custa', reply: 'Oi, {nome}! Já te passo os valores. Qual produto/serviço você quer saber?', enabled: true },
+    { id: 'kw_preco', words: 'preço, valor, quanto custa, سعر, كم السعر', reply: 'مرحبًا {nome}! سأرسل لك الأسعار. أي منتج أو خدمة تريد معرفة سعرها؟', enabled: true },
   ],
 };
 

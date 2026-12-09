@@ -193,28 +193,28 @@ function computeDailyClose() {
     .all();
 
   const lines = [
-    `FECHAMENTO DO DIA (${today})`,
-    `• Pedidos hoje: ${todayOrders.length}`,
-    `• Receita recebida (caixa): R$ ${totalReceivedToday.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-    `• Faturado (competência): R$ ${totalSales.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-    `• Despesas pagas: R$ ${totalExpenses.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-    `• Fluxo líquido hoje (caixa): R$ ${netProfit.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-    `• Saldo em contas (30d): R$ ${Number(fin30d.summary?.accountsBalanceBrl ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-    `• A receber em aberto: R$ ${Number(fin30d.summary?.arOpenBrl ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+    `إقفال اليوم (${today})`,
+    `• طلبات اليوم: ${todayOrders.length}`,
+    `• الإيراد المستلم (نقدًا): R$ ${totalReceivedToday.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+    `• المفوتر (استحقاق): R$ ${totalSales.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+    `• المصروفات المدفوعة: R$ ${totalExpenses.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+    `• التدفق الصافي اليوم (نقدًا): R$ ${netProfit.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+    `• رصيد الحسابات (30 يومًا): R$ ${Number(fin30d.summary?.accountsBalanceBrl ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+    `• مستحقات مفتوحة: R$ ${Number(fin30d.summary?.arOpenBrl ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
   ];
   if (todayExpenses.length > 0) {
-    lines.push('', 'Custos lançados:');
+    lines.push('', 'التكاليف المسجلة:');
     for (const e of todayExpenses) {
       lines.push(`- ${e.title} (${e.category}): R$ ${Number(e.amount).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`);
     }
   }
   if (lowStock.length > 0) {
-    lines.push('', 'LISTA DE REPOSIÇÃO (estoque baixo):');
+    lines.push('', 'قائمة إعادة التعبئة (مخزون منخفض):');
     for (const p of lowStock) {
-      lines.push(`- ${p.name}: restam ${p.stock} un. (mínimo ${p.min_stock})${p.supplier_name ? ` · Fornecedor: ${p.supplier_name}` : ''}`);
+      lines.push(`- ${p.name}: المتبقي ${p.stock} (الحد الأدنى ${p.min_stock})${p.supplier_name ? ` · المورد: ${p.supplier_name}` : ''}`);
     }
   } else {
-    lines.push('', 'Estoque: nenhum item abaixo do mínimo hoje.');
+    lines.push('', 'المخزون: لا يوجد عنصر تحت الحد الأدنى اليوم.');
   }
 
   return {
@@ -417,7 +417,7 @@ app.post('/api/settings/ai', (req, res) => {
 app.post('/api/settings/ai/test', async (_req, res) => {
   const r = await callBYOK({
     system: 'أجب فقط: OK sud-ai متصل!',
-    messages: [{ role: 'user', content: 'Teste de conexão' }],
+    messages: [{ role: 'user', content: 'اختبار الاتصال' }],
     maxTokens: 30,
     telemetry: { module: 'settings', feature: 'connection_test' },
   });
@@ -565,7 +565,7 @@ app.post('/api/consult/ai/test', async (req, res) => {
     });
     res.json(out);
   } catch (err) {
-    res.status(500).json({ ok: false, error: err?.message || 'Falha ao testar conexão de IA.' });
+    res.status(500).json({ ok: false, error: err?.message || 'تعذّر اختبار اتصال الذكاء الاصطناعي.' });
   }
 });
 
@@ -891,7 +891,7 @@ app.post('/api/custom-tools/:id/test', async (req, res) => {
         status: r.status,
         ms,
         url: finalUrl,
-        preview: valid.ok ? `Imagem válida (${contentType.split(';')[0]}, ${buf.byteLength} bytes)` : valid.error,
+        preview: valid.ok ? `صورة صالحة (${contentType.split(';')[0]}, ${buf.byteLength} بايت)` : valid.error,
         error: valid.ok ? undefined : valid.error,
       });
     }
@@ -922,7 +922,7 @@ app.post('/api/custom-tools/:id/test', async (req, res) => {
   } catch (err) {
     const msg = String(err.message || err);
     const friendly = /aborted|timeout/i.test(msg)
-      ? 'Timeout: o provedor externo não respondeu a tempo (comum no CNJ DataJud).'
+      ? 'انتهت المهلة: لم يستجب المزوّد الخارجي في الوقت المحدد (شائع في CNJ DataJud).'
       : msg;
     res.json({ ok: false, url: finalUrl, error: friendly });
   }
@@ -1012,7 +1012,7 @@ app.post('/api/contacts/:id/send-audio', async (req, res) => {
     mid,
     contact.id,
     'ai',
-    `Áudio (${synth.provider} · ${synth.voice})`,
+    `صوت (${synth.provider} · ${synth.voice})`,
     text,
     JSON.stringify({ audioUrl: synth.audioUrl, transcription: text, voiceProvider: synth.provider, ...wa }),
     now
@@ -1027,7 +1027,7 @@ app.post('/api/contacts/:id/pix', async (req, res) => {
   const pixCfg = getSetting('pix_config', { key: '', merchantName: 'ZAPFLOW', city: 'SAO PAULO' });
   const key = String(req.body?.key || pixCfg.key || '').trim();
   const amount = Number(req.body?.amount ?? contact.deal_value ?? 0);
-  const description = String(req.body?.description || `Cobrança ${contact.name}`).trim();
+  const description = String(req.body?.description || `تحصيل ${contact.name}`).trim();
 
   const pix = await generatePixCharge({
     key,
@@ -1038,13 +1038,13 @@ app.post('/api/contacts/:id/pix', async (req, res) => {
   });
   if (!pix.ok) return res.status(400).json(pix);
 
-  const msgBody = `Cobrança Pix gerada — R$ ${pix.amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n${pix.description}\n\nCopia e Cola:\n${pix.brCode}`;
+  const msgBody = `تم إنشاء تحصيل Pix — R$ ${pix.amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n${pix.description}\n\nرمز النسخ واللصق:\n${pix.brCode}`;
   const wa = await sendWhatsAppText(contact.phone, msgBody);
   const now = new Date().toISOString();
   const mid = uid('msg');
   db.prepare(
     'INSERT INTO messages (id, contact_id, sender, agent_name, body, meta_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
-  ).run(mid, contact.id, 'human', 'Cobrança Pix', msgBody, JSON.stringify({ pix, ...wa }), now);
+  ).run(mid, contact.id, 'human', 'تحصيل Pix', msgBody, JSON.stringify({ pix, ...wa }), now);
   db.prepare('UPDATE contacts SET last_message_at = ? WHERE id = ?').run(now, contact.id);
   // Cobrança mandada pelo atendente: ele está na conversa, a IA não responde por cima.
   const aiPausedUntil = pauseAutomation(contact.id);
@@ -1072,7 +1072,7 @@ app.post('/api/contacts/:id/send', async (req, res) => {
   const wa = await sendWhatsAppText(contact.phone, text, { typing: false }); // escrita pelo atendente: sai na hora
   const mid = uid('msg');
   db.prepare('INSERT INTO messages (id, contact_id, sender, agent_name, body, meta_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(
-    mid, contact.id, 'human', 'Você', text, JSON.stringify(wa), now
+    mid, contact.id, 'human', 'أنت', text, JSON.stringify(wa), now
   );
   db.prepare('UPDATE contacts SET last_message_at = ? WHERE id = ?').run(now, contact.id);
   // O atendente assumiu: a IA e as regras param neste contato por um tempo (configurável).
@@ -1112,9 +1112,9 @@ app.post('/api/contacts/:id/audio-upload', async (req, res) => {
   const sender = mode === 'simulate_client' ? 'client' : 'human';
   const wa = sender === 'human' ? await sendWhatsAppAudio(contact.phone, full) : { sent: false };
   const mid = uid('msg');
-  const meta = { audioUrl, provider: 'microfone', voice: 'Sua voz', transcription: 'Áudio gravado no microfone', wa };
+  const meta = { audioUrl, provider: 'microfone', voice: 'صوتك', transcription: 'صوت مسجَّل من الميكروفون', wa };
   db.prepare('INSERT INTO messages (id, contact_id, sender, agent_name, body, meta_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(
-    mid, contact.id, sender, sender === 'human' ? 'Sua voz (Microfone)' : contact.name, 'Áudio gravado no microfone', JSON.stringify(meta), now
+    mid, contact.id, sender, sender === 'human' ? 'صوتك (الميكروفون)' : contact.name, 'صوت مسجَّل من الميكروفون', JSON.stringify(meta), now
   );
   db.prepare('UPDATE contacts SET last_message_at = ? WHERE id = ?').run(now, contact.id);
   res.json({ ok: true, messageId: mid, audioUrl, wa });
@@ -1179,7 +1179,7 @@ async function analyzeImageWithVision(dataUrl, caption = '') {
 
   return {
     ok: false,
-    summary: 'Foto recebida e salva na conversa. Para a IA ler comprovantes, produtos e documentos automaticamente nas fotos, cole sua chave OpenAI ou Gemini em Conexões → Chave IA (BYOK).',
+    summary: 'تم استلام الصورة وحفظها في المحادثة. ليقرأ الذكاء الاصطناعي الإيصالات والمنتجات والمستندات من الصور تلقائيًا، ألصق مفتاح OpenAI أو Gemini في التوصيلات → مفتاح الذكاء الاصطناعي (BYOK).',
     provider: 'local',
   };
 }
@@ -1205,14 +1205,14 @@ app.post('/api/contacts/:id/image-upload', async (req, res) => {
   const mid = uid('msg');
   const meta = { imageUrl, caption, visionSummary: vision.summary, visionProvider: vision.provider };
   db.prepare('INSERT INTO messages (id, contact_id, sender, agent_name, body, meta_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(
-    mid, contact.id, sender, sender === 'human' ? 'Você' : contact.name, caption || 'Foto enviada', JSON.stringify(meta), now
+    mid, contact.id, sender, sender === 'human' ? 'Você' : contact.name, caption || 'صورة مُرسلة', JSON.stringify(meta), now
   );
 
   // Se o cliente mandou a foto, a IA já responde automaticamente com a leitura da imagem
   if (sender === 'client') {
     const aiTime = new Date(Date.now() + 300).toISOString();
     db.prepare('INSERT INTO messages (id, contact_id, sender, agent_name, body, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(
-      uid('msg'), contact.id, 'ai', 'Visão IA · Leitura de Foto', vision.summary, aiTime
+      uid('msg'), contact.id, 'ai', 'قراءة الصورة بالذكاء الاصطناعي', vision.summary, aiTime
     );
   }
   db.prepare('UPDATE contacts SET last_message_at = ? WHERE id = ?').run(now, contact.id);
@@ -1289,7 +1289,7 @@ app.put('/api/agents/:id', createAgentUpdateHandler(db));
 
 app.post('/api/agent-skills/preview-github', async (req, res) => {
   try { res.json(await fetchGitHubSkill(req.body?.url)); }
-  catch (error) { res.status(400).json({ error: error.message || 'Não foi possível importar do GitHub.' }); }
+  catch (error) { res.status(400).json({ error: error.message || 'تعذّر الاستيراد من GitHub.' }); }
 });
 
 app.post('/api/agent-skills/import-github', async (req, res) => {
@@ -1301,7 +1301,7 @@ app.post('/api/agent-skills/import-github', async (req, res) => {
     const next = [skill, ...current.filter((item) => item.id !== skill.id)];
     setSetting('agent_skills_imported', next);
     res.json({ ok: true, skill });
-  } catch (error) { res.status(400).json({ error: error.message || 'Não foi possível importar do GitHub.' }); }
+  } catch (error) { res.status(400).json({ error: error.message || 'تعذّر الاستيراد من GitHub.' }); }
 });
 
 app.delete('/api/agent-skills/imported/:id', (req, res) => {
@@ -1402,8 +1402,8 @@ app.post('/api/suppliers/:id/order-restock', async (req, res) => {
   const listText =
     items.length > 0
       ? items.map((p) => `- ${p.name}: estoque atual ${p.stock} un. (repor para ${Math.max(p.min_stock * 3, 15)} un.)`).join('\n')
-      : customNote || '- Reposição padrão de insumos';
-  const msg = `Olá ${sup.name}! Pedido automático de reposição de estoque:\n\n${listText}\n\nPode confirmar disponibilidade e prazo de entrega?`;
+      : customNote || '- إعادة تعبئة قياسية للمواد';
+  const msg = `مرحبًا ${sup.name}! طلب تلقائي لإعادة تعبئة المخزون:\n\n${listText}\n\nهل يمكنك تأكيد التوفر وموعد التسليم؟`;
   const wa = await sendWhatsAppText(sup.phone, msg);
   res.json({ ok: true, supplier: sup.name, message: msg, ...wa });
 });
@@ -1449,7 +1449,7 @@ app.post('/api/orders', (req, res) => {
         fromStage: contactBefore.stage,
         toStage: 'fechado',
         actor: 'system',
-        note: `Pedido #${id} criado — título a receber lançado no Financeiro (pagamento pendente).`,
+        note: `أُنشئ الطلب #${id} — سُجّل مستحق في المالية (الدفع معلّق).`,
         meta: { orderId: id, totalAmount: finalAmount },
       });
     } else if (contactBefore) {
@@ -1630,7 +1630,7 @@ app.post('/api/proposals/:id/send', async (req, res) => {
   const contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(prop.contact_id);
   if (!contact) return res.status(404).json({ error: 'جهة الاتصال غير موجودة' });
   const wa = await sendWhatsAppText(contact.phone, prop.content_md);
-  if (!wa.sentViaWhatsApp) return res.status(409).json({ ok: false, error: wa.reason || 'WhatsApp não conectado.', ...wa });
+  if (!wa.sentViaWhatsApp) return res.status(409).json({ ok: false, error: wa.reason || 'واتساب غير متصل.', ...wa });
   const now = new Date().toISOString();
   db.prepare("UPDATE proposals SET status = 'sent' WHERE id = ?").run(prop.id);
   db.prepare('INSERT INTO messages (id, contact_id, sender, agent_name, body, meta_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(
@@ -1643,7 +1643,7 @@ app.post('/api/proposals/:id/duplicate', (req, res) => {
   const current = db.prepare('SELECT * FROM proposals WHERE id = ?').get(req.params.id);
   if (!current) return res.status(404).json({ ok: false, error: 'العرض غير موجود.' });
   const id = uid('prop');
-  const title = `${current.title} (cópia)`.slice(0, 200);
+  const title = `${current.title} (نسخة)`.slice(0, 200);
   db.prepare('INSERT INTO proposals (id, contact_id, product_id, title, amount, content_md, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
     .run(id, current.contact_id, current.product_id || null, title, current.amount, current.content_md, 'draft', new Date().toISOString());
   res.status(201).json({ ok: true, proposal: db.prepare('SELECT * FROM proposals WHERE id = ?').get(id) });

@@ -1940,7 +1940,7 @@ export function TrackingModule({
 
                           <li className={flow.hasProposal ? 'done' : ''}>
                             <span className="trk-step-dot">
-                              {flow.proposalTitle === 'Reunião' ? <Calendar size={13} /> : <FileText size={13} />}
+                              {flow.proposalTitle === 'اجتماع' ? <Calendar size={13} /> : <FileText size={13} />}
                             </span>
                             <div>
                               <strong>{flow.proposalTitle}</strong>
@@ -2106,7 +2106,7 @@ export function TrackingModule({
                     step="100"
                     value={simBudget}
                     onChange={(e) => setSimBudget(e.target.value)}
-                    placeholder={`Orçamento total em ج.س (atual: ${summary.spend ?? 0})`}
+                    placeholder={`إجمالي الميزانية بـ ج.س (الحالي: ${summary.spend ?? 0})`}
                   />
                   <button type="submit" className="btn btn-acao">
                     حساب

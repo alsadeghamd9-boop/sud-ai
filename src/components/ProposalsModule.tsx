@@ -305,7 +305,7 @@ export function ProposalsModule({
           doc_type,
           name: `قالب جديد · ${DOC_TYPE_META[doc_type].label}`,
           description: 'قالب مخصص في محرر A4.',
-          body_html: `<h2>{{proposta.titulo}}</h2><p>Destinatário: <strong>{{cliente.nome}}</strong></p><div>{{ia.escopo}}</div>`,
+          body_html: `<h2>{{proposta.titulo}}</h2><p>المستلم:<strong>{{cliente.nome}}</strong></p><div>{{ia.escopo}}</div>`,
           is_default: false,
         }),
       });
@@ -549,7 +549,7 @@ export function ProposalsModule({
                 <Send size={15} /> Enviar
               </button>
             )}
-            {opened.status === 'draft' && <button type="button" className="btn" onClick={() => startEdit(opened)}>Editar</button>}
+            {opened.status === 'draft' && <button type="button" className="btn" onClick={() => startEdit(opened)}>تعديل</button>}
             {opened.status === 'sent' && (
               <>
                 <button type="button" className="btn btn-acao" disabled={busy} onClick={() => changeStatus('accepted')}><Check size={15} /> مقبول</button>
@@ -588,7 +588,7 @@ export function ProposalsModule({
           <li className={stageStep >= 1 ? 'done' : ''}><span>1</span> مسودة</li>
           <li className={stageStep >= 2 ? 'done' : ''}><span>2</span> مُرسل في WhatsApp</li>
           <li className={opened.status === 'accepted' ? 'done ok' : opened.status === 'rejected' ? 'done err' : ''}>
-            <span>3</span> {opened.status === 'rejected' ? 'مرفوض' : 'Concluído / Aceito'}
+            <span>3</span> {opened.status === 'rejected' ? 'مرفوض' : 'مكتمل / مقبول'}
           </li>
         </ol>
 
@@ -760,7 +760,7 @@ export function ProposalsModule({
 
           {error && <p className="proposal-error" role="alert">{error}</p>}
           <div className="proposal-drawer-actions">
-            <button type="button" className="btn" onClick={() => setDraft(null)}>Cancelar</button>
+            <button type="button" className="btn" onClick={() => setDraft(null)}>إلغاء</button>
             <button type="submit" className="btn btn-acao" disabled={busy}>
               {draft.mode === 'ai' && !draft.id ? (
                 <><Sparkles size={15} /> {busy ? 'جارٍ الإنشاء من CRM…' : 'Gerar Folha A4 agora'}</>
@@ -824,7 +824,7 @@ export function ProposalsModule({
 
           {error && <p className="proposal-error" role="alert">{error}</p>}
           <div className="proposal-drawer-actions">
-            <button type="button" className="btn" onClick={() => setImportDrawer(false)}>Cancelar</button>
+            <button type="button" className="btn" onClick={() => setImportDrawer(false)}>إلغاء</button>
             <button type="submit" className="btn btn-acao" disabled={!importForm.file || busy}>
               <Upload size={15} /> {busy ? 'Importando…' : 'استيراد وتعديل A4'}
             </button>

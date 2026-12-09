@@ -1460,7 +1460,7 @@ export function ConnectionsHub({
                     </label>
                   </div>
                   <div className="sys-form-foot">
-                    <button type="submit" className="btn btn-acao" disabled={busy}>Salvar</button>
+                    <button type="submit" className="btn btn-acao" disabled={busy}>حفظ</button>
                   </div>
                 </form>
               </div>
@@ -1608,7 +1608,7 @@ export function ConnectionsHub({
                 <span>الرسائل يومياً</span>
                 <input type="number" min={1} max={5000} className="mono" value={Number(guardDraft.valor ?? 120)} onChange={(e) => setGuardDraft({ valor: Number(e.target.value) })} />
               </label>
-              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('limiteDia', { valor: Number(guardDraft.valor) || 120 })}>Salvar</button>
+              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('limiteDia', { valor: Number(guardDraft.valor) || 120 })}>حفظ</button>
             </GuardCard>
 
             <GuardCard
@@ -1650,7 +1650,7 @@ export function ConnectionsHub({
                   );
                 })}
               </div>
-              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('horario', { inicio: guardDraft.inicio, fim: guardDraft.fim, dias: guardDraft.dias })}>Salvar</button>
+              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('horario', { inicio: guardDraft.inicio, fim: guardDraft.fim, dias: guardDraft.dias })}>حفظ</button>
             </GuardCard>
           </div>
 
@@ -1673,7 +1673,7 @@ export function ConnectionsHub({
                 <span>الإجمالي اليومي</span>
                 <input type="number" min={1} max={5000} className="mono" value={Number(guardDraft.valor ?? 300)} onChange={(e) => setGuardDraft({ valor: Number(e.target.value) })} />
               </label>
-              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('iaPorDia', { valor: Number(guardDraft.valor) || 300 })}>Salvar</button>
+              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('iaPorDia', { valor: Number(guardDraft.valor) || 300 })}>حفظ</button>
             </GuardCard>
 
             <GuardCard
@@ -1699,7 +1699,7 @@ export function ConnectionsHub({
                   <input type="number" min={1} className="mono" value={Number(guardDraft.maxSeg ?? 18)} onChange={(e) => setGuardDraft((p) => ({ ...p, maxSeg: Number(e.target.value) }))} />
                 </label>
               </div>
-              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('iaAtraso', { minSeg: Number(guardDraft.minSeg) || 6, maxSeg: Number(guardDraft.maxSeg) || 18 })}>Salvar</button>
+              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('iaAtraso', { minSeg: Number(guardDraft.minSeg) || 6, maxSeg: Number(guardDraft.maxSeg) || 18 })}>حفظ</button>
             </GuardCard>
 
             <GuardCard
@@ -1719,7 +1719,7 @@ export function ConnectionsHub({
                 <span>أقصى مبلغ يومي (ج.س)</span>
                 <input type="number" min={1} step="1" className="mono" value={Number(guardDraft.valorReais ?? 25)} onChange={(e) => setGuardDraft({ valorReais: Number(e.target.value) })} />
               </label>
-              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('teto', { valorReais: Number(guardDraft.valorReais) || 25 })}>Salvar</button>
+              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('teto', { valorReais: Number(guardDraft.valorReais) || 25 })}>حفظ</button>
             </GuardCard>
           </div>
         </div>
@@ -1759,7 +1759,7 @@ export function ConnectionsHub({
                   <input required maxLength={80} value={newKeyName} onChange={(e) => setNewKeyName(e.target.value)} placeholder="مثال: Claude Code، n8n، OpenBot" />
                 </label>
                 <div className="proposal-drawer-actions">
-                  <button type="button" className="btn" onClick={() => setNewKeyDrawer(false)}>Cancelar</button>
+                  <button type="button" className="btn" onClick={() => setNewKeyDrawer(false)}>إلغاء</button>
                   <button type="submit" className="btn btn-acao" disabled={busy}>{busy ? 'Gerando…' : 'إنشاء مفتاح'}</button>
                 </div>
               </form>
@@ -1791,7 +1791,7 @@ export function ConnectionsHub({
               </label>
             </div>
             <div className="proposal-drawer-actions">
-              <button type="button" className="btn" onClick={() => setNewOpDrawer(false)}>Cancelar</button>
+              <button type="button" className="btn" onClick={() => setNewOpDrawer(false)}>إلغاء</button>
               <button type="submit" className="btn btn-acao" disabled={busy}>إضافة</button>
             </div>
           </form>

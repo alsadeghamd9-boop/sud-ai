@@ -430,7 +430,7 @@ export function registerAuthRoutes(app) {
   // First-run account creation + optional initial Company Profile (LOCKED permanently after 1st user!)
   app.post('/api/auth/setup', authRateLimiter, (req, res) => {
     if (hasAnyUser()) {
-      logAudit('setup_blocked', req, req.body?.email, 'Tentativa de setup em instância já inicializada');
+      logAudit('setup_blocked', req, req.body?.email, 'محاولة إعداد في نسخة مهيّأة بالفعل');
       return res.status(403).json({ error: 'يوجد حساب مسؤول لهذا التطبيق بالفعل. يرجى تسجيل الدخول.' });
     }
 
@@ -500,7 +500,7 @@ export function registerAuthRoutes(app) {
     const user = db.prepare('SELECT * FROM auth_users WHERE lower(trim(email)) = ?').get(email);
     const passwordMatches = user ? verifyPassword(password, user.password_hash) : false;
     if (!passwordMatches) {
-      logAudit('login_fail', req, email, 'Credenciais inválidas');
+      logAudit('login_fail', req, email, 'بيانات دخول غير صحيحة');
       return res.status(401).json({ error: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.' });
     }
     const token = createSession(user.id, req);
@@ -568,7 +568,7 @@ export function registerAuthRoutes(app) {
       db.prepare('DELETE FROM auth_sessions WHERE token_hash = ?').run(sha256(rawToken));
     }
     clearSessionCookie(req, res);
-    logAudit('logout', req, req.authUser?.email || null, 'Sessão encerrada');
+    logAudit('logout', req, req.authUser?.email || null, 'انتهت الجلسة');
     return res.json({ ok: true });
   });
 
@@ -576,7 +576,7 @@ export function registerAuthRoutes(app) {
     if (!req.authUser) return res.status(401).json({ error: 'لم يتم تسجيل الدخول.' });
     db.prepare('DELETE FROM auth_sessions WHERE user_id = ?').run(req.authUser.id);
     clearSessionCookie(req, res);
-    logAudit('logout_all', req, req.authUser.email, 'Todas as sessões encerradas');
+    logAudit('logout_all', req, req.authUser.email, 'أُغلقت كل الجلسات');
     return res.json({ ok: true });
   });
 
@@ -598,7 +598,7 @@ export function registerAuthRoutes(app) {
     );
     // Revoke all other sessions
     db.prepare('DELETE FROM auth_sessions WHERE user_id = ? AND id != ?').run(user.id, req.authUser.sessionId || '');
-    logAudit('password_change', req, user.email, 'Senha alterada e outras sessões revogadas');
+    logAudit('password_change', req, user.email, 'تغيّرت كلمة المرور وأُلغيت الجلسات الأخرى');
     return res.json({ ok: true });
   });
 

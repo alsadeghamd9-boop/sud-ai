@@ -2139,7 +2139,7 @@ export function FinanceModule({
                 )}
 
                 <div className="proposal-drawer-actions">
-                  <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
+                  <button type="button" className="btn" onClick={() => setDrawer(null)}>إلغاء</button>
                   <button type="submit" className="btn btn-acao">حفظ القيد</button>
                 </div>
               </form>
@@ -2297,7 +2297,7 @@ export function FinanceModule({
                 <label>Valor (ج.س)<input required type="number" min="0.01" step="0.01" className="mono" value={transferForm.amount} onChange={(e) => setTransferForm({ ...transferForm, amount: e.target.value })} /></label>
                 <label>ملاحظة<input value={transferForm.note} onChange={(e) => setTransferForm({ ...transferForm, note: e.target.value })} placeholder="اختياري" /></label>
                 <div className="proposal-drawer-actions">
-                  <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
+                  <button type="button" className="btn" onClick={() => setDrawer(null)}>إلغاء</button>
                   <button type="submit" className="btn btn-acao">تحويل</button>
                 </div>
               </form>
@@ -2359,7 +2359,7 @@ export function FinanceModule({
                 </div>
                 <label className="trk-check-row"><input type="checkbox" checked={contractForm.generate_entries} onChange={(e) => setContractForm({ ...contractForm, generate_entries: e.target.checked })} /> إنشاء المستحقات تلقائياً</label>
                 <div className="proposal-drawer-actions">
-                  <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
+                  <button type="button" className="btn" onClick={() => setDrawer(null)}>إلغاء</button>
                   <button type="submit" className="btn btn-acao">حفظ العقد</button>
                 </div>
               </form>
@@ -2429,7 +2429,7 @@ export function FinanceModule({
                 </div>
                 <label>الميزانية المتوقعة (ج.س)<input type="number" min="0" step="0.01" className="mono" value={projectForm.budget} onChange={(e) => setProjectForm({ ...projectForm, budget: e.target.value })} /></label>
                 <div className="proposal-drawer-actions">
-                  <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
+                  <button type="button" className="btn" onClick={() => setDrawer(null)}>إلغاء</button>
                   <button type="submit" className="btn btn-acao">حفظ المشروع</button>
                 </div>
               </form>
@@ -2654,7 +2654,7 @@ export function FinanceModule({
                   <label>المدينة<input value={pixCfg.city} onChange={(e) => setPixCfg({ ...pixCfg, city: e.target.value })} /></label>
                 </div>
                 <div className="proposal-drawer-actions">
-                  <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
+                  <button type="button" className="btn" onClick={() => setDrawer(null)}>إلغاء</button>
                   <button type="submit" className="btn btn-acao">حفظ المفتاح</button>
                 </div>
               </form>
@@ -2682,7 +2682,7 @@ export function FinanceModule({
                 <label>الوصف<input required value={pixChargeForm.description} onChange={(e) => setPixChargeForm({ ...pixChargeForm, description: e.target.value })} /></label>
                 <label>العميل<select value={pixChargeForm.contact_id} onChange={(e) => setPixChargeForm({ ...pixChargeForm, contact_id: e.target.value })}><option value="">اختياري</option>{contacts.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
                 <div className="proposal-drawer-actions">
-                  <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
+                  <button type="button" className="btn" onClick={() => setDrawer(null)}>إلغاء</button>
                   <button type="submit" className="btn btn-acao">إنشاء فاتورة</button>
                 </div>
               </form>
@@ -2704,8 +2704,8 @@ export function FinanceModule({
                 <label>WhatsApp<input required className="mono" value={supForm.phone} onChange={(e) => setSupForm({ ...supForm, phone: e.target.value })} /></label>
                 <label>الفئة<input value={supForm.category} onChange={(e) => setSupForm({ ...supForm, category: e.target.value })} /></label>
                 <div className="proposal-drawer-actions">
-                  <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
-                  <button type="submit" className="btn btn-acao">Salvar</button>
+                  <button type="button" className="btn" onClick={() => setDrawer(null)}>إلغاء</button>
+                  <button type="submit" className="btn btn-acao">حفظ</button>
                 </div>
               </form>
             )}
@@ -2734,7 +2734,7 @@ export function FinanceModule({
                 </div>
                 <label>ملاحظة<input value={payNote} onChange={(e) => setPayNote(e.target.value)} placeholder="اختياري" /></label>
                 <div className="proposal-drawer-actions">
-                  <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
+                  <button type="button" className="btn" onClick={() => setDrawer(null)}>إلغاء</button>
                   <button type="submit" className="btn btn-acao">تأكيد</button>
                 </div>
               </form>
@@ -2760,7 +2760,7 @@ export function FinanceModule({
                 <label>مبلغ الرد (ج.س)<input required type="number" min="0.01" step="0.01" className="mono" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} /></label>
                 <label>السبب<input required value={payNote} onChange={(e) => setPayNote(e.target.value)} /></label>
                 <div className="proposal-drawer-actions">
-                  <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
+                  <button type="button" className="btn" onClick={() => setDrawer(null)}>إلغاء</button>
                   <button type="submit" className="btn btn-acao">تأكيد الرد</button>
                 </div>
               </form>

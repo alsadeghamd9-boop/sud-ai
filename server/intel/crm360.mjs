@@ -171,12 +171,12 @@ export function objectionStats({ limitMsgs = 120 } = {}) {
       key,
       label:
         key === 'preco'
-          ? 'preço/valor'
+          ? 'السعر/القيمة'
           : key === 'depois'
             ? 'depois/pensar'
             : key === 'concorrente'
               ? 'concorrente'
-              : 'dúvida',
+              : 'استفسار',
       count: items.length,
       samples: items.slice(0, 5),
     }))
@@ -237,8 +237,8 @@ export function responseTimeVsConversion({ sample = 80 } = {}) {
     openCount: open.length,
     note:
       rows.length < 5
-        ? 'Amostra pequena — relação ainda frágil; não trate como causalidade.'
-        : 'Médias observadas na base; correlação, não prova de causa.',
+        ? 'العينة صغيرة — العلاقة ضعيفة؛ لا تعتبرها سببية.'
+        : 'متوسطات مرصودة في القاعدة؛ ارتباط وليس دليل سببية.',
     rows: rows.slice(0, 20),
   };
 }
@@ -279,8 +279,8 @@ export function operationDiagnosis() {
   const missing = [];
   if (!snap.msgCount) missing.push('mensagens no Inbox');
   if (!snap.orderCount) missing.push('pedidos');
-  if (!camps.some((c) => c.campaign !== '(sem campanha)')) missing.push('UTM/origem atribuída');
-  if (!objs.totalTagged) missing.push('objeções em mensagens');
+  if (!camps.some((c) => c.campaign !== '(sem campanha)')) missing.push('وسم UTM/مصدر مُسنَد');
+  if (!objs.totalTagged) missing.push('الاعتراضات في الرسائل');
 
   return {
     snapshot: snap,
@@ -573,5 +573,5 @@ export function campaignAgentOrdersCross({ agent = '', limit = 20 } = {}) {
       (lower(m.agent_name)=? OR lower(trim(substr(m.agent_name,1,instr(m.agent_name,' · ')-1)))=?))
     ORDER BY julianday(o.created_at) DESC LIMIT ?`).all(token,token,token,limit);
   return {agent:agent?{agent}:null,orders:orders.map(o=>({id:o.id,contactId:o.contact_id,contactName:o.name||'(sem vínculo)',item:o.item_name,amount:o.total_amount,stage:o.op_stage,campaign:o.origin_campaign||'',agents:o.agents||''})),
-    note:orders.length?'Atendimentos registrados até a criação de cada pedido. Atribuição de venda e pagamento não verificados.':'Nenhum pedido com os vínculos solicitados.'};
+    note:orders.length?'الخدمات المسجلة حتى إنشاء كل طلب. إسناد البيع والدفع غير مُتحقق منه.':'لا طلب بالروابط المطلوبة.'};
 }

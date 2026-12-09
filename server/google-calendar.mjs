@@ -143,7 +143,7 @@ function loadRawConfig() {
     connected: Boolean(saved.connected && (saved.refreshTokenEnc || saved.accessTokenEnc)),
     email: saved.email || '',
     selectedCalendarId: saved.selectedCalendarId || 'primary',
-    selectedCalendarSummary: saved.selectedCalendarSummary || 'Calendário principal',
+    selectedCalendarSummary: saved.selectedCalendarSummary || 'التقويم الرئيسي',
     calendars: Array.isArray(saved.calendars) ? saved.calendars : [],
     syncToken: saved.syncToken || '',
     lastSyncAt: saved.lastSyncAt || null,
@@ -163,7 +163,7 @@ function saveRawConfig(next) {
     connected: Boolean(next.connected),
     email: String(next.email || ''),
     selectedCalendarId: String(next.selectedCalendarId || 'primary'),
-    selectedCalendarSummary: String(next.selectedCalendarSummary || 'Calendário principal'),
+    selectedCalendarSummary: String(next.selectedCalendarSummary || 'التقويم الرئيسي'),
     calendars: Array.isArray(next.calendars) ? next.calendars : [],
     syncToken: String(next.syncToken || ''),
     lastSyncAt: next.lastSyncAt || null,
@@ -232,7 +232,7 @@ async function googleFetch(url, options = {}) {
 export function buildGoogleOAuthUrl(origin = '') {
   const cfg = loadRawConfig();
   if (!cfg.clientId || !cfg.clientSecret) {
-    const err = new Error('Configure primeiro o OAuth Client ID e Client Secret do Google Cloud em Conexões → Agenda & Meet.');
+    const err = new Error('اضبط أولًا OAuth Client ID و Client Secret من Google Cloud في التوصيلات → التقويم والاجتماعات.');
     err.statusCode = 400;
     throw err;
   }
@@ -265,7 +265,7 @@ export function buildGoogleOAuthUrl(origin = '') {
 
 export async function completeGoogleOAuthCallback({ code, state, origin = '' }) {
   const cfg = loadRawConfig();
-  if (!code) throw new Error('Código de autorização OAuth ausente.');
+  if (!code) throw new Error('رمز تفويض OAuth مفقود.');
   const st = state ? pendingStates.get(state) : null;
   // Sem state válido não troca o código (proteção CSRF do OAuth).
   if (!st && !customTransport) {
@@ -292,7 +292,7 @@ export async function completeGoogleOAuthCallback({ code, state, origin = '' }) 
     body: body.toString(),
   });
   if (!tokRes.ok || !tokRes.data?.access_token) {
-    throw new Error(tokRes.data?.error_description || tokRes.data?.error || 'Falha ao trocar código OAuth com o Google.');
+    throw new Error(tokRes.data?.error_description || tokRes.data?.error || 'تعذّر تبادل رمز OAuth مع Google.');
   }
 
   const accessToken = tokRes.data.access_token;
@@ -310,7 +310,7 @@ export async function completeGoogleOAuthCallback({ code, state, origin = '' }) 
 
   let calendars = [];
   let selectedCalendarId = cfg.selectedCalendarId || 'primary';
-  let selectedCalendarSummary = cfg.selectedCalendarSummary || 'Calendário principal';
+  let selectedCalendarSummary = cfg.selectedCalendarSummary || 'التقويم الرئيسي';
   try {
     const calRes = await googleFetch('https://www.googleapis.com/calendar/v3/users/me/calendarList', {
       headers: { Authorization: `Bearer ${accessToken}` },
@@ -373,8 +373,8 @@ async function getValidAccessToken() {
     body: body.toString(),
   });
   if (!res.ok || !res.data?.access_token) {
-    saveRawConfig({ ...cfg, lastSyncError: 'Sessão Google expirada. Reconecte a conta em Conexões.' });
-    throw new Error('Falha ao renovar token do Google Calendar. Reconecte sua conta em Conexões.');
+    saveRawConfig({ ...cfg, lastSyncError: 'انتهت جلسة Google. أعد ربط الحساب في التوصيلات.' });
+    throw new Error('تعذّر تجديد رمز Google Calendar. أعد ربط حسابك في التوصيلات.');
   }
   const accessToken = res.data.access_token;
   const expiresIn = Number(res.data.expires_in || 3600);
@@ -418,7 +418,7 @@ export function selectGoogleCalendar(calendarId) {
   const cfg = loadRawConfig();
   if (!cfg.connected) throw new Error('Conecte primeiro sua conta Google.');
   const found = cfg.calendars.find((c) => c.id === calendarId);
-  const summary = found?.summary || (calendarId === 'primary' ? 'Calendário principal' : calendarId);
+  const summary = found?.summary || (calendarId === 'primary' ? 'التقويم الرئيسي' : calendarId);
   saveRawConfig({
     ...cfg,
     selectedCalendarId: calendarId,
@@ -444,7 +444,7 @@ export async function testGoogleCalendarConnection() {
       headers: { Authorization: `Bearer ${token}` },
     });
     if (!res.ok) {
-      return { ok: false, status: res.status, error: res.data?.error?.message || `Erro HTTP ${res.status} ao acessar calendário.` };
+      return { ok: false, status: res.status, error: res.data?.error?.message || `خطأ HTTP ${res.status} عند الوصول إلى التقويم.` };
     }
     return {
       ok: true,
@@ -726,37 +726,37 @@ async function notifyContactAboutMeeting({ meeting, contact, kind, linkChanged =
   if (!allowMap[kind]) {
     recordMeetingHistory(meeting.id, 'notification_skipped', {
       actor: 'system',
-      summary: `Automação de aviso (${kind}) desativada em Conexões.`,
+      summary: `أتمتة الإشعار (${kind}) معطّلة في التوصيلات.`,
     });
-    return { sent: false, reason: 'Automação desativada na configuração.' };
+    return { sent: false, reason: 'الأتمتة معطّلة في الإعدادات.' };
   }
 
   const waStatus = getWhatsAppStatus();
   if (waStatus?.status !== 'connected') {
     recordMeetingHistory(meeting.id, 'notification_skipped', {
       actor: 'system',
-      summary: `WhatsApp desconectado — confirmação (${kind}) não enviada.`,
+      summary: `واتساب غير متصل — لم يُرسل تأكيد (${kind}).`,
     });
-    return { sent: false, reason: 'WhatsApp não conectado.' };
+    return { sent: false, reason: 'واتساب غير متصل.' };
   }
 
-  const whenLabel = `${meeting.scheduled_at.slice(8, 10)}/${meeting.scheduled_at.slice(5, 7)}/${meeting.scheduled_at.slice(0, 4)} às ${meeting.scheduled_at.slice(11, 16)}`;
-  const meetPart = meeting.meet_url ? `\nLink Google Meet: ${meeting.meet_url}` : '';
+  const whenLabel = `${meeting.scheduled_at.slice(8, 10)}/${meeting.scheduled_at.slice(5, 7)}/${meeting.scheduled_at.slice(0, 4)} الساعة ${meeting.scheduled_at.slice(11, 16)}`;
+  const meetPart = meeting.meet_url ? `\nرابط Google Meet: ${meeting.meet_url}` : '';
   let text = '';
   if (kind === 'created') {
-    text = `Olá ${contact.name.split(' ')[0]}! Sua reunião "${meeting.title}" está confirmada para ${whenLabel}.${meetPart}`;
+    text = `مرحبًا ${contact.name.split(' ')[0]}! تم تأكيد اجتماعك "${meeting.title}" في ${whenLabel}.${meetPart}`;
   } else if (kind === 'rescheduled') {
-    text = `Olá ${contact.name.split(' ')[0]}! Sua reunião "${meeting.title}" foi reagendada para ${whenLabel}.${
-      linkChanged && meeting.meet_url ? `\nNovo link Google Meet: ${meeting.meet_url}` : meetPart
+    text = `مرحبًا ${contact.name.split(' ')[0]}! أُعيد جدولة اجتماعك "${meeting.title}" إلى ${whenLabel}.${
+      linkChanged && meeting.meet_url ? `\nرابط Google Meet الجديد: ${meeting.meet_url}` : meetPart
     }`;
   } else {
-    text = `Olá ${contact.name.split(' ')[0]}! Informamos que a reunião "${meeting.title}" prevista para ${whenLabel} foi cancelada.${reason ? `\nMotivo: ${reason}` : ''}`;
+    text = `مرحبًا ${contact.name.split(' ')[0]}! نُبلغك بأن الاجتماع "${meeting.title}" المقرر في ${whenLabel} قد أُلغي.${reason ? `\nالسبب: ${reason}` : ''}`;
   }
 
   // Idempotência: nunca envia duas vezes a mesma notificação
   const hash = crypto.createHash('sha256').update(`${kind}|${meeting.scheduled_at}|${meeting.meet_url || ''}|${reason}`).digest('hex').slice(0, 16);
   if (meeting.last_notified_hash === hash) {
-    return { sent: false, deduplicated: true, reason: 'Notificação idêntica já enviada anteriormente.' };
+    return { sent: false, deduplicated: true, reason: 'تم إرسال هذا الإشعار نفسه سابقًا.' };
   }
 
   const wa = await sendWhatsAppText(contact.phone, text);

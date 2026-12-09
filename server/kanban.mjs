@@ -177,7 +177,7 @@ export function moveKanbanCard({
   const allowCancel = board === 'operational' && toStage === 'cancelado';
   const stageDef = validStages.find((s) => s.id === toStage);
   if (!stageDef && !allowCancel) {
-    const err = new Error(`Etapa "${toStage}" não existe no funil ${board === 'commercial' ? 'comercial' : 'operacional'}.`);
+    const err = new Error(`المرحلة "${toStage}" غير موجودة في المسار ${board === 'commercial' ? 'التجاري' : 'التشغيلي'}.`);
     err.statusCode = 400;
     throw err;
   }
@@ -241,7 +241,7 @@ export function moveKanbanCard({
       const autoNote =
         note ||
         (toStage === 'fechado' && financial.status !== 'paid'
-          ? 'Negociação fechada no funil — aguardando pedido/confirmação real de pagamento no Financeiro.'
+          ? 'أُغلقت الصفقة في المسار — في انتظار الطلب أو تأكيد الدفع الفعلي في المالية.'
           : stageChanged
             ? `Movido para ${stageLabel}`
             : `Reordenado em ${stageLabel}`);
@@ -268,7 +268,7 @@ export function moveKanbanCard({
       financial,
       paymentNotice:
         stageChanged && toStage === 'fechado' && financial.status !== 'paid'
-          ? 'Negociação marcada como fechada. O pagamento continua pendente até confirmação real no Financeiro.'
+          ? 'عُلّمت الصفقة كمغلقة. الدفع يبقى معلّقًا حتى التأكيد الفعلي في المالية.'
           : null,
       historyEntry,
     };
@@ -330,9 +330,9 @@ export function moveKanbanCard({
           before: { status: finEntry.status },
           after: { status: 'canceled', orderId: entityId },
         });
-        financeSyncNote = 'Título financeiro em aberto cancelado automaticamente.';
+        financeSyncNote = 'أُلغي المستحق المالي المفتوح تلقائيًا.';
       } else if (finEntry && Number(finEntry.paid_cents || 0) > 0) {
-        financeSyncNote = 'Pedido cancelado — há valor já recebido no Financeiro que exige estorno manual.';
+        financeSyncNote = 'الطلب ملغى — يوجد مبلغ مستلم في المالية يحتاج إرجاعًا يدويًا.';
       }
       if (cur.stock_state && cur.stock_state !== 'none') {
         const sr = applyOrderStockLifecycle(cur, 'canceled', { actor, skipTransaction: true });
@@ -367,7 +367,7 @@ export function moveKanbanCard({
           before: { status: 'canceled' },
           after: { status: 'pending', orderId: entityId },
         });
-        financeSyncNote = 'Título financeiro reaberto como a receber.';
+        financeSyncNote = 'أُعيد فتح المستحق المالي كمبلغ لاستلامه.';
       }
       const reopened = db.prepare('SELECT * FROM orders WHERE id = ?').get(entityId);
       if (reopened && reopened.product_id) {
@@ -410,7 +410,7 @@ export function moveKanbanCard({
         note ||
         financeSyncNote ||
         (toStage === 'concluido' && !isPaid
-          ? 'Pedido concluído operacionalmente — pagamento segue pendente até liquidação no Financeiro.'
+          ? 'اكتمل الطلب تشغيليًا — الدفع يبقى معلّقًا حتى التسديد في المالية.'
           : stageChanged
             ? `Pedido movido para ${stageLabel}`
             : `Reordenado em ${stageLabel}`),
@@ -426,7 +426,7 @@ export function moveKanbanCard({
     stockRestored,
     paymentNotice:
       stageChanged && toStage === 'concluido' && !isPaid
-        ? 'Pedido concluído na esteira. O recebimento permanece pendente até confirmação no Financeiro.'
+        ? 'اكتمل الطلب في المسار. الاستلام يبقى معلّقًا حتى التأكيد في المالية.'
         : financeSyncNote || null,
     historyEntry,
   };
@@ -456,7 +456,7 @@ export function updateBoardStages({ kind, stages }) {
     clean.push({ id, label });
   }
   if (clean.length === 0) {
-    const err = new Error('Nenhuma etapa válida encontrada.');
+    const err = new Error('لم تُوجد مرحلة صالحة.');
     err.statusCode = 400;
     throw err;
   }
@@ -467,7 +467,7 @@ export function updateBoardStages({ kind, stages }) {
     const used = db.prepare('SELECT DISTINCT stage FROM contacts').all().map((r) => r.stage);
     const orphaned = used.filter((st) => st && !validIds.has(st));
     if (orphaned.length > 0) {
-      const err = new Error(`Não é possível remover a etapa "${orphaned[0]}" porque ainda existem leads nela. Mova-os primeiro.`);
+      const err = new Error(`لا يمكن حذف المرحلة "${orphaned[0]}" لأن بها عملاء محتملين. انقلهم أولًا.`);
       err.statusCode = 409;
       throw err;
     }
@@ -476,7 +476,7 @@ export function updateBoardStages({ kind, stages }) {
     const used = db.prepare("SELECT DISTINCT op_stage FROM orders WHERE op_stage != 'cancelado'").all().map((r) => r.op_stage);
     const orphaned = used.filter((st) => st && !validIds.has(st));
     if (orphaned.length > 0) {
-      const err = new Error(`Não é possível remover a etapa "${orphaned[0]}" porque ainda existem pedidos nela. Mova-os primeiro.`);
+      const err = new Error(`لا يمكن حذف المرحلة "${orphaned[0]}" لأن بها طلبات. انقلها أولًا.`);
       err.statusCode = 409;
       throw err;
     }

@@ -44,7 +44,7 @@ const TYPE_LABELS: Record<string, string> = {
   physical: 'منتج مادي',
   service: 'الخدمة',
   digital: 'الرقمي',
-  raw_material: 'Insumo / Matéria-prima',
+  raw_material: 'مادة خام',
   composite: 'Produto composto',
   kit: 'Kit / Combo',
 };
@@ -1521,7 +1521,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
               )}
 
               <div className="proposal-drawer-actions">
-                <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
+                <button type="button" className="btn" onClick={() => setDrawer(null)}>إلغاء</button>
                 <button type="submit" className="btn btn-acao" disabled={busy}>
                   {busy ? 'Salvando...' : editingProductId ? 'حفظ التغييرات' : 'Criar item'}
                 </button>
@@ -1787,7 +1787,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                 <input value={movForm.notes} onChange={(e) => setMovForm({ ...movForm, notes: e.target.value })} placeholder="السبب أو رقم الفاتورة أو المستند..." />
               </label>
               <div className="proposal-drawer-actions">
-                <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
+                <button type="button" className="btn" onClick={() => setDrawer(null)}>إلغاء</button>
                 <button type="submit" className="btn btn-acao">تأكيد الحركة</button>
               </div>
             </form>
@@ -1866,7 +1866,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                 مسموح بإرسال إعادة التوريد تلقائياً (داخل الحد المضبوط)
               </label>
               <div className="proposal-drawer-actions">
-                <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
+                <button type="button" className="btn" onClick={() => setDrawer(null)}>إلغاء</button>
                 <button type="submit" className="btn btn-acao">حفظ المورد</button>
               </div>
             </form>

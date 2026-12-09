@@ -542,10 +542,10 @@ function CustomerDrawer({
             <div className="cli-d-sec-head">
               <h4>البيانات</h4>
               {!editing ? (
-                <button className="btn btn-quieto" type="button" onClick={() => setEditing(true)}><Pencil size={13} /> Editar</button>
+                <button className="btn btn-quieto" type="button" onClick={() => setEditing(true)}><Pencil size={13} />تعديل</button>
               ) : (
                 <div style={{ display: 'flex', gap: 6 }}>
-                  <button className="btn btn-quieto" type="button" onClick={() => setEditing(false)}>Cancelar</button>
+                  <button className="btn btn-quieto" type="button" onClick={() => setEditing(false)}>إلغاء</button>
                   <button
                     className="btn btn-acao"
                     type="button"
@@ -683,7 +683,7 @@ function NewCustomerDrawer({
           <label className="trk-field"><span>ملاحظات</span><textarea className="textarea" rows={3} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></label>
         </div>
         <footer className="zf-drawer-foot">
-          <button className="btn btn-quieto" type="button" onClick={onClose}>Cancelar</button>
+          <button className="btn btn-quieto" type="button" onClick={onClose}>إلغاء</button>
           <button className="btn btn-acao" type="button" disabled={saving} onClick={save}><Plus size={14} /> تسجيل</button>
         </footer>
       </aside>

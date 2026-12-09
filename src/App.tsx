@@ -3020,7 +3020,7 @@ export default function App() {
                         }}>
                           <Check size={15} /> {editingAgentId ? 'حفظ التغييرات' : 'إنشاء وكيل'}
                         </button>
-                        <button className="btn" type="button" onClick={() => { setShowNewAgentForm(false); setEditingAgentId(null); }}>Cancelar</button>
+                        <button className="btn" type="button" onClick={() => { setShowNewAgentForm(false); setEditingAgentId(null); }}>إلغاء</button>
                       </div>
                     </section>
                   )}
@@ -3047,13 +3047,13 @@ export default function App() {
                           <span className="agent-folder-footer"><span>{(agent.skills || []).length} مهارات مرتبطة</span><span>فتح الملف <ArrowUpRight size={14} /></span></span>
                         </button>
                         <div className="agent-folder-actions">
-                          <button className="btn" type="button" onClick={() => { setEditingAgentId(agent.id); setNewAgentName(agent.name); setNewAgentRole(agent.role); setNewAgentNiche(agent.niche); setNewAgentPrompt(agent.system_prompt); setShowNewAgentForm(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><Pencil size={14} /> Editar</button>
+                          <button className="btn" type="button" onClick={() => { setEditingAgentId(agent.id); setNewAgentName(agent.name); setNewAgentRole(agent.role); setNewAgentNiche(agent.niche); setNewAgentPrompt(agent.system_prompt); setShowNewAgentForm(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><Pencil size={14} />تعديل</button>
                           <button className="btn btn-perigo" type="button" onClick={async () => {
                             if (!window.confirm(`حذف الوكيل "${agent.name}"؟ لا يمكن التراجع عن هذا الإجراء.`)) return;
                             await fetch(`/api/agents/${agent.id}`, { method: 'DELETE' });
                             if (selectedAgentId === agent.id) setSelectedAgentId(null);
                             await loadBootstrap(); showToast('تمت إزالة الوكيل');
-                          }}><Trash2 size={14} /> Excluir</button>
+                          }}><Trash2 size={14} /> حذف</button>
                         </div>
                       </article>
                     ))}
