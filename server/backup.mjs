@@ -15,7 +15,8 @@ const PAT = (process.env.BACKUP_GITHUB_PAT || '').trim();
 const REPO = (process.env.BACKUP_REPO || '').trim();
 const PASS = (process.env.BACKUP_PASSPHRASE || '').trim();
 const BRANCH = (process.env.BACKUP_BRANCH || 'backup-data').trim();
-const INTERVAL_MIN = Math.max(5, Number(process.env.BACKUP_INTERVAL_MINUTES) || 60);
+const INTERVAL_MIN = Math.max(5, Number(process.env.BACKUP_INTERVAL_MINUTES) || 15);
+let lastDailyKey = null;
 
 const MAGIC = Buffer.from('SUDBAK1');
 const MIN_BYTES = 4096;
@@ -172,6 +173,16 @@ async function uploadAll() {
     if (payload.length > MAX_UPLOAD_BYTES) { warn(`skip ${relative}: too large`); continue; }
     await ghPut(snapshotNameFor(relative), payload);
     count += 1;
+    // Keep one extra copy per day, so one bad snapshot cannot wipe good history.
+    const dayKey = new Date().toISOString().slice(0, 10);
+    if (dayKey !== lastDailyKey) {
+      try {
+        await ghPut(`daily__${snapshotNameFor(relative).replace(/\.enc$/, '')}-${dayKey}.enc`, payload);
+      } catch (error) {
+        warn(`failed daily copy for ${relative}: ${String(error?.message || error)}`);
+      }
+    }
+    lastDailyKey = dayKey;
   }
   return count;
 }
@@ -216,7 +227,7 @@ export async function restoreIfNeeded() {
   try {
     const names = await ghList();
     let restored = 0;
-    for (const name of names.filter((n) => n.endsWith('.enc'))) {
+    for (const name of names.filter((n) => n.endsWith('.enc') && !n.startsWith('daily__'))) {
       const body = await ghRaw(name);
       if (!body) continue;
       const plain = zlib.gunzipSync(decrypt(body));
