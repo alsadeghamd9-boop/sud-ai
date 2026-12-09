@@ -42,20 +42,20 @@ export function getValidStages(board) {
     const stages = getSetting('commercial_stages', []);
     if (Array.isArray(stages) && stages.length > 0) return stages;
     return [
-      { id: 'novo', label: 'Novo' },
-      { id: 'qualificacao', label: 'Em análise' },
-      { id: 'proposta', label: 'Proposta' },
-      { id: 'reuniao', label: 'Reunião' },
-      { id: 'fechado', label: 'Fechado' },
+      { id: 'novo', label: 'جديد' },
+      { id: 'qualificacao', label: 'قيد المراجعة' },
+      { id: 'proposta', label: 'عرض سعر' },
+      { id: 'reuniao', label: 'اجتماع' },
+      { id: 'fechado', label: 'مغلق' },
     ];
   }
   const stages = getSetting('operational_stages', []);
   if (Array.isArray(stages) && stages.length > 0) return stages;
   return [
-    { id: 'recebido', label: 'Recebido' },
-    { id: 'preparo', label: 'Em andamento' },
-    { id: 'entrega', label: 'Pronto / Envio' },
-    { id: 'concluido', label: 'Concluído' },
+    { id: 'recebido', label: 'تم الاستلام' },
+    { id: 'preparo', label: 'قيد التنفيذ' },
+    { id: 'entrega', label: 'جاهز / قيد الشحن' },
+    { id: 'concluido', label: 'مكتمل' },
   ];
 }
 
