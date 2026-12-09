@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
-    "start": "node server/index.mjs",
+    "start": "node server/boot.mjs",
     "test": "node scripts/run-tests.mjs",
     "redefinir-senha": "node scripts/redefinir-senha.mjs"
   },
