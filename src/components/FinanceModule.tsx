@@ -438,10 +438,10 @@ export function FinanceModule({
         body: JSON.stringify({ filename: file.name, contentBase64 }),
       });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Falha ao ler extrato.');
+      if (!r.ok || !out.ok) throw new Error(out.error || 'تعذّر قراءة الكشف.');
       setImpPreview(out);
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Erro ao analisar arquivo.');
+      toast(err instanceof Error ? err.message : 'تعذّر تحليل الملف.');
     } finally {
       setImpBusy(false);
     }
@@ -457,7 +457,7 @@ export function FinanceModule({
         body: JSON.stringify({ ...impFile, accountId: fluxAccountFilter !== 'all' ? fluxAccountFilter : 'acc_main' }),
       });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Erro ao importar.');
+      if (!r.ok || !out.ok) throw new Error(out.error || 'تعذّر الاستيراد.');
       toast(`Importado: ${out.inserted} قيد (${out.duplicatesSkipped} duplicados ignorados).`);
       setImpFile(null);
       setImpPreview(null);
@@ -1226,7 +1226,7 @@ export function FinanceModule({
               <div className="trk-flat-item">
                 <div className="trk-flat-main">
                   <strong>مفتاح Pix EMVCo BACEN</strong>
-                  <span>{pixCfg.key ? `${pixCfg.key} · ${pixCfg.merchantName} (${pixCfg.city})` : 'Nenhuma chave configurada.'}</span>
+                  <span>{pixCfg.key ? `${pixCfg.key} · ${pixCfg.merchantName} (${pixCfg.city})` : 'لا يوجد مفتاح مضبوط.'}</span>
                 </div>
                 <span className={`fin-status-dot tone-${pixCfg.key ? 'ok' : 'alerta'}`}>{pixCfg.key ? 'Ativa' : 'Pendente'}</span>
               </div>
@@ -1962,7 +1962,7 @@ export function FinanceModule({
                   body: JSON.stringify({ phone: closePhone }),
                 });
                 const out = await r.json();
-                toast(out.ok ? (out.sentViaWhatsApp ? 'أُرسل الإقفال في WhatsApp!' : 'Resumo preparado (WhatsApp desconectado).') : out.error || 'Erro ao enviar.');
+                toast(out.ok ? (out.sentViaWhatsApp ? 'أُرسل الإقفال في WhatsApp!' : 'تم تجهيز الملخص (واتساب غير متصل).') : out.error || 'تعذّر الإرسال.');
               }}
             >
               <input className="input mono" value={closePhone} onChange={(e) => setClosePhone(e.target.value)} placeholder="إرسال الملخص في WhatsApp (مثال: 249912345678)" />
@@ -2283,7 +2283,7 @@ export function FinanceModule({
                     body: JSON.stringify({ ...transferForm, amount: Number(transferForm.amount) }),
                   });
                   const out = await r.json();
-                  if (!r.ok || !out.ok) return toast(out.error || 'Erro ao transferir.');
+                  if (!r.ok || !out.ok) return toast(out.error || 'تعذّر التحويل.');
                   toast('تم تسجيل التحويل.');
                   setDrawer(null);
                   setTransferForm({ ...transferForm, amount: '', note: '' });
@@ -2323,7 +2323,7 @@ export function FinanceModule({
                     }),
                   });
                   const out = await r.json();
-                  if (!r.ok || !out.ok) return toast(out.error || 'Erro ao criar contrato.');
+                  if (!r.ok || !out.ok) return toast(out.error || 'تعذّر إنشاء العقد.');
                   toast(`Contrato criado (${out.generatedEntries?.length || 0} parcelas).`);
                   setDrawer(null);
                   setContractForm({ ...contractForm, title: '', object: '', total: '' });
@@ -2415,7 +2415,7 @@ export function FinanceModule({
                     body: JSON.stringify({ ...projectForm, budget: Number(projectForm.budget || 0), contact_id: projectForm.contact_id || null }),
                   });
                   const out = await r.json();
-                  if (!r.ok || !out.ok) return toast(out.error || 'Erro ao criar projeto.');
+                  if (!r.ok || !out.ok) return toast(out.error || 'تعذّر إنشاء المشروع.');
                   toast('تم إنشاء المشروع.');
                   setDrawer(null);
                   setProjectForm({ ...projectForm, name: '', budget: '', notes: '' });
@@ -2721,7 +2721,7 @@ export function FinanceModule({
                     body: JSON.stringify({ amount: Number(payAmount), method: payMethod, note: payNote }),
                   });
                   const out = await r.json();
-                  if (!r.ok || !out.ok) return toast(out.error || 'Erro ao liquidar.');
+                  if (!r.ok || !out.ok) return toast(out.error || 'تعذّر التسديد.');
                   toast(out.entry.status === 'paid' ? 'Liquidado.' : 'Pagamento parcial registrado.');
                   setDrawer(null);
                   await loadAll(true);
@@ -2751,7 +2751,7 @@ export function FinanceModule({
                     body: JSON.stringify({ amount: Number(payAmount), note: payNote }),
                   });
                   const out = await r.json();
-                  if (!r.ok || !out.ok) return toast(out.error || 'Erro ao estornar.');
+                  if (!r.ok || !out.ok) return toast(out.error || 'تعذّر الإرجاع.');
                   toast('تم تسجيل الرد.');
                   setDrawer(null);
                   await loadAll(true);

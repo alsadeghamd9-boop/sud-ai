@@ -61,7 +61,7 @@ async function readIncomingMedia(m) {
     try {
       transcription = await transcribeAudio(buffer, mimetype);
     } catch (err) {
-      console.error('[baileys] falha ao transcrever áudio:', err?.message || err);
+      console.error('[baileys] تعذّر تفريغ الصوت نصًا:', err?.message || err);
     }
     return { text: transcription || '🎤 Áudio recebido (sem transcrição)', hasText: Boolean(transcription), meta: { audioUrl: url, transcription } };
   }
@@ -236,7 +236,7 @@ export async function connectWhatsApp() {
           try {
             recordOutgoingFromPhone({ phone, text: outText, waId: m.key.id });
           } catch (err) {
-            console.error('[baileys] erro ao salvar mensagem enviada pelo celular:', err?.message || err);
+            console.error('[baileys] خطأ في حفظ رسالة أُرسلت من الهاتف:', err?.message || err);
           }
           continue;
         }
@@ -251,7 +251,7 @@ export async function connectWhatsApp() {
           try {
             media = await readIncomingMedia(m);
           } catch (err) {
-            console.error('[baileys] falha ao baixar mídia recebida:', err?.message || err);
+            console.error('[baileys] تعذّر تنزيل الوسائط المستلمة:', err?.message || err);
             media = { text: '📎 Mídia recebida (não foi possível baixar)', hasText: false, meta: {} };
           }
           if (!media) continue;
@@ -280,7 +280,7 @@ export async function connectWhatsApp() {
             },
           });
         } catch (err) {
-          console.error('[baileys] erro ao processar mensagem:', err?.message || err);
+          console.error('[baileys] خطأ في معالجة الرسالة:', err?.message || err);
         }
       }
     });

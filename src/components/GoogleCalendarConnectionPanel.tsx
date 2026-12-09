@@ -118,7 +118,7 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
         emitZapFlowSync(['agenda']);
         onToast(`Sincronizado: +${out.created} جديد، ${out.updated} atualizado(s), ${out.canceled} cancelado(s).`);
       } else {
-        onToast(out.error || 'Falha ao sincronizar Google Calendar.');
+        onToast(out.error || 'تعذّر مزامنة Google Calendar.');
       }
     } finally {
       setSyncing(false);

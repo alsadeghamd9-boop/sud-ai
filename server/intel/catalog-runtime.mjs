@@ -63,7 +63,7 @@ export function validateCatalogPayload(tool, contentType, rawText, json, byteLen
     }
     if (typeof json === 'object') {
       if (json.erro === true || json.error === true) {
-        return { ok: false, kind: 'semantic_error', error: String(json.message || json.msg || 'Registro não encontrado na API.') };
+        return { ok: false, kind: 'semantic_error', error: String(json.message || json.msg || 'السجل غير موجود في الواجهة.') };
       }
       if (typeof json.error === 'string' && json.error && Object.keys(json).length <= 3) {
         return { ok: false, kind: 'semantic_error', error: json.error.slice(0, 140) };
@@ -75,7 +75,7 @@ export function validateCatalogPayload(tool, contentType, rawText, json, byteLen
         return { ok: false, kind: 'semantic_error', error: String(msg).slice(0, 160) };
       }
       if (tool.id === 'cat_ean' && json.status === 0) {
-        return { ok: false, kind: 'empty', error: 'Produto não encontrado para o código EAN informado.' };
+        return { ok: false, kind: 'empty', error: 'لم يتم العثور على منتج لرمز EAN المُدخل.' };
       }
       if (Object.keys(json).length === 0) {
         return { ok: false, kind: 'empty', error: 'API retornou objeto JSON vazio.' };
@@ -150,7 +150,7 @@ export function listCatalogTools({ category = '', q = '', limit = 40, onlyAvaila
 
 export async function hitCatalog(id, input = '', { timeoutMs = 15000 } = {}) {
   const tool = PUBLIC_API_CATALOG.find((c) => c.id === id);
-  if (!tool) return { ok: false, error: `Ferramenta ${id} não encontrada.` };
+  if (!tool) return { ok: false, error: `الأداة ${id} غير موجودة.` };
   const param = String(input ?? tool.sampleInput ?? '').trim();
   const urlNeeds = String(tool.url || '').includes('{{input}}');
   const bodyNeeds = String(tool.bodyTemplate || '').includes('{{input}}');

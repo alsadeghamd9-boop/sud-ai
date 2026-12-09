@@ -678,7 +678,7 @@ function formatCnpj(j) {
 }
 
 function formatCep(j) {
-  if (!j || j.erro) return 'CEP não encontrado.';
+  if (!j || j.erro) return 'لم يتم العثور على الرمز البريدي.';
   const loc = j.location?.coordinates;
   return lines(
     `**${j.street || j.logradouro || 'Logradouro'}**`,
@@ -1014,7 +1014,7 @@ const ROUTES = [
       const p = r.json?.product;
       return p
         ? lines(`**${p.product_name || 'Produto'}**`, `Marca: ${p.brands || '—'}`, `Qtd: ${p.quantity || '—'}`)
-        : 'Produto não encontrado.';
+        : 'المنتج غير موجود.';
     },
     title: 'الباركود (EAN)',
   },
@@ -1045,7 +1045,7 @@ const ROUTES = [
       q.replace(/.*(endere[cç]o|onde fica|localiza|geocod|coordenad)\w*\s*(de|do|da)?\s*/i, '').trim() || q,
     format: (r) => {
       const hit = Array.isArray(r.json) ? r.json[0] : null;
-      return hit ? lines(`**${hit.display_name}**`, `Lat: ${hit.lat} · Lon: ${hit.lon}`) : 'Endereço não encontrado.';
+      return hit ? lines(`**${hit.display_name}**`, `Lat: ${hit.lat} · Lon: ${hit.lon}`) : 'العنوان غير موجود.';
     },
     title: 'الترميز الجغرافي',
   },
@@ -1269,7 +1269,7 @@ const ROUTES = [
     },
     format: (r) => {
       const c = Array.isArray(r.json) ? r.json[0] : r.json;
-      if (!c) return 'País não encontrado.';
+      if (!c) return 'الدولة غير موجودة.';
       const nome = c.nome?.abreviado || c.name?.common || c.name || '—';
       const iso = c.id?.['ISO-3166-1-ALPHA-2'] || c.cca2 || '—';
       const capital = c.governo?.capital?.nome || (Array.isArray(c.capital) ? c.capital.join(', ') : '—');

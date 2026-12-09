@@ -912,7 +912,7 @@ export function getMindMap(opts = {}) {
     const live = getLiveMindMap(opts);
     if (live?.nodes?.length) return live;
   } catch (err) {
-    console.warn('[getMindMap] fallback estático:', err.message);
+    console.warn('[getMindMap] استخدام الخريطة الثابتة:', err.message);
   }
   // Fallback mínimo se o grafo falhar
   return {

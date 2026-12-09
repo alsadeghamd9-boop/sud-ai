@@ -290,7 +290,7 @@ export function registerTrackingRoutes(app, { getConnectedNumber } = {}) {
     const cfg = getTrackingConfig();
     const slug = String(req.params.slug || '').toLowerCase();
     const link = db.prepare('SELECT * FROM tracking_links WHERE slug = ? AND active = 1').get(slug);
-    if (!link && slug !== 'site') return res.status(404).type('html').send('<p style="font-family:sans-serif">Link não encontrado.</p>');
+    if (!link && slug !== 'site') return res.status(404).type('html').send('<p style="font-family:sans-serif">الرابط غير موجود.</p>');
     const q = req.query || {};
     const pick = (k, fallback = '') => String(q[k] ?? fallback ?? '').slice(0, 200);
     const ref = newRef();

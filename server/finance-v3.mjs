@@ -386,7 +386,7 @@ function addMonths(dateStr, months, fixedDay = null) {
 export function createFinancialEntry(payload = {}, { actor = 'owner' } = {}) {
   const entryType = ['income', 'expense'].includes(payload.entry_type || payload.entryType) ? payload.entry_type || payload.entryType : 'expense';
   const title = String(payload.title || '').trim();
-  if (!title) throw new Error('Informe a descrição do lançamento.');
+  if (!title) throw new Error('أدخل وصف القيد.');
 
   const currency = String(payload.currency || 'BRL').toUpperCase();
   const fx = payload.fx_rate ? Number(payload.fx_rate) : getFxRate(currency)?.rate || 1;
@@ -526,14 +526,14 @@ export function createFinancialEntry(payload = {}, { actor = 'owner' } = {}) {
 
 export function registerEntryPayment(entryId, { amount, amount_cents, account_id, method = 'pix', paid_at = null, note = '', actor = 'owner' } = {}) {
   const cur = db.prepare('SELECT * FROM fin_entries WHERE id = ?').get(entryId);
-  if (!cur) throw new Error('Lançamento não encontrado.');
+  if (!cur) throw new Error('القيد غير موجود.');
   if (['canceled', 'refunded'].includes(cur.status)) throw new Error('Não é possível liquidar lançamento cancelado ou estornado.');
 
   const netTarget = Math.max(0, Number(cur.amount_cents) - Number(cur.discount_cents));
   const remaining = Math.max(0, netTarget - Number(cur.paid_cents));
   const payCents = amount_cents !== undefined ? Math.round(Number(amount_cents)) : amount !== undefined && amount !== '' ? toCents(amount) : remaining;
   if (remaining === 0) throw new Error('Este lançamento já está quitado.');
-  if (!(payCents > 0)) throw new Error('Informe um valor de pagamento maior que zero.');
+  if (!(payCents > 0)) throw new Error('أدخل مبلغ دفع أكبر من صفر.');
   if (payCents > remaining) {
     throw new Error(`Valor (R$ ${(payCents / 100).toFixed(2)}) excede o saldo em aberto (R$ ${(remaining / 100).toFixed(2)}).`);
   }
@@ -571,7 +571,7 @@ export function registerEntryPayment(entryId, { amount, amount_cents, account_id
 
 export function registerEntryRefund(entryId, { amount, amount_cents, note = '', actor = 'owner' } = {}) {
   const cur = db.prepare('SELECT * FROM fin_entries WHERE id = ?').get(entryId);
-  if (!cur) throw new Error('Lançamento não encontrado.');
+  if (!cur) throw new Error('القيد غير موجود.');
   const maxRefundable = Math.max(0, Number(cur.paid_cents) - Number(cur.refunded_cents));
   const refCents = amount_cents !== undefined ? Math.round(Number(amount_cents)) : amount !== undefined && amount !== '' ? toCents(amount) : maxRefundable;
   if (refCents <= 0) throw new Error('Não há valor pago disponível para estorno.');
@@ -605,11 +605,11 @@ export function registerEntryRefund(entryId, { amount, amount_cents, note = '', 
 
 export function createAccountTransfer({ fromAccountId, toAccountId, amount, amount_cents, date, note = '', actor = 'owner' } = {}) {
   if (!fromAccountId || !toAccountId || fromAccountId === toAccountId) {
-    throw new Error('Selecione duas contas financeiras diferentes para transferir.');
+    throw new Error('اختر حسابين ماليين مختلفين للتحويل.');
   }
   const fromAcc = db.prepare('SELECT * FROM fin_accounts WHERE id = ?').get(fromAccountId);
   const toAcc = db.prepare('SELECT * FROM fin_accounts WHERE id = ?').get(toAccountId);
-  if (!fromAcc || !toAcc) throw new Error('Conta financeira não encontrada.');
+  if (!fromAcc || !toAcc) throw new Error('الحساب المالي غير موجود.');
 
   const cents = amount_cents !== undefined ? Math.round(Number(amount_cents)) : toCents(amount || 0);
   if (cents <= 0) throw new Error('Valor da transferência deve ser maior que zero.');
@@ -659,7 +659,7 @@ export function getAccountBalances() {
 // ============================================================================
 export function createContract(payload = {}, { actor = 'owner' } = {}) {
   const title = String(payload.title || '').trim();
-  if (!title) throw new Error('Informe o título do contrato.');
+  if (!title) throw new Error('أدخل عنوان العقد.');
   const kind = payload.kind === 'supplier' ? 'supplier' : 'client';
   const periodicity = ['once', 'monthly', 'quarterly', 'yearly'].includes(payload.periodicity) ? payload.periodicity : 'monthly';
   const installments = Math.max(1, Math.min(60, Math.round(Number(payload.installments || 1))));
@@ -736,7 +736,7 @@ export function createContract(payload = {}, { actor = 'owner' } = {}) {
 
 export function generateContractEntries(contractId, { actor = 'owner' } = {}) {
   const ctr = db.prepare('SELECT * FROM fin_contracts WHERE id = ?').get(contractId);
-  if (!ctr) throw new Error('Contrato não encontrado.');
+  if (!ctr) throw new Error('العقد غير موجود.');
   if (ctr.linked_order_id) {
     const ordEntry = db.prepare("SELECT id FROM fin_entries WHERE origin_type = 'order' AND origin_ref_id = ?").get(ctr.linked_order_id);
     if (ordEntry) return { ok: true, entries: [], skippedReason: 'Receita já contabilizada no pedido vinculado.' };
@@ -836,7 +836,7 @@ export function listContracts() {
 // ============================================================================
 export function createProjectOrCostCenter(payload = {}, { actor = 'owner' } = {}) {
   const name = String(payload.name || '').trim();
-  if (!name) throw new Error('Informe o nome do projeto ou centro de custo.');
+  if (!name) throw new Error('أدخل اسم المشروع أو مركز التكلفة.');
   const id = uid('prj');
   const now = new Date().toISOString();
   db.prepare(
@@ -1539,7 +1539,7 @@ export function commitFinanceImport({ filename = 'extrato.csv', contentBase64 = 
 
 export function revertFinanceImport(importId, { actor = 'owner' } = {}) {
   const imp = db.prepare('SELECT * FROM fin_imports WHERE id = ?').get(importId);
-  if (!imp) throw new Error('Importação não encontrada.');
+  if (!imp) throw new Error('الاستيراد غير موجود.');
   const deleted = db.prepare('DELETE FROM fin_entries WHERE import_id = ?').run(importId).changes;
   db.prepare("UPDATE fin_imports SET status = 'reverted' WHERE id = ?").run(importId);
   logFinanceAudit('import', importId, 'revert', { actor, after: { deletedEntries: deleted } });

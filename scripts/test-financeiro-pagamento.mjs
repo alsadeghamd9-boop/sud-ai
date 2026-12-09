@@ -18,7 +18,7 @@ assert.throws(() => registerEntryPayment(entry.id, {}), /já está quitado/, 'pa
 
 const other = createFinancialEntry({ entry_type: 'income', title: 'Outro serviço', amount: 100 }).entries[0];
 assert.throws(() => registerEntryPayment(other.id, { amount: 150 }), /excede o saldo/, 'pagamento maior que o saldo');
-assert.throws(() => registerEntryPayment(other.id, { amount_cents: 'abc' }), /maior que zero/, 'valor que não é número');
+assert.throws(() => registerEntryPayment(other.id, { amount_cents: 'abc' }), /أكبر من صفر|maior que zero/, 'valor que não é número');
 const partial = registerEntryPayment(other.id, { amount: 40 });
 assert.ok(partial, 'pagamento parcial continua funcionando');
 

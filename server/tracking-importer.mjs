@@ -261,7 +261,7 @@ function isTotalRow(campaignName = '') {
 export function previewReportImport({ filename = 'relatorio.csv', contentBase64 = '', rawText = '', overrideMapping = null, platformOverride = null }) {
   const buf = contentBase64 ? Buffer.from(String(contentBase64), 'base64') : Buffer.from(String(rawText || ''), 'utf8');
   if (buf.length > MAX_BYTES) throw new Error('Arquivo excede o limite máximo de 10MB.');
-  if (buf.length === 0) throw new Error('Arquivo vazio.');
+  if (buf.length === 0) throw new Error('الملف فارغ.');
 
   const fileHash = crypto.createHash('sha256').update(buf).digest('hex');
   const lower = String(filename).toLowerCase();
@@ -339,7 +339,7 @@ export function previewReportImport({ filename = 'relatorio.csv', contentBase64 
   const currencies = new Set(validRecords.map(r => String(r.currency).toUpperCase()));
   if (currencies.size > 1) throw new Error('Separe o relatório por moeda para manter os totais comparáveis.');
   if (currencies.size === 1) currency = [...currencies][0];
-  if (!/^[A-Z]{3}$/.test(currency)) throw new Error('Moeda inválida no relatório.');
+  if (!/^[A-Z]{3}$/.test(currency)) throw new Error('عملة غير صالحة في التقرير.');
   validRecords.forEach(r=>{ r.currency = currency; });
   dates.sort();
   const granularity = dates.length > 0 ? 'daily' : 'aggregate';
@@ -539,7 +539,7 @@ export function revertReportImport(importId) {
 
 function revertRows(importId) {
   const imp = db.prepare('SELECT * FROM report_imports WHERE id = ?').get(importId);
-  if (!imp) throw new Error('Importação não encontrada.');
+  if (!imp) throw new Error('الاستيراد غير موجود.');
   if (imp.status === 'reverted') return { ok: true, alreadyReverted: true };
   let deletedMetrics = 0;
   for (const metric of db.prepare('SELECT id FROM campaign_metrics WHERE import_id=?').all(importId)) {

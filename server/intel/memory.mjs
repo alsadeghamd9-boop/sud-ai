@@ -85,7 +85,7 @@ export function listLearnings({ limit = 40, q = '', contactId = null, includeIna
 
 export function updateLearning(id, patch = {}) {
   const cur = db.prepare('SELECT * FROM consult_learnings WHERE id = ?').get(id);
-  if (!cur) return { ok: false, error: 'Aprendizado não encontrado.' };
+  if (!cur) return { ok: false, error: 'التعلّم غير موجود.' };
   const nextTitle = patch.title !== undefined ? String(patch.title).trim().slice(0, 140) || cur.title : cur.title;
   const nextBody = patch.body !== undefined ? String(patch.body).trim().slice(0, 1600) : cur.body;
   const nextActive = patch.active !== undefined ? (patch.active ? 1 : 0) : cur.active;
@@ -103,7 +103,7 @@ export function getLearning(id) {
 export function saveLearning(input = {}) {
   const title = String(input.title || '').trim();
   const body = String(input.body || '').trim();
-  if (!title && !body) return { ok: false, error: 'Manda título ou corpo do aprendizado.' };
+  if (!title && !body) return { ok: false, error: 'أرسل عنوان التعلّم أو نصه.' };
 
   const now = new Date().toISOString();
   const confidence = Math.max(0, Math.min(1, Number(input.confidence ?? 0.6)));
@@ -124,7 +124,7 @@ export function saveLearning(input = {}) {
   }
   if (input.id) {
     const cur = db.prepare('SELECT id FROM consult_learnings WHERE id = ?').get(input.id);
-    if (!cur) return { ok: false, error: 'Aprendizado não encontrado.' };
+    if (!cur) return { ok: false, error: 'التعلّم غير موجود.' };
     db.prepare(
       `UPDATE consult_learnings SET
          kind = ?, title = ?, body = ?, subject = ?, contact_id = ?, origin = ?,

@@ -23,13 +23,13 @@ export const AGENT_SKILL_INSTRUCTIONS = {
 
 export function parseGitHubSkillUrl(input) {
   let url;
-  try { url = new URL(String(input || '').trim()); } catch { throw new Error('Informe um link válido do GitHub.'); }
+  try { url = new URL(String(input || '').trim()); } catch { throw new Error('أدخل رابط GitHub صالحًا.'); }
   if (url.protocol !== 'https:' || url.username || url.password || url.port) {
     throw new Error('Use um link HTTPS válido do GitHub (github.com ou raw.githubusercontent.com).');
   }
   const parts = url.pathname.split('/').filter(Boolean);
   if (parts.some((part) => part === '..' || part === '.')) {
-    throw new Error('Link do GitHub inválido.');
+    throw new Error('رابط GitHub غير صالح.');
   }
 
   if (url.hostname === 'raw.githubusercontent.com') {
@@ -61,7 +61,7 @@ export function parseGitHubSkillUrl(input) {
 
   const [owner, repo, kind, branch, ...fileParts] = parts;
   if (!owner || !repo || !branch) {
-    throw new Error('Link do GitHub inválido.');
+    throw new Error('رابط GitHub غير صالح.');
   }
 
   if (kind === 'blob') {

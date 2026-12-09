@@ -309,7 +309,7 @@ export function listCategories() {
 export function createCategory({ name, description = '' }) {
   const clean = String(name || '').trim().slice(0, 60);
   if (!clean) {
-    const err = new Error('Nome da categoria é obrigatório.');
+    const err = new Error('اسم الفئة مطلوب.');
     err.statusCode = 400;
     throw err;
   }
@@ -331,12 +331,12 @@ export function createCategory({ name, description = '' }) {
 export function renameCategory(categoryId, { name, description }) {
   const cur = db.prepare('SELECT * FROM catalog_categories WHERE id = ?').get(categoryId);
   if (!cur) {
-    const err = new Error('Categoria não encontrada.');
+    const err = new Error('الفئة غير موجودة.');
     err.statusCode = 404;
     throw err;
   }
   const nextName = name !== undefined ? String(name).trim().slice(0, 60) : cur.name;
-  if (!nextName) throw Object.assign(new Error('Nome inválido.'), { statusCode: 400 });
+  if (!nextName) throw Object.assign(new Error('اسم غير صالح.'), { statusCode: 400 });
   const nextDesc = description !== undefined ? String(description).trim() : cur.description;
   db.exec('BEGIN');
   try {
@@ -455,7 +455,7 @@ export function computeProductionCapacity(productId, visited = new Set()) {
   for (const c of comps) {
     if (c.conversion_error || c.effective_qty <= 0) {
       minUnits = 0;
-      bottleneck = { productId: c.component_product_id, name: c.component_name, reason: c.conversion_error || 'Quantidade inválida' };
+      bottleneck = { productId: c.component_product_id, name: c.component_name, reason: c.conversion_error || 'كمية غير صالحة' };
       continue;
     }
     let compAvail = c.component_available;
@@ -499,7 +499,7 @@ export function computeProductionCapacity(productId, visited = new Set()) {
 
 export function setProductComponents(parentProductId, components = []) {
   const parent = db.prepare('SELECT * FROM products WHERE id = ?').get(parentProductId);
-  if (!parent) throw Object.assign(new Error('Produto pai não encontrado.'), { statusCode: 404 });
+  if (!parent) throw Object.assign(new Error('المنتج الأصلي غير موجود.'), { statusCode: 404 });
 
   const clean = [];
   for (const item of components || []) {
@@ -507,7 +507,7 @@ export function setProductComponents(parentProductId, components = []) {
     const qty = Number(item.quantity || 0);
     if (!cid || qty <= 0) continue;
     const comp = db.prepare('SELECT * FROM products WHERE id = ?').get(cid);
-    if (!comp) throw Object.assign(new Error(`Componente não encontrado: ${cid}`), { statusCode: 404 });
+    if (!comp) throw Object.assign(new Error(`المكوّن غير موجود: ${cid}`), { statusCode: 404 });
     if (hasCycle(parentProductId, cid)) {
       throw Object.assign(new Error(`Composição circular detectada envolvendo "${comp.name}".`), { statusCode: 400 });
     }
@@ -647,7 +647,7 @@ export function listCatalogProducts({ type = null, category = null, search = '',
 
 export function createCatalogProduct(payload = {}, { actor = 'owner' } = {}) {
   const name = String(payload.name || '').trim();
-  if (!name) throw Object.assign(new Error('Nome do item é obrigatório.'), { statusCode: 400 });
+  if (!name) throw Object.assign(new Error('اسم العنصر مطلوب.'), { statusCode: 400 });
   const itemType = ITEM_TYPES.includes(payload.item_type) ? payload.item_type : Number(payload.stock) < 0 ? 'service' : 'physical';
   const category = String(payload.category || 'Geral').trim() || 'Geral';
   createCategory({ name: category });
@@ -737,7 +737,7 @@ export function createCatalogProduct(payload = {}, { actor = 'owner' } = {}) {
 
 export function updateCatalogProduct(id, patch = {}) {
   const cur = db.prepare('SELECT * FROM products WHERE id = ?').get(id);
-  if (!cur) throw Object.assign(new Error('Item não encontrado no catálogo.'), { statusCode: 404 });
+  if (!cur) throw Object.assign(new Error('العنصر غير موجود في الكتالوج.'), { statusCode: 404 });
 
   const nextName = patch.name !== undefined ? String(patch.name).trim() || cur.name : cur.name;
   const nextType = patch.item_type !== undefined && ITEM_TYPES.includes(patch.item_type) ? patch.item_type : cur.item_type;
@@ -828,7 +828,7 @@ export function recordStockMovement({
 } = {}) {
   const validTypes = ['in', 'out', 'reserve', 'release', 'consume', 'adjust', 'loss', 'return'];
   if (!validTypes.includes(movement_type)) {
-    throw Object.assign(new Error(`Tipo de movimentação inválido: ${movement_type}`), { statusCode: 400 });
+    throw Object.assign(new Error(`نوع الحركة غير صالح: ${movement_type}`), { statusCode: 400 });
   }
 
   // Idempotência: protege contra baixas/entradas duplicadas
@@ -838,7 +838,7 @@ export function recordStockMovement({
   }
 
   const prod = db.prepare('SELECT * FROM products WHERE id = ?').get(product_id);
-  if (!prod) throw Object.assign(new Error('Produto não encontrado.'), { statusCode: 404 });
+  if (!prod) throw Object.assign(new Error('المنتج غير موجود.'), { statusCode: 404 });
   if (!prod.track_stock || Number(prod.stock) < 0) {
     return { ok: true, skipped: true, reason: 'Item sem controle de estoque (serviço/digital).' };
   }
@@ -1261,7 +1261,7 @@ export function createOrUpdateSupplier(payload = {}, supplierId = null) {
   const name = String(payload.name || '').trim();
   const phone = String(payload.phone || '').replace(/\D/g, '') || String(payload.phone || '').trim();
   if (!supplierId && (!name || !phone)) {
-    throw Object.assign(new Error('Nome e WhatsApp/telefone do fornecedor são obrigatórios.'), { statusCode: 400 });
+    throw Object.assign(new Error('اسم المورد ورقم واتساب/الهاتف مطلوبان.'), { statusCode: 400 });
   }
   const now = new Date().toISOString();
   if (!supplierId) {
@@ -1291,7 +1291,7 @@ export function createOrUpdateSupplier(payload = {}, supplierId = null) {
   }
 
   const cur = db.prepare('SELECT * FROM suppliers WHERE id = ?').get(supplierId);
-  if (!cur) throw Object.assign(new Error('Fornecedor não encontrado.'), { statusCode: 404 });
+  if (!cur) throw Object.assign(new Error('المورد غير موجود.'), { statusCode: 404 });
   db.prepare(
     `UPDATE suppliers
      SET name = ?, phone = ?, category = ?, notes = ?, email = ?, contact_name = ?,
@@ -1327,7 +1327,7 @@ export function upsertProductSupplier({
   is_preferred = false,
 }) {
   if (!product_id || !supplier_id) {
-    throw Object.assign(new Error('Produto e fornecedor são obrigatórios.'), { statusCode: 400 });
+    throw Object.assign(new Error('المنتج والمورد مطلوبان.'), { statusCode: 400 });
   }
   const now = new Date().toISOString();
   if (is_preferred) {
@@ -1576,10 +1576,10 @@ export function listPurchaseOrders({ status = null } = {}) {
 }
 
 export function createPurchaseOrder({ supplier_id, items = [], notes = '', auto_generated = false, actor = 'owner' } = {}) {
-  const sup = db.prepare('SELECT * FROM suppliers WHERE id = ?').get(supplier_id);
-  if (!sup) throw Object.assign(new Error('Fornecedor não encontrado.'), { statusCode: 404 });
+  const sup = db.prepare('SELECT * FROM suppliers WHERE id = ?').get(String(supplier_id || ''));
+  if (!sup) throw Object.assign(new Error('المورد غير موجود.'), { statusCode: 404 });
   if (!Array.isArray(items) || items.length === 0) {
-    throw Object.assign(new Error('Inclua pelo menos um item no pedido de compra.'), { statusCode: 400 });
+    throw Object.assign(new Error('أضف عنصرًا واحدًا على الأقل إلى طلب الشراء.'), { statusCode: 400 });
   }
 
   const poId = uid('po');
@@ -1617,7 +1617,7 @@ export function createPurchaseOrder({ supplier_id, items = [], notes = '', auto_
 
 export async function sendPurchaseOrderToSupplier(poId) {
   const po = listPurchaseOrders().find((o) => o.id === poId);
-  if (!po) throw Object.assign(new Error('Pedido de compra não encontrado.'), { statusCode: 404 });
+  if (!po) throw Object.assign(new Error('طلب الشراء غير موجود.'), { statusCode: 404 });
   if (po.status === 'canceled' || po.status === 'received') {
     throw Object.assign(new Error(`Pedido de compra #${po.id} já está ${po.status}.`), { statusCode: 409 });
   }
@@ -1652,7 +1652,7 @@ export async function sendPurchaseOrderToSupplier(poId) {
  */
 export function receivePurchaseOrder(poId, { dueDate = null, markPaid = false, actor = 'owner' } = {}) {
   const po = listPurchaseOrders().find((o) => o.id === poId);
-  if (!po) throw Object.assign(new Error('Pedido de compra não encontrado.'), { statusCode: 404 });
+  if (!po) throw Object.assign(new Error('طلب الشراء غير موجود.'), { statusCode: 404 });
   if (po.status === 'received') {
     return { ok: true, deduplicated: true, purchaseOrder: po };
   }
@@ -1727,9 +1727,9 @@ export function receivePurchaseOrder(poId, { dueDate = null, markPaid = false, a
 
 export function cancelPurchaseOrder(poId) {
   const po = db.prepare('SELECT * FROM purchase_orders WHERE id = ?').get(poId);
-  if (!po) throw Object.assign(new Error('Pedido de compra não encontrado.'), { statusCode: 404 });
+  if (!po) throw Object.assign(new Error('طلب الشراء غير موجود.'), { statusCode: 404 });
   if (po.status === 'received') {
-    throw Object.assign(new Error('Pedido de compra já recebido não pode ser cancelado.'), { statusCode: 409 });
+    throw Object.assign(new Error('لا يمكن إلغاء طلب شراء تم استلامه.'), { statusCode: 409 });
   }
   db.prepare("UPDATE purchase_orders SET status = 'canceled', updated_at = ? WHERE id = ?").run(new Date().toISOString(), poId);
   return { ok: true };
@@ -1816,14 +1816,14 @@ export async function runOperationalRoutine({ sendReport = false, executeAutoRes
     for (const group of report.restockSummary.bySupplier) {
       if (!group.supplierId) continue;
       if (settings.autoRestockMode === 'auto_send' && !group.authorizedAutoBuy) {
-        blockedPOs.push({ supplierName: group.supplierName, reason: 'Fornecedor não autorizado para compra automática.' });
+        blockedPOs.push({ supplierName: group.supplierName, reason: 'المورد غير معتمد للشراء التلقائي.' });
         continue;
       }
       if (settings.autoRestockMaxValueBrl > 0 && group.estimatedTotalBrl > settings.autoRestockMaxValueBrl) {
         blockedPOs.push({
           supplierName: group.supplierName,
           estimatedTotalBrl: group.estimatedTotalBrl,
-          reason: `Valor (R$ ${group.estimatedTotalBrl.toFixed(2)}) excede o limite automático configurado (R$ ${settings.autoRestockMaxValueBrl.toFixed(2)}).`,
+          reason: `القيمة (R$ ${group.estimatedTotalBrl.toFixed(2)}) تتجاوز الحد التلقائي المضبوط (R$ ${settings.autoRestockMaxValueBrl.toFixed(2)}).`,
         });
         continue;
       }

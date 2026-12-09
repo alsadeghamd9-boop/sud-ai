@@ -392,7 +392,7 @@ export function ConnectionsHub({
         body: JSON.stringify({ fields: fieldValues, activate: true }),
       });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Falha ao salvar.');
+      if (!r.ok || !out.ok) throw new Error(out.error || 'تعذّر الحفظ.');
       setResumo(out.resumo || {});
       setConfigOpen(false);
       await refreshBootstrap();
@@ -414,12 +414,12 @@ export function ConnectionsHub({
     try {
       const r = await fetch(`/api/system/connections/${activeGroup.id}/${activeProvider.id}/activate`, { method: 'POST' });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Falha ao ativar.');
+      if (!r.ok || !out.ok) throw new Error(out.error || 'تعذّر التفعيل.');
       setResumo(out.resumo || {});
       await refreshBootstrap();
       onToast(`${activeProvider.nome} قيد الاستخدام الآن`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao ativar.');
+      setError(err instanceof Error ? err.message : 'تعذّر التفعيل.');
     } finally {
       setBusy(false);
     }
@@ -449,14 +449,14 @@ export function ConnectionsHub({
     try {
       const r = await fetch(`/api/system/connections/${activeGroup.id}/${activeProvider.id}`, { method: 'DELETE' });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Falha ao apagar.');
+      if (!r.ok || !out.ok) throw new Error(out.error || 'تعذّر الحذف.');
       setResumo(out.resumo || {});
       setConfirmRemoveProvider(false);
       setConfigOpen(false);
       await refreshBootstrap();
-      onToast(`مفاتيح ${activeProvider.nome} removidas`);
+      onToast(`تم حذف مفاتيح ${activeProvider.nome}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao remover.');
+      setError(err instanceof Error ? err.message : 'تعذّر الحذف.');
     } finally {
       setBusy(false);
     }
@@ -479,7 +479,7 @@ export function ConnectionsHub({
       setNewKeyName('');
       await loadKeys();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao criar chave.');
+      setError(err instanceof Error ? err.message : 'تعذّر إنشاء المفتاح.');
     } finally {
       setBusy(false);
     }
@@ -521,7 +521,7 @@ export function ConnectionsHub({
       emitZapFlowSync(['system']);
       onToast('تم حفظ الإعدادات');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao salvar.');
+      setError(err instanceof Error ? err.message : 'تعذّر الحفظ.');
     } finally {
       setBusy(false);
     }
@@ -558,7 +558,7 @@ export function ConnectionsHub({
       emitZapFlowSync(['system']);
       onToast('تم تحديث صورة الملف الشخصي');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao enviar foto.');
+      setError(err instanceof Error ? err.message : 'تعذّر إرسال الصورة.');
     } finally {
       setAvatarBusy(false);
     }
@@ -577,7 +577,7 @@ export function ConnectionsHub({
       emitZapFlowSync(['system']);
       onToast('تمت إزالة صورة الملف الشخصي');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao remover foto.');
+      setError(err instanceof Error ? err.message : 'تعذّر حذف الصورة.');
     } finally {
       setAvatarBusy(false);
     }
@@ -600,7 +600,7 @@ export function ConnectionsHub({
       setNewOpDrawer(false);
       onToast('Operador adicionado');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao adicionar.');
+      setError(err instanceof Error ? err.message : 'تعذّر الإضافة.');
     } finally {
       setBusy(false);
     }
@@ -618,7 +618,7 @@ export function ConnectionsHub({
       if (out.ok) {
         setSysConfig(out.config);
         setConfirmRemoveOpId(null);
-        onToast('Operador removido');
+        onToast('تم حذف المشغّل');
       }
     } finally {
       setBusy(false);

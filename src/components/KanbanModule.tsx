@@ -287,7 +287,7 @@ export function KanbanModule({
     } catch (err: any) {
       // Reversão visual completa em erro!
       setData((prev) => (prev ? { ...prev, contacts: snapshotContacts, orders: snapshotOrders } : prev));
-      toast(`Erro ao mover: ${err?.message || 'فشل في الاتصال'} — أُعيد الموضع.`);
+      toast(`تعذّر النقل: ${err?.message || 'فشل في الاتصال'} — أُعيد الموضع.`);
     } finally {
       setBusyId(null);
     }
@@ -591,7 +591,7 @@ export function KanbanModule({
                     title="إزالة المرحلة (إذا كانت فارغة فقط)"
                     onClick={() => {
                       const list = arr.filter((_, i) => i !== idx);
-                      saveStagesList(funnelMode === 'comercial' ? 'commercial' : 'operational', list, 'Etapa removida');
+                      saveStagesList(funnelMode === 'comercial' ? 'commercial' : 'operational', list, 'تم حذف المرحلة');
                     }}
                   >
                     <Trash2 size={13} />

@@ -131,7 +131,7 @@ async function sendSafely(send, text) {
   try {
     return (await send(text)) || {};
   } catch (err) {
-    console.error('[inbound] falha ao enviar resposta:', err?.message || err);
+    console.error('[inbound] تعذّر إرسال الرد:', err?.message || err);
     return { sent: false, reason: err?.message || 'Erro ao enviar.' };
   }
 }
@@ -229,7 +229,7 @@ function scheduleAiReply(contactId, text, send, waitMs) {
     try {
       await replyWithAi(contactId, text, send);
     } catch (err) {
-      console.error('[inbound] falha na resposta da IA:', err?.message || err);
+      console.error('[inbound] تعذّر رد الذكاء الاصطناعي:', err?.message || err);
     }
   }, waitMs);
 }

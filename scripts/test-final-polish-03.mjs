@@ -187,12 +187,12 @@ test('4. Seletor IA BYOK na Consulta + Reasoning Engine + Telemetria financeira 
   });
   const testFail = await testConsultAiConnection({ provider: 'openai', model: 'gpt-4o-mini', fetchImpl: failFetch });
   assert.equal(testFail.ok, false);
-  assert.match(testFail.error, /Chave de API inválida/i);
+  assert.match(testFail.error, /مفتاح API غير صالح|Chave de API inválida/i);
 
   const fallbackRes = await reason('visão geral do funil', { fetchImpl: failFetch });
   assert.ok(fallbackRes?.answer);
   assert.equal(fallbackRes.aiEngine?.usedLlm, false);
-  assert.match(fallbackRes.aiEngine?.fallbackReason || '', /Chave de API inválida/i);
+  assert.match(fallbackRes.aiEngine?.fallbackReason || '', /مفتاح API غير صالح|Chave de API inválida/i);
 
   // Volta para modo local e garante zero chamadas externas
   let calledExternal = false;

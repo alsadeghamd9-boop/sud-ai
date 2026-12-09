@@ -256,7 +256,7 @@ export function topBuyers(limit = 15) {
 }
 
 export function formatClientDossier(ctx) {
-  if (!ctx?.contact) return 'Cliente não encontrado na base.';
+  if (!ctx?.contact) return 'العميل غير موجود في القاعدة.';
   const c = ctx.contact;
   const o = c.origin;
   return lines(

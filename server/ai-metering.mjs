@@ -219,7 +219,7 @@ export function getFxRate(currency = 'USD', at = null) {
 export function setFxRate({ fromCurrency = 'USD', rate, source = 'manual' }) {
   const cur = String(fromCurrency || 'USD').toUpperCase();
   const r = Number(rate);
-  if (!Number.isFinite(r) || r <= 0) throw new Error('Taxa de câmbio inválida.');
+  if (!Number.isFinite(r) || r <= 0) throw new Error('سعر الصرف غير صالح.');
   const id = uid('fx');
   const now = new Date().toISOString();
   db.prepare('INSERT INTO ai_fx_rates (id, from_currency, to_currency, rate, source, effective_at) VALUES (?, ?, ?, ?, ?, ?)').run(
@@ -287,7 +287,7 @@ export function findActivePrice({ provider, model, at = null }) {
 export function upsertAiPrice(payload = {}) {
   const provider = String(payload.provider || '').toLowerCase().trim();
   const modelPattern = String(payload.model_pattern || payload.modelPattern || '').trim();
-  if (!provider || !modelPattern) throw new Error('Informe provedor e padrão do modelo.');
+  if (!provider || !modelPattern) throw new Error('أدخل المزوّد ونمط النموذج.');
   const now = new Date().toISOString();
   const version = String(payload.version || `v${now.slice(0, 10)}`).trim();
   const id = uid('aip');
@@ -627,7 +627,7 @@ export function saveBudget(payload = {}) {
   const scopeLabel = String(payload.scope_label || payload.scopeLabel || `${scopeType}:${scopeId}`).trim();
   const period = ['daily', 'weekly', 'monthly'].includes(payload.period) ? payload.period : 'monthly';
   const limitCents = payload.limit_cents !== undefined ? Math.max(0, Math.round(Number(payload.limit_cents))) : toCents(payload.limitBrl || 0);
-  if (limitCents <= 0) throw new Error('Informe um limite de orçamento maior que zero.');
+  if (limitCents <= 0) throw new Error('أدخل حد ميزانية أكبر من صفر.');
   const now = new Date().toISOString();
   const id = payload.id || uid('bud');
   const exists = db.prepare('SELECT id FROM ai_budgets WHERE id = ?').get(id);

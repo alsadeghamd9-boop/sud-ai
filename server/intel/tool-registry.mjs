@@ -1072,9 +1072,9 @@ async function executeToolBody(name, args, { allowSensitive }) {
         const hits = findContactsByQuery(String(args.name), 1);
         id = hits[0]?.id;
       }
-      if (!id) return { ok: false, error: 'Informe contactId ou name.' };
+      if (!id) return { ok: false, error: 'أدخل contactId أو name.' };
       const ctx = buildClientContext(id);
-      if (!ctx) return { ok: false, error: 'Contato não encontrado.' };
+      if (!ctx) return { ok: false, error: 'جهة الاتصال غير موجودة.' };
       return { ok: true, data: { dossierText: formatClientDossier(ctx), client: ctx } };
     }
     case 'ops_snapshot':
@@ -1300,7 +1300,7 @@ async function executeToolBody(name, args, { allowSensitive }) {
         const hits = findContactsByQuery(String(args.name), 1);
         id = hits[0]?.id;
       }
-      if (!id) return { ok: false, error: 'Informe contactId ou name.' };
+      if (!id) return { ok: false, error: 'أدخل contactId أو name.' };
       const journey = buildContactJourney(id);
       return { ok: Boolean(journey.ok), data: journey, error: journey.error };
     }
@@ -1358,7 +1358,7 @@ async function executeToolBody(name, args, { allowSensitive }) {
         },
       };
     case 'call_public_api': {
-      if (!args.id) return { ok: false, error: 'id da API obrigatório.' };
+      if (!args.id) return { ok: false, error: 'معرّف API مطلوب.' };
       const hit = await hitCatalog(String(args.id), args.input ?? '');
       return {
         ok: Boolean(hit.ok),
@@ -1422,7 +1422,7 @@ async function executeToolBody(name, args, { allowSensitive }) {
       const camp = args.campaignId
         ? all.find((c) => c.id === args.campaignId)
         : all.find((c) => c.name.toLowerCase().includes(String(args.name || '').toLowerCase()));
-      if (!camp) return { ok: false, error: 'Campanha não encontrada.' };
+      if (!camp) return { ok: false, error: 'الحملة غير موجودة.' };
       const dimensions = db.prepare('SELECT * FROM campaign_dimensions WHERE campaign_id = ? ORDER BY spend DESC LIMIT 20').all(camp.id);
       const funnel = buildInvestigableFunnel({ ...options, campaignId: camp.id });
       const leakages = detectRevenueLeakage({ campaignId: camp.id });

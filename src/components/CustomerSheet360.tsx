@@ -320,7 +320,7 @@ export function CustomerSheet360({
 
   const removeChecklistItem = async (idx: number) => {
     const next = checklist.filter((_, i) => i !== idx);
-    await patchCustomer({ checklist: next }, 'Item removido.');
+    await patchCustomer({ checklist: next }, 'تم حذف العنصر.');
   };
 
   return (
@@ -553,7 +553,7 @@ export function CustomerSheet360({
                   <div className="mm-node-head"><Sparkles size={15} /> <strong>3. ملف الذكاء الاصطناعي والاحتياجات</strong></div>
                   <ul>
                     <li><span>الاحتياج:</span> <b>{cleanClientText(d.pain) || 'Mapear dor principal'}</b></li>
-                    <li><span>الاعتراض:</span> <b>{cleanClientText(d.objections) || 'Nenhuma registrada'}</b></li>
+                    <li><span>الاعتراض:</span> <b>{cleanClientText(d.objections) || 'لا يوجد'}</b></li>
                     <li><span>الخطوة التالية:</span> <b>{cleanClientText(d.nextStep) || 'تحديد التواصل التالي'}</b></li>
                     <li><span>المنتج الأنسب:</span> <b>{recommendedProduct?.name || 'Sob medida'}</b></li>
                   </ul>
@@ -594,7 +594,7 @@ export function CustomerSheet360({
                   <ul>
                     <li><span>مستندات A4:</span> <b className="mono">{proposals.length}</b></li>
                     <li><span>المفتوح:</span> <b className="mono">{brl(pipelineVal)}</b></li>
-                    <li><span>آخر مستند:</span> <b>{proposals[0]?.title || 'Nenhum gerado'}</b></li>
+                    <li><span>آخر مستند:</span> <b>{proposals[0]?.title || 'لا يوجد'}</b></li>
                     <li><span>الميزانية:</span> <b>{d.budget || (Number(c.deal_value) > 0 ? brl(Number(c.deal_value)) : '—')}</b></li>
                   </ul>
                 </button>

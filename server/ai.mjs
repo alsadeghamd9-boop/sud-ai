@@ -55,7 +55,7 @@ export function formatFriendlyAiError(rawErr, provider = '', model = '') {
   const l = msg.toLowerCase();
   if (!msg) return 'Não foi possível comunicar com o provedor de IA.';
   if (/incorrect api key|invalid x-api-key|invalid api key|api_key_invalid|401|unauthorized/.test(l)) {
-    return `Chave de API inválida ou revogada para ${provider || 'o provedor'}. Verifique em Configurações → Conexões → IA.`;
+    return `مفتاح API غير صالح أو ملغى لـ ${provider || 'المزوّد'}. تحقّق في الإعدادات → التوصيلات → الذكاء الاصطناعي.`;
   }
   if (/insufficient_quota|credit balance|billing|402|payment required/.test(l)) {
     return `Saldo ou cota esgotada no provedor ${provider || 'de IA'}. Confira o faturamento da sua conta.`;
@@ -64,7 +64,7 @@ export function formatFriendlyAiError(rawErr, provider = '', model = '') {
     return `Limite de requisições atingido em ${provider || 'IA'} (HTTP 429). Tente novamente em instantes.`;
   }
   if (/model.*not found|does not exist|404|unsupported model/.test(l)) {
-    return `Modelo "${model || 'selecionado'}" não encontrado ou indisponível nesta chave (${provider || 'IA'}).`;
+    return `النموذج "${model || 'المحدد'}" غير موجود أو غير متاح لهذا المفتاح (${provider || 'الذكاء الاصطناعي'}).`;
   }
   if (/econnrefused|fetch failed|enotfound|network/.test(l)) {
     if (provider === 'ollama') {
@@ -762,7 +762,7 @@ ${packInsight ? `معلومة خارجية مستعلمة الآن: ${packInsigh
 
 export async function generateProposalForContact(contactId, productId) {
   const contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(contactId);
-  if (!contact) throw new Error('Contato não encontrado');
+  if (!contact) throw new Error('جهة الاتصال غير موجودة');
   const product = productId
     ? db.prepare('SELECT * FROM products WHERE id = ?').get(productId)
     : db.prepare('SELECT * FROM products WHERE id = ?').get(contact.recommended_product_id) ||

@@ -620,14 +620,14 @@ export default function App() {
         throw new Error(`استجاب الخادم بصيغة غير متوقعة من API (HTTP ${response.status}). أعد تشغيل خادم sud-ai بـ npm start ثم حدّث الصفحة.`);
       }
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || `Erro HTTP ${response.status}`);
+      if (!response.ok) throw new Error(result.error || `خطأ HTTP ${response.status}`);
       if (!result.ok || !Array.isArray(result.skills)) throw new Error('لم يؤكد الخادم حفظ المهارات. أعد تشغيل خادم sud-ai وحاول مرة أخرى.');
       setData(previous => previous ? { ...previous, agents: previous.agents.map(item => item.id === agentId ? { ...item, skills: result.skills } : item) } : previous);
       showToast(`Skill ${enabled ? 'مرتبطة بـ' : 'أُزيلت من'} ${agent.name}`);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'تعذّر الاتصال بالخادم.';
       setSkillSaveError(message);
-      showToast(`Falha ao salvar: ${message}`);
+      showToast(`تعذّر الحفظ: ${message}`);
     } finally {
       skillSavesInFlight.current.delete(agentId);
       setSavingSkillAgents([...skillSavesInFlight.current]);
@@ -854,7 +854,7 @@ export default function App() {
     });
     const out = await res.json();
     if (!res.ok || !out.ok) {
-      showToast(out.error || 'Falha ao gerar Pix');
+      showToast(out.error || 'تعذّر توليد Pix');
       return;
     }
     setShowPixBar(false);
@@ -915,7 +915,7 @@ export default function App() {
       requestAnimationFrame(() => composerRef.current?.focus());
       showToast(out.source === 'ia' ? 'كتب الذكاء الاصطناعي رسالة المتابعة. عدّلها وأرسلها.' : 'رسالة المتابعة من القالب في الحقل. عدّلها وأرسلها.');
     } catch (err) {
-      showToast(`تعذّر إعداد رسالة المتابعة: ${err instanceof Error ? err.message : 'erro'}`);
+      showToast(`تعذّر إعداد رسالة المتابعة: ${err instanceof Error ? err.message : 'خطأ'}`);
     } finally {
       setDraftingFollowup(false);
     }
@@ -938,7 +938,7 @@ export default function App() {
         body: JSON.stringify({ board: 'commercial', entityId: contactId, toStage: stage }),
       });
       const out = await res.json().catch(() => ({ ok: false }));
-      if (!res.ok || !out.ok) throw new Error(out.error || 'Erro ao alterar etapa.');
+      if (!res.ok || !out.ok) throw new Error(out.error || 'تعذّر تغيير المرحلة.');
       await loadBootstrap();
       emitZapFlowSync(['kanban', 'dashboard', 'finance']);
       if (out.paymentNotice) {
@@ -949,7 +949,7 @@ export default function App() {
       }
     } catch (err: any) {
       setData((prev) => (prev ? { ...prev, contacts: prevContacts } : prev));
-      showToast(`Erro ao mover etapa: ${err?.message || 'أُعيد الموضع'}`);
+      showToast(`تعذّر نقل المرحلة: ${err?.message || 'أُعيد الموضع'}`);
     }
   };
 
@@ -2550,7 +2550,7 @@ export default function App() {
                             const result = await response.json();
                             if (!response.ok) throw new Error(result.error || 'تعذّر قراءة الملف.');
                             setGithubSkillPreview(result);
-                          } catch (error) { setGithubSkillError(error instanceof Error ? error.message : 'Falha ao consultar GitHub.'); }
+                          } catch (error) { setGithubSkillError(error instanceof Error ? error.message : 'تعذّر الاتصال بـ GitHub.'); }
                           finally { setGithubSkillBusy(false); }
                         }}>{githubSkillBusy ? 'Lendo…' : 'معاينة'}</button>
                       </div>
@@ -2568,7 +2568,7 @@ export default function App() {
                               const result = await response.json();
                               if (!response.ok) throw new Error(result.error || 'تعذّر الاستيراد.');
                               await loadBootstrap(); setGithubSkillPreview(null); setGithubSkillUrl(''); setShowGithubImport(false); showToast('تم استيراد المهارة من GitHub');
-                            } catch (error) { setGithubSkillError(error instanceof Error ? error.message : 'Falha ao importar skill.'); }
+                            } catch (error) { setGithubSkillError(error instanceof Error ? error.message : 'تعذّر استيراد المهارة.'); }
                             finally { setGithubSkillBusy(false); }
                           }}>إضافة إلى المكتبة</button>
                         </div>
@@ -2718,7 +2718,7 @@ export default function App() {
                         <span>
                           اختبار مباشر: {apiTestOutput.name}{' '}
                           <span className={`selo ${apiTestOutput.ok ? 'selo-ok' : 'selo-alerta'} mono`}>
-                            {apiTestOutput.ok ? `HTTP ${apiTestOutput.status} · ${apiTestOutput.ms}ms` : 'Falha'}
+                            {apiTestOutput.ok ? `HTTP ${apiTestOutput.status} · ${apiTestOutput.ms}ms` : 'فشل'}
                           </span>
                         </span>
                         <button className="btn btn-quieto" type="button" onClick={() => setApiTestOutput(null)}>
@@ -2946,7 +2946,7 @@ export default function App() {
                                       setToolTestResult(
                                         out.ok
                                           ? `HTTP ${out.status} (${out.ms}ms)\n${out.preview}`
-                                          : `Erro: ${out.error || out.status}`
+                                          : `خطأ: ${out.error || out.status}`
                                       );
                                     }}
                                   >

@@ -195,7 +195,7 @@ export function getGoogleCalendarStatus(origin = '') {
     automation: cfg.automation,
     scopes: GCAL_SCOPES,
     missingForLiveOAuth: !cfg.clientId || !cfg.clientSecret
-      ? 'Informe o OAuth Client ID e Client Secret do Google Cloud Console (Google Calendar API habilitada) e cadastre a Redirect URI.'
+      ? 'أدخل OAuth Client ID و Client Secret من Google Cloud Console (مع تفعيل Google Calendar API) وسجّل Redirect URI.'
       : !cfg.connected
         ? 'Credenciais salvas. Clique em "Conectar conta Google" para concluir o consentimento OAuth2.'
         : null,
@@ -269,7 +269,7 @@ export async function completeGoogleOAuthCallback({ code, state, origin = '' }) 
   const st = state ? pendingStates.get(state) : null;
   // Sem state válido não troca o código (proteção CSRF do OAuth).
   if (!st && !customTransport) {
-    throw new Error('Estado OAuth inválido ou expirado. Tente conectar novamente.');
+    throw new Error('حالة OAuth غير صالحة أو منتهية. حاول الاتصال مرة أخرى.');
   }
   if (state) pendingStates.delete(state);
 
@@ -538,7 +538,7 @@ function configuredTimezone() {
 
 function normalizeStartEnd(scheduledAt, durationMinutes = 30) {
   const raw = String(scheduledAt || '').trim();
-  if (!raw) throw new Error('Data e horário são obrigatórios.');
+  if (!raw) throw new Error('التاريخ والوقت مطلوبان.');
   const dur = Math.max(15, Math.min(480, Number(durationMinutes) || 30));
   // Aceita YYYY-MM-DDTHH:mm ou ISO completo
   const normalizedStart = raw.length === 16 ? `${raw}:00` : raw;
@@ -547,7 +547,7 @@ function normalizeStartEnd(scheduledAt, durationMinutes = 30) {
   const tz = configuredTimezone();
   const startDate = new Date(hasTz ? normalizedStart : zonedWallTimeToMs(normalizedStart, tz));
   if (Number.isNaN(startDate.getTime())) {
-    throw new Error('Data/horário inválido. Use o formato YYYY-MM-DDTHH:mm.');
+    throw new Error('تاريخ/وقت غير صالح. استخدم الصيغة YYYY-MM-DDTHH:mm.');
   }
   const endDate = new Date(startDate.getTime() + dur * 60 * 1000);
   // Preserva formato local YYYY-MM-DDTHH:mm quando vier sem timezone para não deslocar na grade local
@@ -632,7 +632,7 @@ export async function getAvailability({ date, durationMinutes = 30, actor = 'own
   const tz = cfg.automation.timezone || 'America/Sao_Paulo';
   const day = String(date || formatInZone(Date.now(), tz)).slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) {
-    throw new Error('Data inválida para disponibilidade. Use YYYY-MM-DD.');
+    throw new Error('تاريخ غير صالح للتوفر. استخدم YYYY-MM-DD.');
   }
   const dur = Math.max(15, Math.min(240, Number(durationMinutes) || cfg.automation.slotDurationMinutes || 30));
   const [sh, sm] = String(cfg.automation.workHoursStart || '08:00').split(':').map(Number);
@@ -817,13 +817,13 @@ export async function createMeeting(payload = {}, { actor = 'owner' } = {}) {
   const contactId = String(payload.contact_id || '').trim();
   const title = String(payload.title || '').trim();
   if (!contactId || !title || !payload.scheduled_at) {
-    const err = new Error('Contato, título e data/horário são obrigatórios.');
+    const err = new Error('جهة الاتصال والعنوان والتاريخ/الوقت مطلوبة.');
     err.statusCode = 400;
     throw err;
   }
   const contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(contactId);
   if (!contact) {
-    const err = new Error('Contato não encontrado.');
+    const err = new Error('جهة الاتصال غير موجودة.');
     err.statusCode = 404;
     throw err;
   }
@@ -1008,7 +1008,7 @@ export async function updateMeeting(meetingId, patch = {}, { actor = 'owner' } =
 
   const cur = db.prepare('SELECT * FROM meetings WHERE id = ?').get(meetingId);
   if (!cur) {
-    const err = new Error('Reunião não encontrada.');
+    const err = new Error('الاجتماع غير موجود.');
     err.statusCode = 404;
     throw err;
   }
@@ -1161,7 +1161,7 @@ export async function cancelMeeting(meetingId, { reason = '', actor = 'owner', s
 
   const cur = db.prepare('SELECT * FROM meetings WHERE id = ?').get(meetingId);
   if (!cur) {
-    const err = new Error('Reunião não encontrada.');
+    const err = new Error('الاجتماع غير موجود.');
     err.statusCode = 404;
     throw err;
   }

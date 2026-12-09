@@ -854,7 +854,7 @@ function hashApiKey(rawKey) {
 export function authenticateApiKey(req, res, next) {
   const header = String(req.headers.authorization || '');
   const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
-  if (!token) return res.status(401).json({ ok: false, error: 'Envie Authorization: Bearer <sua_chave>.' });
+  if (!token) return res.status(401).json({ ok: false, error: 'أرسل Authorization: Bearer <مفتاحك>.' });
   const hash = hashApiKey(token);
   const row = db.prepare('SELECT id, name, active FROM api_keys WHERE key_hash = ?').get(hash);
   if (!row || !row.active) return res.status(401).json({ ok: false, error: 'المفتاح غير صالح أو ملغى.' });
@@ -1146,7 +1146,7 @@ export function registerSystemRoutes(app, deps) {
     const name = String(req.body?.name || '').trim().slice(0, 80);
     const email = String(req.body?.email || '').trim().toLowerCase().slice(0, 120);
     const role = String(req.body?.role || 'operador').trim().slice(0, 30);
-    if (!name || !email) return res.status(400).json({ ok: false, error: 'Informe nome e e-mail.' });
+    if (!name || !email) return res.status(400).json({ ok: false, error: 'أدخل الاسم والبريد الإلكتروني.' });
     const current = readSystemConfig();
     if (current.operators.some((o) => o.email.toLowerCase() === email)) {
       return res.status(409).json({ ok: false, error: 'هذا البريد موجود في الفريق بالفعل.' });

@@ -253,7 +253,7 @@ export function ProposalsModule({
       setDraft(null);
       await refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao salvar.');
+      setError(err instanceof Error ? err.message : 'تعذّر الحفظ.');
     } finally {
       setBusy(false);
     }
@@ -283,7 +283,7 @@ export function ProposalsModule({
         }),
       });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Falha ao importar arquivo.');
+      if (!r.ok || !out.ok) throw new Error(out.error || 'تعذّر استيراد الملف.');
       setImportDrawer(false);
       setImportForm({ doc_type: 'proposta', name: '', setDefault: true, file: null });
       await loadTemplates();
@@ -310,11 +310,11 @@ export function ProposalsModule({
         }),
       });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Erro ao criar modelo.');
+      if (!r.ok || !out.ok) throw new Error(out.error || 'تعذّر إنشاء القالب.');
       await loadTemplates();
       setEditingTemplate(out.template);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao criar modelo.');
+      setError(err instanceof Error ? err.message : 'تعذّر إنشاء القالب.');
     } finally {
       setBusy(false);
     }
@@ -347,7 +347,7 @@ export function ProposalsModule({
       const out = await response.json();
       if (!response.ok) throw new Error(out.error || 'تعذّر تغيير الحالة.');
       await refresh();
-    } catch (err) { setError(err instanceof Error ? err.message : 'Falha ao atualizar.'); }
+    } catch (err) { setError(err instanceof Error ? err.message : 'تعذّر التحديث.'); }
     finally { setBusy(false); }
   };
 
@@ -389,7 +389,7 @@ export function ProposalsModule({
       if (!response.ok) throw new Error(out.error || 'تعذّر التكرار.');
       setOpenedId(out.proposal.id);
       await refresh();
-    } catch (err) { setError(err instanceof Error ? err.message : 'Falha ao duplicar.'); }
+    } catch (err) { setError(err instanceof Error ? err.message : 'تعذّر النسخ.'); }
     finally { setBusy(false); }
   };
 
@@ -407,7 +407,7 @@ export function ProposalsModule({
       setConfirmDeleteId(null);
       if (openedId === item.id) setOpenedId(null);
       await refresh();
-    } catch (err) { setError(err instanceof Error ? err.message : 'Falha ao excluir.'); }
+    } catch (err) { setError(err instanceof Error ? err.message : 'تعذّر الحذف.'); }
     finally { setBusy(false); }
   };
 

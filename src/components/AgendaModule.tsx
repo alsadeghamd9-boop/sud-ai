@@ -226,7 +226,7 @@ export function AgendaModule({
       });
       const out = await r.json();
       if (!r.ok || !out.ok) {
-        toast(out.error || 'Erro ao reagendar.');
+        toast(out.error || 'تعذّر إعادة الجدولة.');
         return;
       }
       setSelectedMeeting(out.meeting);

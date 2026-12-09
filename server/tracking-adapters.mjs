@@ -15,7 +15,7 @@ async function googleRequest(cfg, method, body) {
   if (!oauth.ok) throw new Error(`Google OAuth retornou HTTP ${oauth.status}.`);
   const {access_token} = await oauth.json();
   const customer = String(cfg.customerId).replaceAll('-', '');
-  if (!/^\d{10}$/.test(customer)) throw new Error('Customer ID inválido.');
+  if (!/^\d{10}$/.test(customer)) throw new Error('معرّف العميل غير صالح.');
   const headers = {Authorization: `Bearer ${access_token}`, 'developer-token': cfg.developerToken, 'Content-Type': 'application/json'};
   if (cfg.loginCustomerId) headers['login-customer-id'] = String(cfg.loginCustomerId).replaceAll('-', '');
   const response = await fetch(`https://googleads.googleapis.com/v25/customers/${customer}${method.startsWith(':') ? '' : '/'}${method}`, {
@@ -32,7 +32,7 @@ async function googleSearch(cfg, query) {
 async function readCampaigns(provider, cfg, start, end) {
   if (provider === 'google_ads') {
     const period = start || end ? `BETWEEN '${start}' AND '${end}'` : 'DURING LAST_30_DAYS';
-    if ((start || end) && (![start,end].every(d => /^\d{4}-\d{2}-\d{2}$/.test(d)) || start > end)) throw new Error('Período inválido.');
+    if ((start || end) && (![start,end].every(d => /^\d{4}-\d{2}-\d{2}$/.test(d)) || start > end)) throw new Error('الفترة غير صالحة.');
     const query = `SELECT customer.currency_code, campaign.id, campaign.name, campaign.status, segments.date,
       metrics.clicks, metrics.impressions, metrics.conversions, metrics.conversions_value, metrics.cost_micros
       FROM campaign WHERE segments.date ${period}`;
@@ -124,7 +124,7 @@ export const PAID_MEDIA_ADAPTERS = {
         return {
           ok: false,
           status: 'missing_credentials',
-          message: `Informe Access Token e Ad Account ID (act_...) da Meta Marketing API.`,
+          message: `أدخل Access Token و Ad Account ID (act_...) من Meta Marketing API.`,
           pendingRequirements: ['System User Access Token (ads_read / ads_management)', 'Ad Account ID'],
         };
       }
@@ -264,7 +264,7 @@ export function listAdapterStatuses() {
 
 export async function runProviderTest(provider) {
   const adapter = PAID_MEDIA_ADAPTERS[provider];
-  if (!adapter) throw new Error(`Provedor desconhecido: ${provider}`);
+  if (!adapter) throw new Error(`مزوّد غير معروف: ${provider}`);
   const cfg = getDecryptedConnectionConfig('midia', provider) || {};
   const result = await adapter.testConnection(cfg);
   const now = new Date().toISOString();
@@ -299,7 +299,7 @@ export async function runProviderTest(provider) {
 
 export async function triggerProviderSync({ provider, mode = 'incremental', periodStart = '', periodEnd = '' }) {
   const adapter = PAID_MEDIA_ADAPTERS[provider];
-  if (!adapter) throw new Error(`Provedor desconhecido: ${provider}`);
+  if (!adapter) throw new Error(`مزوّد غير معروف: ${provider}`);
   const test = await runProviderTest(provider);
   const acc = db.prepare('SELECT * FROM ad_accounts WHERE id = ?').get(test.accountId);
   const runId = uid('sync');

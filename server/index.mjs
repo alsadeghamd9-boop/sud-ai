@@ -833,7 +833,7 @@ app.post('/api/consult', async (req, res) => {
     const out = await consultQuery(question, req.body?.context || null);
     res.json(out);
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message || 'Falha na consulta.' });
+    res.status(500).json({ ok: false, error: err.message || 'تعذّر تنفيذ الاستعلام.' });
   }
 });
 
@@ -844,7 +844,7 @@ app.post('/api/consult/action', (req, res) => {
     if (!out.ok) return res.status(400).json(out);
     res.json(out);
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message || 'Falha na ação.' });
+    res.status(500).json({ ok: false, error: err.message || 'تعذّر تنفيذ الإجراء.' });
   }
 });
 
@@ -1577,7 +1577,9 @@ app.delete('/api/products/:id', (req, res) => {
 
 app.post('/api/proposals/generate', async (req, res) => {
   try {
-    const prop = await generateProposalForContact(req.body?.contact_id, req.body?.product_id);
+    const contactId = String(req.body?.contact_id || '').trim();
+    if (!contactId) return res.status(400).json({ error: 'اختر عميلاً من CRM.' });
+    const prop = await generateProposalForContact(contactId, req.body?.product_id ? String(req.body.product_id) : null);
     res.json(prop);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -1669,7 +1671,7 @@ app.post('/api/packs/nutri', (req, res) => res.json(runNutriAssessment(req.body 
 app.use('/api', (_req, res) => res.status(404).json({ error: 'مسار API غير موجود. أعد تشغيل خادم sud-ai وحدّث الصفحة.' }));
 app.use('/api', (error, _req, res, _next) => {
   console.error('[ZapFlow API]', error.message);
-  res.status(error.status || 500).json({ error: error.status === 400 ? 'Dados inválidos na solicitação.' : 'Não foi possível salvar. Consulte o terminal do servidor.' });
+  res.status(error.status || 500).json({ error: error.status === 400 ? 'بيانات غير صالحة في الطلب.' : 'تعذّر الحفظ. راجع سجل الخادم.' });
 });
 if (fs.existsSync(DIST_DIR)) {
   app.use(express.static(DIST_DIR));
@@ -1680,12 +1682,12 @@ if (fs.existsSync(DIST_DIR)) {
 
 const HOST = process.env.HOST || '0.0.0.0';
 app.listen(PORT, HOST, () => {
-  console.log(`[ZapFlow OS] rodando em http://127.0.0.1:${PORT} (bind ${HOST})`);
-  console.log(`[ZapFlow OS] MCP server em http://127.0.0.1:${PORT}/mcp`);
+  console.log(`[sud-ai] يعمل على http://127.0.0.1:${PORT} (bind ${HOST})`);
+  console.log(`[sud-ai] خادم MCP على http://127.0.0.1:${PORT}/mcp`);
   startBackupLoop();
   // Depois de reiniciar (deploy, queda de energia), o WhatsApp por QR volta sozinho.
   if (process.env.NODE_ENV !== 'test' && getActiveWhatsAppProvider() === 'baileys') {
-    resumeSavedSession().catch((err) => console.error('[baileys] não reconectou a sessão salva:', err?.message || err));
+    resumeSavedSession().catch((err) => console.error('[baileys] لم يُعِد الاتصال بالجلسة المحفوظة:', err?.message || err));
   }
 });
 

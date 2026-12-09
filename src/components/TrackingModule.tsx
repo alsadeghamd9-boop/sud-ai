@@ -420,7 +420,7 @@ export function TrackingModule({
       }),
     });
     const out = await r.json();
-    if (!r.ok || !out.ok) return toast(out.error || 'Erro ao criar campanha.');
+    if (!r.ok || !out.ok) return toast(out.error || 'تعذّر إنشاء الحملة.');
     toast('تم إنشاء الحملة.');
     setCreateMode(null);
     setCampForm({ ...campForm, name: '', budget: '', spend: '', utm_campaign: '' });
@@ -440,7 +440,7 @@ export function TrackingModule({
       }),
     });
     const out = await r.json();
-    if (!r.ok) return toast(out.error || 'Erro ao criar link.');
+    if (!r.ok) return toast(out.error || 'تعذّر إنشاء الرابط.');
     toast('تم إنشاء الرابط القابل للتتبع.');
     setCreateMode(null);
     await load();
@@ -470,7 +470,7 @@ export function TrackingModule({
       if (!r.ok || !out.ok) throw new Error(out.error || 'فشل تحليل التقرير.');
       setImpPreview(out);
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Erro ao ler arquivo.');
+      toast(err instanceof Error ? err.message : 'تعذّر قراءة الملف.');
     } finally {
       setImpBusy(false);
     }
@@ -527,7 +527,7 @@ export function TrackingModule({
   const revertImport = async (id: string) => {
     const r = await fetch(`/api/tracking/v3/imports/${id}/revert`, { method: 'POST' });
     const out = await r.json();
-    if (!r.ok || !out.ok) return toast(out.error || 'Erro ao desfazer.');
+    if (!r.ok || !out.ok) return toast(out.error || 'تعذّر التراجع.');
     toast(`تم التراجع عن الاستيراد (${out.deletedMetrics || 0} قياسات محذوفة).`);
     await load();
   };
@@ -578,11 +578,11 @@ export function TrackingModule({
         body: JSON.stringify({ source, medium }),
       });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Erro ao salvar origem.');
+      if (!r.ok || !out.ok) throw new Error(out.error || 'تعذّر حفظ المصدر.');
       toast('تم تسجيل المصدر في جهة الاتصال.');
       await load();
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Falha ao salvar origem.');
+      toast(err instanceof Error ? err.message : 'تعذّر حفظ المصدر.');
     } finally {
       setAssigningId(null);
     }
@@ -929,7 +929,7 @@ export function TrackingModule({
                               body: '{}',
                             });
                             const out = await r.json();
-                            toast(out.ok ? `Sincronizado (${out.campaignsSynced || 0} campanhas).` : out.error || 'Falha ao sincronizar.');
+                            toast(out.ok ? `تمت المزامنة (${out.campaignsSynced || 0} حملة).` : out.error || 'تعذّر المزامنة.');
                             await load();
                           }}
                         >
@@ -2668,7 +2668,7 @@ export function TrackingModule({
                       body: JSON.stringify(siteForm),
                     });
                     const out = await r.json();
-                    if (!r.ok || !out.ok) return toast(out.error || 'Erro ao cadastrar site.');
+                    if (!r.ok || !out.ok) return toast(out.error || 'تعذّر تسجيل الموقع.');
                     setSiteForm({ name: '', domain: '' });
                     setShowNewSiteForm(false);
                     toast('تم تسجيل الموقع.');

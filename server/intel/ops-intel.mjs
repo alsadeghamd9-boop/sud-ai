@@ -69,9 +69,9 @@ export function purchaseIntentScan({ limit = 80, window = null, mode = 'all' } =
 
 /** Timeline cronológica real do contato. */
 export function buildContactJourney(contactId) {
-  if (!contactId) return { ok: false, error: 'contactId obrigatório' };
+  if (!contactId) return { ok: false, error: 'contactId مطلوب' };
   const ctx = buildClientContext(contactId, { fullHistory: true });
-  if (!ctx) return { ok: false, error: 'Contato não encontrado' };
+  if (!ctx) return { ok: false, error: 'جهة الاتصال غير موجودة' };
 
   const events = [];
   const c = ctx.contact;

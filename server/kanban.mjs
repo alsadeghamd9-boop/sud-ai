@@ -163,12 +163,12 @@ export function moveKanbanCard({
   note = '',
 }) {
   if (!['commercial', 'operational'].includes(board)) {
-    const err = new Error('Quadro inválido. Use "commercial" ou "operational".');
+    const err = new Error('لوحة غير صالحة. استخدم "commercial" أو "operational".');
     err.statusCode = 400;
     throw err;
   }
   if (!entityId || !toStage) {
-    const err = new Error('entityId e toStage são obrigatórios.');
+    const err = new Error('entityId و toStage مطلوبان.');
     err.statusCode = 400;
     throw err;
   }
@@ -187,7 +187,7 @@ export function moveKanbanCard({
   if (board === 'commercial') {
     const cur = db.prepare('SELECT * FROM contacts WHERE id = ?').get(entityId);
     if (!cur) {
-      const err = new Error('Lead / cliente não encontrado.');
+      const err = new Error('العميل المحتمل غير موجود.');
       err.statusCode = 404;
       throw err;
     }
@@ -277,7 +277,7 @@ export function moveKanbanCard({
   // --- Board Operacional (orders) ---
   const cur = db.prepare('SELECT * FROM orders WHERE id = ?').get(entityId);
   if (!cur) {
-    const err = new Error('Pedido não encontrado.');
+    const err = new Error('الطلب غير موجود.');
     err.statusCode = 404;
     throw err;
   }
@@ -434,12 +434,12 @@ export function moveKanbanCard({
 
 export function updateBoardStages({ kind, stages }) {
   if (!['commercial', 'operational'].includes(kind)) {
-    const err = new Error('Tipo de funil inválido.');
+    const err = new Error('نوع المسار غير صالح.');
     err.statusCode = 400;
     throw err;
   }
   if (!Array.isArray(stages) || stages.length === 0) {
-    const err = new Error('Informe pelo menos uma etapa válida.');
+    const err = new Error('أدخل مرحلة صالحة واحدة على الأقل.');
     err.statusCode = 400;
     throw err;
   }

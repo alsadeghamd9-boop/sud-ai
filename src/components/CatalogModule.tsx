@@ -414,7 +414,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
       });
       const out = await r.json();
       if (!r.ok || !out.ok) {
-        toast(out.error || 'Erro ao salvar item.');
+        toast(out.error || 'تعذّر حفظ العنصر.');
         return;
       }
       setDrawer(null);
@@ -1672,7 +1672,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                     await loadAll(false);
                     toast('تم إنشاء الفئة.');
                   } else {
-                    toast(out.error || 'Erro ao criar categoria.');
+                    toast(out.error || 'تعذّر إنشاء الفئة.');
                   }
                 }}
               >
@@ -1749,7 +1749,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                 });
                 const out = await r.json();
                 if (!r.ok || !out.ok) {
-                  toast(out.error || 'Erro ao movimentar estoque.');
+                  toast(out.error || 'تعذّر تحريك المخزون.');
                   return;
                 }
                 setDrawer(null);
@@ -1825,7 +1825,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                 });
                 const out = await r.json();
                 if (!r.ok || !out.ok) {
-                  toast(out.error || 'Erro ao salvar fornecedor.');
+                  toast(out.error || 'تعذّر حفظ المورد.');
                   return;
                 }
                 setDrawer(null);
