@@ -537,14 +537,14 @@ const UA = 'ZapFlowOS/1.0 Consulta (+https://zapflow.local)';
 
 async function hitCatalog(id, input = '') {
   const tool = PUBLIC_API_CATALOG.find((c) => c.id === id);
-  if (!tool) return { ok: false, error: `Ferramenta ${id} não encontrada.` };
+  if (!tool) return { ok: false, error: `الأداة ${id} غير موجودة.` };
   const param = String(input ?? tool.sampleInput ?? '').trim();
   if (String(tool.url).includes('{{input}}') && !param) {
     return {
       ok: false,
       toolId: id,
       toolName: tool.name,
-      error: `Falta o parâmetro. Exemplo: ${tool.sampleInput || '…'}`,
+      error: `المعامل ناقص. مثال: ${tool.sampleInput || '…'}`,
       needInput: true,
       sampleInput: tool.sampleInput || '',
     };

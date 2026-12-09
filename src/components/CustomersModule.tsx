@@ -40,20 +40,20 @@ type Row = {
 };
 
 const STATUS_META: Record<Status, { label: string; tone: string }> = {
-  lead: { label: 'Lead', tone: 'neutro' },
-  cliente: { label: 'Cliente', tone: 'menta' },
-  recorrente: { label: 'Recorrente', tone: 'azul' },
-  risco: { label: 'Em risco', tone: 'coral' },
+  lead: { label: 'عميل محتمل', tone: 'neutro' },
+  cliente: { label: 'العميل', tone: 'menta' },
+  recorrente: { label: 'متكرر', tone: 'azul' },
+  risco: { label: 'معرّض للفقد', tone: 'coral' },
 };
 
-const STAGE_LABEL: Record<string, string> = { novo: 'Novo', qualificacao: 'Em análise', proposta: 'Proposta', reuniao: 'Reunião', fechado: 'Fechado' };
+const STAGE_LABEL: Record<string, string> = { novo: 'جديد', qualificacao: 'قيد المراجعة', proposta: 'عرض سعر', reuniao: 'اجتماع', fechado: 'مغلق' };
 
 const MANUAL_ORIGINS: { label: string; source: string; medium: string }[] = [
-  { label: 'Indicação', source: 'indicacao', medium: 'referral' },
+  { label: 'ترشيح', source: 'indicacao', medium: 'referral' },
   { label: 'Instagram', source: 'instagram', medium: 'social' },
   { label: 'Google', source: 'google', medium: 'organic' },
-  { label: 'Site', source: 'site', medium: 'site' },
-  { label: 'Loja física', source: 'loja-fisica', medium: 'offline' },
+  { label: 'الموقع', source: 'site', medium: 'site' },
+  { label: 'متجر فعلي', source: 'loja-fisica', medium: 'offline' },
 ];
 
 const DAY = 86400000;
@@ -160,12 +160,12 @@ export function CustomersModule({
     const buyers = rows.filter((r) => r.revenue > 0).sort((a, b) => b.revenue - a.revenue);
     const vipCut = Math.max(1, Math.ceil(buyers.length * 0.2));
     const defs = [
-      { id: 'vip', label: 'VIP', desc: 'Os 20% que mais compraram', Icon: Crown, tone: 'sol', list: buyers.slice(0, vipCut) },
-      { id: 'rec', label: 'Recorrentes', desc: 'Dois pedidos ou mais', Icon: Repeat, tone: 'azul', list: rows.filter((r) => r.orders.length >= 2) },
-      { id: 'novos', label: 'Novos', desc: 'Entraram nos últimos 30 dias', Icon: Sparkles, tone: 'menta', list: rows.filter((r) => Date.now() - new Date(r.c.created_at).getTime() <= 30 * DAY) },
-      { id: 'risco', label: 'Em risco', desc: 'Compraram e somem há 30+ dias', Icon: Hourglass, tone: 'coral', list: rows.filter((r) => r.status === 'risco') },
-      { id: 'sem', label: 'Ainda sem compra', desc: 'Leads com mais de 7 dias', Icon: Target, tone: 'lilas', list: rows.filter((r) => r.status === 'lead' && Date.now() - new Date(r.c.created_at).getTime() > 7 * DAY) },
-      { id: 'pago', label: 'Vieram de anúncio', desc: 'Origem Google Ads ou Meta Ads', Icon: ShoppingBag, tone: 'neutro', list: rows.filter((r) => r.channel === 'google_ads' || r.channel === 'meta_ads') },
+      { id: 'vip', label: 'VIP', desc: 'أكثر 20% شراءً', Icon: Crown, tone: 'sol', list: buyers.slice(0, vipCut) },
+      { id: 'rec', label: 'متكررون', desc: 'طلبان أو أكثر', Icon: Repeat, tone: 'azul', list: rows.filter((r) => r.orders.length >= 2) },
+      { id: 'novos', label: 'جدد', desc: 'انضموا في آخر 30 يوماً', Icon: Sparkles, tone: 'menta', list: rows.filter((r) => Date.now() - new Date(r.c.created_at).getTime() <= 30 * DAY) },
+      { id: 'risco', label: 'معرّض للفقد', desc: 'اشتروا ثم غابوا أكثر من 30 يوماً', Icon: Hourglass, tone: 'coral', list: rows.filter((r) => r.status === 'risco') },
+      { id: 'sem', label: 'بدون شراء بعد', desc: 'عملاء محتملون منذ أكثر من 7 أيام', Icon: Target, tone: 'lilas', list: rows.filter((r) => r.status === 'lead' && Date.now() - new Date(r.c.created_at).getTime() > 7 * DAY) },
+      { id: 'pago', label: 'جاؤوا من إعلان', desc: 'المصدر Google Ads أو Meta Ads', Icon: ShoppingBag, tone: 'neutro', list: rows.filter((r) => r.channel === 'google_ads' || r.channel === 'meta_ads') },
     ];
     return defs.map((d) => ({ ...d, revenue: d.list.reduce((s, r) => s + r.revenue, 0) }));
   }, [rows]);
@@ -197,29 +197,29 @@ export function CustomersModule({
   return (
     <div className="miolo cli">
       <div className="trk-toolbar">
-        <div className="segmentado" role="tablist" aria-label="Seções de clientes">
+        <div className="segmentado" role="tablist" aria-label="أقسام العملاء">
           <button type="button" className={sub === 'carteira' ? 'active' : ''} onClick={() => setSub('carteira')}>
-            Carteira ({rows.length})
+            المحفظة ({rows.length})
           </button>
           <button type="button" className={sub === 'segmentos' ? 'active' : ''} onClick={() => setSub('segmentos')}>
-            Segmentos
+            الشرائح
           </button>
         </div>
         <div className="trk-toolbar-right">
           <label className="cli-search">
             <Search size={15} />
-            <input placeholder="Nome, telefone, cidade, tag…" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <input placeholder="الاسم، الهاتف، المدينة، الوسم…" value={query} onChange={(e) => setQuery(e.target.value)} />
             {query && (
-              <button type="button" aria-label="Limpar busca" onClick={() => setQuery('')}>
+              <button type="button" aria-label="مسح البحث" onClick={() => setQuery('')}>
                 <X size={13} />
               </button>
             )}
           </label>
-          <a className="btn" href="/api/customers/export.csv" title="Exportar planilha">
-            <Download size={14} /> Exportar
+          <a className="btn" href="/api/customers/export.csv" title="تصدير الجدول">
+            <Download size={14} /> تصدير
           </a>
           <button className="btn btn-acao" type="button" onClick={() => setCreating(true)}>
-            <Plus size={15} /> Novo cliente
+            <Plus size={15} /> عميل جديد
           </button>
         </div>
       </div>
@@ -228,8 +228,8 @@ export function CustomersModule({
         <div className="bento-card trk-kpi">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Base de contatos</div>
-              <div className="bento-sub">+{stats.new30} nos últimos 30 dias</div>
+              <div className="bento-title">قاعدة جهات الاتصال</div>
+              <div className="bento-sub">+{stats.new30} في آخر 30 يوماً</div>
             </div>
             <span className="trk-kpi-ico"><UsersRound size={16} /></span>
           </div>
@@ -244,22 +244,22 @@ export function CustomersModule({
         <div className="bento-card trk-kpi">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Clientes</div>
-              <div className="bento-sub">já compraram</div>
+              <div className="bento-title">العملاء</div>
+              <div className="bento-sub">اشتروا بالفعل</div>
             </div>
             <span className="trk-kpi-ico"><UserRound size={16} /></span>
           </div>
           <div className="bento-big">{stats.buyers}</div>
           <div className="trk-ratio">
             <div className="trk-ratio-bar"><span style={{ width: `${pct(stats.buyers, stats.total)}%` }} /></div>
-            <span className="mono">{pct(stats.buyers, stats.total)}% da base</span>
+            <span className="mono">{pct(stats.buyers, stats.total)}% من القاعدة</span>
           </div>
         </div>
         <div className="bento-card trk-kpi">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Recorrência</div>
-              <div className="bento-sub">clientes com 2+ pedidos</div>
+              <div className="bento-title">التكرار</div>
+              <div className="bento-sub">عملاء لديهم طلبان أو أكثر</div>
             </div>
             <span className="trk-kpi-ico"><Repeat size={16} /></span>
           </div>
@@ -273,15 +273,15 @@ export function CustomersModule({
         <div className="bento-card trk-kpi trk-kpi-ink">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Valor por cliente</div>
-              <div className="bento-sub">receita da carteira {brl(stats.revenue, true)}</div>
+              <div className="bento-title">القيمة لكل عميل</div>
+              <div className="bento-sub">إيرادات المحفظة {brl(stats.revenue, true)}</div>
             </div>
             <span className="trk-kpi-ico"><Crown size={16} /></span>
           </div>
           <div className="bento-big">{brl(stats.ltv, true)}</div>
           <div className="trk-roas">
-            <span>LTV médio</span>
-            <strong className="mono">{stats.buyers} compradores</strong>
+            <span>متوسط LTV</span>
+            <strong className="mono">{stats.buyers} المشترون</strong>
           </div>
         </div>
       </div>
@@ -292,15 +292,15 @@ export function CustomersModule({
             <div className="cli-chips">
               {(['todos', 'cliente', 'recorrente', 'lead', 'risco'] as Filter[]).map((f) => (
                 <button key={f} type="button" className={`cli-chip ${filter === f ? 'on' : ''}`} onClick={() => setFilter(f)}>
-                  {f === 'todos' ? 'Todos' : STATUS_META[f as Status].label}
+                  {f === 'todos' ? 'الكل' : STATUS_META[f as Status].label}
                   <span className="mono">{stats.counts[f]}</span>
                 </button>
               ))}
             </div>
             <div className="cli-filters-right">
-              <div className="cli-origins" role="group" aria-label="Filtrar por origem">
-                <button type="button" className={`cli-origin ${channelFilter === 'todos' ? 'on' : ''}`} onClick={() => setChannelFilter('todos')} title="Todas as origens">
-                  Todas
+              <div className="cli-origins" role="group" aria-label="تصفية حسب المصدر">
+                <button type="button" className={`cli-origin ${channelFilter === 'todos' ? 'on' : ''}`} onClick={() => setChannelFilter('todos')} title="جميع المصادر">
+                  الكل
                 </button>
                 {channelsPresent.map(([ch, n]) => (
                   <button
@@ -319,31 +319,31 @@ export function CustomersModule({
                 className="btn btn-quieto cli-sort"
                 type="button"
                 onClick={() => setSort(sort === 'recentes' ? 'ltv' : sort === 'ltv' ? 'nome' : 'recentes')}
-                title="Alternar ordenação"
+                title="تبديل الترتيب"
               >
-                <ArrowDownUp size={14} /> {sort === 'recentes' ? 'Mais recentes' : sort === 'ltv' ? 'Maior valor' : 'A–Z'}
+                <ArrowDownUp size={14} /> {sort === 'recentes' ? 'الأحدث' : sort === 'ltv' ? 'الأعلى قيمة' : 'أ–ي'}
               </button>
             </div>
           </div>
 
           {segmentIds && (
             <div className="cli-segment-on">
-              Segmento <strong>{segmentIds.label}</strong> · {visible.length} contatos
-              <button type="button" onClick={() => setSegmentIds(null)} aria-label="Remover segmento"><X size={13} /></button>
+              الشريحة <strong>{segmentIds.label}</strong> · {visible.length} contatos
+              <button type="button" onClick={() => setSegmentIds(null)} aria-label="إزالة الشريحة"><X size={13} /></button>
             </div>
           )}
 
           <div className="cli-table" role="table">
             <div className="cli-tr cli-th" role="row">
-              <span>Cliente</span>
-              <span>Origem</span>
-              <span>Situação</span>
-              <span className="r">Pedidos</span>
-              <span className="r">Valor gasto</span>
-              <span className="r">Última interação</span>
+              <span>العميل</span>
+              <span>المصدر</span>
+              <span>الحالة</span>
+              <span className="r">طلبات</span>
+              <span className="r">المبلغ المنفق</span>
+              <span className="r">آخر تفاعل</span>
               <span />
             </div>
-            {visible.length === 0 && <div className="trk-empty-line">Nenhum contato com esses filtros.</div>}
+            {visible.length === 0 && <div className="trk-empty-line">لا توجد جهة اتصال بهذه التصفية.</div>}
             {visible.map((r) => (
               <button key={r.c.id} type="button" className={`cli-tr ${openId === r.c.id ? 'sel' : ''}`} role="row" onClick={() => setOpenId(r.c.id)}>
                 <span className="cli-who">
@@ -392,7 +392,7 @@ export function CustomersModule({
                   <strong className="mono">{s.list.length}</strong>
                 </div>
                 <div>
-                  <span>Receita</span>
+                  <span>الإيرادات</span>
                   <strong className="mono">{s.revenue > 0 ? brl(s.revenue, true) : '—'}</strong>
                 </div>
               </div>
@@ -401,7 +401,7 @@ export function CustomersModule({
                   {s.list.slice(0, 5).map((r) => (
                     <span key={r.c.id} className="trk-avatar sm" title={cleanName(r.c.name)}>{initials(r.c.name)}</span>
                   ))}
-                  {s.list.length === 0 && <span className="cli-seg-empty">ninguém aqui</span>}
+                  {s.list.length === 0 && <span className="cli-seg-empty">لا أحد هنا</span>}
                 </div>
                 <button
                   className="btn btn-quieto"
@@ -414,7 +414,7 @@ export function CustomersModule({
                     setSub('carteira');
                   }}
                 >
-                  Ver lista <ChevronRight size={14} />
+                  عرض القائمة <ChevronRight size={14} />
                 </button>
               </footer>
             </article>
@@ -457,27 +457,27 @@ function CustomerDrawer({
   const patch = async (body: Record<string, unknown>, msg: string) => {
     const r = await fetch(`/api/customers/${c.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const j = await r.json();
-    if (!r.ok) return toast(j.error || 'Não foi possível salvar.');
+    if (!r.ok) return toast(j.error || 'تعذّر الحفظ.');
     toast(msg);
     await reload();
   };
 
   const firstOrder = row.orders[row.orders.length - 1];
   const timeline = [
-    c.origin_at ? { at: c.origin_at, label: `Clicou em ${CHANNELS[row.channel].label}`, sub: c.origin_campaign || c.origin_ref || '' } : null,
-    { at: c.created_at, label: 'Entrou na base', sub: '' },
-    firstOrder ? { at: firstOrder.created_at, label: 'Primeira compra', sub: `${firstOrder.item_name} · ${brl(firstOrder.total_amount)}` } : null,
-    row.orders.length > 1 ? { at: row.orders[0].created_at, label: 'Última compra', sub: `${row.orders[0].item_name} · ${brl(row.orders[0].total_amount)}` } : null,
-    c.last_message_at ? { at: c.last_message_at, label: 'Última mensagem', sub: STAGE_LABEL[c.stage] ? `Etapa: ${STAGE_LABEL[c.stage]}` : '' } : null,
+    c.origin_at ? { at: c.origin_at, label: `نقر على ${CHANNELS[row.channel].label}`, sub: c.origin_campaign || c.origin_ref || '' } : null,
+    { at: c.created_at, label: 'انضم إلى القاعدة', sub: '' },
+    firstOrder ? { at: firstOrder.created_at, label: 'أول شراء', sub: `${firstOrder.item_name} · ${brl(firstOrder.total_amount)}` } : null,
+    row.orders.length > 1 ? { at: row.orders[0].created_at, label: 'آخر شراء', sub: `${row.orders[0].item_name} · ${brl(row.orders[0].total_amount)}` } : null,
+    c.last_message_at ? { at: c.last_message_at, label: 'آخر رسالة', sub: STAGE_LABEL[c.stage] ? `Etapa: ${STAGE_LABEL[c.stage]}` : '' } : null,
   ]
     .filter(Boolean)
     .sort((a, b) => String(a!.at).localeCompare(String(b!.at))) as { at: string; label: string; sub: string }[];
 
   return (
     <div className="zf-drawer-veil" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <aside className="zf-drawer cli-drawer" role="dialog" aria-label={`Ficha de ${cleanName(c.name)}`}>
+      <aside className="zf-drawer cli-drawer" role="dialog" aria-label={`ملف ${cleanName(c.name)}`}>
         <header className="cli-d-head">
-          <button className="trk-icon-btn cli-d-close" type="button" aria-label="Fechar" onClick={onClose}><X size={16} /></button>
+          <button className="trk-icon-btn cli-d-close" type="button" aria-label="إغلاق" onClick={onClose}><X size={16} /></button>
           <span className={`trk-avatar xl st-${row.status}`}>{initials(c.name)}</span>
           <div className="cli-d-id">
             <h3>{cleanName(c.name)}</h3>
@@ -490,34 +490,34 @@ function CustomerDrawer({
             </div>
           </div>
           <div className="cli-d-actions">
-            <button className="btn btn-acao" type="button" onClick={() => openChat(c.id)}><MessageSquare size={14} /> Conversa</button>
-            <button className="btn" type="button" onClick={() => newOrderFor(c.name)}><ShoppingBag size={14} /> Novo pedido</button>
-            <a className="btn" href={`https://wa.me/${c.phone}`} target="_blank" rel="noreferrer" title="Abrir no WhatsApp"><Phone size={14} /></a>
+            <button className="btn btn-acao" type="button" onClick={() => openChat(c.id)}><MessageSquare size={14} /> المحادثة</button>
+            <button className="btn" type="button" onClick={() => newOrderFor(c.name)}><ShoppingBag size={14} /> طلب جديد</button>
+            <a className="btn" href={`https://wa.me/${c.phone}`} target="_blank" rel="noreferrer" title="فتح في WhatsApp"><Phone size={14} /></a>
           </div>
         </header>
 
         <div className="zf-drawer-body cli-d-body">
           <div className="cli-d-metrics">
-            <div><span>Valor gasto</span><strong className="mono">{row.revenue > 0 ? brl(row.revenue) : '—'}</strong></div>
-            <div><span>Pedidos</span><strong className="mono">{row.orders.length}</strong></div>
-            <div><span>Ticket médio</span><strong className="mono">{row.ticket > 0 ? brl(row.ticket) : '—'}</strong></div>
-            <div><span>Na base há</span><strong className="mono">{relTime(c.created_at)}</strong></div>
+            <div><span>المبلغ المنفق</span><strong className="mono">{row.revenue > 0 ? brl(row.revenue) : '—'}</strong></div>
+            <div><span>طلبات</span><strong className="mono">{row.orders.length}</strong></div>
+            <div><span>متوسط قيمة الطلب</span><strong className="mono">{row.ticket > 0 ? brl(row.ticket) : '—'}</strong></div>
+            <div><span>في القاعدة</span><strong className="mono">{relTime(c.created_at)}</strong></div>
           </div>
 
           <section className="cli-d-sec">
-            <h4>Origem</h4>
+            <h4>المصدر</h4>
             {row.channel !== 'direct' ? (
               <div className="cli-d-origin">
                 <ChannelMark channel={row.channel} size={40} />
                 <div>
                   <strong>{CHANNELS[row.channel].label}</strong>
-                  <span>{c.origin_campaign || 'sem campanha'}</span>
+                  <span>{c.origin_campaign || 'بدون حملة'}</span>
                 </div>
                 {c.origin_ref && <span className="trk-ref mono">{c.origin_ref}</span>}
               </div>
             ) : (
               <div className="cli-d-noorigin">
-                <p>Sem origem registrada. Marque de onde veio:</p>
+                <p>لا مصدر مسجّل. حدّد من أين جاء:</p>
                 <div className="cli-chips">
                   {MANUAL_ORIGINS.map((o) => (
                     <button key={o.source} type="button" className="cli-chip" onClick={() => patch({ origin_source: o.source, origin_medium: o.medium }, 'Origem registrada.')}>
@@ -531,16 +531,16 @@ function CustomerDrawer({
               <dl className="cli-d-dl">
                 {c.origin_source && (<><dt>utm_source</dt><dd className="mono">{c.origin_source}</dd></>)}
                 {c.origin_medium && (<><dt>utm_medium</dt><dd className="mono">{c.origin_medium}</dd></>)}
-                {c.origin_content && (<><dt>anúncio</dt><dd className="mono">{c.origin_content}</dd></>)}
-                {c.origin_term && (<><dt>palavra-chave</dt><dd className="mono">{c.origin_term}</dd></>)}
-                {c.origin_gclid && (<><dt>gclid</dt><dd className="mono">capturado · entra no CSV do Google Ads</dd></>)}
+                {c.origin_content && (<><dt>إعلان</dt><dd className="mono">{c.origin_content}</dd></>)}
+                {c.origin_term && (<><dt>كلمة مفتاحية</dt><dd className="mono">{c.origin_term}</dd></>)}
+                {c.origin_gclid && (<><dt>gclid</dt><dd className="mono">مُلتقط · يُدرج في CSV الخاص بـ Google Ads</dd></>)}
               </dl>
             )}
           </section>
 
           <section className="cli-d-sec">
             <div className="cli-d-sec-head">
-              <h4>Dados</h4>
+              <h4>البيانات</h4>
               {!editing ? (
                 <button className="btn btn-quieto" type="button" onClick={() => setEditing(true)}><Pencil size={13} /> Editar</button>
               ) : (
@@ -550,7 +550,7 @@ function CustomerDrawer({
                     className="btn btn-acao"
                     type="button"
                     onClick={async () => {
-                      await patch({ ...f, tags: f.tags.split(',').map((t) => t.trim()).filter(Boolean) }, 'Cliente atualizado.');
+                      await patch({ ...f, tags: f.tags.split(',').map((t) => t.trim()).filter(Boolean) }, 'تم تحديث العميل.');
                       setEditing(false);
                     }}
                   >
@@ -561,28 +561,28 @@ function CustomerDrawer({
             </div>
             {!editing ? (
               <ul className="cli-d-info">
-                <li><Mail size={14} /><span>{c.email || <em>sem e-mail</em>}</span></li>
-                <li><UserRound size={14} /><span className="mono">{c.doc || <em>sem CPF/CNPJ</em>}</span></li>
-                <li><MapPin size={14} /><span>{c.city || <em>sem cidade</em>}</span></li>
+                <li><Mail size={14} /><span>{c.email || <em>بدون بريد</em>}</span></li>
+                <li><UserRound size={14} /><span className="mono">{c.doc || <em>بدون سجل تجاري</em>}</span></li>
+                <li><MapPin size={14} /><span>{c.city || <em>بدون مدينة</em>}</span></li>
                 {c.notes && <li className="note"><span>{c.notes}</span></li>}
               </ul>
             ) : (
               <div className="trk-form-grid">
-                <label className="trk-field trk-field-wide"><span>Nome</span><input className="input" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
-                <label className="trk-field"><span>Telefone</span><input className="input mono" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
-                <label className="trk-field"><span>E-mail</span><input className="input" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
+                <label className="trk-field trk-field-wide"><span>الاسم</span><input className="input" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
+                <label className="trk-field"><span>الهاتف</span><input className="input mono" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
+                <label className="trk-field"><span>البريد الإلكتروني</span><input className="input" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
                 <label className="trk-field"><span>CPF / CNPJ</span><input className="input mono" value={f.doc} onChange={(e) => setF({ ...f, doc: e.target.value })} /></label>
-                <label className="trk-field"><span>Cidade</span><input className="input" value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })} /></label>
-                <label className="trk-field trk-field-wide"><span>Tags (separadas por vírgula)</span><input className="input" value={f.tags} onChange={(e) => setF({ ...f, tags: e.target.value })} /></label>
-                <label className="trk-field trk-field-wide"><span>Anotações</span><textarea className="textarea" rows={3} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></label>
+                <label className="trk-field"><span>المدينة</span><input className="input" value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })} /></label>
+                <label className="trk-field trk-field-wide"><span>الوسوم (مفصولة بفاصلة)</span><input className="input" value={f.tags} onChange={(e) => setF({ ...f, tags: e.target.value })} /></label>
+                <label className="trk-field trk-field-wide"><span>ملاحظات</span><textarea className="textarea" rows={3} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></label>
               </div>
             )}
           </section>
 
           <section className="cli-d-sec">
-            <h4>Pedidos</h4>
+            <h4>طلبات</h4>
             {row.orders.length === 0 ? (
-              <p className="cli-d-muted">{c.stage === 'fechado' ? `Negócio fechado no funil · ${brl(Number(c.deal_value) || 0)}` : 'Nenhum pedido ainda.'}</p>
+              <p className="cli-d-muted">{c.stage === 'fechado' ? `صفقة مغلقة في المسار · ${brl(Number(c.deal_value) || 0)}` : 'لا توجد طلبات بعد.'}</p>
             ) : (
               <ul className="cli-d-orders">
                 {row.orders.map((o) => (
@@ -600,7 +600,7 @@ function CustomerDrawer({
           </section>
 
           <section className="cli-d-sec">
-            <h4>Linha do tempo</h4>
+            <h4>الخط الزمني</h4>
             <ol className="cli-d-timeline">
               {timeline.map((ev, i) => (
                 <li key={i}>
@@ -636,7 +636,7 @@ function NewCustomerDrawer({
   const [f, setF] = useState({ name: '', phone: '', email: '', city: '', doc: '', notes: '', origin: '' });
   const [saving, setSaving] = useState(false);
   const save = async () => {
-    if (!f.name.trim() || !f.phone.trim()) return toast('Nome e telefone são obrigatórios.');
+    if (!f.name.trim() || !f.phone.trim()) return toast('الاسم والهاتف مطلوبان.');
     setSaving(true);
     const o = MANUAL_ORIGINS.find((m) => m.source === f.origin);
     const r = await fetch('/api/customers', {
@@ -646,32 +646,32 @@ function NewCustomerDrawer({
     });
     const j = await r.json();
     setSaving(false);
-    if (!r.ok) return toast(j.error || 'Não foi possível cadastrar.');
-    toast('Cliente cadastrado.');
+    if (!r.ok) return toast(j.error || 'تعذّر التسجيل.');
+    toast('تم تسجيل العميل.');
     await reload();
     onClose();
     onCreated(j.id);
   };
   return (
     <div className="zf-drawer-veil" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <aside className="zf-drawer" role="dialog" aria-label="Novo cliente">
+      <aside className="zf-drawer" role="dialog" aria-label="عميل جديد">
         <header className="zf-drawer-head">
           <div>
-            <h3>Novo cliente</h3>
-            <p>Entra na carteira e já aparece em Conversas</p>
+            <h3>عميل جديد</h3>
+            <p>يدخل المحفظة ويظهر في المحادثات</p>
           </div>
-          <button className="trk-icon-btn" type="button" aria-label="Fechar" onClick={onClose}><X size={16} /></button>
+          <button className="trk-icon-btn" type="button" aria-label="إغلاق" onClick={onClose}><X size={16} /></button>
         </header>
         <div className="zf-drawer-body">
           <div className="trk-form-grid">
-            <label className="trk-field trk-field-wide"><span>Nome</span><input className="input" autoFocus value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
+            <label className="trk-field trk-field-wide"><span>الاسم</span><input className="input" autoFocus value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
             <label className="trk-field"><span>WhatsApp</span><input className="input mono" placeholder="11 99999-9999" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
-            <label className="trk-field"><span>E-mail</span><input className="input" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
+            <label className="trk-field"><span>البريد الإلكتروني</span><input className="input" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
             <label className="trk-field"><span>CPF / CNPJ</span><input className="input mono" value={f.doc} onChange={(e) => setF({ ...f, doc: e.target.value })} /></label>
-            <label className="trk-field"><span>Cidade</span><input className="input" value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })} /></label>
+            <label className="trk-field"><span>المدينة</span><input className="input" value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })} /></label>
           </div>
           <div className="trk-field">
-            <span>Como chegou</span>
+            <span>كيف وصل</span>
             <div className="cli-chips">
               {MANUAL_ORIGINS.map((o) => (
                 <button key={o.source} type="button" className={`cli-chip ${f.origin === o.source ? 'on' : ''}`} onClick={() => setF({ ...f, origin: f.origin === o.source ? '' : o.source })}>
@@ -680,11 +680,11 @@ function NewCustomerDrawer({
               ))}
             </div>
           </div>
-          <label className="trk-field"><span>Anotações</span><textarea className="textarea" rows={3} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></label>
+          <label className="trk-field"><span>ملاحظات</span><textarea className="textarea" rows={3} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></label>
         </div>
         <footer className="zf-drawer-foot">
           <button className="btn btn-quieto" type="button" onClick={onClose}>Cancelar</button>
-          <button className="btn btn-acao" type="button" disabled={saving} onClick={save}><Plus size={14} /> Cadastrar</button>
+          <button className="btn btn-acao" type="button" disabled={saving} onClick={save}><Plus size={14} /> تسجيل</button>
         </footer>
       </aside>
     </div>

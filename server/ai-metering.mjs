@@ -591,8 +591,8 @@ export function getBudgetStatuses() {
     const alerts = [];
     if (pct !== null) {
       if (b.alert_100 && pct >= 100) alerts.push({ level: 'critical', threshold: 100, message: `Limite atingido (${pct}%).` });
-      else if (b.alert_80 && pct >= 80) alerts.push({ level: 'high', threshold: 80, message: `80%+ do orçamento utilizado (${pct}%).` });
-      else if (b.alert_50 && pct >= 50) alerts.push({ level: 'info', threshold: 50, message: `50%+ do orçamento utilizado (${pct}%).` });
+      else if (b.alert_80 && pct >= 80) alerts.push({ level: 'high', threshold: 80, message: `استُهلك أكثر من 80% من الميزانية (${pct}%).` });
+      else if (b.alert_50 && pct >= 50) alerts.push({ level: 'info', threshold: 50, message: `استُهلك أكثر من 50% من الميزانية (${pct}%).` });
     }
 
     let projectedBrl = null;
@@ -602,7 +602,7 @@ export function getBudgetStatuses() {
         alerts.push({
           level: 'warning',
           threshold: 'forecast',
-          message: `Ritmo atual projeta R$ ${projectedBrl.toFixed(2)} até o fim do mês (acima do teto de R$ ${limitBrl.toFixed(2)}).`,
+          message: `الوتيرة الحالية تتوقع R$ ${projectedBrl.toFixed(2)} حتى نهاية الشهر (فوق سقف R$ ${limitBrl.toFixed(2)}).`,
         });
       }
     }

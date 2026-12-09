@@ -72,7 +72,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
     const site = siteKey ? db.prepare('SELECT * FROM tracking_sites WHERE public_key = ? AND active = 1').get(siteKey) : null;
     const sandbox = b.is_test === true && req.get('origin') === `${req.protocol}://${req.get('host')}`;
     if (!site && !(sandbox && siteKey === 'zf_public')) {
-      return res.status(403).json({ ok: false, error: 'Chave pública de site inválida ou inativa.' });
+      return res.status(403).json({ ok: false, error: 'المفتاح العام للموقع غير صالح أو غير نشط.' });
     }
 
     let signed = false;
@@ -81,17 +81,17 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
       const timestamp = req.get('x-zapflow-timestamp') || '';
       const secret = process.env.TRACKING_EVENT_SECRET;
       if (!secret || !/^\d{10}$/.test(timestamp) || Math.abs(Date.now()/1000 - Number(timestamp)) > 300 || !/^[0-9a-f]{64}$/i.test(signature) || !b.event_id)
-        return res.status(403).json({ok:false,error:'Assinatura ou validade do evento inválida.'});
+        return res.status(403).json({ok:false,error:'توقيع الحدث أو صلاحيته غير صالح.'});
       const expected = crypto.createHmac('sha256',secret).update(timestamp+'.').update(req.trackingRawBody || Buffer.alloc(0)).digest();
       signed = crypto.timingSafeEqual(expected,Buffer.from(signature,'hex'));
       if (!signed) return res.sendStatus(403);
     }
     if (!sandbox && ((!signed && !site.allowed_origins.split(/[,\s]+/).includes(req.get('origin'))) || (site.consent_mode && b.consent_granted !== true))) {
-      return res.status(403).json({ ok: false, error: 'Origem ou consentimento inválido.' });
+      return res.status(403).json({ ok: false, error: 'المصدر أو الموافقة غير صالح.' });
     }
     const eventName = String(b.event_name || '').trim().slice(0, 64);
     if (!eventName || !/^[a-z0-9_.-]+$/i.test(eventName)) {
-      return res.status(400).json({ ok: false, error: 'event_name inválido.' });
+      return res.status(400).json({ ok: false, error: 'event_name غير صالح.' });
     }
     const eventId = `${site?.id || 'sandbox'}:${String(b.event_id || uid('evt')).slice(0, 80)}`;
     const dup = db.prepare('SELECT id FROM tracking_events WHERE event_id = ?').get(eventId);
@@ -211,7 +211,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
   app.post('/api/tracking/v3/campaigns', (req, res) => {
     const b = req.body || {};
     const name = String(b.name || '').trim().slice(0, 160);
-    if (!name) return res.status(400).json({ ok: false, error: 'Informe o nome da campanha.' });
+    if (!name) return res.status(400).json({ ok: false, error: 'أدخل اسم الحملة.' });
     const utmSource = String(b.utm_source || b.provider || 'manual').trim().toLowerCase();
     const utmMedium = String(b.utm_medium || 'cpc').trim().toLowerCase();
     const utmCampaign = String(b.utm_campaign || name).trim();
@@ -249,7 +249,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
 
   app.patch('/api/tracking/v3/campaigns/:id', (req, res) => {
     const cur = db.prepare('SELECT * FROM campaigns WHERE id = ?').get(req.params.id);
-    if (!cur) return res.status(404).json({ ok: false, error: 'Campanha não encontrada.' });
+    if (!cur) return res.status(404).json({ ok: false, error: 'الحملة غير موجودة.' });
     const b = req.body || {};
     db.prepare(
       `UPDATE campaigns SET name = ?, provider = ?, objective = ?, status = ?, budget = ?, spend = ?, start_date = ?, end_date = ?, utm_source = ?, utm_medium = ?, utm_campaign = ?, updated_at = ? WHERE id = ?`
@@ -274,7 +274,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
 
   app.delete('/api/tracking/v3/campaigns/:id', (req, res) => {
     const cur = db.prepare('SELECT id FROM campaigns WHERE id = ?').get(req.params.id);
-    if (!cur) return res.status(404).json({ ok: false, error: 'Campanha não encontrada.' });
+    if (!cur) return res.status(404).json({ ok: false, error: 'الحملة غير موجودة.' });
     // Preserva links publicados (só desvincula campaign_id) para nunca quebrar URLs públicas!
     db.prepare('UPDATE tracking_links SET campaign_id = NULL WHERE campaign_id = ?').run(cur.id);
     db.prepare('DELETE FROM campaign_dimensions WHERE campaign_id = ?').run(cur.id);
@@ -287,7 +287,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
     const model = String(req.query.model || 'last_non_direct');
     const windowDays = Math.min(180, Math.max(1, Number(req.query.windowDays) || 30));
     const [campaign] = buildCampaignFinancialMetrics({ model, windowDays, campaignId: req.params.id });
-    if (!campaign) return res.status(404).json({ ok: false, error: 'Campanha não encontrada.' });
+    if (!campaign) return res.status(404).json({ ok: false, error: 'الحملة غير موجودة.' });
     const dimensions = db.prepare('SELECT * FROM campaign_dimensions WHERE campaign_id = ? ORDER BY spend DESC, clicks DESC').all(campaign.id);
     const funnel = buildInvestigableFunnel({ campaignId: campaign.id, model, windowDays });
     const leakages = detectRevenueLeakage({ campaignId: campaign.id });
@@ -401,7 +401,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
       });
       res.json({ ...out, allValidRecords: undefined });
     } catch (err) {
-      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'Falha ao analisar relatório.' });
+      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'فشل تحليل التقرير.' });
     }
   });
 
@@ -419,7 +419,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
       });
       res.status(201).json(out);
     } catch (err) {
-      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'Falha ao importar relatório.' });
+      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'فشل استيراد التقرير.' });
     }
   });
 
@@ -427,7 +427,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
     try {
       res.json(revertReportImport(req.params.id));
     } catch (err) {
-      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'Falha ao desfazer importação.' });
+      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'فشل التراجع عن الاستيراد.' });
     }
   });
 
@@ -438,7 +438,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
   app.post('/api/tracking/v3/import-templates', (req, res) => {
     const b = req.body || {};
     const name = String(b.name || '').trim();
-    if (!name) return res.status(400).json({ ok: false, error: 'Informe um nome para o modelo.' });
+    if (!name) return res.status(400).json({ ok: false, error: 'أدخل اسماً للقالب.' });
     const id = uid('imptpl');
     db.prepare('INSERT INTO import_templates (id, name, platform, mapping_json, created_at) VALUES (?, ?, ?, ?, ?)').run(
       id,
@@ -457,7 +457,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
     const b = req.body || {};
     const name = String(b.name || '').trim();
     const domain = String(b.domain || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
-    if (!name || !domain) return res.status(400).json({ ok: false, error: 'Informe nome e domínio do site.' });
+    if (!name || !domain) return res.status(400).json({ ok: false, error: 'أدخل اسم الموقع ونطاقه.' });
     const id = uid('site');
     const publicKey = 'zfpk_' + crypto.randomBytes(12).toString('hex');
     db.prepare(
@@ -484,7 +484,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
     try {
       res.json(await runProviderTest(req.params.provider));
     } catch (err) {
-      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'Erro ao testar conexão.' });
+      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'خطأ في اختبار الاتصال.' });
     }
   });
 
@@ -500,7 +500,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
         })
       );
     } catch (err) {
-      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'Erro na sincronização.' });
+      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'خطأ في المزامنة.' });
     }
   });
 
@@ -508,7 +508,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
   // 6. CONVERSION FEEDBACK LOOP (FILA, ENFILEIRAMENTO E RECONCILIAÇÃO)
   // ==========================================================================
   app.post('/api/tracking/v3/conversions/:id/transmit', async (req,res) => {
-    if(req.body?.confirmed !== true) return res.status(400).json({error:'Confirme o envio desta conversão.'});
+    if(req.body?.confirmed !== true) return res.status(400).json({error:'أكّد إرسال هذا التحويل.'});
     try {res.json(await transmitConversion(req.params.id));}
     catch(error) {res.status(400).json({ok:false,error:error.message});}
   });
@@ -518,9 +518,9 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
     const account = db.prepare("SELECT * FROM ad_accounts WHERE id=? AND provider='google_ads' AND status='connected'").get(String(b.accountId || ''));
     const eventName = b.eventName || 'sale_confirmed';
     if (!order?.contact_id || (!account && b.accountId !== 'csv') || !['sale_confirmed','payment_confirmed'].includes(eventName))
-      return res.status(400).json({error:'Selecione um pedido com contato e uma conta Google Ads verificada.'});
+      return res.status(400).json({error:'اختر طلباً بجهة اتصال وحساب Google Ads متحقق.'});
     if (eventName === 'payment_confirmed' && !order.paid_at)
-      return res.status(400).json({error:'O pedido ainda não possui confirmação de pagamento com data.'});
+      return res.status(400).json({error:'الطلب لا يوجد به تأكيد دفع بتاريخ.'});
     const out = enqueueCommercialConversion({provider:'google_ads',accountId:account?.id || null,eventName,contactId:order.contact_id,
       orderId:order.id,value:Math.max(0,order.total_amount-order.refunded_amount),currency:'BRL',
       eventTime:eventName === 'payment_confirmed' ? order.paid_at : order.created_at,consentGranted:b.consentGranted===true});
@@ -529,7 +529,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
 
   app.post('/api/tracking/v3/reconciliation/:id/resolve', (req, res) => {
     const cur = db.prepare('SELECT * FROM reconciliation_queue WHERE id = ?').get(req.params.id);
-    if (!cur) return res.status(404).json({ ok: false, error: 'Item não encontrado.' });
+    if (!cur) return res.status(404).json({ ok: false, error: 'العنصر غير موجود.' });
     const b = req.body || {};
     const status = b.action === 'dismiss' ? 'dismissed' : 'resolved';
     if (status === 'resolved' && cur.contact_id && (b.campaignId || cur.candidate_campaign_id)) {
@@ -553,13 +553,13 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
   // Atribuição manual de origem diretamente a partir de uma pasta de origem ou do funil
   app.post('/api/tracking/v3/contacts/:id/origin', (req, res) => {
     const contact = db.prepare('SELECT id, origin_source FROM contacts WHERE id = ?').get(req.params.id);
-    if (!contact) return res.status(404).json({ ok: false, error: 'Contato não encontrado.' });
+    if (!contact) return res.status(404).json({ ok: false, error: 'جهة الاتصال غير موجودة.' });
     const b = req.body || {};
     const source = String(b.source || '').trim().toLowerCase().slice(0, 80);
     const medium = String(b.medium || (isPaidOrigin(source, '') ? 'cpc' : 'organic')).trim().toLowerCase().slice(0, 60);
     const campaign = String(b.campaign || '').trim().slice(0, 140);
     const campaignId = b.campaignId ? String(b.campaignId) : resolveCampaignId({ utmSource: source, utmMedium: medium, utmCampaign: campaign });
-    if (!source && !campaignId) return res.status(400).json({ ok: false, error: 'Informe uma origem ou campanha.' });
+    if (!source && !campaignId) return res.status(400).json({ ok: false, error: 'أدخل مصدراً أو حملة.' });
     const now = new Date().toISOString();
     recordTouchpoint({
       contactId: contact.id,

@@ -768,7 +768,7 @@ export function applyConsultAction(body = {}) {
   // Copiloto prescritivo: prepara artefato, não envia WhatsApp sozinho
   if (action === 'propose_followup') {
     const contact = db.prepare('SELECT name FROM contacts WHERE id=?').get(payload.contactId || '');
-    if (!contact) return {ok:false,error:'Contato não encontrado.'};
+    if (!contact) return {ok:false,error:'جهة الاتصال غير موجودة.'};
     const name = contact.name.split(' ')[0];
     const latest = db.prepare("SELECT body FROM messages WHERE sender='client' AND contact_id=? ORDER BY julianday(created_at) DESC,rowid DESC LIMIT 1").get(payload.contactId);
     const draft = latest ? `Oi, ${name}! Você comentou “${latest.body.slice(0,140)}”. Podemos retomar por aí?` : `Oi ${name}, retomei seu atendimento. Posso te ajudar a avançar no que combinamos?`;
@@ -788,7 +788,7 @@ export function applyConsultAction(body = {}) {
       prepared: true,
       agentId: payload.agentId || null,
       note: payload.note || '',
-      message: 'Sugestão de instrução preparada para revisão em Agentes.',
+      message: 'أُعدّ اقتراح التعليمات للمراجعة في الوكلاء.',
     };
   }
 
@@ -796,7 +796,7 @@ export function applyConsultAction(body = {}) {
     // Mover contato existente por id (ação prescritiva confirmada)
     if (payload.contactId && action === 'pipeline') {
       const cur = db.prepare('SELECT * FROM contacts WHERE id = ?').get(payload.contactId);
-      if (!cur) return { ok: false, error: 'Contato não encontrado.' };
+      if (!cur) return { ok: false, error: 'جهة الاتصال غير موجودة.' };
       const stage = String(payload.stage || 'qualificacao');
       return enrichExisting(cur, payload, stage);
     }
@@ -859,11 +859,11 @@ export function applyConsultAction(body = {}) {
   if (action === 'link_customer') {
     const contactId = payload.contactId;
     const cur = db.prepare('SELECT * FROM contacts WHERE id = ?').get(contactId);
-    if (!cur) return { ok: false, error: 'Cliente não encontrado.' };
+    if (!cur) return { ok: false, error: 'العميل غير موجود.' };
     return enrichExisting(cur, payload.patch || payload, null);
   }
 
-  return { ok: false, error: `Ação desconhecida: ${action}` };
+  return { ok: false, error: `إجراء غير معروف: ${action}` };
 }
 
 function enrichExisting(cur, patch = {}, forceStage = null) {

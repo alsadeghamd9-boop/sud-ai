@@ -346,7 +346,7 @@ export function registerTrackingRoutes(app, { getConnectedNumber } = {}) {
         const url = new URL(next.publicBaseUrl);
         if (url.protocol !== 'https:' || url.username || url.password || url.pathname !== '/' || url.search || url.hash) throw Error();
         next.publicBaseUrl = url.origin;
-      } catch { return res.status(400).json({error:'Use um endereço HTTPS sem caminho ou credenciais.'}); }
+      } catch { return res.status(400).json({error:'استخدم عنوان HTTPS بلا مسار أو بيانات دخول.'}); }
     }
     setSetting('tracking_config', next);
     res.json(next);
@@ -355,7 +355,7 @@ export function registerTrackingRoutes(app, { getConnectedNumber } = {}) {
   app.post('/api/tracking/links', (req, res) => {
     const b = req.body || {};
     const name = String(b.name || '').trim();
-    if (!name) return res.status(400).json({ error: 'Dê um nome ao link.' });
+    if (!name) return res.status(400).json({ error: 'أعطِ الرابط اسماً.' });
     let slug = slugify(b.slug || name);
     if (slug === 'site') slug = 'site-1';
     let n = 1;
@@ -371,7 +371,7 @@ export function registerTrackingRoutes(app, { getConnectedNumber } = {}) {
 
   app.patch('/api/tracking/links/:id', (req, res) => {
     const cur = db.prepare('SELECT * FROM tracking_links WHERE id = ?').get(req.params.id);
-    if (!cur) return res.status(404).json({ error: 'Link não encontrado' });
+    if (!cur) return res.status(404).json({ error: 'الرابط غير موجود' });
     const b = req.body || {};
     db.prepare('UPDATE tracking_links SET name = ?, message = ?, investment = ?, active = ? WHERE id = ?').run(
       b.name ?? cur.name,
@@ -406,8 +406,8 @@ export function registerTrackingRoutes(app, { getConnectedNumber } = {}) {
     const b = req.body || {};
     const name = String(b.name || '').trim();
     const phone = String(b.phone || '').replace(/\D/g, '');
-    if (!name || !phone) return res.status(400).json({ error: 'Nome e telefone são obrigatórios.' });
-    if (db.prepare('SELECT 1 FROM contacts WHERE phone = ?').get(phone)) return res.status(409).json({ error: 'Já existe um contato com esse telefone.' });
+    if (!name || !phone) return res.status(400).json({ error: 'الاسم والهاتف مطلوبان.' });
+    if (db.prepare('SELECT 1 FROM contacts WHERE phone = ?').get(phone)) return res.status(409).json({ error: 'توجد جهة اتصال بهذا الهاتف.' });
     const id = uid('cnt');
     const now = new Date().toISOString();
     db.prepare(
@@ -426,7 +426,7 @@ export function registerTrackingRoutes(app, { getConnectedNumber } = {}) {
 
   app.get('/api/customers/:id/360', (req, res) => {
     const cur = db.prepare('SELECT * FROM contacts WHERE id = ?').get(req.params.id);
-    if (!cur) return res.status(404).json({ error: 'Cliente não encontrado' });
+    if (!cur) return res.status(404).json({ error: 'العميل غير موجود' });
     const contact = { ...cur, dossier: JSON.parse(cur.dossier_json || '{}') };
     const orders = db
       .prepare('SELECT * FROM orders WHERE contact_id = ? OR LOWER(customer_name) = LOWER(?) ORDER BY created_at DESC')
@@ -471,7 +471,7 @@ export function registerTrackingRoutes(app, { getConnectedNumber } = {}) {
 
   app.patch('/api/customers/:id', (req, res) => {
     const cur = db.prepare('SELECT * FROM contacts WHERE id = ?').get(req.params.id);
-    if (!cur) return res.status(404).json({ error: 'Cliente não encontrado' });
+    if (!cur) return res.status(404).json({ error: 'العميل غير موجود' });
     const b = req.body || {};
     const fields = ['name', 'email', 'doc', 'city', 'notes', 'origin_source', 'origin_medium', 'origin_campaign', 'stage', 'niche'];
     const next = {};

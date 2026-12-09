@@ -49,16 +49,16 @@ const QUICK_ORIGINS = [
   { value: 'google_ads', label: 'Google Ads', medium: 'cpc' },
   { value: 'meta_ads', label: 'Meta Ads', medium: 'cpc' },
   { value: 'instagram', label: 'Instagram', medium: 'organic' },
-  { value: 'indicacao', label: 'Indicação', medium: 'referral' },
-  { value: 'loja-fisica', label: 'Loja Física', medium: 'offline' },
-  { value: 'site', label: 'Site', medium: 'organic' },
+  { value: 'indicacao', label: 'ترشيح', medium: 'referral' },
+  { value: 'loja-fisica', label: 'متجر فعلي', medium: 'offline' },
+  { value: 'site', label: 'الموقع', medium: 'organic' },
 ];
 
 const MODEL_LABELS: Record<string, string> = {
-  last_non_direct: 'Última não-direta',
+  last_non_direct: 'آخر غير مباشرة',
   first_touch: 'Primeira origem',
-  last_paid: 'Última paga',
-  last_touch: 'Última interação',
+  last_paid: 'آخر مدفوعة',
+  last_touch: 'آخر تفاعل',
   linear: 'Linear',
   time_decay: 'Decaimento temporal',
   assisted: 'Assistida (60/40)',
@@ -71,17 +71,17 @@ const PROVIDER_LABELS: Record<string, string> = {
   tiktok_ads: 'TikTok Ads',
   microsoft_ads: 'Microsoft Ads',
   ga4: 'GA4',
-  other_paid: 'Mídia Paga',
+  other_paid: 'الإعلانات المدفوعة',
   manual: 'Manual',
-  organic: 'Orgânico',
+  organic: 'عضوي',
 };
 
 const SOURCE_LABELS: Record<string, string> = {
   api_sync: 'API',
-  import: 'Relatório',
+  import: 'التقرير',
   manual: 'Manual',
   migrated_link: 'Link migrado',
-  migrated_contact: 'Contato migrado',
+  migrated_contact: 'تم ترحيل جهة الاتصال',
 };
 
 function money(amount: number, currency: string) {
@@ -154,16 +154,16 @@ function deriveJourneyFlow(j: any) {
   const proposalAt = proposalStep?.at || null;
   const saleAt = saleStep?.at || null;
 
-  const originTitle = hasClick ? 'Clique' : hasOrigin ? 'Origem' : 'Origem';
+  const originTitle = hasClick ? 'Clique' : hasOrigin ? 'المصدر' : 'المصدر';
   const originSub = hasOrigin
     ? fmtDateTime(originAt) || j.firstOrigin?.campaign || j.firstOrigin?.source || 'registrada'
-    : 'sem origem';
+    : 'بدون مصدر';
 
   const chatSub = hasChat
     ? fmtDateTime(chatAt) || (chatOut ? 'atendido' : 'iniciada')
     : 'aguardando';
 
-  const proposalTitle = proposalStep?.type === 'meeting' ? 'Reunião' : 'Proposta';
+  const proposalTitle = proposalStep?.type === 'meeting' ? 'اجتماع' : 'عرض سعر';
   const proposalSub = proposalStep
     ? fmtDateTime(proposalAt) || proposalStep.detail || 'enviada'
     : hasProposal
@@ -171,7 +171,7 @@ function deriveJourneyFlow(j: any) {
       : 'aguardando';
 
   const saleSub = hasSale
-    ? `${j.netRevenue > 0 ? brl(j.netRevenue) : 'Pedido'}${isPaid ? ' · pago' : ' · pendente'}`
+    ? `${j.netRevenue > 0 ? brl(j.netRevenue) : 'الطلب'}${isPaid ? ' · pago' : ' · pendente'}`
     : 'aguardando';
 
   return {
@@ -254,7 +254,7 @@ export function TrackingModule({
     source: 'google',
     medium: 'cpc',
     campaign: '',
-    message: 'Olá! Vi o anúncio e quero saber mais.',
+    message: 'مرحباً! رأيت الإعلان وأريد معرفة المزيد.',
     investment: '',
   });
 
@@ -289,13 +289,13 @@ export function TrackingModule({
         fetch(`/api/tracking/overview?days=${windowDays}`).then((r) => r.json()),
         fetch('/api/tracking/v3/events/recent?includeTest=1').then((r) => r.json()),
       ]);
-      if (!rV3.ok) throw new Error('Falha ao carregar o rastreamento.');
+      if (!rV3.ok) throw new Error('فشل تحميل التتبع.');
       setLoadError('');
       setData({ ...rV3, legacy: rLegacy });
       setRecentEvents(rEvts.events || []);
       if (rLegacy?.config) setCfgForm(rLegacy.config);
     } catch {
-      setLoadError('Não foi possível carregar o rastreamento.');
+      setLoadError('تعذّر تحميل التتبع.');
     } finally {
       setLoading(false);
     }
@@ -331,17 +331,17 @@ export function TrackingModule({
 
   const copyText = async (text: string, key: string) => {
     if (!(await copyToClipboard(text))) {
-      toast('Não foi possível copiar.');
+      toast('تعذّر النسخ.');
       return;
     }
     setCopiedKey(key);
-    toast('Copiado.');
+    toast('تم النسخ.');
     window.setTimeout(() => setCopiedKey(''), 1600);
   };
 
   const askConsult = (prompt: string) => {
     if (openConsult) openConsult(prompt);
-    else toast('Abra a aba Consulta para investigar com IA.');
+    else toast('افتح تبويب الاستعلام للتحقيق بالذكاء الاصطناعي.');
   };
 
   const filteredCampaigns = useMemo(() => {
@@ -389,9 +389,9 @@ export function TrackingModule({
             meta: 'Meta Ads',
             meta_ads: 'Meta Ads',
             facebook: 'Facebook',
-            'loja-fisica': 'Loja Física',
-            indicacao: 'Indicação',
-            site: 'Site',
+            'loja-fisica': 'متجر فعلي',
+            indicacao: 'ترشيح',
+            site: 'الموقع',
           } as Record<string, string>)[key] || raw.replace(/[-_]+/g, ' ').replace(/\b\w/g, (m: string) => m.toUpperCase())
         : 'Direto / Sem origem';
       const cur: { key: string; label: string; searchKey: string; items: any[]; revenue: number; sales: number } =
@@ -421,7 +421,7 @@ export function TrackingModule({
     });
     const out = await r.json();
     if (!r.ok || !out.ok) return toast(out.error || 'Erro ao criar campanha.');
-    toast('Campanha criada.');
+    toast('تم إنشاء الحملة.');
     setCreateMode(null);
     setCampForm({ ...campForm, name: '', budget: '', spend: '', utm_campaign: '' });
     await load();
@@ -441,7 +441,7 @@ export function TrackingModule({
     });
     const out = await r.json();
     if (!r.ok) return toast(out.error || 'Erro ao criar link.');
-    toast('Link rastreável criado.');
+    toast('تم إنشاء الرابط القابل للتتبع.');
     setCreateMode(null);
     await load();
     if (selectedCampaignId) await loadCampaignDetail(selectedCampaignId);
@@ -452,7 +452,7 @@ export function TrackingModule({
     setImpPreview(null);
     setReviewedPdf(false);
     setImpFile(null);
-    if (file.size > 10 * 1024 * 1024) return toast('O limite por arquivo é 10 MB.');
+    if (file.size > 10 * 1024 * 1024) return toast('الحد لكل ملف 10 ميغابايت.');
     setImpBusy(true);
     try {
       const buf = await file.arrayBuffer();
@@ -467,7 +467,7 @@ export function TrackingModule({
         body: JSON.stringify({ filename: file.name, contentBase64 }),
       });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Falha ao analisar relatório.');
+      if (!r.ok || !out.ok) throw new Error(out.error || 'فشل تحليل التقرير.');
       setImpPreview(out);
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Erro ao ler arquivo.');
@@ -490,7 +490,7 @@ export function TrackingModule({
       if (!response.ok) throw new Error(preview.error);
       setImpPreview(preview);
     } catch {
-      toast('Falha ao recalcular a prévia.');
+      toast('تعذّر إعادة حساب المعاينة.');
     } finally {
       setImpBusy(false);
     }
@@ -512,13 +512,13 @@ export function TrackingModule({
         }),
       });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Falha ao confirmar importação.');
-      toast(`Importado: ${out.stats.validRows} registros em ${out.affectedCampaigns.length} campanha(s).`);
+      if (!r.ok || !out.ok) throw new Error(out.error || 'فشل تأكيد الاستيراد.');
+      toast(`Importado: ${out.stats.validRows} سجلات في ${out.affectedCampaigns.length} campanha(s).`);
       setImpFile(null);
       setImpPreview(null);
       await load();
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Erro na importação.');
+      toast(err instanceof Error ? err.message : 'خطأ في الاستيراد.');
     } finally {
       setImpBusy(false);
     }
@@ -528,7 +528,7 @@ export function TrackingModule({
     const r = await fetch(`/api/tracking/v3/imports/${id}/revert`, { method: 'POST' });
     const out = await r.json();
     if (!r.ok || !out.ok) return toast(out.error || 'Erro ao desfazer.');
-    toast(`Importação desfeita (${out.deletedMetrics || 0} métricas removidas).`);
+    toast(`تم التراجع عن الاستيراد (${out.deletedMetrics || 0} قياسات محذوفة).`);
     await load();
   };
 
@@ -561,10 +561,10 @@ export function TrackingModule({
     });
     const out = await r.json();
     if (out.ok) {
-      setTestResult(`Evento de teste recebido (${out.eventId}). Métricas de produção preservadas.`);
+      setTestResult(`تم استلام حدث اختبار (${out.eventId}). بيانات الإنتاج محفوظة.`);
       await load();
     } else {
-      setTestResult(`Erro no teste: ${out.error || 'falha'}`);
+      setTestResult(`خطأ في الاختبار: ${out.error || 'falha'}`);
     }
   };
 
@@ -579,7 +579,7 @@ export function TrackingModule({
       });
       const out = await r.json();
       if (!r.ok || !out.ok) throw new Error(out.error || 'Erro ao salvar origem.');
-      toast('Origem registrada no contato.');
+      toast('تم تسجيل المصدر في جهة الاتصال.');
       await load();
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Falha ao salvar origem.');
@@ -614,7 +614,7 @@ export function TrackingModule({
         <div className="trk-empty">
           <strong>{loadError}</strong>
           <button type="button" className="btn btn-acao" onClick={load}>
-            Tentar novamente
+            المحاولة مرة أخرى
           </button>
         </div>
       </section>
@@ -633,7 +633,7 @@ export function TrackingModule({
         <div className="cli360-header">
           <div className="cli360-header-top">
             <button type="button" className="cli360-back-btn" onClick={() => setSelectedCampaignId(null)}>
-              <ArrowLeft size={15} /> Voltar para Campanhas
+              <ArrowLeft size={15} /> رجوع إلى الحملات
             </button>
             <div className="cli360-status-controls">
               <span className="selo">{PROVIDER_LABELS[camp.provider] || camp.provider}</span>
@@ -659,24 +659,24 @@ export function TrackingModule({
                     source: camp.utm_source || 'google',
                     medium: camp.utm_medium || 'cpc',
                     campaign: camp.utm_campaign || camp.name,
-                    message: 'Olá! Vi o anúncio e quero saber mais.',
+                    message: 'مرحباً! رأيت الإعلان وأريد معرفة المزيد.',
                     investment: '',
                   });
                   setCreateMode('track');
                 }}
               >
-                <Link2 size={14} /> Novo link nesta campanha
+                <Link2 size={14} /> رابط جديد في هذه الحملة
               </button>
               <button
                 type="button"
                 className="btn btn-acao"
                 onClick={() =>
                   askConsult(
-                    `Investigue a campanha ${camp.id} ("${camp.name}") no modelo ${model} (${windowDays} dias): avalie investimento, leads, vendas, vazamentos e o que otimizar.`
+                    `افحص الحملة ${camp.id} ("${camp.name}") في القالب ${model} (${windowDays} يوماً): قيّم الاستثمار والعملاء والمبيعات والتسريبات وما يجب تحسينه.`
                   )
                 }
               >
-                <Bot size={14} /> Investigar na Consulta
+                <Bot size={14} /> التحقيق في الاستعلام
               </button>
             </div>
           </div>
@@ -684,28 +684,28 @@ export function TrackingModule({
 
         <div className="bento-grid-4">
           <div className="bento-card trk-kpi">
-            <div className="bento-title">Investimento</div>
+            <div className="bento-title">الاستثمار</div>
             <div className="bento-big mono">{money(camp.financial.spend, camp.currency)}</div>
             <div className="bento-sub">
-              Orçamento: {money(camp.financial.budget, camp.currency)} · CPC: {camp.financial.cpc != null ? money(camp.financial.cpc, camp.currency) : '—'}
+              الميزانية: {money(camp.financial.budget, camp.currency)} · تكلفة النقرة: {camp.financial.cpc != null ? money(camp.financial.cpc, camp.currency) : '—'}
             </div>
           </div>
           <div className="bento-card trk-kpi">
-            <div className="bento-title">Leads & CPL</div>
+            <div className="bento-title">العملاء المحتملون وتكلفة العميل</div>
             <div className="bento-big mono">{camp.observedMetrics.leads}</div>
             <div className="bento-sub">
-              Qualificados: {camp.observedMetrics.qualifiedLeads} · CPL: {camp.financial.cpl != null ? money(camp.financial.cpl, camp.currency) : '—'}
+              المؤهلون: {camp.observedMetrics.qualifiedLeads} · تكلفة العميل: {camp.financial.cpl != null ? money(camp.financial.cpl, camp.currency) : '—'}
             </div>
           </div>
           <div className="bento-card trk-kpi">
-            <div className="bento-title">Vendas & CPA</div>
+            <div className="bento-title">المبيعات وتكلفة الاستحواذ</div>
             <div className="bento-big mono">{camp.observedMetrics.sales}</div>
             <div className="bento-sub">
-              CPA: {camp.financial.cac != null ? money(camp.financial.cac, camp.currency) : '—'} · Conv.: {camp.financial.conversionRate != null ? `${camp.financial.conversionRate}%` : '—'}
+              تكلفة الاستحواذ: {camp.financial.cac != null ? money(camp.financial.cac, camp.currency) : '—'} · التحويل: {camp.financial.conversionRate != null ? `${camp.financial.conversionRate}%` : '—'}
             </div>
           </div>
           <div className="bento-card trk-kpi trk-kpi-ink">
-            <div className="bento-title">Receita líquida</div>
+            <div className="bento-title">الإيراد الصافي</div>
             <div className="bento-big mono">{brl(camp.observedMetrics.netRevenue)}</div>
             <div className="trk-roas">
               <span>ROAS</span>
@@ -718,12 +718,12 @@ export function TrackingModule({
           <section className="trk-panel">
             <div className="trk-panel-head">
               <div>
-                <h3>Links rastreáveis da campanha ({links.length})</h3>
-                <p>Gerenciados diretamente aqui, preservando URLs e cliques históricos.</p>
+                <h3>روابط الحملة القابلة للتتبع ({links.length})</h3>
+                <p>تُدار هنا مباشرة مع الحفاظ على الروابط والنقرات السابقة.</p>
               </div>
             </div>
             {links.length === 0 ? (
-              <p className="cli-d-muted">Esta campanha roda sem link ZapFlow (rastreio por UTM, importação ou API).</p>
+              <p className="cli-d-muted">هذه الحملة تعمل بدون رابط sud-ai (تتبع عبر UTM أو استيراد أو API).</p>
             ) : (
               <div className="trk-flat-list">
                 {links.map((l: any) => {
@@ -735,7 +735,7 @@ export function TrackingModule({
                         <span className="mono">{url}</span>
                       </div>
                       <button type="button" className="btn" onClick={() => copyText(url, l.id)}>
-                        {copiedKey === l.id ? <Check size={13} /> : <Copy size={13} />} Copiar
+                        {copiedKey === l.id ? <Check size={13} /> : <Copy size={13} />} نسخ
                       </button>
                     </div>
                   );
@@ -747,12 +747,12 @@ export function TrackingModule({
           <section className="trk-panel">
             <div className="trk-panel-head">
               <div>
-                <h3>Anúncios, Palavras-chave & Termos ({dims.length})</h3>
-                <p>Dimensões importadas ou sincronizadas da plataforma.</p>
+                <h3>الإعلانات والكلمات المفتاحية والمصطلحات ({dims.length})</h3>
+                <p>أبعاد مستوردة أو متزامنة من المنصة.</p>
               </div>
             </div>
             {dims.length === 0 ? (
-              <p className="cli-d-muted">Nenhuma dimensão detalhada importada ainda. Importe um CSV/XLSX de anúncios ou palavras-chave.</p>
+              <p className="cli-d-muted">لم تُستورد أي أبعاد تفصيلية بعد. استورد CSV/XLSX للإعلانات أو الكلمات المفتاحية.</p>
             ) : (
               <div className="trk-flat-list">
                 {dims.slice(0, 12).map((d: any) => (
@@ -760,7 +760,7 @@ export function TrackingModule({
                     <div className="trk-flat-main">
                       <strong>{d.name}</strong>
                       <span>
-                        {d.dim_type} · {d.clicks} cliques · {d.conversions} conv. plataforma
+                        {d.dim_type} · {d.clicks} نقرة · {d.conversions} تحويلات المنصة
                       </span>
                     </div>
                     <b className="mono">{money(d.spend, camp.currency)}</b>
@@ -772,16 +772,16 @@ export function TrackingModule({
         </div>
 
         <details className="trk-panel trk-disclosure">
-          <summary>Desempenho diário · últimos {windowDays} dias</summary>
+          <summary>الأداء اليومي · آخر {windowDays} أيام</summary>
           {campDetail.daily?.length ? (
             <div className="trk-table-wrap">
               <table className="trk-tbl">
                 <thead>
                   <tr>
-                    <th>Data</th>
-                    <th className="r">Gasto</th>
-                    <th className="r">Cliques</th>
-                    <th className="r">Conversões da plataforma</th>
+                    <th>التاريخ</th>
+                    <th className="r">المصروف</th>
+                    <th className="r">النقرات</th>
+                    <th className="r">تحويلات المنصة</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -797,13 +797,13 @@ export function TrackingModule({
               </table>
             </div>
           ) : (
-            <p className="cli-d-muted">Sem métricas diárias no período selecionado.</p>
+            <p className="cli-d-muted">لا قياسات يومية في الفترة المحددة.</p>
           )}
         </details>
 
         {campDetail.changes?.map((c: any) => (
           <p className="trk-note" key={c.metric}>
-            {({ spend: 'Gasto', cpc: 'Custo por clique', conversionRate: 'Conversão da plataforma' } as Record<string, string>)[c.metric]} variou {c.changePct}% entre as duas últimas semanas completas de dados.
+            {({ spend: 'المصروف', cpc: 'التكلفة لكل نقرة', conversionRate: 'تحويل المنصة' } as Record<string, string>)[c.metric]} تغيّر {c.changePct}% بين آخر أسبوعين كاملين من البيانات.
           </p>
         ))}
 
@@ -811,8 +811,8 @@ export function TrackingModule({
           <section className="trk-panel">
             <div className="trk-panel-head">
               <div>
-                <h3>Vazamentos comerciais nesta campanha</h3>
-                <p>Pontos de perda detectados após o clique pago.</p>
+                <h3>تسريبات تجارية في هذه الحملة</h3>
+                <p>نقاط الفقد المكتشفة بعد النقرة المدفوعة.</p>
               </div>
             </div>
             <div className="trk-flat-list">
@@ -854,15 +854,15 @@ export function TrackingModule({
               <p className="proposal-kicker">RASTREAMENTO</p>
               <h3>
                 {createMode === 'choose'
-                  ? 'Nova campanha'
+                  ? 'حملة جديدة'
                   : createMode === 'manual'
-                    ? 'Cadastro manual de campanha'
+                    ? 'تسجيل حملة يدوياً'
                     : createMode === 'track'
-                      ? 'Rastrear campanha existente'
-                      : 'Conectar plataforma de anúncios'}
+                      ? 'تتبع حملة قائمة'
+                      : 'ربط منصة إعلانات'}
               </h3>
             </div>
-            <button type="button" aria-label="Fechar" onClick={() => setCreateMode(null)}>
+            <button type="button" aria-label="إغلاق" onClick={() => setCreateMode(null)}>
               <X size={20} />
             </button>
           </div>
@@ -872,8 +872,8 @@ export function TrackingModule({
               <button type="button" className="trk-wizard-opt" onClick={() => setCreateMode('connect')}>
                 <Globe size={18} />
                 <div>
-                  <strong>Conectar plataforma</strong>
-                  <span>Consulte contas disponíveis para sincronização e configure o acesso.</span>
+                  <strong>ربط المنصة</strong>
+                  <span>تحقق من الحسابات المتاحة للمزامنة واضبط الوصول.</span>
                 </div>
               </button>
               <button
@@ -886,22 +886,22 @@ export function TrackingModule({
               >
                 <FileSpreadsheet size={18} />
                 <div>
-                  <strong>Importar relatório (CSV / XLSX / PDF)</strong>
-                  <span>Suba qualquer exportação de anúncios com detecção automática de colunas.</span>
+                  <strong>استيراد تقرير (CSV / XLSX / PDF)</strong>
+                  <span>ارفع أي تصدير إعلانات مع اكتشاف الأعمدة تلقائياً.</span>
                 </div>
               </button>
               <button type="button" className="trk-wizard-opt" onClick={() => setCreateMode('track')}>
                 <Link2 size={18} />
                 <div>
-                  <strong>Rastrear campanha existente</strong>
-                  <span>Crie um link rastreável ou parâmetros UTM para uma campanha já ativa.</span>
+                  <strong>تتبع حملة قائمة</strong>
+                  <span>أنشئ رابطاً قابلاً للتتبع أو معلمات UTM لحملة نشطة.</span>
                 </div>
               </button>
               <button type="button" className="trk-wizard-opt" onClick={() => setCreateMode('manual')}>
                 <Target size={18} />
                 <div>
-                  <strong>Cadastro manual</strong>
-                  <span>Cadastre campanha, plataforma, orçamento, gasto e período sem APIs externas.</span>
+                  <strong>تسجيل يدوي</strong>
+                  <span>سجّل الحملة والمنصة والميزانية والمصروف والفترة دون API خارجية.</span>
                 </div>
               </button>
             </div>
@@ -909,7 +909,7 @@ export function TrackingModule({
 
           {createMode === 'connect' && (
             <div className="proposal-fields">
-              <p className="trk-subcopy">As credenciais ficam protegidas com criptografia local na central de Conexões.</p>
+              <p className="trk-subcopy">تُحمى بيانات الدخول بتشفير محلي في مركز التوصيلات.</p>
               <div className="trk-flat-list">
                 {(data?.adapters || []).map((a: any) => (
                   <div key={a.provider} className="trk-flat-item">
@@ -933,7 +933,7 @@ export function TrackingModule({
                             await load();
                           }}
                         >
-                          <RefreshCw size={13} /> Sincronizar
+                          <RefreshCw size={13} /> مزامنة
                         </button>
                       ) : (
                         <button
@@ -944,7 +944,7 @@ export function TrackingModule({
                             openConnections?.();
                           }}
                         >
-                          Configurar
+                          ضبط
                         </button>
                       )}
                     </div>
@@ -953,7 +953,7 @@ export function TrackingModule({
               </div>
               <div className="proposal-drawer-actions">
                 <button type="button" className="btn" onClick={() => setCreateMode('choose')}>
-                  Voltar
+                  رجوع
                 </button>
                 {openConnections && (
                   <button
@@ -964,7 +964,7 @@ export function TrackingModule({
                       openConnections();
                     }}
                   >
-                    Abrir Central de Conexões
+                    فتح مركز التوصيلات
                   </button>
                 )}
               </div>
@@ -974,17 +974,17 @@ export function TrackingModule({
           {createMode === 'manual' && (
             <form onSubmit={handleCreateCampaign} className="proposal-fields">
               <label>
-                Nome da campanha
+                اسم الحملة
                 <input
                   required
                   value={campForm.name}
                   onChange={(e) => setCampForm({ ...campForm, name: e.target.value })}
-                  placeholder="Ex.: Pesquisa Google · Harmonização SP"
+                  placeholder="مثال: بحث Google · تجميل الخرطوم"
                 />
               </label>
               <div className="sys-form-grid">
                 <label>
-                  Plataforma
+                  المنصة
                   <select
                     value={campForm.provider}
                     onChange={(e) => setCampForm({ ...campForm, provider: e.target.value, utm_source: e.target.value.replace('_ads', '') })}
@@ -993,26 +993,26 @@ export function TrackingModule({
                     <option value="meta_ads">Meta Ads</option>
                     <option value="tiktok_ads">TikTok Ads</option>
                     <option value="microsoft_ads">Microsoft Ads</option>
-                    <option value="other_paid">Outra mídia paga</option>
+                    <option value="other_paid">إعلانات مدفوعة أخرى</option>
                   </select>
                 </label>
                 <label>
-                  Objetivo
+                  الهدف
                   <select value={campForm.objective} onChange={(e) => setCampForm({ ...campForm, objective: e.target.value })}>
-                    <option value="leads">Geração de leads</option>
-                    <option value="sales">Vendas diretas</option>
-                    <option value="whatsapp">Conversas WhatsApp</option>
-                    <option value="branding">Alcance / Branding</option>
+                    <option value="العملاء المحتملون">توليد عملاء محتملين</option>
+                    <option value="sales">مبيعات مباشرة</option>
+                    <option value="whatsapp">محادثات WhatsApp</option>
+                    <option value="branding">الوصول / العلامة</option>
                   </select>
                 </label>
               </div>
               <div className="sys-form-grid">
                 <label>
-                  Orçamento planejado (ج.س)
+                  الميزانية المخططة (ج.س)
                   <input type="number" min="0" step="0.01" className="mono" value={campForm.budget} onChange={(e) => setCampForm({ ...campForm, budget: e.target.value })} />
                 </label>
                 <label>
-                  Investimento realizado (ج.س)
+                  الاستثمار المنفذ (ج.س)
                   <input type="number" min="0" step="0.01" className="mono" value={campForm.spend} onChange={(e) => setCampForm({ ...campForm, spend: e.target.value })} />
                 </label>
               </div>
@@ -1027,16 +1027,16 @@ export function TrackingModule({
                     className="mono"
                     value={campForm.utm_campaign}
                     onChange={(e) => setCampForm({ ...campForm, utm_campaign: e.target.value })}
-                    placeholder="Automático pelo nome"
+                    placeholder="تلقائي حسب الاسم"
                   />
                 </label>
               </div>
               <div className="proposal-drawer-actions">
                 <button type="button" className="btn" onClick={() => setCreateMode('choose')}>
-                  Voltar
+                  رجوع
                 </button>
                 <button type="submit" className="btn btn-acao">
-                  Criar campanha
+                  إنشاء حملة
                 </button>
               </div>
             </form>
@@ -1045,18 +1045,18 @@ export function TrackingModule({
           {createMode === 'track' && (
             <form onSubmit={handleCreateLink} className="proposal-fields">
               <label>
-                Nome do link rastreável
+                اسم الرابط القابل للتتبع
                 <input
                   required
                   value={linkForm.name}
                   onChange={(e) => setLinkForm({ ...linkForm, name: e.target.value })}
-                  placeholder="Ex.: Botão WhatsApp · Anúncio 01"
+                  placeholder="مثال: زر WhatsApp · إعلان 01"
                 />
               </label>
               <label>
-                Vincular à campanha (opcional)
+                الربط بالحملة (اختياري)
                 <select value={linkForm.campaign_id} onChange={(e) => setLinkForm({ ...linkForm, campaign_id: e.target.value })}>
-                  <option value="">Criar/identificar por UTM</option>
+                  <option value="">إنشاء/تحديد عبر UTM</option>
                   {(data?.campaigns || []).map((c: any) => (
                     <option key={c.id} value={c.id}>
                       {c.name} ({PROVIDER_LABELS[c.provider] || c.provider})
@@ -1079,15 +1079,15 @@ export function TrackingModule({
                 <input className="mono" value={linkForm.campaign} onChange={(e) => setLinkForm({ ...linkForm, campaign: e.target.value })} />
               </label>
               <label>
-                Mensagem inicial no WhatsApp
+                الرسالة الأولى في WhatsApp
                 <input value={linkForm.message} onChange={(e) => setLinkForm({ ...linkForm, message: e.target.value })} />
               </label>
               <div className="proposal-drawer-actions">
                 <button type="button" className="btn" onClick={() => setCreateMode('choose')}>
-                  Voltar
+                  رجوع
                 </button>
                 <button type="submit" className="btn btn-acao">
-                  Gerar link rastreável
+                  إنشاء رابط قابل للتتبع
                 </button>
               </div>
             </form>
@@ -1104,15 +1104,15 @@ export function TrackingModule({
     <div className="miolo trk">
       {/* Toolbar limpa inspirada na referência: sub-abas em pílulas + período 7d/30d/90d + CTA */}
       <div className="trk-toolbar">
-        <div className="segmentado" role="tablist" aria-label="Seções de Rastreamento">
+        <div className="segmentado" role="tablist" aria-label="أقسام التتبع">
           {(
             [
-              ['visao', 'Visão geral'],
+              ['visao', 'نظرة عامة'],
               ['campanhas', `Campanhas (${(data?.campaigns || []).length})`],
-              ['jornadas', 'Jornadas'],
-              ['atribuicao', 'Atribuição'],
-              ['importacoes', 'Importações'],
-              ['instalacao', 'Instalação'],
+              ['jornadas', 'الرحلات'],
+              ['atribuicao', 'الإسناد'],
+              ['importacoes', 'الاستيرادات'],
+              ['instalacao', 'التثبيت'],
             ] as [SubTab, string][]
           ).map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={sub === id} className={sub === id ? 'active' : ''} onClick={() => setSub(id)}>
@@ -1122,9 +1122,9 @@ export function TrackingModule({
         </div>
 
         <div className="trk-toolbar-right">
-          <label className="trk-model-pill" aria-label="Modelo de atribuição">
+          <label className="trk-model-pill" aria-label="نموذج الإسناد">
             <SlidersHorizontal size={13} />
-            <select aria-label="Modelo de atribuição" value={model} onChange={(e) => setModel(e.target.value)}>
+            <select aria-label="نموذج الإسناد" value={model} onChange={(e) => setModel(e.target.value)}>
               {Object.entries(MODEL_LABELS).map(([k, v]) => (
                 <option key={k} value={k}>
                   {v}
@@ -1133,7 +1133,7 @@ export function TrackingModule({
             </select>
           </label>
 
-          <div className="trk-period" role="group" aria-label="Janela de atribuição">
+          <div className="trk-period" role="group" aria-label="نافذة الإسناد">
             {[7, 30, 90].map((d) => (
               <button key={d} type="button" className={windowDays === d ? 'on' : ''} onClick={() => setWindowDays(d)}>
                 {d}d
@@ -1142,7 +1142,7 @@ export function TrackingModule({
           </div>
 
           <button type="button" className="btn btn-acao" onClick={() => setCreateMode('choose')}>
-            <Plus size={15} /> Nova campanha
+            <Plus size={15} /> حملة جديدة
           </button>
         </div>
       </div>
@@ -1154,8 +1154,8 @@ export function TrackingModule({
             <div className="bento-card trk-kpi">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Investimento realizado</div>
-                  <div className="bento-sub">{summary.spend != null ? `Mídia paga · últimos ${windowDays}d` : 'Sem gasto importado'}</div>
+                  <div className="bento-title">الاستثمار المنفذ</div>
+                  <div className="bento-sub">{summary.spend != null ? `الإعلانات المدفوعة · آخر ${windowDays}d` : 'بدون مصروف مستورد'}</div>
                 </div>
                 <span className="trk-kpi-ico">
                   <Wallet size={16} />
@@ -1163,12 +1163,12 @@ export function TrackingModule({
               </div>
               <div className="bento-big mono">{summary.spend != null ? brl(summary.spend) : '—'}</div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">{summary.spend != null ? 'CPL médio' : 'Importar CSV/XLSX/PDF'}</span>
+                <span className="bento-meta-k">{summary.spend != null ? 'متوسط تكلفة العميل' : 'Importar CSV/XLSX/PDF'}</span>
                 {summary.spend != null ? (
                   <span className="bento-meta-v mono">{summary.cpl != null ? brl(summary.cpl) : '—'}</span>
                 ) : (
                   <button type="button" className="trk-inline-link" onClick={() => setSub('importacoes')}>
-                    Importar →
+                    استيراد →
                   </button>
                 )}
               </div>
@@ -1177,8 +1177,8 @@ export function TrackingModule({
             <div className="bento-card trk-kpi">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Leads pagos</div>
-                  <div className="bento-sub">Atribuídos a campanhas</div>
+                  <div className="bento-title">عملاء مدفوعون</div>
+                  <div className="bento-sub">مسندون إلى حملات</div>
                 </div>
                 <span className="trk-kpi-ico">
                   <Target size={16} />
@@ -1187,7 +1187,7 @@ export function TrackingModule({
               <div className="bento-big mono">{summary.paidLeads}</div>
               <div className="trk-ratio">
                 <div className="bento-meta-row">
-                  <span className="bento-meta-k">Cobertura da base</span>
+                  <span className="bento-meta-k">تغطية القاعدة</span>
                   <span className="bento-meta-v mono">{health ? `${health.originCoveragePct}%` : '—'}</span>
                 </div>
                 <div className="trk-ratio-bar">
@@ -1199,7 +1199,7 @@ export function TrackingModule({
             <div className="bento-card trk-kpi">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Vendas & CPA</div>
+                  <div className="bento-title">المبيعات وتكلفة الاستحواذ</div>
                   <div className="bento-sub">{MODEL_LABELS[model]}</div>
                 </div>
                 <span className="trk-kpi-ico">
@@ -1208,7 +1208,7 @@ export function TrackingModule({
               </div>
               <div className="bento-big mono">{summary.sales}</div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Custo por venda</span>
+                <span className="bento-meta-k">التكلفة لكل بيع</span>
                 <span className="bento-meta-v mono">{summary.cpa != null ? brl(summary.cpa) : '—'}</span>
               </div>
             </div>
@@ -1216,10 +1216,10 @@ export function TrackingModule({
             <div className="bento-card trk-kpi trk-kpi-ink">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Receita atribuída</div>
+                  <div className="bento-title">الإيراد المسند</div>
                   <div className="bento-sub">
                     {summary.unattributedRevenue > 0
-                      ? `Sem campanha: ${brl(summary.unattributedRevenue)}`
+                      ? `بدون حملة: ${brl(summary.unattributedRevenue)}`
                       : `Recebida: ${brl(summary.receivedRevenue)}`}
                   </div>
                 </div>
@@ -1229,7 +1229,7 @@ export function TrackingModule({
               </div>
               <div className="bento-big mono">{brl(summary.attributedRevenue)}</div>
               <div className="trk-roas">
-                <span>ROAS (receita / gasto)</span>
+                <span>ROAS (الإيراد / المصروف)</span>
                 <strong className="mono">{summary.roas != null ? `${summary.roas}x` : '—'}</strong>
               </div>
             </div>
@@ -1237,12 +1237,12 @@ export function TrackingModule({
 
           {/* Pastas de Origens (Folder Cards clicáveis com painel acionável de contatos e classificação) */}
           {originFolders.length > 0 && (
-            <section className="trk-folders-block" aria-label="Canais e origens de aquisição">
+            <section className="trk-folders-block" aria-label="قنوات ومصادر الاكتساب">
               <div className="trk-section-bar">
                 <div className="trk-section-title">
-                  <h3>Origens da Base</h3>
+                  <h3>مصادر القاعدة</h3>
                   <span className="trk-count-pill mono">{originFolders.length}</span>
-                  <span className="trk-section-hint">Clique em uma pasta para abrir contatos, atribuir origens ou criar link</span>
+                  <span className="trk-section-hint">انقر على مجلد لفتح جهات الاتصال أو إسناد المصادر أو إنشاء رابط</span>
                 </div>
                 <button
                   type="button"
@@ -1253,7 +1253,7 @@ export function TrackingModule({
                     setSub('jornadas');
                   }}
                 >
-                  Ver todas as jornadas <ArrowRight size={13} />
+                  عرض جميع الرحلات <ArrowRight size={13} />
                 </button>
               </div>
 
@@ -1286,7 +1286,7 @@ export function TrackingModule({
                         <div className="trk-folder-mid">
                           <strong>{folder.label}</strong>
                           <span className="mono">
-                            {folder.revenue > 0 ? `${brl(folder.revenue)} · ${folder.sales} pedido(s)` : `${folder.items.length} lead(s) na base`}
+                            {folder.revenue > 0 ? `${brl(folder.revenue)} · ${folder.sales} طلب` : `${folder.items.length} عميل محتمل في القاعدة`}
                           </span>
                         </div>
                         <div className="trk-folder-foot">
@@ -1314,12 +1314,12 @@ export function TrackingModule({
                   <div className="trk-panel-head">
                     <div>
                       <h3>
-                        Pasta: {selectedFolder.label} ({selectedFolder.items.length})
+                        المجلد: {selectedFolder.label} ({selectedFolder.items.length})
                       </h3>
                       <p>
                         {selectedFolder.key === '__direct__'
-                          ? 'Classifique a origem real destes contatos para aumentar a cobertura da base e atribuir vendas.'
-                          : `${selectedFolder.items.length} contato(s) · ${selectedFolder.sales} pedido(s) · Receita acumulada: ${brl(selectedFolder.revenue)}.`}
+                          ? 'صنّف المصدر الفعلي لهذه الجهات لزيادة تغطية القاعدة وإسناد المبيعات.'
+                          : `${selectedFolder.items.length} جهة اتصال · ${selectedFolder.sales} طلب · الإيراد المتراكم: ${brl(selectedFolder.revenue)}.`}
                       </p>
                     </div>
                     <div className="trk-inline-actions">
@@ -1332,7 +1332,7 @@ export function TrackingModule({
                           setSub('jornadas');
                         }}
                       >
-                        Ver no fluxograma <ArrowRight size={13} />
+                        عرض في المخطط <ArrowRight size={13} />
                       </button>
                       {selectedFolder.key !== '__direct__' && (
                         <button
@@ -1349,10 +1349,10 @@ export function TrackingModule({
                             setCreateMode('track');
                           }}
                         >
-                          <Link2 size={13} /> Criar link desta origem
+                          <Link2 size={13} /> إنشاء رابط لهذا المصدر
                         </button>
                       )}
-                      <button type="button" className="btn btn-quieto" aria-label="Fechar pasta" onClick={() => setSelectedFolderKey(null)}>
+                      <button type="button" className="btn btn-quieto" aria-label="إغلاق المجلد" onClick={() => setSelectedFolderKey(null)}>
                         <X size={14} />
                       </button>
                     </div>
@@ -1376,7 +1376,7 @@ export function TrackingModule({
                         <div className="trk-inline-actions">
                           {selectedFolder.key === '__direct__' && (
                             <select
-                              aria-label={`Atribuir origem para ${cleanName(ld.name)}`}
+                              aria-label={`إسناد مصدر لـ ${cleanName(ld.name)}`}
                               className="trk-assign-select"
                               defaultValue=""
                               disabled={assigningId === ld.contactId}
@@ -1396,7 +1396,7 @@ export function TrackingModule({
                             </select>
                           )}
                           <button type="button" className="btn" onClick={() => openChat(ld.contactId)}>
-                            <MessageSquare size={13} /> Conversa
+                            <MessageSquare size={13} /> المحادثة
                           </button>
                         </div>
                       </div>
@@ -1411,15 +1411,15 @@ export function TrackingModule({
           <section className="trk-panel">
             <div className="trk-panel-head trk-jr-toolbar">
               <div>
-                <h3>Funil Investigável</h3>
+                <h3>المسار القابل للفحص</h3>
                 <p>
                   {funnelScope === 'base'
-                    ? 'Etapas reais de toda a base do CRM. Clique em qualquer etapa com contatos para inspecionar e abrir conversa.'
-                    : 'Métricas agregadas da plataforma separadas das etapas atribuídas a campanhas pagas.'}
+                    ? 'مراحل فعلية لكل قاعدة CRM. انقر على أي مرحلة بها جهات اتصال لفحصها وفتح المحادثة.'
+                    : 'قياسات المنصة المجمّعة منفصلة عن المراحل المسندة إلى الحملات المدفوعة.'}
                 </p>
               </div>
               <div className="trk-inline-actions">
-                <div className="trk-period" role="group" aria-label="Escopo do funil">
+                <div className="trk-period" role="group" aria-label="نطاق المسار">
                   <button
                     type="button"
                     className={funnelScope === 'base' ? 'on' : ''}
@@ -1428,7 +1428,7 @@ export function TrackingModule({
                       setFunnelStageContacts(null);
                     }}
                   >
-                    Toda a base ({health?.totalContacts ?? 0})
+                    كل القاعدة ({health?.totalContacts ?? 0})
                   </button>
                   <button
                     type="button"
@@ -1438,15 +1438,15 @@ export function TrackingModule({
                       setFunnelStageContacts(null);
                     }}
                   >
-                    Mídia paga ({summary.paidLeads})
+                    الإعلانات المدفوعة ({summary.paidLeads})
                   </button>
                 </div>
                 <button
                   type="button"
                   className="btn"
-                  onClick={() => askConsult('Estou perdendo dinheiro no tráfego ou no atendimento? Analise meu funil completo, vazamentos e campanhas.')}
+                  onClick={() => askConsult('هل أخسر مالاً في الإعلانات أم في خدمة العملاء؟ حلّل مساري الكامل والتسريبات والحملات.')}
                 >
-                  <Bot size={14} /> Diagnosticar na Consulta
+                  <Bot size={14} /> التشخيص في الاستعلام
                 </button>
               </div>
             </div>
@@ -1454,7 +1454,7 @@ export function TrackingModule({
             <div className="trk-funnel-rails">
               {funnelScope === 'paid' && platformLayer.length > 0 && (
                 <div className="trk-funnel-band">
-                  <div className="trk-funnel-band-label">Plataforma (agregado)</div>
+                  <div className="trk-funnel-band-label">المنصة (إجمالي)</div>
                   <div className="trk-funnel-rail is-platform">
                     {platformLayer.map((st: any, idx: number) => (
                       <React.Fragment key={st.id}>
@@ -1476,7 +1476,7 @@ export function TrackingModule({
 
               <div className="trk-funnel-band">
                 <div className="trk-funnel-band-label">
-                  {funnelScope === 'base' ? 'Operação real (toda a base CRM)' : 'Operação real (atribuído a mídia paga)'}
+                  {funnelScope === 'base' ? 'التشغيل الفعلي (كل قاعدة CRM)' : 'التشغيل الفعلي (المسند إلى الإعلانات المدفوعة)'}
                 </div>
                 <div className="trk-funnel-rail is-crm">
                   {activeFunnelLayer.map((st: any, idx: number) => {
@@ -1528,7 +1528,7 @@ export function TrackingModule({
                     </h3>
                   </div>
                   <button type="button" className="btn btn-quieto" onClick={() => setFunnelStageContacts(null)}>
-                    <X size={13} /> Fechar
+                    <X size={13} /> إغلاق
                   </button>
                 </div>
                 <div className="trk-flat-list">
@@ -1540,14 +1540,14 @@ export function TrackingModule({
                           <strong>{cleanName(ct.name)}</strong>
                           <span>
                             <span className="selo">{ct.stage || 'lead'}</span>
-                            <em className="mono">{ct.originSource || 'Sem origem'}</em>
+                            <em className="mono">{ct.originSource || 'بدون مصدر'}</em>
                             {ct.phone && <em className="mono">{fmtPhone(ct.phone)}</em>}
                             {ct.netRevenue > 0 && <b className="mono">{brl(ct.netRevenue)}</b>}
                           </span>
                         </div>
                       </div>
                       <button type="button" className="btn" onClick={() => openChat(ct.id)}>
-                        <MessageSquare size={13} /> Conversa
+                        <MessageSquare size={13} /> المحادثة
                       </button>
                     </div>
                   ))}
@@ -1561,16 +1561,16 @@ export function TrackingModule({
             <section className="trk-panel">
               <div className="trk-panel-head">
                 <div>
-                  <h3>Vazamentos comerciais ({(data?.leakages || []).length})</h3>
-                  <p>Perdas detectadas após a aquisição paga com evidências reais do CRM.</p>
+                  <h3>التسريبات التجارية ({(data?.leakages || []).length})</h3>
+                  <p>خسائر مكتشفة بعد الاكتساب المدفوع بأدلة فعلية من CRM.</p>
                 </div>
               </div>
               {!(data?.leakages || []).length ? (
                 <div className="trk-clean-ok">
                   <CheckCircle2 size={18} />
                   <div>
-                    <strong>Nenhum vazamento crítico detectado</strong>
-                    <p>Quando campanhas tiverem gasto sem retorno ou leads sem resposta, o alerta aparece aqui.</p>
+                    <strong>لم يُكتشف أي تسريب حرج</strong>
+                    <p>عند وجود حملات بمصروف بلا عائد أو عملاء بلا رد، يظهر التنبيه هنا.</p>
                   </div>
                 </div>
               ) : (
@@ -1584,9 +1584,9 @@ export function TrackingModule({
                         <button
                           type="button"
                           className="btn btn-quieto"
-                          onClick={() => askConsult(`Investigue o vazamento "${lk.title}" na campanha ${lk.campaignId} e proponha plano de recuperação.`)}
+                          onClick={() => askConsult(`افحص التسريب "${lk.title}" في الحملة ${lk.campaignId} واقترح خطة استعادة.`)}
                         >
-                          <Bot size={13} /> Investigar
+                          <Bot size={13} /> تحقيق
                         </button>
                       </div>
                       <p>{lk.evidence}</p>
@@ -1606,11 +1606,11 @@ export function TrackingModule({
             <section className="trk-panel trk-coverage">
               <div className="trk-panel-head">
                 <div>
-                  <h3>Saúde & Cobertura</h3>
-                  <p>Qualidade dos eventos e origens na base.</p>
+                  <h3>الصحة والتغطية</h3>
+                  <p>جودة الأحداث والمصادر في القاعدة.</p>
                 </div>
                 <button type="button" className="btn btn-quieto" onClick={() => setSub('instalacao')}>
-                  Diagnóstico <ArrowRight size={13} />
+                  التشخيص <ArrowRight size={13} />
                 </button>
               </div>
               {health && (
@@ -1620,29 +1620,29 @@ export function TrackingModule({
                   </div>
                   <ul className="trk-cov-list">
                     <li>
-                      <span>Script SDK</span>
+                      <span>سكربت SDK</span>
                       <strong className={health.scriptDetected ? 'is-ok' : 'is-muted'}>
-                        {health.scriptDetected ? 'Ativo' : 'Aguardando'}
+                        {health.scriptDetected ? 'Ativo' : 'بانتظار الرد'}
                       </strong>
                     </li>
                     <li>
-                      <span>Contatos com origem</span>
+                      <span>جهات اتصال بمصدر</span>
                       <strong className="mono">
                         {health.totalContacts - health.contactsWithoutOrigin}/{health.totalContacts}
                       </strong>
                     </li>
                     <li>
-                      <span>Vendas sem atribuição</span>
+                      <span>مبيعات بدون إسناد</span>
                       <strong className="mono">{health.unattributedOrders}</strong>
                     </li>
                     <li>
-                      <span>Coletor HTTPS</span>
+                      <span>جامع HTTPS</span>
                       <strong className={health.publicHttpsConfigured ? 'is-ok' : 'is-muted'}>
-                        {health.publicHttpsConfigured ? 'Pronto' : 'Local'}
+                        {health.publicHttpsConfigured ? 'جاهز' : 'Local'}
                       </strong>
                     </li>
                     <li>
-                      <span>Fila de reconciliação</span>
+                      <span>قائمة المطابقة</span>
                       <strong className="mono">{health.openReconciliations}</strong>
                     </li>
                   </ul>
@@ -1660,20 +1660,20 @@ export function TrackingModule({
             <div className="cli-chips">
               {['all', 'google_ads', 'meta_ads', 'tiktok_ads', 'microsoft_ads', 'organic'].map((p) => (
                 <button key={p} type="button" className={`cli-chip ${providerFilter === p ? 'on' : ''}`} onClick={() => setProviderFilter(p)}>
-                  {p === 'all' ? 'Todas' : PROVIDER_LABELS[p] || p}
+                  {p === 'all' ? 'الكل' : PROVIDER_LABELS[p] || p}
                 </button>
               ))}
             </div>
             <div className="cli-filters-right">
               <label className="cli-search">
                 <Search size={14} />
-                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar campanha…" />
+                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="ابحث عن حملة…" />
               </label>
-              <div className="trk-view-toggle" role="group" aria-label="Modo de visualização">
-                <button type="button" className={campView === 'grid' ? 'on' : ''} onClick={() => setCampView('grid')} title="Visualização em cards" aria-label="Visualização em cards">
+              <div className="trk-view-toggle" role="group" aria-label="وضع العرض">
+                <button type="button" className={campView === 'grid' ? 'on' : ''} onClick={() => setCampView('grid')} title="عرض بطاقات" aria-label="عرض بطاقات">
                   <LayoutGrid size={14} />
                 </button>
-                <button type="button" className={campView === 'table' ? 'on' : ''} onClick={() => setCampView('table')} title="Visualização em tabela" aria-label="Visualização em tabela">
+                <button type="button" className={campView === 'table' ? 'on' : ''} onClick={() => setCampView('table')} title="عرض جدول" aria-label="عرض جدول">
                   <List size={14} />
                 </button>
               </div>
@@ -1682,7 +1682,7 @@ export function TrackingModule({
                 className={`btn ${showAdvFilters || activeAdvFiltersCount > 0 ? 'trk-btn-active' : ''}`}
                 onClick={() => setShowAdvFilters((v) => !v)}
               >
-                <Filter size={13} /> Filtros{activeAdvFiltersCount > 0 ? ` (${activeAdvFiltersCount})` : ''}
+                <Filter size={13} /> التصفية{activeAdvFiltersCount > 0 ? ` (${activeAdvFiltersCount})` : ''}
               </button>
             </div>
           </div>
@@ -1690,9 +1690,9 @@ export function TrackingModule({
           {showAdvFilters && (
             <div className="trk-adv-filters">
               <label>
-                Origem dos dados
-                <select aria-label="Origem dos dados" value={sourceFilter} onChange={(e) => setSourceFilter(e.target.value)}>
-                  <option value="all">Todas as origens</option>
+                مصدر البيانات
+                <select aria-label="مصدر البيانات" value={sourceFilter} onChange={(e) => setSourceFilter(e.target.value)}>
+                  <option value="all">جميع المصادر</option>
                   {Array.from(new Set<string>((data?.campaigns || []).map((c: any) => c.data_source))).map((v) => (
                     <option key={v} value={v}>
                       {SOURCE_LABELS[v] || v}
@@ -1701,9 +1701,9 @@ export function TrackingModule({
                 </select>
               </label>
               <label>
-                Conta de anúncios
-                <select aria-label="Conta de anúncios" value={accountFilter} onChange={(e) => setAccountFilter(e.target.value)}>
-                  <option value="all">Todas as contas</option>
+                حساب الإعلانات
+                <select aria-label="حساب الإعلانات" value={accountFilter} onChange={(e) => setAccountFilter(e.target.value)}>
+                  <option value="all">جميع الحسابات</option>
                   {(data?.accounts || []).map((a: any) => (
                     <option key={a.id} value={a.id}>
                       {a.name} {a.external_account_id}
@@ -1712,11 +1712,11 @@ export function TrackingModule({
                 </select>
               </label>
               <label>
-                Status
-                <select aria-label="Status da campanha" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-                  <option value="all">Todos status</option>
-                  <option value="active">Ativas</option>
-                  <option value="paused">Pausadas</option>
+                الحالة
+                <select aria-label="حالة الحملة" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                  <option value="all">جميع الحالات</option>
+                  <option value="active">النشطة</option>
+                  <option value="paused">المتوقفة</option>
                 </select>
               </label>
             </div>
@@ -1724,17 +1724,17 @@ export function TrackingModule({
 
           {filteredCampaigns.length === 0 ? (
             <div className="trk-empty">
-              <strong>Nenhuma campanha encontrada</strong>
-              <p>Comece importando um relatório CSV/XLSX/PDF, cadastrando manualmente ou conectando sua conta de anúncios.</p>
+              <strong>لم تُعثر على حملات</strong>
+              <p>ابدأ باستيراد تقرير CSV/XLSX/PDF أو التسجيل اليدوي أو ربط حساب الإعلانات.</p>
               <div className="trk-empty-actions">
                 <button type="button" className="btn btn-acao" onClick={() => setSub('importacoes')}>
-                  <FileSpreadsheet size={14} /> Importar relatório
+                  <FileSpreadsheet size={14} /> استيراد تقرير
                 </button>
                 <button type="button" className="btn" onClick={() => setCreateMode('manual')}>
-                  <Target size={14} /> Cadastro manual
+                  <Target size={14} /> تسجيل يدوي
                 </button>
                 <button type="button" className="btn" onClick={() => setCreateMode('connect')}>
-                  <Globe size={14} /> Conectar conta
+                  <Globe size={14} /> ربط الحساب
                 </button>
               </div>
             </div>
@@ -1757,7 +1757,7 @@ export function TrackingModule({
                       </span>
                       <div className="trk-camp-card-head">
                         <div className="trk-camp-meta mono">
-                          {PROVIDER_LABELS[c.provider] || c.provider} · {c.linksCount} link(s) · {SOURCE_LABELS[c.data_source] || c.data_source}
+                          {PROVIDER_LABELS[c.provider] || c.provider} · {c.linksCount} رابط · {SOURCE_LABELS[c.data_source] || c.data_source}
                         </div>
                         <h4>{c.name}</h4>
                       </div>
@@ -1766,8 +1766,8 @@ export function TrackingModule({
 
                     <div className="trk-camp-card-foot">
                       <div className="trk-camp-metric-col">
-                        <span className="trk-micro-label">Funil (L · Q · V)</span>
-                        <div className="trk-mini-stepper" aria-label="Leads, qualificados e vendas">
+                        <span className="trk-micro-label">المسار (عميل · مؤهل · بيع)</span>
+                        <div className="trk-mini-stepper" aria-label="عملاء ومؤهلون ومبيعات">
                           <span className="trk-mini-node is-menta mono">{c.observedMetrics.leads}</span>
                           <i />
                           <span className="trk-mini-node is-azul mono">{c.observedMetrics.qualifiedLeads || 0}</span>
@@ -1777,12 +1777,12 @@ export function TrackingModule({
                       </div>
 
                       <div className="trk-camp-metric-col">
-                        <span className="trk-micro-label">Investido</span>
+                        <span className="trk-micro-label">المستثمر</span>
                         <strong className="mono">{money(c.financial.spend, c.currency)}</strong>
                       </div>
 
                       <div className="trk-camp-metric-col is-right">
-                        <span className="trk-micro-label">Receita · ROAS</span>
+                        <span className="trk-micro-label">الإيراد · ROAS</span>
                         <strong className="mono">
                           {brl(c.observedMetrics.netRevenue)} {c.financial.roas != null ? `(${c.financial.roas}x)` : ''}
                         </strong>
@@ -1797,12 +1797,12 @@ export function TrackingModule({
               <table className="trk-tbl">
                 <thead>
                   <tr>
-                    <th>Campanha</th>
-                    <th>Plataforma</th>
-                    <th className="r">Investimento</th>
-                    <th className="r">Leads</th>
-                    <th className="r">Vendas</th>
-                    <th className="r">Receita Líq.</th>
+                    <th>حملة</th>
+                    <th>المنصة</th>
+                    <th className="r">الاستثمار</th>
+                    <th className="r">العملاء المحتملون</th>
+                    <th className="r">مبيعات</th>
+                    <th className="r">الإيراد الصافي</th>
                     <th className="r">ROAS</th>
                     <th />
                   </tr>
@@ -1813,7 +1813,7 @@ export function TrackingModule({
                       <td>
                         <strong>{c.name}</strong>
                         <div className="trk-tbl-sub">
-                          {c.linksCount} link(s) · {SOURCE_LABELS[c.data_source] || c.data_source}
+                          {c.linksCount} رابط · {SOURCE_LABELS[c.data_source] || c.data_source}
                         </div>
                       </td>
                       <td>
@@ -1830,9 +1830,9 @@ export function TrackingModule({
                         <button
                           type="button"
                           className="btn btn-quieto"
-                          onClick={() => askConsult(`Investigue a campanha ${c.id} ("${c.name}"): compare investimento, leads, vendas e desperdícios.`)}
+                          onClick={() => askConsult(`افحص الحملة ${c.id} ("${c.name}"): قارن الاستثمار والعملاء والمبيعات والهدر.`)}
                         >
-                          <Bot size={13} /> Consultar
+                          <Bot size={13} /> أن يستعلم
                         </button>
                       </td>
                     </tr>
@@ -1849,18 +1849,18 @@ export function TrackingModule({
         <section className="trk-panel">
           <div className="trk-panel-head trk-jr-toolbar">
             <div>
-              <h3>Jornadas</h3>
-              <p>Do clique no anúncio até a venda, lead por lead. Clique em um lead para abrir a linha do tempo completa.</p>
+              <h3>الرحلات</h3>
+              <p>من النقر على الإعلان إلى البيع، عميلاً بعد عميل. انقر على عميل لفتح الخط الزمني الكامل.</p>
             </div>
             <div className="trk-jr-controls">
               <div className="cli-chips">
                 {(
                   [
-                    ['all', `Todos (${(data?.journeys || []).length})`],
-                    ['with_origin', 'Com origem'],
-                    ['without_origin', 'Sem origem'],
-                    ['with_chat', 'Em conversa'],
-                    ['with_sale', 'Com venda'],
+                    ['all', `الكل (${(data?.journeys || []).length})`],
+                    ['with_origin', 'بمصدر'],
+                    ['without_origin', 'بدون مصدر'],
+                    ['with_chat', 'في محادثة'],
+                    ['with_sale', 'ببيع'],
                   ] as [JourneyFilter, string][]
                 ).map(([id, label]) => (
                   <button key={id} type="button" className={`cli-chip ${journeyFilter === id ? 'on' : ''}`} onClick={() => setJourneyFilter(id)}>
@@ -1870,15 +1870,15 @@ export function TrackingModule({
               </div>
               <label className="cli-search">
                 <Search size={14} />
-                <input value={journeySearch} onChange={(e) => setJourneySearch(e.target.value)} placeholder="Buscar lead ou origem…" />
+                <input value={journeySearch} onChange={(e) => setJourneySearch(e.target.value)} placeholder="ابحث عن عميل أو مصدر…" />
               </label>
             </div>
           </div>
 
           {filteredJourneys.length === 0 ? (
             <div className="trk-empty">
-              <strong>Nenhuma jornada encontrada</strong>
-              <p>Ajuste o filtro ou aguarde novos cliques, eventos do SDK ou conversas no WhatsApp.</p>
+              <strong>لم تُعثر على رحلات</strong>
+              <p>عدّل التصفية أو انتظر نقرات جديدة أو أحداث SDK أو محادثات WhatsApp.</p>
             </div>
           ) : (
             <div className="trk-journeys">
@@ -1903,13 +1903,13 @@ export function TrackingModule({
                             <span>
                               <ChannelTag channel={ch} />
                               {j.phone && <em className="mono">{fmtPhone(j.phone)}</em>}
-                              {j.touchpointsCount > 1 && <span className="trk-ref mono">{j.touchpointsCount} toques</span>}
+                              {j.touchpointsCount > 1 && <span className="trk-ref mono">{j.touchpointsCount} نقرات</span>}
                             </span>
                           </div>
                         </div>
 
                         {/* Coluna 2: Fluxograma Horizontal Conectado (Clique/Origem -> Conversa -> Proposta -> Venda) */}
-                        <ol className="trk-steps trk-flow" aria-label={`Fluxograma da jornada de ${cleanName(j.name)}`}>
+                        <ol className="trk-steps trk-flow" aria-label={`مخطط رحلة ${cleanName(j.name)}`}>
                           <li className={flow.hasOrigin ? 'done' : ''}>
                             <span className="trk-step-dot">
                               {flow.hasClick ? <MousePointerClick size={13} /> : <Globe size={13} />}
@@ -1929,7 +1929,7 @@ export function TrackingModule({
                               <MessageSquare size={13} />
                             </span>
                             <div>
-                              <strong>Conversa</strong>
+                              <strong>المحادثة</strong>
                               <span className="mono">{flow.chatSub}</span>
                             </div>
                           </li>
@@ -1957,7 +1957,7 @@ export function TrackingModule({
                               <CheckCircle2 size={13} />
                             </span>
                             <div>
-                              <strong>Venda</strong>
+                              <strong>بيع</strong>
                               <span className="mono">{flow.saleSub}</span>
                             </div>
                           </li>
@@ -1969,7 +1969,7 @@ export function TrackingModule({
                         <button
                           type="button"
                           className="trk-icon-btn"
-                          aria-label={isExpanded ? 'Recolher detalhes da jornada' : 'Ver trilha completa da jornada'}
+                          aria-label={isExpanded ? 'طي تفاصيل الرحلة' : 'عرض مسار الرحلة كاملاً'}
                           title={isExpanded ? 'Recolher detalhes' : 'Ver trilha completa'}
                           onClick={() => setExpandedJourneyId(isExpanded ? null : j.contactId)}
                         >
@@ -1978,8 +1978,8 @@ export function TrackingModule({
                         <button
                           type="button"
                           className="trk-icon-btn"
-                          aria-label={`Abrir conversa de ${cleanName(j.name)}`}
-                          title="Abrir conversa"
+                          aria-label={`فتح محادثة ${cleanName(j.name)}`}
+                          title="فتح المحادثة"
                           onClick={() => openChat(j.contactId)}
                         >
                           <MessageSquare size={15} />
@@ -1992,22 +1992,22 @@ export function TrackingModule({
                       <div className="trk-jr-detail">
                         <div className="trk-jr-detail-meta">
                           <span>
-                            1ª origem: <b>{j.firstOrigin ? `${j.firstOrigin.source || j.firstOrigin.channel}${j.firstOrigin.campaign ? ` · ${j.firstOrigin.campaign}` : ''}` : 'Sem origem registrada'}</b>
+                            المصدر الأول: <b>{j.firstOrigin ? `${j.firstOrigin.source || j.firstOrigin.channel}${j.firstOrigin.campaign ? ` · ${j.firstOrigin.campaign}` : ''}` : 'بدون مصدر مسجّل'}</b>
                           </span>
                           {j.lastOrigin && j.touchpointsCount > 1 && (
                             <span>
-                              Última origem: <b>{j.lastOrigin.source || j.lastOrigin.channel}</b>
+                              آخر مصدر: <b>{j.lastOrigin.source || j.lastOrigin.channel}</b>
                             </span>
                           )}
                           <span>
-                            Etapa atual: <b>{j.stage || 'lead'}</b>
+                            المرحلة الحالية: <b>{j.stage || 'lead'}</b>
                           </span>
                           <button
                             type="button"
                             className="btn btn-quieto"
-                            onClick={() => askConsult(`Analise a jornada completa do contato ${cleanName(j.name)} (${j.contactId}): origem, atendimento, pedidos e próximo passo.`)}
+                            onClick={() => askConsult(`حلّل رحلة جهة الاتصال كاملة ${cleanName(j.name)} (${j.contactId}): المصدر وخدمة العملاء والطلبات والخطوة التالية.`)}
                           >
-                            <Bot size={13} /> Investigar na Consulta
+                            <Bot size={13} /> التحقيق في الاستعلام
                           </button>
                         </div>
 
@@ -2042,11 +2042,11 @@ export function TrackingModule({
             <section className="trk-panel">
               <div className="trk-panel-head">
                 <div>
-                  <h3>Comparador de Modelos</h3>
-                  <p>Recalcula sobre o mesmo histórico sem somar mais de 100% por venda.</p>
+                  <h3>مقارن النماذج</h3>
+                  <p>يعيد الحساب على السجل نفسه دون تجاوز 100% لكل بيع.</p>
                 </div>
                 <button type="button" className="btn btn-quieto" onClick={loadAttrCompare}>
-                  <RefreshCw size={13} /> Atualizar
+                  <RefreshCw size={13} /> تحديث
                 </button>
               </div>
               {attrCompare ? (
@@ -2066,7 +2066,7 @@ export function TrackingModule({
                           <span style={{ width: `${share}%` }} />
                         </div>
                         <div className="trk-tbl-sub">
-                          Atribuído: <b className="mono">{brl(attributed)}</b> · Sem origem: <span className="mono">{brl(unattributed)}</span>
+                          المسند: <b className="mono">{brl(attributed)}</b> · بدون مصدر: <span className="mono">{brl(unattributed)}</span>
                         </div>
                         {(mVal.byCampaign || []).length > 0 && (
                           <ul>
@@ -2083,18 +2083,18 @@ export function TrackingModule({
                   })}
                 </div>
               ) : (
-                <p className="cli-d-muted">Carregando comparação…</p>
+                <p className="cli-d-muted">جارٍ تحميل المقارنة…</p>
               )}
             </section>
 
             <section className="trk-panel">
               <div className="trk-panel-head">
                 <div>
-                  <h3>Simulador de Orçamento</h3>
-                  <p>Projeção conservadora baseada apenas no ROAS observado no período.</p>
+                  <h3>محاكي الميزانية</h3>
+                  <p>توقع متحفظ يعتمد فقط على ROAS الملاحظ في الفترة.</p>
                 </div>
                 <button type="button" className="btn" onClick={() => setShowSimForm((v) => !v)}>
-                  {showSimForm ? 'Fechar' : 'Simular verba'}
+                  {showSimForm ? 'إغلاق' : 'Simular verba'}
                 </button>
               </div>
               {showSimForm && (
@@ -2109,7 +2109,7 @@ export function TrackingModule({
                     placeholder={`Orçamento total em ج.س (atual: ${summary.spend ?? 0})`}
                   />
                   <button type="submit" className="btn btn-acao">
-                    Calcular
+                    حساب
                   </button>
                 </form>
               )}
@@ -2135,7 +2135,7 @@ export function TrackingModule({
                   ))}
                 </div>
               ) : (
-                <p className="cli-d-muted">Clique em “Simular verba” para testar redistribuição entre campanhas com histórico real.</p>
+                <p className="cli-d-muted">انقر على "محاكاة الميزانية" لاختبار إعادة التوزيع بين الحملات بسجل فعلي.</p>
               )}
             </section>
           </div>
@@ -2144,26 +2144,26 @@ export function TrackingModule({
             <section className="trk-panel">
               <div className="trk-panel-head">
                 <div>
-                  <h3>Coortes por Mês</h3>
-                  <p>Maturação, recorrência e LTV observado por safra de entrada.</p>
+                  <h3>الدفعات الشهرية</h3>
+                  <p>النضج والتكرار وLTV الملاحظ لكل دفعة.</p>
                 </div>
               </div>
               <div className="trk-table-wrap">
                 <table className="trk-tbl">
                   <thead>
                     <tr>
-                      <th>Safra</th>
-                      <th className="r">Leads</th>
-                      <th className="r">Compradores</th>
-                      <th className="r">Recorrência</th>
-                      <th className="r">LTV Obs.</th>
+                      <th>الدفعة</th>
+                      <th className="r">العملاء المحتملون</th>
+                      <th className="r">المشترون</th>
+                      <th className="r">التكرار</th>
+                      <th className="r">LTV الملاحظ</th>
                     </tr>
                   </thead>
                   <tbody>
                     {(data?.cohorts || []).length === 0 ? (
                       <tr>
                         <td colSpan={5} className="cli-d-muted">
-                          Sem safras suficientes no período.
+                          لا توجد دفعات كافية في الفترة.
                         </td>
                       </tr>
                     ) : (
@@ -2191,12 +2191,12 @@ export function TrackingModule({
             <section className="trk-panel">
               <div className="trk-panel-head">
                 <div>
-                  <h3>Divergências & Retorno de Conversões</h3>
-                  <p>Comparativo plataforma × CRM e envio de conversões offline ao Google Ads.</p>
+                  <h3>الفروق وإرجاع التحويلات</h3>
+                  <p>مقارنة المنصة مع CRM وإرسال التحويلات غير المتصلة إلى Google Ads.</p>
                 </div>
                 <div className="trk-inline-actions">
                   <button type="button" className="btn" onClick={() => setShowConvForm((v) => !v)}>
-                    {showConvForm ? 'Fechar' : 'Preparar envio'}
+                    {showConvForm ? 'إغلاق' : 'Preparar envio'}
                   </button>
                   <a className="btn" href="/api/tracking/google-ads-offline.csv">
                     <Download size={13} /> CSV
@@ -2216,15 +2216,15 @@ export function TrackingModule({
                       body: JSON.stringify({ ...Object.fromEntries(fields), consentGranted: fields.has('consent') }),
                     });
                     const out = await response.json();
-                    toast(out.ok ? 'Conversão na fila para revisão.' : out.error || out.reason);
+                    toast(out.ok ? 'التحويل في قائمة المراجعة.' : out.error || out.reason);
                     if (out.ok) setShowConvForm(false);
                     await load();
                   }}
                 >
                   <label>
-                    Pedido com clique do Google
+                    طلب بنقرة من Google
                     <select required name="orderId">
-                      <option value="">Selecione um pedido</option>
+                      <option value="">اختر طلباً</option>
                       {(data?.eligibleOrders || []).map((o: any) => (
                         <option key={o.id} value={o.id}>
                           {o.customer_name} · {o.item_name}
@@ -2234,9 +2234,9 @@ export function TrackingModule({
                   </label>
                   <div className="sys-form-grid">
                     <label>
-                      Conta de destino
+                      الحساب المستهدف
                       <select required name="accountId">
-                        <option value="csv">Somente exportar CSV</option>
+                        <option value="csv">تصدير CSV فقط</option>
                         {(data?.accounts || [])
                           .filter((a: any) => a.provider === 'google_ads' && a.status === 'connected')
                           .map((a: any) => (
@@ -2247,33 +2247,33 @@ export function TrackingModule({
                       </select>
                     </label>
                     <label>
-                      Evento
+                      الحدث
                       <select name="eventName">
-                        <option value="sale_confirmed">Venda confirmada</option>
-                        <option value="payment_confirmed">Pagamento recebido</option>
+                        <option value="sale_confirmed">بيع مؤكد</option>
+                        <option value="payment_confirmed">دفعة مستلمة</option>
                       </select>
                     </label>
                   </div>
                   <label className="trk-check-row">
-                    <input type="checkbox" name="consent" required /> O cliente autorizou compartilhar esta conversão com o Google Ads.
+                    <input type="checkbox" name="consent" required /> أذن العميل بمشاركة هذا التحويل مع Google Ads.
                   </label>
                   <div>
                     <button type="submit" className="btn btn-acao">
-                      Colocar na fila de revisão
+                      إضافة إلى قائمة المراجعة
                     </button>
                   </div>
                 </form>
               )}
 
               {(data?.discrepancies || []).length === 0 ? (
-                <p className="cli-d-muted">Sem divergências registradas entre relatórios da plataforma e vendas do CRM.</p>
+                <p className="cli-d-muted">لا فروق مسجّلة بين تقارير المنصة ومبيعات CRM.</p>
               ) : (
                 <div className="trk-flat-list">
                   {(data?.discrepancies || []).map((d: any) => (
                     <div key={d.campaignId} className="trk-flat-leak">
                       <strong>{d.campaignName}</strong>
                       <p>
-                        Plataforma: <b>{d.platformReportedConversions}</b> conv. · CRM: <b>{d.crmObservedLeads}</b> leads / <b>{d.crmAttributedSales}</b> vendas.
+                        المنصة: <b>{d.platformReportedConversions}</b> تحويلات · CRM: <b>{d.crmObservedLeads}</b> عملاء / <b>{d.crmAttributedSales}</b> vendas.
                         {d.explanations?.[0] ? ` ${d.explanations[0]}` : ''}
                       </p>
                     </div>
@@ -2298,7 +2298,7 @@ export function TrackingModule({
                           type="button"
                           className="btn"
                           onClick={async () => {
-                            if (!window.confirm(`Enviar esta conversão de ${brl(row.value)} à conta Google Ads vinculada?`)) return;
+                            if (!window.confirm(`إرسال هذا التحويل من ${brl(row.value)} إلى حساب Google Ads المرتبط؟`)) return;
                             const response = await fetch(`/api/tracking/v3/conversions/${row.id}/transmit`, {
                               method: 'POST',
                               headers: { 'Content-Type': 'application/json' },
@@ -2309,7 +2309,7 @@ export function TrackingModule({
                             await load();
                           }}
                         >
-                          Enviar ao Google Ads
+                          إرسال إلى Google Ads
                         </button>
                       )}
                     </div>
@@ -2318,7 +2318,7 @@ export function TrackingModule({
               )}
 
               <div className="trk-tbl-sub">
-                Fila de retorno de conversões: <b className="mono">{(data?.conversionQueue || []).length}</b> evento(s) registrado(s).
+                قائمة إرجاع التحويلات: <b className="mono">{(data?.conversionQueue || []).length}</b> حدث مسجّل.
               </div>
             </section>
           </div>
@@ -2331,8 +2331,8 @@ export function TrackingModule({
           <section className="trk-panel">
             <div className="trk-panel-head">
               <div>
-                <h3>Importar Relatório de Mídia</h3>
-                <p>Detecção automática de plataforma, moeda, colunas PT/EN, totais e sobreposição de períodos — com prévia e desfazer.</p>
+                <h3>استيراد تقرير الإعلانات</h3>
+                <p>اكتشاف تلقائي للمنصة والعملة وأعمدة العربية/الإنجليزية والإجماليات وتداخل الفترات — مع معاينة وتراجع.</p>
               </div>
               <div className="trk-format-chips" aria-hidden="true">
                 <span className="trk-ref mono">CSV</span>
@@ -2358,8 +2358,8 @@ export function TrackingModule({
               <span className="trk-upload-ico">
                 <Upload size={18} />
               </span>
-              <strong>{impFile ? impFile.filename : 'Arraste o relatório aqui ou clique para selecionar'}</strong>
-              <span>Google Ads, Meta Ads, TikTok Ads, Microsoft Ads, GA4 ou planilha customizada (máx. 10 MB).</span>
+              <strong>{impFile ? impFile.filename : 'اسحب التقرير هنا أو انقر للاختيار'}</strong>
+              <span>Google Ads أو Meta Ads أو TikTok Ads أو Microsoft Ads أو GA4 أو جدول مخصص (10 ميغابايت كحد أقصى).</span>
               <input
                 disabled={impBusy}
                 type="file"
@@ -2373,10 +2373,10 @@ export function TrackingModule({
               <div className="trk-preview-box">
                 <div className="trk-panel-head">
                   <div>
-                    <h3>Prévia: {impPreview.filename}</h3>
+                    <h3>المعاينة: {impPreview.filename}</h3>
                     <p>
-                      Plataforma: <b>{PROVIDER_LABELS[impPreview.platform] || impPreview.platform}</b> · Granularidade: <b>{impPreview.granularity}</b> · Período:{' '}
-                      <b>{impPreview.periodStart ? `${impPreview.periodStart} a ${impPreview.periodEnd}` : 'Não informado'}</b> · Moeda: <b>{impPreview.currency}</b>
+                      المنصة: <b>{PROVIDER_LABELS[impPreview.platform] || impPreview.platform}</b> · التفصيل: <b>{impPreview.granularity}</b> · الفترة:{' '}
+                      <b>{impPreview.periodStart ? `${impPreview.periodStart} a ${impPreview.periodEnd}` : 'غير مذكور'}</b> · العملة: <b>{impPreview.currency}</b>
                     </p>
                   </div>
                   <div className="trk-inline-actions">
@@ -2396,24 +2396,24 @@ export function TrackingModule({
                       disabled={impBusy || !impPreview.stats.validRows || (impPreview.requiresHumanReview && !reviewedPdf)}
                       onClick={commitImport}
                     >
-                      {impBusy ? 'Importando…' : `Confirmar (${impPreview.stats.validRows} válidas)`}
+                      {impBusy ? 'Importando…' : `Confirmar (${impPreview.stats.validRows} صالحة)`}
                     </button>
                   </div>
                 </div>
 
                 {impPreview.requiresHumanReview && (
                   <label className="trk-check-row">
-                    <input type="checkbox" checked={reviewedPdf} onChange={(e) => setReviewedPdf(e.target.checked)} /> Conferi os valores extraídos com o PDF original.
+                    <input type="checkbox" checked={reviewedPdf} onChange={(e) => setReviewedPdf(e.target.checked)} /> تحققت من القيم المستخرجة مع ملف PDF الأصلي.
                   </label>
                 )}
 
                 <details className="trk-mapping">
-                  <summary>Revisar colunas do relatório</summary>
+                  <summary>مراجعة أعمدة التقرير</summary>
                   <div className="sys-form-grid">
                     <label>
-                      Plataforma
+                      المنصة
                       <select disabled={impBusy} value={impPreview.platform} onChange={(e) => reviseMapping(impPreview.mapping, e.target.value)}>
-                        <option value="other">Outra plataforma</option>
+                        <option value="other">منصة أخرى</option>
                         {Object.entries(PROVIDER_LABELS).map(([id, label]) => (
                           <option key={id} value={id}>
                             {label}
@@ -2422,7 +2422,7 @@ export function TrackingModule({
                       </select>
                     </label>
                     <label>
-                      Aplicar modelo salvo
+                      تطبيق قالب محفوظ
                       <select
                         disabled={impBusy}
                         value=""
@@ -2431,7 +2431,7 @@ export function TrackingModule({
                           if (template) reviseMapping(JSON.parse(template.mapping_json), template.platform);
                         }}
                       >
-                        <option value="">Selecione um modelo</option>
+                        <option value="">اختر قالباً</option>
                         {(data?.mappingTemplates || []).map((t: any) => (
                           <option key={t.id} value={t.id}>
                             {t.name}
@@ -2442,18 +2442,18 @@ export function TrackingModule({
                   </div>
                   <div className="sys-form-grid">
                     {Object.entries({
-                      campaign: 'Campanha',
-                      date: 'Data',
-                      spend: 'Gasto',
-                      clicks: 'Cliques',
-                      impressions: 'Impressões',
-                      conversions: 'Conversões',
+                      campaign: 'حملة',
+                      date: 'التاريخ',
+                      spend: 'المصروف',
+                      clicks: 'النقرات',
+                      impressions: 'الظهور',
+                      conversions: 'التحويلات',
                       reported_revenue: 'Receita informada',
                       currency: 'Moeda',
-                      ad_group: 'Grupo de anúncios',
-                      ad: 'Anúncio',
-                      keyword: 'Palavra-chave',
-                      search_term: 'Termo de pesquisa',
+                      ad_group: 'مجموعة الإعلانات',
+                      ad: 'إعلان',
+                      keyword: 'كلمة مفتاحية',
+                      search_term: 'كلمة البحث',
                     }).map(([field, label]) => (
                       <label key={field}>
                         {label}
@@ -2462,7 +2462,7 @@ export function TrackingModule({
                           value={impPreview.mapping[field] || ''}
                           onChange={(e) => reviseMapping({ ...impPreview.mapping, [field]: e.target.value })}
                         >
-                          <option value="">Ignorar</option>
+                          <option value="">تجاهل</option>
                           {impPreview.headers.map((h: string) => (
                             <option key={h}>{h}</option>
                           ))}
@@ -2479,15 +2479,15 @@ export function TrackingModule({
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ name: mappingName, platform: impPreview.platform, mapping: impPreview.mapping }),
                       });
-                      if (!r.ok) return toast('Falha ao salvar o modelo.');
+                      if (!r.ok) return toast('تعذّر حفظ القالب.');
                       setMappingName('');
                       await load();
-                      toast('Modelo de colunas salvo.');
+                      toast('تم حفظ قالب الأعمدة.');
                     }}
                   >
-                    <input aria-label="Nome do modelo" placeholder="Nome do modelo de colunas" required value={mappingName} onChange={(e) => setMappingName(e.target.value)} />
+                    <input aria-label="اسم النموذج" placeholder="اسم قالب الأعمدة" required value={mappingName} onChange={(e) => setMappingName(e.target.value)} />
                     <button type="submit" className="btn">
-                      Salvar modelo
+                      حفظ القالب
                     </button>
                   </form>
                 </details>
@@ -2501,8 +2501,8 @@ export function TrackingModule({
                 )}
 
                 <div className="trk-tbl-sub">
-                  Válidas: <b className="mono">{impPreview.stats.validRows}</b> · Inválidas: <b className="mono">{impPreview.stats.invalidRows}</b> · Totais ignorados:{' '}
-                  <b className="mono">{impPreview.stats.skippedTotals}</b> · Duplicadas: <b className="mono">{impPreview.stats.duplicateRows}</b> · Gasto total:{' '}
+                  الصالحة: <b className="mono">{impPreview.stats.validRows}</b> · غير صالحة: <b className="mono">{impPreview.stats.invalidRows}</b> · إجماليات متجاهلة:{' '}
+                  <b className="mono">{impPreview.stats.skippedTotals}</b> · المكررة: <b className="mono">{impPreview.stats.duplicateRows}</b> · المصروف الكلي:{' '}
                   <b className="mono">{money(impPreview.stats.totalSpend, impPreview.currency)}</b>
                 </div>
 
@@ -2510,12 +2510,12 @@ export function TrackingModule({
                   <table className="trk-tbl">
                     <thead>
                       <tr>
-                        <th>Campanha</th>
-                        <th>Data</th>
-                        <th>Dimensão</th>
-                        <th className="r">Gasto</th>
-                        <th className="r">Cliques</th>
-                        <th className="r">Conv.</th>
+                        <th>حملة</th>
+                        <th>التاريخ</th>
+                        <th>البعد</th>
+                        <th className="r">المصروف</th>
+                        <th className="r">النقرات</th>
+                        <th className="r">التحويلات</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -2539,12 +2539,12 @@ export function TrackingModule({
           <section className="trk-panel">
             <div className="trk-panel-head">
               <div>
-                <h3>Histórico de Importações ({(data?.imports || []).length})</h3>
-                <p>Desfaça qualquer importação sem apagar dados de outras fontes ou analise direto na Consulta.</p>
+                <h3>سجل الاستيراد ({(data?.imports || []).length})</h3>
+                <p>تراجع عن أي استيراد دون حذف بيانات المصادر الأخرى أو حلّل مباشرة في الاستعلام.</p>
               </div>
             </div>
             {!(data?.imports || []).length ? (
-              <p className="cli-d-muted">Nenhum relatório importado ainda.</p>
+              <p className="cli-d-muted">لم يُستورد أي تقرير بعد.</p>
             ) : (
               <div className="trk-flat-list">
                 {(data?.imports || []).map((imp: any) => (
@@ -2552,20 +2552,20 @@ export function TrackingModule({
                     <div className="trk-flat-main">
                       <strong>{imp.filename}</strong>
                       <span>
-                        {PROVIDER_LABELS[imp.platform] || imp.platform} · {imp.period_start} a {imp.period_end} · {imp.valid_rows} linhas · <b>{imp.status}</b>
+                        {PROVIDER_LABELS[imp.platform] || imp.platform} · {imp.period_start} a {imp.period_end} · {imp.valid_rows} سطر · <b>{imp.status}</b>
                       </span>
                     </div>
                     <div className="trk-inline-actions">
                       <button
                         type="button"
                         className="btn btn-quieto"
-                        onClick={() => askConsult(`Compare o relatório ${imp.id} importado "${imp.filename}" (${imp.platform}) com minhas vendas reais no CRM.`)}
+                        onClick={() => askConsult(`قارن التقرير ${imp.id} importado "${imp.filename}" (${imp.platform}) مع مبيعاتي الفعلية في CRM.`)}
                       >
-                        <Bot size={13} /> Analisar
+                        <Bot size={13} /> تحليل
                       </button>
                       {imp.status === 'committed' && (
                         <button type="button" className="btn" onClick={() => revertImport(imp.id)}>
-                          <RotateCcw size={13} /> Desfazer
+                          <RotateCcw size={13} /> تراجع
                         </button>
                       )}
                     </div>
@@ -2586,14 +2586,14 @@ export function TrackingModule({
             <div className="trk-setup-body trk-setup-full">
               <div className="trk-panel-head trk-w100">
                 <div>
-                  <h3>Coletor público HTTPS & WhatsApp</h3>
+                  <h3>الجامع العام HTTPS وWhatsApp</h3>
                   <p>
-                    Endereço atual: <b className="mono">{cfgForm.publicBaseUrl || 'Local (pendente HTTPS)'}</b> · WhatsApp:{' '}
-                    <b className="mono">{cfgForm.waNumber || 'Não configurado'}</b>
+                    العنوان الحالي: <b className="mono">{cfgForm.publicBaseUrl || 'Local (pendente HTTPS)'}</b> · WhatsApp:{' '}
+                    <b className="mono">{cfgForm.waNumber || 'غير مضبوط'}</b>
                   </p>
                 </div>
                 <button type="button" className="btn" onClick={() => setShowPublicCfgForm((v) => !v)}>
-                  <Settings2 size={14} /> {showPublicCfgForm ? 'Fechar' : 'Configurar'}
+                  <Settings2 size={14} /> {showPublicCfgForm ? 'إغلاق' : 'ضبط'}
                 </button>
               </div>
 
@@ -2608,14 +2608,14 @@ export function TrackingModule({
                       body: JSON.stringify(cfgForm),
                     });
                     if (!saved.ok) return toast((await saved.json()).error);
-                    toast('Configuração pública salva.');
+                    toast('تم حفظ الإعداد العام.');
                     setShowPublicCfgForm(false);
                     await load();
                   }}
                 >
                   <div className="sys-form-grid">
                     <label>
-                      Endereço HTTPS do coletor público
+                      عنوان HTTPS للجامع العام
                       <input
                         className="input mono"
                         value={cfgForm.publicBaseUrl}
@@ -2624,7 +2624,7 @@ export function TrackingModule({
                       />
                     </label>
                     <label>
-                      WhatsApp de destino dos redirecionamentos
+                      WhatsApp المستقبل للتحويلات
                       <input
                         className="input mono"
                         value={cfgForm.waNumber}
@@ -2635,7 +2635,7 @@ export function TrackingModule({
                   </div>
                   <div>
                     <button type="submit" className="btn btn-acao">
-                      Salvar endereço público
+                      حفظ العنوان العام
                     </button>
                   </div>
                 </form>
@@ -2649,8 +2649,8 @@ export function TrackingModule({
             <div className="trk-setup-body trk-setup-full">
               <div className="trk-panel-head trk-w100">
                 <div>
-                  <h3>Sites & SDK Universal ({(health?.sites || []).length})</h3>
-                  <p>Cada site recebe uma chave pública isolada que nunca concede acesso administrativo ao CRM.</p>
+                  <h3>المواقع وSDK الشامل ({(health?.sites || []).length})</h3>
+                  <p>يحصل كل موقع على مفتاح عام مستقل لا يمنح وصولاً إدارياً إلى CRM.</p>
                 </div>
                 <button type="button" className="btn btn-acao" onClick={() => setShowNewSiteForm((v) => !v)}>
                   <Plus size={14} /> {showNewSiteForm ? 'Cancelar' : 'Cadastrar site'}
@@ -2671,26 +2671,26 @@ export function TrackingModule({
                     if (!r.ok || !out.ok) return toast(out.error || 'Erro ao cadastrar site.');
                     setSiteForm({ name: '', domain: '' });
                     setShowNewSiteForm(false);
-                    toast('Site cadastrado.');
+                    toast('تم تسجيل الموقع.');
                     await load();
                   }}
                 >
-                  <input className="input" required placeholder="Nome (ex.: Site Principal)" value={siteForm.name} onChange={(e) => setSiteForm({ ...siteForm, name: e.target.value })} />
+                  <input className="input" required placeholder="الاسم (مثال: الموقع الرئيسي)" value={siteForm.name} onChange={(e) => setSiteForm({ ...siteForm, name: e.target.value })} />
                   <input
                     className="input"
                     required
-                    placeholder="Domínio (ex.: minhaempresa.com.br)"
+                    placeholder="النطاق (مثال: mycompany.com)"
                     value={siteForm.domain}
                     onChange={(e) => setSiteForm({ ...siteForm, domain: e.target.value })}
                   />
                   <button type="submit" className="btn btn-acao">
-                    Salvar site
+                    حفظ الموقع
                   </button>
                 </form>
               )}
 
               {(health?.sites || []).length === 0 ? (
-                <p className="cli-d-muted">Nenhum site cadastrado ainda. Clique em “Cadastrar site” para gerar o snippet do SDK.</p>
+                <p className="cli-d-muted">لم يُسجّل أي موقع بعد. انقر على "تسجيل موقع" لإنشاء مقطع SDK.</p>
               ) : (
                 <div className="trk-flat-list trk-w100">
                   {(health?.sites || []).map((s: any) => {
@@ -2701,15 +2701,15 @@ export function TrackingModule({
                           <div className="trk-flat-main">
                             <strong>{s.name}</strong>
                             <span className="mono">
-                              {s.domain} · chave {s.public_key}
+                              {s.domain} · مفتاح {s.public_key}
                             </span>
                           </div>
                           <div className="trk-inline-actions">
                             <button type="button" className="btn" onClick={() => fireSandboxTest(s.public_key)}>
-                              <Activity size={13} /> Testar isolado
+                              <Activity size={13} /> اختبار معزول
                             </button>
                             <button type="button" className="btn" onClick={() => copyText(snippet, s.id)}>
-                              {copiedKey === s.id ? <Check size={13} /> : <Copy size={13} />} Copiar SDK
+                              {copiedKey === s.id ? <Check size={13} /> : <Copy size={13} />} نسخ SDK
                             </button>
                           </div>
                         </div>
@@ -2718,7 +2718,7 @@ export function TrackingModule({
                         </div>
                         {Boolean(s.consent_mode) && (
                           <p className="trk-setup-hint">
-                            Após aceite no site, libere a coleta com <code>window.__ZAPFLOW_CONSENT__ = true; window.ZapFlowTrack?.grantConsent()</code>.
+                            بعد الموافقة في الموقع، اسمح بالجمع بـ <code>window.__ZAPFLOW_CONSENT__ = true; window.ZapFlowTrack?.grantConsent()</code>.
                           </p>
                         )}
                       </div>
@@ -2736,11 +2736,11 @@ export function TrackingModule({
             <div className="trk-setup-body trk-setup-full">
               <div className="trk-panel-head trk-w100">
                 <div>
-                  <h3>Diagnóstico & Eventos Recebidos ({recentEvents.length})</h3>
-                  <p>Eventos de teste ficam isolados em sandbox e não contaminam produção.</p>
+                  <h3>التشخيص والأحداث المستلمة ({recentEvents.length})</h3>
+                  <p>أحداث الاختبار معزولة في بيئة تجريبية ولا تلوّث بيانات الإنتاج.</p>
                 </div>
                 <button type="button" className="btn" onClick={() => fireSandboxTest('zf_public')}>
-                  <Send size={13} /> Disparar teste
+                  <Send size={13} /> إطلاق اختبار
                 </button>
               </div>
 
@@ -2756,7 +2756,7 @@ export function TrackingModule({
               )}
 
               {recentEvents.length === 0 ? (
-                <p className="cli-d-muted">Nenhum evento recebido pelo SDK ainda. Clique em “Disparar teste” para validar o coletor.</p>
+                <p className="cli-d-muted">لم يستقبل SDK أي حدث بعد. انقر على "إطلاق اختبار" للتحقق من الجامع.</p>
               ) : (
                 <div className="trk-flat-list trk-w100">
                   {recentEvents.slice(0, 12).map((ev: any) => (
@@ -2769,7 +2769,7 @@ export function TrackingModule({
                           {ev.utm_source || 'direto'} / {ev.utm_campaign || '—'} · {fmtDateTime(ev.created_at)}
                         </span>
                       </div>
-                      <span className="selo">{ev.contact_id ? 'Identificado' : 'Anônimo'}</span>
+                      <span className="selo">{ev.contact_id ? 'Identificado' : 'مجهول'}</span>
                     </div>
                   ))}
                 </div>

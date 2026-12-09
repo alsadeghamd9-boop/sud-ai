@@ -80,7 +80,7 @@ export function registerFinanceV3Routes(app) {
     try {
       res.status(201).json(createFinancialEntry(req.body || {}, { actor: 'owner' }));
     } catch (err) {
-      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'Erro ao criar lançamento.' });
+      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'خطأ في إنشاء القيد.' });
     }
   });
 
@@ -96,13 +96,13 @@ export function registerFinanceV3Routes(app) {
     try {
       res.json(registerEntryRefund(req.params.id, { ...(req.body || {}), actor: 'owner' }));
     } catch (err) {
-      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'Erro ao estornar lançamento.' });
+      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'خطأ في رد القيد.' });
     }
   });
 
   app.delete('/api/finance/v3/entries/:id', (req, res) => {
     const cur = db.prepare('SELECT * FROM fin_entries WHERE id = ?').get(req.params.id);
-    if (!cur) return res.status(404).json({ ok: false, error: 'Lançamento não encontrado.' });
+    if (!cur) return res.status(404).json({ ok: false, error: 'القيد غير موجود.' });
     db.prepare("UPDATE fin_entries SET status = 'canceled', updated_at = ? WHERE id = ?").run(new Date().toISOString(), cur.id);
     logFinanceAudit('entry', cur.id, 'cancel', { actor: 'owner', before: cur });
     res.json({ ok: true });
@@ -116,7 +116,7 @@ export function registerFinanceV3Routes(app) {
   app.post('/api/finance/v3/accounts', (req, res) => {
     const b = req.body || {};
     const name = String(b.name || '').trim();
-    if (!name) return res.status(400).json({ ok: false, error: 'Informe o nome da conta.' });
+    if (!name) return res.status(400).json({ ok: false, error: 'أدخل اسم الحساب.' });
     const id = uid('acc');
     const now = new Date().toISOString();
     db.prepare('INSERT INTO fin_accounts (id, name, kind, currency, initial_balance_cents, active, created_at) VALUES (?, ?, ?, ?, ?, 1, ?)').run(
@@ -154,7 +154,7 @@ export function registerFinanceV3Routes(app) {
 
   app.patch('/api/finance/v3/contracts/:id', (req, res) => {
     const cur = db.prepare('SELECT * FROM fin_contracts WHERE id = ?').get(req.params.id);
-    if (!cur) return res.status(404).json({ ok: false, error: 'Contrato não encontrado.' });
+    if (!cur) return res.status(404).json({ ok: false, error: 'العقد غير موجود.' });
     const b = req.body || {};
     const now = new Date().toISOString();
     db.prepare('UPDATE fin_contracts SET status = ?, notes = ?, auto_renew = ?, updated_at = ? WHERE id = ?').run(
@@ -217,8 +217,8 @@ export function registerFinanceV3Routes(app) {
     const pixCfg = getSetting('pix_config', { key: '', merchantName: 'ZAPFLOW', city: 'SAO PAULO' });
     const key = String(b.pix_key || pixCfg.key || '').trim();
     const amount = Number(b.amount || 0);
-    if (!key) return res.status(400).json({ ok: false, error: 'Configure sua chave Pix primeiro.' });
-    if (!Number.isFinite(amount) || amount <= 0) return res.status(400).json({ ok: false, error: 'Informe um valor maior que zero.' });
+    if (!key) return res.status(400).json({ ok: false, error: 'اضبط مفتاح Pix أولاً.' });
+    if (!Number.isFinite(amount) || amount <= 0) return res.status(400).json({ ok: false, error: 'أدخل مبلغاً أكبر من صفر.' });
 
     const id = uid('pixc');
     const pix = await generatePixCharge({
@@ -269,14 +269,14 @@ export function registerFinanceV3Routes(app) {
 
   app.post('/api/finance/v3/pix-charges/:id/confirm', (req, res) => {
     const ch = db.prepare('SELECT * FROM fin_pix_charges WHERE id = ?').get(req.params.id);
-    if (!ch) return res.status(404).json({ ok: false, error: 'Cobrança Pix não encontrada.' });
+    if (!ch) return res.status(404).json({ ok: false, error: 'فاتورة Pix غير موجودة.' });
     const b = req.body || {};
     const remaining = Math.max(0, Number(ch.amount_cents) - Number(ch.paid_cents));
-    if (remaining === 0) return res.status(400).json({ ok: false, error: 'Cobrança já liquidada.' });
+    if (remaining === 0) return res.status(400).json({ ok: false, error: 'الفاتورة مسوّاة بالفعل.' });
     const payCents = b.amount !== undefined && b.amount !== '' ? toCents(b.amount) : remaining;
-    if (!(payCents > 0)) return res.status(400).json({ ok: false, error: 'Valor de confirmação inválido.' });
+    if (!(payCents > 0)) return res.status(400).json({ ok: false, error: 'مبلغ التأكيد غير صالح.' });
     if (payCents > remaining) {
-      return res.status(400).json({ ok: false, error: `Valor (R$ ${fromCents(payCents).toFixed(2)}) maior que o saldo da cobrança (R$ ${fromCents(remaining).toFixed(2)}).` });
+      return res.status(400).json({ ok: false, error: `المبلغ (R$ ${fromCents(payCents).toFixed(2)}) أكبر من رصيد الفاتورة (R$ ${fromCents(remaining).toFixed(2)}).` });
     }
 
     const now = new Date().toISOString();
@@ -292,7 +292,7 @@ export function registerFinanceV3Routes(app) {
       if (!entry || ['canceled', 'refunded'].includes(entry.status)) {
         return res.status(409).json({
           ok: false,
-          error: 'O lançamento desta cobrança está cancelado ou estornado. Reabra o lançamento no Financeiro antes de confirmar o Pix.',
+          error: 'قيد هذه الفاتورة ملغى أو مردود. أعد فتح القيد في المالية قبل تأكيد Pix.',
         });
       }
       const entryOpen = Math.max(0, Number(entry.amount_cents) - Number(entry.discount_cents) - Number(entry.paid_cents));
@@ -320,7 +320,7 @@ export function registerFinanceV3Routes(app) {
       db.exec('COMMIT');
     } catch (err) {
       db.exec('ROLLBACK');
-      return res.status(409).json({ ok: false, error: `Não foi possível confirmar o Pix: ${err.message}` });
+      return res.status(409).json({ ok: false, error: `تعذّر تأكيد Pix: ${err.message}` });
     }
     logFinanceAudit('pix_charge', ch.id, 'confirm', {
       actor: 'owner',
@@ -359,7 +359,7 @@ export function registerFinanceV3Routes(app) {
       logFinanceAudit('ai_price', saved.id, 'upsert', { actor: 'owner', after: saved });
       res.status(201).json({ ok: true, price: saved });
     } catch (err) {
-      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'Erro ao salvar preço.' });
+      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'خطأ في حفظ السعر.' });
     }
   });
 
@@ -372,7 +372,7 @@ export function registerFinanceV3Routes(app) {
       });
       res.status(201).json({ ok: true, fx });
     } catch (err) {
-      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'Erro ao salvar câmbio.' });
+      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'خطأ في حفظ سعر الصرف.' });
     }
   });
 
@@ -386,7 +386,7 @@ export function registerFinanceV3Routes(app) {
       logFinanceAudit('budget', budget?.id || 'new', 'save', { actor: 'owner', after: budget });
       res.status(201).json({ ok: true, budget, budgets: getBudgetStatuses() });
     } catch (err) {
-      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'Erro ao salvar orçamento.' });
+      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'خطأ في حفظ الميزانية.' });
     }
   });
 
@@ -418,14 +418,14 @@ export function registerFinanceV3Routes(app) {
     try {
       res.json(revertFinanceImport(req.params.id, { actor: 'owner' }));
     } catch (err) {
-      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'Erro ao desfazer importação.' });
+      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'خطأ في التراجع عن الاستيراد.' });
     }
   });
 
   app.post('/api/finance/v3/reconcile', (req, res) => {
     const entryId = String(req.body?.entryId || '');
     const cur = db.prepare('SELECT * FROM fin_entries WHERE id = ?').get(entryId);
-    if (!cur) return res.status(404).json({ ok: false, error: 'Lançamento não encontrado.' });
+    if (!cur) return res.status(404).json({ ok: false, error: 'القيد غير موجود.' });
     db.prepare('UPDATE fin_entries SET reconciled = 1, updated_at = ? WHERE id = ?').run(new Date().toISOString(), cur.id);
     logFinanceAudit('entry', cur.id, 'reconcile', { actor: 'owner' });
     res.json({ ok: true });

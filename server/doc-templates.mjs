@@ -398,7 +398,7 @@ export function registerDocTemplateRoutes(app, { callBYOK }) {
     const docType = ['proposta', 'contrato', 'aviso'].includes(String(b.doc_type)) ? String(b.doc_type) : 'proposta';
     const name = String(b.name || '').trim().slice(0, 120);
     const bodyHtml = String(b.body_html || '').trim();
-    if (!name || !bodyHtml) return res.status(400).json({ ok: false, error: 'Informe nome e conteúdo do modelo.' });
+    if (!name || !bodyHtml) return res.status(400).json({ ok: false, error: 'أدخل اسم القالب ومحتواه.' });
     const id = uid('tpl');
     const now = new Date().toISOString();
     const isDefault = b.is_default ? 1 : 0;
@@ -428,7 +428,7 @@ export function registerDocTemplateRoutes(app, { callBYOK }) {
 
   app.patch('/api/doc-templates/:id', (req, res) => {
     const cur = db.prepare('SELECT * FROM document_templates WHERE id = ?').get(req.params.id);
-    if (!cur) return res.status(404).json({ ok: false, error: 'Modelo não encontrado.' });
+    if (!cur) return res.status(404).json({ ok: false, error: 'القالب غير موجود.' });
     const b = req.body || {};
     const docType = b.doc_type && ['proposta', 'contrato', 'aviso'].includes(String(b.doc_type)) ? String(b.doc_type) : cur.doc_type;
     const name = b.name !== undefined ? String(b.name).trim().slice(0, 120) : cur.name;
@@ -449,7 +449,7 @@ export function registerDocTemplateRoutes(app, { callBYOK }) {
 
   app.post('/api/doc-templates/:id/set-default', (req, res) => {
     const cur = db.prepare('SELECT * FROM document_templates WHERE id = ?').get(req.params.id);
-    if (!cur) return res.status(404).json({ ok: false, error: 'Modelo não encontrado.' });
+    if (!cur) return res.status(404).json({ ok: false, error: 'القالب غير موجود.' });
     db.prepare('UPDATE document_templates SET is_default = 0 WHERE doc_type = ?').run(cur.doc_type);
     db.prepare('UPDATE document_templates SET is_default = 1, updated_at = ? WHERE id = ?').run(new Date().toISOString(), cur.id);
     res.json({ ok: true });
@@ -457,7 +457,7 @@ export function registerDocTemplateRoutes(app, { callBYOK }) {
 
   app.delete('/api/doc-templates/:id', (req, res) => {
     const cur = db.prepare('SELECT * FROM document_templates WHERE id = ?').get(req.params.id);
-    if (!cur) return res.status(404).json({ ok: false, error: 'Modelo não encontrado.' });
+    if (!cur) return res.status(404).json({ ok: false, error: 'القالب غير موجود.' });
     db.prepare('DELETE FROM document_templates WHERE id = ?').run(cur.id);
     res.json({ ok: true });
   });
@@ -468,7 +468,7 @@ export function registerDocTemplateRoutes(app, { callBYOK }) {
       const filename = String(b.filename || 'modelo.txt').trim();
       const docType = ['proposta', 'contrato', 'aviso'].includes(String(b.doc_type)) ? String(b.doc_type) : 'proposta';
       const name = String(b.name || filename.replace(/\.[^.]+$/, '')).trim().slice(0, 120) || 'Modelo importado';
-      if (!b.contentBase64) return res.status(400).json({ ok: false, error: 'Envie o arquivo para importar.' });
+      if (!b.contentBase64) return res.status(400).json({ ok: false, error: 'أرسل الملف للاستيراد.' });
 
       const parsed = filename.toLowerCase().endsWith('.docx')
         ? await runPythonDocEngine({ action: 'import_docx', content_base64: b.contentBase64 })
@@ -508,7 +508,7 @@ export function registerDocTemplateRoutes(app, { callBYOK }) {
       const b = req.body || {};
       const docType = ['proposta', 'contrato', 'aviso'].includes(String(b.doc_type)) ? String(b.doc_type) : 'proposta';
       const contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(String(b.contact_id || ''));
-      if (!contact) return res.status(400).json({ ok: false, error: 'Selecione um cliente do CRM.' });
+      if (!contact) return res.status(400).json({ ok: false, error: 'اختر عميلاً من CRM.' });
 
       const id = uid('prop');
       const instructions = String(b.instructions || '').trim();

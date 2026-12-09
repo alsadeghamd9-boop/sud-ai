@@ -62,7 +62,7 @@ export function Selo({ children, forte = false }: { children: React.ReactNode; f
 export function EtiquetaAutomatica() {
   return (
     <span className="wa-etiqueta wa-etiqueta-auto">
-      <Bot size={12} /> Resposta automática
+      <Bot size={12} /> الرد التلقائي
     </span>
   );
 }
@@ -70,7 +70,7 @@ export function EtiquetaAutomatica() {
 export function EtiquetaIa() {
   return (
     <span className="wa-etiqueta wa-etiqueta-ia">
-      <Sparkles size={12} /> IA
+      <Sparkles size={12} /> الذكاء الاصطناعي
     </span>
   );
 }

@@ -60,12 +60,12 @@ type Props = {
 const RULER_NUMBERS = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
 
 const DOC_KIND_LABEL: Record<string, string> = {
-  proposta: 'PROPOSTA COMERCIAL',
-  contrato: 'CONTRATO',
-  aviso: 'AVISO / COMUNICADO',
+  proposta: 'عرض سعر تجاري',
+  contrato: 'العقد',
+  aviso: 'إشعار / تعميم',
 };
 
-export function ProposalA4Editor({ proposal, contact, systemName = 'ZapFlow OS', pixKey = '', templateMode = false, onSaveTemplate }: Props) {
+export function ProposalA4Editor({ proposal, contact, systemName = 'sud-ai', pixKey = '', templateMode = false, onSaveTemplate }: Props) {
   const [margins, setMargins] = useState<ProposalMarginsCm>(() => ({ ...DEFAULT_PROPOSAL_MARGINS }));
   const [themeId, setThemeId] = useState<A4ThemeId>('executivo');
   const [scale, setScale] = useState(0.9);
@@ -75,7 +75,7 @@ export function ProposalA4Editor({ proposal, contact, systemName = 'ZapFlow OS',
   const [fillMode, setFillMode] = useState(!templateMode);
   const [savingTpl, setSavingTpl] = useState(false);
   const [activeZone, setActiveZone] = useState<'cabecalho' | 'corpo' | 'rodape'>('corpo');
-  const docLabel = DOC_KIND_LABEL[proposal.doc_type || 'proposta'] || 'PROPOSTA COMERCIAL';
+  const docLabel = DOC_KIND_LABEL[proposal.doc_type || 'proposta'] || 'عرض سعر تجاري';
   const activeTheme = useMemo(() => getA4Theme(themeId), [themeId]);
 
   const [headerHtml, setHeaderHtml] = useState(() => defaultHeaderHtml(systemName));
@@ -92,8 +92,8 @@ export function ProposalA4Editor({ proposal, contact, systemName = 'ZapFlow OS',
     const created = new Date(proposal.created_at);
     const validUntil = new Date(created.getTime() + 7 * 86400000);
     return {
-      '{{cliente.nome}}': contact?.name || proposal.contact_name || 'Cliente',
-      '{{cliente.telefone}}': contact?.phone || 'Não informado',
+      '{{cliente.nome}}': contact?.name || proposal.contact_name || 'العميل',
+      '{{cliente.telefone}}': contact?.phone || 'غير مذكور',
       '{{cliente.etapa}}': contact?.stage || 'proposta',
       '{{proposta.titulo}}': proposal.title,
       '{{proposta.valor}}': Number(proposal.amount || 0).toLocaleString('ar', { style: 'currency', currency: 'SDG' }),
@@ -101,7 +101,7 @@ export function ProposalA4Editor({ proposal, contact, systemName = 'ZapFlow OS',
       '{{proposta.validade}}': validUntil.toLocaleDateString('ar'),
       '{{proposta.codigo}}': proposal.id.toUpperCase().slice(0, 12),
       '{{empresa.nome}}': systemName,
-      '{{pix.chave}}': pixKey || 'Configurar em Conexões → Checkout',
+      '{{pix.chave}}': pixKey || 'الضبط في التوصيلات → الدفع',
     };
   }, [proposal, contact, systemName, pixKey]);
 
@@ -143,9 +143,9 @@ export function ProposalA4Editor({ proposal, contact, systemName = 'ZapFlow OS',
         <div class="a4-banner-title">{{proposta.titulo}}</div>
       </div>
       <div class="a4-meta-grid">
-        <div class="a4-meta-card"><span>Destinatário</span><strong>{{cliente.nome}}</strong></div>
-        <div class="a4-meta-card"><span>Emissão</span><strong>{{proposta.data}}</strong></div>
-        <div class="a4-meta-card"><span>${isNotice ? 'Responsável' : 'Investimento'}</span><strong>${isNotice ? '{{operador.nome}}' : '{{proposta.valor}}'}</strong></div>
+        <div class="a4-meta-card"><span>المرسل إليه</span><strong>{{cliente.nome}}</strong></div>
+        <div class="a4-meta-card"><span>الإصدار</span><strong>{{proposta.data}}</strong></div>
+        <div class="a4-meta-card"><span>${isNotice ? 'المسؤول' : 'الاستثمار'}</span><strong>${isNotice ? '{{operador.nome}}' : '{{proposta.valor}}'}</strong></div>
       </div>
       ${textToProposalBodyHtml(proposal.content_md)}
       ${isContract ? signatureBlockHtml() : ''}
@@ -218,9 +218,9 @@ export function ProposalA4Editor({ proposal, contact, systemName = 'ZapFlow OS',
     localStorage.removeItem(storageKey);
     const intro = `
       <div style="margin-bottom:16px;padding:12px 16px;border-left:3px solid #0d9488;background:#f8fafc;">
-        <div style="font-size:8.5pt;letter-spacing:1.4px;text-transform:uppercase;color:#0d9488;font-weight:700;">PROPOSTA COMERCIAL</div>
+        <div style="font-size:8.5pt;letter-spacing:1.4px;text-transform:uppercase;color:#0d9488;font-weight:700;">عرض سعر تجاري</div>
         <div style="font-size:15pt;font-weight:700;color:#0f172a;margin-top:2px;">{{proposta.titulo}}</div>
-        <div style="font-size:9.5pt;color:#475569;margin-top:4px;">Preparada para <strong>{{cliente.nome}}</strong> · Investimento: <strong>{{proposta.valor}}</strong></div>
+        <div style="font-size:9.5pt;color:#475569;margin-top:4px;">مُعدّة لـ <strong>{{cliente.nome}}</strong> · الاستثمار: <strong>{{proposta.valor}}</strong></div>
       </div>
       ${textToProposalBodyHtml(proposal.content_md)}
     `;
@@ -258,40 +258,40 @@ export function ProposalA4Editor({ proposal, contact, systemName = 'ZapFlow OS',
   return (
     <div className="guia-studio">
       {/* Ribbon de edição (estilo Word / secretaria-saude) */}
-      <div className="guia-ribbon" role="toolbar" aria-label="Ferramentas da folha A4">
+      <div className="guia-ribbon" role="toolbar" aria-label="أدوات ورقة A4">
         <div className="guia-ribbon-group">
-          <button type="button" title="Negrito" onClick={() => execCmd('bold')}><Bold size={14} /></button>
-          <button type="button" title="Itálico" onClick={() => execCmd('italic')}><Italic size={14} /></button>
-          <button type="button" title="Sublinhado" onClick={() => execCmd('underline')}><Underline size={14} /></button>
+          <button type="button" title="عريض" onClick={() => execCmd('bold')}><Bold size={14} /></button>
+          <button type="button" title="مائل" onClick={() => execCmd('italic')}><Italic size={14} /></button>
+          <button type="button" title="تسطير" onClick={() => execCmd('underline')}><Underline size={14} /></button>
         </div>
         <div className="guia-ribbon-group">
-          <button type="button" title="Alinhar à esquerda" onClick={() => execCmd('justifyLeft')}><AlignLeft size={14} /></button>
-          <button type="button" title="Centralizar" onClick={() => execCmd('justifyCenter')}><AlignCenter size={14} /></button>
-          <button type="button" title="Alinhar à direita" onClick={() => execCmd('justifyRight')}><AlignRight size={14} /></button>
-          <button type="button" title="Lista" onClick={() => execCmd('insertUnorderedList')}><List size={14} /></button>
+          <button type="button" title="محاذاة لليسار" onClick={() => execCmd('justifyLeft')}><AlignLeft size={14} /></button>
+          <button type="button" title="توسيط" onClick={() => execCmd('justifyCenter')}><AlignCenter size={14} /></button>
+          <button type="button" title="محاذاة لليمين" onClick={() => execCmd('justifyRight')}><AlignRight size={14} /></button>
+          <button type="button" title="قائمة" onClick={() => execCmd('insertUnorderedList')}><List size={14} /></button>
         </div>
         <div className="guia-ribbon-group">
           <button type="button" className={`guia-ribbon-txt ${showThemes ? 'active' : ''}`} onClick={() => setShowThemes((v) => !v)}>
-            <LayoutTemplate size={14} /> Temas A4
+            <LayoutTemplate size={14} /> مظاهر A4
           </button>
           <button type="button" className="guia-ribbon-txt" onClick={insertSignature}>
-            <PenTool size={14} /> Assinatura
+            <PenTool size={14} /> التوقيع
           </button>
           <button type="button" className={`guia-ribbon-txt ${showMargins ? 'active' : ''}`} onClick={() => setShowMargins((v) => !v)}>
-            <SlidersHorizontal size={14} /> Margens
+            <SlidersHorizontal size={14} /> الهوامش
           </button>
           <button type="button" className={`guia-ribbon-txt ${showVars ? 'active' : ''}`} onClick={() => setShowVars((v) => !v)}>
-            <Variable size={14} /> Variáveis
+            <Variable size={14} /> المتغيرات
           </button>
           <button type="button" className={`guia-ribbon-txt ${fillMode ? 'active' : ''}`} onClick={() => setFillMode((v) => !v)}>
-            {fillMode ? <><Eye size={14} /> Preenchido</> : <><Sparkles size={14} /> Editando</>}
+            {fillMode ? <><Eye size={14} /> معبّأ</> : <><Sparkles size={14} /> جارٍ التعديل</>}
           </button>
         </div>
         <div className="guia-ribbon-group right">
-          <button type="button" title="Diminuir zoom" onClick={() => setScale((s) => Math.max(0.55, Number((s - 0.1).toFixed(2))))}><ZoomOut size={14} /></button>
+          <button type="button" title="تصغير" onClick={() => setScale((s) => Math.max(0.55, Number((s - 0.1).toFixed(2))))}><ZoomOut size={14} /></button>
           <span className="guia-zoom-val mono">{Math.round(scale * 100)}%</span>
-          <button type="button" title="Aumentar zoom" onClick={() => setScale((s) => Math.min(1.15, Number((s + 0.1).toFixed(2))))}><ZoomIn size={14} /></button>
-          <button type="button" title="Restaurar modelo padrão" onClick={resetTemplate}><RotateCcw size={14} /></button>
+          <button type="button" title="تكبير" onClick={() => setScale((s) => Math.min(1.15, Number((s + 0.1).toFixed(2))))}><ZoomIn size={14} /></button>
+          <button type="button" title="استعادة القالب الافتراضي" onClick={resetTemplate}><RotateCcw size={14} /></button>
           {onSaveTemplate && (
             <button
               type="button"
@@ -309,7 +309,7 @@ export function ProposalA4Editor({ proposal, contact, systemName = 'ZapFlow OS',
                 }
               }}
             >
-              {savingTpl ? 'Salvando…' : 'Salvar modelo'}
+              {savingTpl ? 'جارٍ الحفظ…' : 'حفظ القالب'}
             </button>
           )}
           <button type="button" className={onSaveTemplate ? 'btn guia-print-btn' : 'btn btn-acao guia-print-btn'} onClick={printA4Pdf}>
@@ -320,7 +320,7 @@ export function ProposalA4Editor({ proposal, contact, systemName = 'ZapFlow OS',
 
       {/* Galeria visual de Temas A4 (estilo PowerPoint / Pitch Deck) */}
       {showThemes && (
-        <div className="a4-theme-strip" role="radiogroup" aria-label="Temas de layout A4">
+        <div className="a4-theme-strip" role="radiogroup" aria-label="مظاهر تخطيط A4">
           {A4_LAYOUT_THEMES.map((t) => {
             const active = t.id === themeId;
             return (
@@ -362,12 +362,12 @@ export function ProposalA4Editor({ proposal, contact, systemName = 'ZapFlow OS',
         <div className="guia-margins-bar">
           {(
             [
-              ['superior', 'Superior (cm)'],
-              ['inferior', 'Inferior (cm)'],
-              ['esquerda', 'Esquerda (cm)'],
-              ['direita', 'Direita (cm)'],
-              ['cabecalhoTopo', 'Cabeçalho (cm)'],
-              ['rodapeBase', 'Rodapé (cm)'],
+              ['superior', 'الأعلى (سم)'],
+              ['inferior', 'الأسفل (سم)'],
+              ['esquerda', 'اليسار (سم)'],
+              ['direita', 'اليمين (سم)'],
+              ['cabecalhoTopo', 'الترويسة (سم)'],
+              ['rodapeBase', 'التذييل (سم)'],
             ] as [keyof ProposalMarginsCm, string][]
           ).map(([key, label]) => (
             <label key={key}>
@@ -392,8 +392,8 @@ export function ProposalA4Editor({ proposal, contact, systemName = 'ZapFlow OS',
 
       {/* Barra recolhível de variáveis dinâmicas (ZERO sidebar fixa!) */}
       {showVars && (
-        <div className="guia-vars-bar" aria-label="Variáveis dinâmicas">
-          <span className="guia-vars-bar-label">Inserir em <b>{activeZone}</b>:</span>
+        <div className="guia-vars-bar" aria-label="المتغيرات الديناميكية">
+          <span className="guia-vars-bar-label">إدراج في <b>{activeZone}</b>:</span>
           <div className="guia-vars-chips">
             {PROPOSAL_VARIABLES.map((v) => (
               <button key={v.token} type="button" className="guia-var-chip" title={v.token} onClick={() => insertVariable(v.token)}>

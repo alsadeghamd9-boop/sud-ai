@@ -203,7 +203,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
           <main className="onb-main">
             <section className="onb-stage">
               {preview && (
-                <div className="onb-preview-note" role="status">
+                <div className="onb-preview-note" role="الحالة">
                   <strong>وضع المعاينة.</strong>{' '}
                   {previewDone
                     ? 'تمت المعاينة: في التثبيت الجديد يُنشأ الحساب ويتبع ذلك إعداد واتساب. لم يتم حفظ أي بيانات.'

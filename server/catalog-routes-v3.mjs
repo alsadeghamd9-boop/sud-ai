@@ -118,7 +118,7 @@ export function registerCatalogV3Routes(app) {
   });
   app.get('/api/catalog/v3/products/:id', (req, res) => {
     const p = getProductDetailed(req.params.id);
-    if (!p) return res.status(404).json({ ok: false, error: 'Item não encontrado.' });
+    if (!p) return res.status(404).json({ ok: false, error: 'العنصر غير موجود.' });
     res.json({ ok: true, product: p });
   });
   app.post('/api/catalog/v3/products', (req, res) => {
@@ -147,7 +147,7 @@ export function registerCatalogV3Routes(app) {
   });
   app.get('/api/catalog/v3/products/:id/capacity', (req, res) => {
     const cap = computeProductionCapacity(req.params.id);
-    if (!cap) return res.status(404).json({ ok: false, error: 'Item não encontrado.' });
+    if (!cap) return res.status(404).json({ ok: false, error: 'العنصر غير موجود.' });
     res.json({ ok: true, capacity: cap });
   });
   app.get('/api/catalog/v3/availability', (req, res) => {
