@@ -21,6 +21,7 @@ import {
   upgradeModel,
   generateProposalForContact,
 } from './ai.mjs';
+import { getEnvAiConfig, maskAiKey } from './ai-env.mjs';
 import { NICHE_PACKS, queryDataJudProcess, auditLeadWebsite, runNutriAssessment } from './packs.mjs';
 import { connectWhatsApp, disconnectWhatsApp, resumeSavedSession, sendWhatsAppAudio } from './baileys.mjs';
 import {
@@ -279,6 +280,10 @@ app.get('/api/bootstrap', async (req, res) => {
     headers: JSON.parse(t.headers_json || '{}'),
   }));
   const aiCfg = getSetting('ai_config', {});
+  const envAi = getEnvAiConfig();
+  const effectiveAiKey = aiCfg.apiKey || envAi?.apiKey || '';
+  const effectiveAiProvider = aiCfg.apiKey ? aiCfg.provider : envAi?.provider || aiCfg.provider;
+  const effectiveAiModel = aiCfg.apiKey ? aiCfg.model : aiCfg.model || envAi?.model || '';
   const pixCfg = getSetting('pix_config', { key: '', merchantName: 'ZAPFLOW', city: 'SAO PAULO' });
   const voiceStatus = await getVoiceStudioStatus();
   const whatsappStatus = getWhatsAppStatus();
@@ -321,7 +326,14 @@ app.get('/api/bootstrap', async (req, res) => {
     voiceConfig: getVoiceConfig(),
     voiceStatus,
     pixConfig: pixCfg,
-    aiConfig: { ...aiCfg, hasKey: Boolean(aiCfg.apiKey), apiKey: aiCfg.apiKey ? '••••••••' + aiCfg.apiKey.slice(-4) : '' },
+    aiConfig: {
+      ...aiCfg,
+      provider: effectiveAiProvider,
+      model: effectiveAiModel,
+      hasKey: Boolean(effectiveAiKey),
+      apiKey: maskAiKey(effectiveAiKey),
+      keySource: aiCfg.apiKey ? 'db' : envAi ? 'env' : '',
+    },
     consultAi: getConsultAiStatus(),
     systemConfig: readSystemConfig(),
     workspace: getSetting('workspace_profile', {}),

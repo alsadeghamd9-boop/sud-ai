@@ -7,6 +7,7 @@
 import { db, getSetting, localDate } from './db.mjs';
 import { computeFinancialOverview } from './finance-v3.mjs';
 import { getTrackingHealth, detectRevenueLeakage } from './tracking-v3.mjs';
+import { getEnvAiConfig } from './ai-env.mjs';
 
 const CLOSED_STAGE_IDS = new Set(['fechado', 'ganho', 'won', 'concluido']);
 const LOST_STAGE_IDS = new Set(['perdido', 'lost', 'cancelado', 'descartado']);
@@ -238,7 +239,7 @@ export function computeUnifiedMetrics({
   const activeAgentsCount = agents.filter((a) => Number(a.active) === 1).length;
   const customToolsCount = safeTableCount('SELECT COUNT(*) as c FROM custom_tools WHERE active = 1');
   const aiCfg = getSetting('ai_config', {});
-  const aiConfigured = Boolean(aiCfg?.apiKey || aiCfg?.provider === 'ollama');
+  const aiConfigured = Boolean(aiCfg?.apiKey || aiCfg?.provider === 'ollama' || getEnvAiConfig());
   const waConnected = whatsappStatus?.status === 'connected';
   const voiceReady = Boolean(voiceStatus?.builtinReady || voiceStatus?.ready || voiceStatus?.online);
   const gcalConnected = Boolean(googleCalendarStatus?.connected);

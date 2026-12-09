@@ -79,6 +79,7 @@ type GroupDef = {
 type GroupSummary = {
   ativo: string | null;
   provedores: Record<string, Record<string, { preenchido: boolean; mostra: string }>>;
+  envProvider?: string | null;
 };
 
 type ApiKeyRow = {
@@ -892,6 +893,11 @@ export function ConnectionsHub({
                   )}
                 </div>
                 <p>{activeProvider.resumo}</p>
+                {activeGroup.id === 'ia' && groupSummary.envProvider === activeProvider.id && (
+                  <p className="sys-env-note">
+                    المفتاح يأتي من إعدادات الخادم (متغيرات البيئة) وليس من قاعدة البيانات. المفتاح المحفوظ في قاعدة البيانات يبقى له الأولوية عند وجوده.
+                  </p>
+                )}
                 {activeProvider.ondePegar && (
                   <a href={activeProvider.ondePegar.link} target="_blank" rel="noreferrer" className="sys-ext-link">
                     من أين تحصل عليه: {activeProvider.ondePegar.texto} <ExternalLink size={12} />

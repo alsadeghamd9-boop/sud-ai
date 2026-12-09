@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { db, getSetting, setSetting, uid } from './db.mjs';
+import { getEnvAiConfig, getEnvAiKey, maskAiKey } from './ai-env.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.resolve(__dirname, '..', 'data');
@@ -721,6 +722,8 @@ function buildConnectionsSummary(deps, req) {
   const base = getBaseUrl(req);
 
   const resumo = {};
+  const envAi = getEnvAiConfig();
+  let envAiProvider = null;
   for (const g of CONNECTION_GROUPS) {
     let ativo = store.active?.[g.id] || null;
     const provedores = {};
@@ -758,6 +761,16 @@ function buildConnectionsSummary(deps, req) {
         };
       }
       if (!ativo) ativo = mapped;
+    } else if (g.id === 'ia' && envAi) {
+      // Sem chave no banco: mostra a chave das variáveis de ambiente (só mascarada).
+      envAiProvider = envAi.provider;
+      if (!provedores[envAi.provider]) {
+        provedores[envAi.provider] = {
+          chave: { preenchido: true, mostra: maskAiKey(getEnvAiKey(envAi.provider)) },
+          ...(envAi.model ? { modelo: { preenchido: true, mostra: envAi.model } } : {}),
+        };
+      }
+      if (!ativo) ativo = envAi.provider;
     }
     if (g.id === 'voz') {
       const eng = voiceCfg?.engine || 'builtin';
@@ -790,7 +803,7 @@ function buildConnectionsSummary(deps, req) {
       };
     }
 
-    resumo[g.id] = { ativo, provedores };
+    resumo[g.id] = g.id === 'ia' ? { ativo, provedores, envProvider: envAiProvider } : { ativo, provedores };
   }
 
   const webhooks = {

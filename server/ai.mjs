@@ -4,6 +4,7 @@ import { attributeFromText } from './tracking.mjs';
 import { listCatalogProducts } from './catalog-v3.mjs';
 import { AGENT_SKILL_INSTRUCTIONS } from './agent-skills.mjs';
 import { CONNECTION_GROUPS, getDecryptedConnectionConfig } from './garimpo-system.mjs';
+import { getEnvAiConfig, getEnvAiKey } from './ai-env.mjs';
 import {
   calculateAiCost,
   checkAndReserveBudget,
@@ -81,15 +82,20 @@ export function getConfiguredAiProviders() {
   const iaGroup = CONNECTION_GROUPS.find((g) => g.id === 'ia');
   const aiCfg = getSetting('ai_config', {});
   const store = getSetting('garimpo_connections', { active: {}, providers: {} });
-  const activeConn = store?.active?.ia || (aiCfg?.apiKey ? aiCfg.provider : null) || null;
+  const envAi = getEnvAiConfig();
+  const activeConn = store?.active?.ia || (aiCfg?.apiKey ? aiCfg.provider : null) || (envAi?.provider || null);
   const providers = [];
 
   for (const p of iaGroup?.provedores || []) {
     const dec = getDecryptedConnectionConfig('ia', p.id);
     const hasNative = aiCfg?.provider === p.id && Boolean(aiCfg?.apiKey);
-    const apiKey = dec.chave || (hasNative ? aiCfg.apiKey : '');
+    const dbApiKey = dec.chave || (hasNative ? aiCfg.apiKey : '');
+    const envApiKey = getEnvAiKey(p.id);
+    const apiKey = dbApiKey || envApiKey;
+    const keySource = dbApiKey ? 'db' : envApiKey ? 'env' : '';
     const baseUrl = dec.url || (aiCfg?.provider === p.id ? aiCfg.baseUrl || '' : '');
-    const savedModel = dec.modelo || (aiCfg?.provider === p.id ? aiCfg.model : '') || PROVIDER_DEFAULT_MODELS[p.id] || '';
+    const envModel = keySource === 'env' && envAi?.provider === p.id ? envAi.model : '';
+    const savedModel = dec.modelo || (aiCfg?.provider === p.id ? aiCfg.model : '') || envModel || PROVIDER_DEFAULT_MODELS[p.id] || '';
     const modelField = p.campos.find((c) => c.id === 'modelo');
     const suggestedModels = Array.isArray(modelField?.sugestoes) ? [...modelField.sugestoes] : [];
     if (savedModel && !suggestedModels.includes(savedModel)) suggestedModels.unshift(savedModel);
@@ -104,6 +110,7 @@ export function getConfiguredAiProviders() {
       summary: p.resumo,
       configured,
       isDefault: activeConn === p.id,
+      keySource,
       savedModel,
       models: suggestedModels.length ? suggestedModels : [PROVIDER_DEFAULT_MODELS[p.id] || 'default'],
       hasBaseUrl: Boolean(baseUrl),
@@ -145,10 +152,14 @@ export function resolveConsultAiConfig(override = null) {
 
   const dec = getDecryptedConnectionConfig('ia', chosenProvider);
   const aiCfg = getSetting('ai_config', {});
-  const apiKey = dec.chave || (aiCfg.provider === chosenProvider ? aiCfg.apiKey || '' : '');
+  const envAi = getEnvAiConfig();
+  const dbApiKey = dec.chave || (aiCfg.provider === chosenProvider ? aiCfg.apiKey || '' : '');
+  const apiKey = dbApiKey || getEnvAiKey(chosenProvider);
+  const keySource = dbApiKey ? 'db' : apiKey ? 'env' : '';
   const baseUrl = dec.url || (aiCfg.provider === chosenProvider ? aiCfg.baseUrl || '' : '');
+  const envModel = keySource === 'env' && envAi?.provider === chosenProvider ? envAi.model : '';
   const model =
-    String(override?.model || pref?.model || dec.modelo || (aiCfg.provider === chosenProvider ? aiCfg.model : '') || PROVIDER_DEFAULT_MODELS[chosenProvider] || '').trim();
+    String(override?.model || pref?.model || dec.modelo || (aiCfg.provider === chosenProvider ? aiCfg.model : '') || envModel || PROVIDER_DEFAULT_MODELS[chosenProvider] || '').trim();
 
   return {
     mode: 'llm',
@@ -157,6 +168,7 @@ export function resolveConsultAiConfig(override = null) {
     model,
     apiKey,
     baseUrl,
+    keySource,
     configured: true,
     providerName: configuredMap.get(chosenProvider)?.name || chosenProvider,
   };
@@ -288,14 +300,17 @@ export async function callBYOK({
   baseUrlOverride = null,
 }) {
   const cfg = getSetting('ai_config', {});
-  const provider = String(providerOverride || cfg.provider || 'openai').toLowerCase();
+  const envAi = getEnvAiConfig();
+  const provider = String(
+    providerOverride || (cfg.apiKey && cfg.provider ? cfg.provider : '') || envAi?.provider || cfg.provider || 'openai'
+  ).toLowerCase();
   const decConn = providerOverride ? getDecryptedConnectionConfig('ia', provider) : {};
   const apiKey = String(
     apiKeyOverride !== null
       ? apiKeyOverride
       : providerOverride
-        ? decConn.chave || (cfg.provider === provider ? cfg.apiKey || '' : '')
-        : cfg.apiKey || ''
+        ? decConn.chave || (cfg.provider === provider ? cfg.apiKey || '' : '') || getEnvAiKey(provider)
+        : cfg.apiKey || decConn.chave || getEnvAiKey(provider)
   ).trim();
   const baseUrl = String(
     baseUrlOverride !== null
@@ -304,8 +319,9 @@ export async function callBYOK({
         ? decConn.url || (cfg.provider === provider ? cfg.baseUrl || '' : '')
         : cfg.baseUrl || ''
   ).trim();
+  const envModel = envAi?.provider === provider ? envAi.model : '';
   const model = upgradeModel(provider,
-    String(modelOverride || decConn.modelo || (cfg.provider === provider ? cfg.model : '') || '').trim() ||
+    String(modelOverride || decConn.modelo || (cfg.provider === provider ? cfg.model : '') || envModel || '').trim() ||
     PROVIDER_DEFAULT_MODELS[provider] ||
     'gpt-5-mini');
 

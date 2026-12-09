@@ -186,6 +186,7 @@ type AiProviderOption = {
   savedModel: string;
   models: string[];
   keyHint: string;
+  keySource?: 'db' | 'env' | '';
 };
 
 type ConsultAiStatus = {
@@ -1439,7 +1440,13 @@ export function ConsultChat({
                                 <small>
                                   النموذج: <span className="mono">{prov.savedModel}</span>
                                   {prov.keyHint ? ` · المفتاح ${prov.keyHint}` : ''}
+                                  {prov.keySource === 'env' ? ' · من إعدادات الخادم' : ''}
                                 </small>
+                                {prov.keySource === 'env' && (
+                                  <small className="zf-ai-env-note">
+                                    المفتاح من متغيرات بيئة الخادم، وليس من قاعدة البيانات.
+                                  </small>
+                                )}
                               </div>
                               {selected && <Check size={15} />}
                             </button>
