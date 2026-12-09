@@ -585,10 +585,10 @@ export function ConsultChat({
           startNew();
         }
         await refreshHistory(historyView);
-        showNotice(archive ? 'Conversa arquivada' : 'Conversa restaurada');
+        showNotice(archive ? 'تم أرشفة المحادثة' : 'تمت استعادة المحادثة');
       }
     } catch {
-      showNotice('Falha ao atualizar conversa');
+      showNotice('فشل تحديث المحادثة');
     }
   };
 
@@ -602,10 +602,10 @@ export function ConsultChat({
       if (out.ok) {
         if (chatIdRef.current === target.id) startNew();
         await refreshHistory(historyView);
-        showNotice('Conversa apagada');
+        showNotice('تم حذف المحادثة');
       }
     } catch {
-      showNotice('Falha ao apagar conversa');
+      showNotice('فشل حذف المحادثة');
     }
   };
 
@@ -645,7 +645,7 @@ export function ConsultChat({
       else await refreshAiStatus();
       setAiFeedback({
         ok: true,
-        text: mode === 'local' ? 'Modo local ativado.' : `Conectado: ${out.status?.providerName || provider} (${out.status?.model || model}).`,
+        text: mode === 'local' ? 'تم تفعيل الوضع المحلي.' : `متصل: ${out.status?.providerName || provider} (${out.status?.model || model}).`,
       });
     } catch {
       setAiFeedback({ ok: false, text: 'تعذّر حفظ اختيار الذكاء الاصطناعي.' });
@@ -687,7 +687,7 @@ export function ConsultChat({
       const out = await r.json();
       if (out.ok) {
         setAutoLearnStatus(out);
-        showNotice(nextEnabled ? 'Autoaprender ativado' : 'Autoaprender pausado');
+        showNotice(nextEnabled ? 'تم تفعيل التعلّم التلقائي' : 'تم إيقاف التعلّم التلقائي مؤقتاً');
       }
     } finally {
       setLearnBusy(false);
@@ -704,7 +704,7 @@ export function ConsultChat({
       });
       const out = await r.json();
       await refreshAutoLearn();
-      showNotice(out.ok ? out.summary?.note || 'اكتمل تحليل الأنماط' : out.error || 'Autoaprender desativado');
+      showNotice(out.ok ? out.summary?.note || 'اكتمل تحليل الأنماط' : out.error || 'التعلّم التلقائي متوقف');
     } finally {
       setLearnBusy(false);
     }
@@ -730,7 +730,7 @@ export function ConsultChat({
     try {
       await fetch(`/api/consult/learnings/${id}`, { method: 'DELETE' });
       await refreshAutoLearn();
-      showNotice('Aprendizado removido');
+      showNotice('تمت إزالة التعلّم');
     } finally {
       setLearnBusy(false);
     }
@@ -738,7 +738,7 @@ export function ConsultChat({
 
   const runAction = async (action: OpsAction) => {
     if (action.kind === 'copy' && action.value) {
-      showNotice((await copyToClipboard(action.value)) ? 'تم النسخ' : 'Falha ao copiar');
+      showNotice((await copyToClipboard(action.value)) ? 'تم النسخ' : 'فشل النسخ');
       if (action.wa) window.open(action.wa, '_blank', 'noopener');
       return;
     }
@@ -765,7 +765,7 @@ export function ConsultChat({
           id: `a_${Date.now()}`,
           role: 'assistant',
           text: [out.message || out.error || 'اكتمل الإجراء.', out.draft || out.note].filter(Boolean).join('\n\n'),
-          title: out.ok ? 'CRM' : 'Falha',
+          title: out.ok ? 'CRM' : 'فشل',
           ok: Boolean(out.ok),
         },
       ];
@@ -778,7 +778,7 @@ export function ConsultChat({
             name: out.contact.name,
             phone: out.contact.phone,
             stage: out.contact.stage,
-            reason: 'atualizado agora',
+            reason: 'تم التحديث الآن',
           },
           ...focus.matches.filter((m) => m.id !== out.contact.id),
         ];
@@ -896,7 +896,7 @@ export function ConsultChat({
             name: out.contact.name,
             phone: out.contact.phone,
             stage: out.contact.stage,
-            reason: 'atualizado agora',
+            reason: 'تم التحديث الآن',
           },
           ...focus.matches.filter((m) => m.id !== out.contact.id),
         ];
@@ -911,7 +911,7 @@ export function ConsultChat({
       ) {
         if (out.investigationFocus?.agentIds?.length) {
           nextFocus = {
-            entities: { name: 'Agentes' },
+            entities: { name: 'الوكلاء' },
             matches: [],
             actions: [],
             sources: out.sources || [],
@@ -1111,7 +1111,7 @@ export function ConsultChat({
       if (!res.ok) throw new Error();
       await refreshAutoLearn();
       setLearningDraft(null);
-      showNotice('Aprendizado salvo');
+      showNotice('تم حفظ التعلّم');
     } catch {
       showNotice('فشل حفظ الملاحظة');
     } finally {
@@ -1132,7 +1132,7 @@ export function ConsultChat({
   const aiButtonLabel =
     aiStatus?.mode === 'llm' && aiStatus.providerName
       ? `${aiStatus.providerName.split(' ')[0]} · ${aiStatus.model || 'افتراضي'}`
-      : 'Modo local';
+      : 'الوضع المحلي';
 
   const autoLearnItems = (autoLearnStatus?.items || []).filter((item) => {
     if (learnFilter === 'active') return item.active !== false;
@@ -1234,12 +1234,12 @@ export function ConsultChat({
             <Bookmark size={13} /> {chatSaved ? 'محفوظ' : 'حفظ السجل'}
           </button>
           {focus?.canSaveKnowledge && (
-            <button type="button" className="zf-pill" disabled={busy} onClick={() => ask('Salvar conhecimento')}>
+            <button type="button" className="zf-pill" disabled={busy} onClick={() => ask('حفظ المعرفة')}>
               حفظ الملف
             </button>
           )}
         </div>
-        <button className="zf-send" type="submit" disabled={busy || !input.trim()} aria-label="Enviar">
+        <button className="zf-send" type="submit" disabled={busy || !input.trim()} aria-label="إرسال">
           {busy ? <Loader2 size={18} className="spin" /> : <ArrowUp size={18} />}
         </button>
       </div>
@@ -1282,7 +1282,7 @@ export function ConsultChat({
           <div className="zf-history-list">
             {history.length === 0 && (
               <p className="zf-history-empty">
-                {historyView === 'archived' ? 'Nenhuma conversa arquivada.' : 'Nenhuma conversa recente.'}
+                {historyView === 'archived' ? 'لا توجد محادثات مؤرشفة.' : 'لا توجد محادثات حديثة.'}
               </p>
             )}
             {history.map((h) => (
@@ -1364,8 +1364,8 @@ export function ConsultChat({
             <button
               type="button"
               className="zf-pill zf-pill-icon"
-              title={historyCollapsed ? 'Mostrar conversas recentes' : 'طي شريط الأحدث'}
-              aria-label={historyCollapsed ? 'Mostrar conversas recentes' : 'طي شريط الأحدث'}
+              title={historyCollapsed ? 'عرض المحادثات الحديثة' : 'طي شريط الأحدث'}
+              aria-label={historyCollapsed ? 'عرض المحادثات الحديثة' : 'طي شريط الأحدث'}
               onClick={() => setHistoryCollapsed((v) => !v)}
             >
               {historyCollapsed ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
@@ -1438,7 +1438,7 @@ export function ConsultChat({
                                 <strong>{prov.name}</strong>
                                 <small>
                                   النموذج: <span className="mono">{prov.savedModel}</span>
-                                  {prov.keyHint ? ` · chave ${prov.keyHint}` : ''}
+                                  {prov.keyHint ? ` · المفتاح ${prov.keyHint}` : ''}
                                 </small>
                               </div>
                               {selected && <Check size={15} />}
@@ -1492,7 +1492,7 @@ export function ConsultChat({
                         onClick={() => testAiNow(aiStatus.provider, aiStatus.model)}
                       >
                         {aiTesting ? <Loader2 size={13} className="spin" /> : <RefreshCw size={13} />}
-                        {aiTesting ? 'Testando…' : 'اختبار الاتصال'}
+                        {aiTesting ? 'جارٍ الاختبار…' : 'اختبار الاتصال'}
                       </button>
                     )}
                     <button
@@ -1518,7 +1518,7 @@ export function ConsultChat({
               disabled={busy}
               onClick={() => setShowMindMap((v) => !v)}
             >
-              <Compass size={13} /> {showMindMap ? 'Ocultar mapa' : 'Mapa vivo'}
+              <Compass size={13} /> {showMindMap ? 'إخفاء الخريطة' : 'الخريطة المباشرة'}
             </button>
             <button
               type="button"
@@ -1531,7 +1531,7 @@ export function ConsultChat({
             >
               <span className={`zf-status-dot ${autoLearnStatus?.config.enabled ? 'on' : ''}`} />
               <Brain size={13} />
-              التعلّم التلقائي · {autoLearnStatus?.config.enabled ? 'Ativo' : 'متوقف مؤقتاً'}
+              التعلّم التلقائي · {autoLearnStatus?.config.enabled ? 'نشط' : 'متوقف مؤقتاً'}
               {(autoLearnStatus?.stats.active || 0) > 0 ? ` (${autoLearnStatus?.stats.active})` : ''}
             </button>
           </div>
@@ -1568,7 +1568,7 @@ export function ConsultChat({
                 تأكيد
               </button>
               <button type="button" className="ops3-ghost" onClick={() => setPendingAction(null)}>
-                Cancelar
+                إلغاء
               </button>
             </div>
           </div>
@@ -1779,7 +1779,7 @@ export function ConsultChat({
                             className="ops3-ghost"
                             style={{ marginTop: 8 }}
                             disabled={busy}
-                            onClick={() => ask('Salvar conhecimento')}
+                            onClick={() => ask('حفظ المعرفة')}
                           >
                             حفظ الملف
                           </button>
@@ -1842,7 +1842,7 @@ export function ConsultChat({
               </p>
               <div className="zf-learning-actions">
                 <button type="button" className="ops3-ghost" onClick={() => setConfirmDeleteChat(null)}>
-                  Cancelar
+                  إلغاء
                 </button>
                 <button type="button" className="btn btn-perigo" onClick={confirmDeleteChatAction}>
                   حذف المحادثة
@@ -1886,7 +1886,7 @@ export function ConsultChat({
               />
               <div className="zf-learning-actions">
                 <button type="button" className="ops3-ghost" onClick={() => setLearningDraft(null)}>
-                  Cancelar
+                  إلغاء
                 </button>
                 <button type="submit" className="btn btn-acao" disabled={busy || !learningDraft.text.trim()}>
                   حفظ التعلّم
@@ -2014,7 +2014,7 @@ export function ConsultChat({
                           <span className="selo">{Math.round((item.confidence || 0) * 100)}%</span>
                         </div>
                         <div className="zf-learn-item-meta">
-                          <span>{item.originLabel || item.origin || 'Consulta'}</span>
+                          <span>{item.originLabel || item.origin || 'استعلام'}</span>
                           <span>·</span>
                           <span>{formatDatePt(item.updatedAt || item.createdAt)}</span>
                         </div>
@@ -2026,7 +2026,7 @@ export function ConsultChat({
                             <ul>
                               {item.evidences.map((ev, idx) => (
                                 <li key={`${ev.id || idx}`}>
-                                  <strong>{ev.contactName || ev.type || 'Registro'}</strong>
+                                  <strong>{ev.contactName || ev.type || 'سجل'}</strong>
                                   {ev.contactStage ? ` (${ev.contactStage})` : ''}
                                   {ev.excerpt ? `: “${ev.excerpt}”` : ev.id ? ` · ${ev.id}` : ''}
                                 </li>
@@ -2053,7 +2053,7 @@ export function ConsultChat({
                             disabled={learnBusy}
                             onClick={() => toggleLearningItemActive(item)}
                           >
-                            {item.active === false ? 'Reativar' : 'Pausar'}
+                            {item.active === false ? 'إعادة التفعيل' : 'إيقاف مؤقت'}
                           </button>
                           {confirmDeleteLearnId === item.id ? (
                             <button
