@@ -21,6 +21,7 @@ import {
 } from './consult-brain.mjs';
 import { humanizeConsultPayload } from './humanize.mjs';
 import { matchUtterance } from './consult-utterances.mjs';
+import { isSmallTalk, greetingAnswer, freeformAnswer } from './consult-chat.mjs';
 import { db } from './db.mjs';
 import {
   CONSULT_METHOD,
@@ -1770,6 +1771,11 @@ export async function consultQuery(question, context = null) {
   const { question: q, corrected, from } = fixTypos(raw);
   const helpish = fold(q);
 
+  // تحية / دردشة قصيرة → ترحيب قصير + سطر عن القدرات. لا مرجع مطلوب.
+  if (isSmallTalk(raw) || isSmallTalk(q)) {
+    return packOut({ ...greetingAnswer(), question: q, corrected: Boolean(corrected) });
+  }
+
   // Salvar aprendizado (memória permanente ≠ knowledge de marca)
   if (
     /\b(salvar|salva|grava|registre|registrar)\s+(um\s+)?(aprendizado|learning|memoria|memória|insight)\b/.test(
@@ -2167,11 +2173,9 @@ export async function consultQuery(question, context = null) {
         corrected: Boolean(corrected),
       });
     }
-    return packOut({
-      ...softRefuse(q, { corrected: Boolean(corrected), from }),
-      question: q,
-      corrected: Boolean(corrected),
-    });
+    // سؤال حر لم تغطه أدوات CRM → LLM بلغة الشخص، أو رسالة عربية بالسبب الحقيقي.
+    const free = await freeformAnswer(q, { context });
+    return packOut({ ...free, question: q, corrected: Boolean(corrected) });
   }
 
   try {

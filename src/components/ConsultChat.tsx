@@ -296,9 +296,9 @@ function renderAnswer(text: string) {
 
 function greetingLine() {
   const h = new Date().getHours();
-  if (h < 12) return 'Bom dia';
-  if (h < 18) return 'Boa tarde';
-  return 'Boa noite';
+  if (h < 12) return 'صباح الخير';
+  if (h < 18) return 'مساء الخير';
+  return 'مساء الخير';
 }
 
 function cleanTitle(s: string) {
