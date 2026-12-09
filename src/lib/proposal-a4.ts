@@ -153,16 +153,17 @@ export function buildProposalPrintHtml(
   const fBottom = Math.round(cmParaPx(margins.rodapeBase));
 
   return `<!doctype html>
-<html lang="ar">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
   <title>${escapeHtml(title)}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
   <style>
     @page { size: A4; margin: 0; }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: #e2e8f0; font-family: ${theme.fontFamily}; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    html, body { margin: 0; padding: 0; background: #e2e8f0; font-family: ${theme.fontFamily}; text-align: start; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .guia-folha-a4 {
       position: relative;
       width: ${A4_LARGURA_PX}px;
@@ -171,7 +172,9 @@ export function buildProposalPrintHtml(
       background: ${theme.pageBg};
       color: ${theme.textColor};
       font-size: 10.5pt;
-      line-height: 1.52;
+      line-height: 1.7;
+      direction: rtl;
+      text-align: start;
       box-shadow: 0 8px 32px rgba(15, 23, 42, 0.16);
       overflow: hidden;
     }

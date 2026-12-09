@@ -14,12 +14,12 @@ function runPythonDocEngine(payload) {
         try {
           const parsed = JSON.parse(stdout);
           if (parsed.ok) return resolve(parsed);
-          return reject(new Error(parsed.error || stderr || 'Erro no motor Python.'));
+          return reject(new Error(parsed.error || stderr || 'خطأ في محرّك المستندات.'));
         } catch {
           // fall through
         }
       }
-      reject(new Error(stderr || err?.message || 'Falha ao executar doc_engine.py'));
+      reject(new Error(stderr || err?.message || 'تعذّر تشغيل محرّك المستندات.'));
     });
     child.stdin.write(JSON.stringify(payload));
     child.stdin.end();
@@ -181,7 +181,7 @@ function parseImportedFile(filename, contentBase64) {
     const hdrXml = entries.get('word/header1.xml')?.toString('utf8') || entries.get('word/header2.xml')?.toString('utf8') || '';
     const ftrXml = entries.get('word/footer1.xml')?.toString('utf8') || entries.get('word/footer2.xml')?.toString('utf8') || '';
     const bodyHtml = wordXmlToHtml(docXml);
-    if (!bodyHtml.trim()) throw new Error('Não foi possível extrair texto deste arquivo .docx.');
+    if (!bodyHtml.trim()) throw new Error('تعذّر استخراج نص من ملف .docx هذا.');
     return {
       header_html: hdrXml ? wordXmlToHtml(hdrXml) : '',
       body_html: bodyHtml,
@@ -209,128 +209,128 @@ const DEFAULT_TEMPLATES = [
     id: 'tpl_proposta_padrao',
     doc_type: 'proposta',
     theme: 'executivo',
-    name: 'Proposta Comercial Oficial',
-    description: 'Layout executivo com capa tipográfica, diagnóstico do CRM, cronograma em 3 fases, investimento destacado e Pix.',
+    name: 'عرض سعر تجاري رسمي',
+    description: 'تصميم تنفيذي بغلاف مطبعي، وتشخيص من بيانات CRM، وجدول تنفيذ على ثلاث مراحل، وإبراز المبلغ وطريقة الدفع.',
     header_html: `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cbd5e1;padding-bottom:6px;font-size:8.5pt;color:#475569;">
       <strong style="color:#0f172a;letter-spacing:-0.01em;">{{empresa.nome}}</strong>
-      <span>PROPOSTA COMERCIAL · {{proposta.codigo}} · {{proposta.data}}</span>
+      <span>عرض سعر تجاري · {{proposta.codigo}} · {{proposta.data}}</span>
     </div>`,
     body_html: `<div class="a4-banner">
-      <div class="a4-banner-sub">PROPOSTA COMERCIAL · REF. {{proposta.codigo}}</div>
+      <div class="a4-banner-sub">عرض سعر تجاري · المرجع {{proposta.codigo}}</div>
       <div class="a4-banner-title">{{proposta.titulo}}</div>
     </div>
     <div class="a4-meta-grid">
-      <div class="a4-meta-card"><span>Preparada para</span><strong>{{cliente.nome}}</strong></div>
-      <div class="a4-meta-card"><span>Validade da condição</span><strong>Até {{proposta.validade}}</strong></div>
-      <div class="a4-meta-card"><span>Investimento</span><strong>{{proposta.valor}}</strong></div>
+      <div class="a4-meta-card"><span>مُعدّ لصالح</span><strong>{{cliente.nome}}</strong></div>
+      <div class="a4-meta-card"><span>سريان العرض</span><strong>حتى {{proposta.validade}}</strong></div>
+      <div class="a4-meta-card"><span>المبلغ</span><strong>{{proposta.valor}}</strong></div>
     </div>
-    <h3>1. Diagnóstico e Objetivo</h3>
+    <h3>1. التشخيص والهدف</h3>
     <div class="a4-callout">
       <p style="margin:0;">{{cliente.dor}}</p>
     </div>
-    <p style="margin:0 0 10px;">Esta proposta apresenta o plano de execução desenhado sob medida para <strong>{{cliente.nome}}</strong> ({{cliente.telefone}}), com foco em previsibilidade operacional, ganho de velocidade no atendimento e retorno mensurável.</p>
-    <h3>2. Escopo e Entregáveis</h3>
+    <p style="margin:0 0 10px;">يعرض هذا المستند خطة تنفيذ مُصمّمة خصيصًا لـ <strong>{{cliente.nome}}</strong> ({{cliente.telefone}})، وتركّز على استقرار التشغيل، وسرعة الرد على العملاء، وعائد يمكن قياسه.</p>
+    <h3>2. النطاق والمخرجات</h3>
     <div>{{ia.escopo}}</div>
-    <h3>3. Cronograma de Implantação</h3>
+    <h3>3. جدول التنفيذ</h3>
     <ul style="margin:6px 0 12px 18px;padding:0;">
-      <li><strong>Semana 1 — Alinhamento e Setup:</strong> configuração do ambiente, fluxos prioritários e validação de metas com {{cliente.nome}}.</li>
-      <li><strong>Semana 2 — Operação Assistida:</strong> ativação em produção, ajustes finos de atendimento e acompanhamento direto no WhatsApp.</li>
-      <li><strong>Semana 3 em diante — Escala e Otimização:</strong> revisão de indicadores, relatórios executivos e melhorias contínuas.</li>
+      <li><strong>الأسبوع الأول — التهيئة والمواءمة:</strong> ضبط بيئة العمل، والمسارات ذات الأولوية، وتأكيد الأهداف مع {{cliente.nome}}.</li>
+      <li><strong>الأسبوع الثاني — تشغيل بمساعدة:</strong> التشغيل الفعلي، وضبط دقيق لخدمة العملاء، ومتابعة مباشرة على واتساب.</li>
+      <li><strong>من الأسبوع الثالث فصاعدًا — التوسّع والتحسين:</strong> مراجعة المؤشرات، وتقارير تنفيذية، وتحسينات مستمرة.</li>
     </ul>
     <div class="a4-price-strip">
       <div>
-        <div style="font-size:8pt;letter-spacing:0.08em;text-transform:uppercase;opacity:0.75;">INVESTIMENTO TOTAL · {{produto.nome}}</div>
-        <div style="font-size:9pt;opacity:0.88;margin-top:2px;">Pagamento via Pix: {{pix.chave}} · Condição válida até {{proposta.validade}}</div>
+        <div style="font-size:8pt;opacity:0.75;">إجمالي المبلغ · {{produto.nome}}</div>
+        <div style="font-size:9pt;opacity:0.88;margin-top:2px;">الدفع عبر Pix: {{pix.chave}} · العرض ساري حتى {{proposta.validade}}</div>
       </div>
       <strong>{{proposta.valor}}</strong>
     </div>
-    <h3>4. Próximos Passos</h3>
-    <p style="margin:0;">Para iniciar imediatamente, basta responder <strong>“De acordo”</strong> no WhatsApp ou efetuar a confirmação via Pix. Nossa equipe inicia o onboarding no mesmo dia útil.</p>`,
+    <h3>4. الخطوات التالية</h3>
+    <p style="margin:0;">للبدء فورًا، يكفي الرد بكلمة <strong>«موافق»</strong> على واتساب أو تأكيد الدفع عبر Pix. ويبدأ فريقنا التهيئة في نفس يوم العمل.</p>`,
     footer_html: `<div style="display:flex;justify-content:space-between;border-top:1px solid #cbd5e1;padding-top:6px;font-size:8pt;color:#64748b;">
       <span>{{empresa.nome}} · {{operador.nome}}</span>
-      <span>Confidencial · {{cliente.nome}} · {{proposta.valor}}</span>
+      <span>سري · {{cliente.nome}} · {{proposta.valor}}</span>
     </div>`,
   },
   {
     id: 'tpl_contrato_padrao',
     doc_type: 'contrato',
     theme: 'juridico',
-    name: 'Contrato de Prestação de Serviços',
-    description: 'Instrumento jurídico formal em papel marfim com qualificação das partes, 6 cláusulas completas, LGPD, foro e assinatura dupla.',
+    name: 'عقد تقديم خدمات',
+    description: 'صيغة تعاقدية رسمية على ورق عاجي: بيانات الطرفين، وخمسة بنود، وسرّية البيانات، وتوقيع مزدوج.',
     header_html: `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cbd5e1;padding-bottom:6px;font-size:8.5pt;color:#475569;">
       <strong style="color:#1c1917;">{{empresa.nome}}</strong>
-      <span>INSTRUMENTO PARTICULAR DE CONTRATO · {{proposta.codigo}}</span>
+      <span>عقد تقديم خدمات · {{proposta.codigo}}</span>
     </div>`,
     body_html: `<div class="a4-banner">
-      <div class="a4-banner-sub">INSTRUMENTO PARTICULAR DE PRESTAÇÃO DE SERVIÇOS</div>
+      <div class="a4-banner-sub">عقد تقديم خدمات</div>
       <div class="a4-banner-title">{{proposta.titulo}}</div>
     </div>
     <div class="a4-meta-grid">
-      <div class="a4-meta-card"><span>Contratante</span><strong>{{cliente.nome}}</strong></div>
-      <div class="a4-meta-card"><span>Contratada</span><strong>{{empresa.nome}}</strong></div>
-      <div class="a4-meta-card"><span>Valor Acordado</span><strong>{{proposta.valor}}</strong></div>
+      <div class="a4-meta-card"><span>العميل</span><strong>{{cliente.nome}}</strong></div>
+      <div class="a4-meta-card"><span>مقدم الخدمة</span><strong>{{empresa.nome}}</strong></div>
+      <div class="a4-meta-card"><span>المبلغ المتفق عليه</span><strong>{{proposta.valor}}</strong></div>
     </div>
     <div class="a4-callout">
-      <p style="margin:0 0 6px;"><strong>CONTRATADA:</strong> {{empresa.nome}}, neste ato representada por {{operador.nome}} ({{operador.email}}).</p>
-      <p style="margin:0;"><strong>CONTRATANTE:</strong> {{cliente.nome}}, contato oficial via WhatsApp {{cliente.telefone}}.</p>
+      <p style="margin:0 0 6px;"><strong>مقدم الخدمة:</strong> {{empresa.nome}}، ويمثله في هذا العقد {{operador.nome}} ({{operador.email}}).</p>
+      <p style="margin:0;"><strong>العميل:</strong> {{cliente.nome}}، والتواصل الرسمي عبر واتساب {{cliente.telefone}}.</p>
     </div>
-    <h3>Cláusula 1ª — Do Objeto</h3>
-    <p style="margin:0 0 8px;">O presente instrumento tem por objeto a prestação dos serviços descritos abaixo, referente a <strong>{{produto.nome}}</strong>:</p>
+    <h3>البند الأول — الموضوع</h3>
+    <p style="margin:0 0 8px;">يهدف هذا العقد إلى تقديم الخدمات الموضحة أدناه، وتخصّ <strong>{{produto.nome}}</strong>:</p>
     <div>{{ia.escopo}}</div>
-    <h3>Cláusula 2ª — Da Remuneração e Pagamento</h3>
-    <p style="margin:0 0 10px;">Pelos serviços contratados, a CONTRATANTE pagará à CONTRATADA o valor total de <strong>{{proposta.valor}}</strong>, mediante transferência Pix para a chave <strong>{{pix.chave}}</strong> ou condição formalizada entre as partes.</p>
-    <h3>Cláusula 3ª — Dos Prazos e Obrigações</h3>
-    <p style="margin:0 0 10px;">A CONTRATADA compromete-se a executar o escopo com diligência técnica e relatórios periódicos. A CONTRATANTE obriga-se a fornecer acessos, aprovações e informações necessárias em tempo hábil.</p>
-    <h3>Cláusula 4ª — Confidencialidade e LGPD</h3>
-    <p style="margin:0 0 10px;">As partes obrigam-se a manter sigilo absoluto sobre dados comerciais, credenciais e informações tratadas durante a vigência deste contrato, em estrita observância à Lei Geral de Proteção de Dados (Lei nº 13.709/2018).</p>
-    <h3>Cláusula 5ª — Vigência, Rescisão e Foro</h3>
-    <p style="margin:0 0 12px;">Este contrato entra em vigor na data de sua assinatura ({{proposta.data}}), podendo ser rescindido por qualquer das partes mediante aviso prévio escrito de 15 (quinze) dias. Fica eleito o foro da comarca da CONTRATADA para dirimir eventuais controvérsias.</p>
+    <h3>البند الثاني — المقابل المالي والدفع</h3>
+    <p style="margin:0 0 10px;">يدفع العميل لمقدم الخدمة مبلغًا إجماليًا قدره <strong>{{proposta.valor}}</strong>، عبر تحويل إلى المفتاح <strong>{{pix.chave}}</strong> أو بأي طريقة يتفق عليها الطرفان كتابةً.</p>
+    <h3>البند الثالث — المواعيد والالتزامات</h3>
+    <p style="margin:0 0 10px;">يلتزم مقدم الخدمة بتنفيذ النطاق بعناية مهنية وبإصدار تقارير دورية. ويلتزم العميل بتوفير الصلاحيات والموافقات والمعلومات اللازمة في الوقت المناسب.</p>
+    <h3>البند الرابع — السرّية وحماية البيانات</h3>
+    <p style="margin:0 0 10px;">يلتزم الطرفان بالحفاظ على سرّية البيانات التجارية وبيانات الدخول والمعلومات التي تُتداول خلال مدة هذا العقد، وبعدم استخدامها إلا في حدود تنفيذ العقد، وبما يتوافق مع القوانين السارية في السودان.</p>
+    <h3>البند الخامس — المدة والإنهاء وتسوية النزاعات</h3>
+    <p style="margin:0 0 12px;">يبدأ هذا العقد من تاريخ التوقيع ({{proposta.data}})، ويجوز لأي من الطرفين إنهاؤه بإشعار كتابي قبل 15 (خمسة عشر) يومًا. وتُحلّ الخلافات بالتفاهم الودي، فإن تعذّر ذلك فتُحال إلى الجهة القضائية المختصة وفق القوانين السارية في السودان.</p>
     <div style="margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:32px;page-break-inside:avoid;">
       <div style="text-align:center;">
         <div style="border-top:1px solid #334155;padding-top:6px;font-size:9.5pt;font-weight:700;">{{empresa.nome}}</div>
-        <div style="font-size:8.5pt;color:#64748b;">CONTRATADA · {{operador.nome}}</div>
+        <div style="font-size:8.5pt;color:#64748b;">مقدم الخدمة · {{operador.nome}}</div>
       </div>
       <div style="text-align:center;">
         <div style="border-top:1px solid #334155;padding-top:6px;font-size:9.5pt;font-weight:700;">{{cliente.nome}}</div>
-        <div style="font-size:8.5pt;color:#64748b;">CONTRATANTE · Data: ____/____/______</div>
+        <div style="font-size:8.5pt;color:#64748b;">العميل · التاريخ: ____/____/______</div>
       </div>
     </div>`,
     footer_html: `<div style="display:flex;justify-content:space-between;border-top:1px solid #cbd5e1;padding-top:6px;font-size:8pt;color:#64748b;">
-      <span>{{empresa.nome}} · Contrato de Prestação de Serviços</span>
-      <span>Ref.: {{proposta.codigo}} · Emitido em {{proposta.data}}</span>
+      <span>{{empresa.nome}} · عقد تقديم خدمات</span>
+      <span>المرجع: {{proposta.codigo}} · صادر في {{proposta.data}}</span>
     </div>`,
   },
   {
     id: 'tpl_aviso_padrao',
     doc_type: 'aviso',
     theme: 'tech',
-    name: 'Aviso / Comunicado Oficial',
-    description: 'Comunicado moderno com cabeçalho em destaque, resumo do destinatário, quadro de orientação e assinatura do responsável.',
+    name: 'إشعار / تعميم رسمي',
+    description: 'تعميم حديث بترويسة بارزة، وملخص المرسل إليه، وإطار التوجيهات، وتوقيع المسؤول.',
     header_html: `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cbd5e1;padding-bottom:6px;font-size:8.5pt;color:#475569;">
       <strong style="color:#0f172a;">{{empresa.nome}}</strong>
-      <span>COMUNICADO OFICIAL · {{proposta.codigo}} · {{proposta.data}}</span>
+      <span>تعميم رسمي · {{proposta.codigo}} · {{proposta.data}}</span>
     </div>`,
     body_html: `<div class="a4-banner">
-      <div class="a4-banner-sub">COMUNICADO OFICIAL · {{empresa.nome}}</div>
+      <div class="a4-banner-sub">تعميم رسمي · {{empresa.nome}}</div>
       <div class="a4-banner-title">{{proposta.titulo}}</div>
     </div>
     <div class="a4-meta-grid">
-      <div class="a4-meta-card"><span>Destinatário</span><strong>{{cliente.nome}}</strong></div>
-      <div class="a4-meta-card"><span>Data de Emissão</span><strong>{{proposta.data}}</strong></div>
-      <div class="a4-meta-card"><span>Responsável</span><strong>{{operador.nome}}</strong></div>
+      <div class="a4-meta-card"><span>المرسل إليه</span><strong>{{cliente.nome}}</strong></div>
+      <div class="a4-meta-card"><span>تاريخ الإصدار</span><strong>{{proposta.data}}</strong></div>
+      <div class="a4-meta-card"><span>المسؤول</span><strong>{{operador.nome}}</strong></div>
     </div>
-    <p style="margin:0 0 12px;">Prezado(a) <strong>{{cliente.nome}}</strong>,</p>
-    <p style="margin:0 0 12px;">Encaminhamos este comunicado oficial para registrar e alinhar as informações abaixo referentes ao seu atendimento junto à <strong>{{empresa.nome}}</strong>:</p>
-    <h3>Informações e Orientações</h3>
+    <p style="margin:0 0 12px;">حضرة السيد(ة) <strong>{{cliente.nome}}</strong>،</p>
+    <p style="margin:0 0 12px;">نرسل إليكم هذا التعميم لتوثيق ومطابقة المعلومات أدناه بشأن خدمتكم لدى <strong>{{empresa.nome}}</strong>:</p>
+    <h3>المعلومات والتوجيهات</h3>
     <div class="a4-callout">
       <div>{{ia.escopo}}</div>
     </div>
-    <h3>Canal de Atendimento e Confirmação</h3>
-    <p style="margin:0 0 14px;">Em caso de dúvidas, necessidade de reagendamento ou confirmação imediata, nossa equipe permanece à disposição pelo WhatsApp cadastrado ({{cliente.telefone}}) ou pelo e-mail <strong>{{operador.email}}</strong>.</p>
-    <p style="margin:18px 0 0;">Atenciosamente,<br/><strong>{{operador.nome}}</strong><br/><span style="font-size:9pt;opacity:0.75;">{{empresa.nome}} · Operação e Relacionamento</span></p>`,
+    <h3>قناة التواصل والتأكيد</h3>
+    <p style="margin:0 0 14px;">لأي استفسار أو طلب إعادة جدولة أو تأكيد فوري، يبقى فريقنا متاحًا عبر واتساب المسجّل ({{cliente.telefone}}) أو البريد <strong>{{operador.email}}</strong>.</p>
+    <p style="margin:18px 0 0;">مع التقدير،<br/><strong>{{operador.nome}}</strong><br/><span style="font-size:9pt;opacity:0.75;">{{empresa.nome}} · التشغيل وخدمة العملاء</span></p>`,
     footer_html: `<div style="display:flex;justify-content:space-between;border-top:1px solid #cbd5e1;padding-top:6px;font-size:8pt;color:#64748b;">
-      <span>{{empresa.nome}} · Comunicado Oficial</span>
-      <span>Destinatário: {{cliente.nome}} · {{proposta.data}}</span>
+      <span>{{empresa.nome}} · تعميم رسمي</span>
+      <span>المرسل إليه: {{cliente.nome}} · {{proposta.data}}</span>
     </div>`,
   },
 ];
@@ -364,9 +364,16 @@ function seedDefaultTemplates() {
         now,
         now
       );
-    } else if (!String(existing.body_html || '').includes('a4-banner')) {
-      // Atualiza modelos padrão antigos para o novo layout executivo com temas PowerPoint
-      upgrade.run(tpl.description, tpl.header_html, tpl.body_html, tpl.footer_html, tpl.theme, now, tpl.id);
+    } else {
+      const storedBody = String(existing.body_html || '');
+      const legacyPortuguese =
+        !storedBody.includes('a4-banner') ||
+        /PROPOSTA COMERCIAL|CONTRATANTE|CONTRATADA|COMUNICADO OFICIAL/.test(storedBody);
+      // يرقّي القوالب الافتراضية القديمة (تخطيط قديم أو نسخة برتغالية) إلى التخطيط العربي.
+      // لا يلمس القوالب التي عدّلها المستخدم: شرط الترقية هو وجود بصمة النص الافتراضي البرتغالي.
+      if (legacyPortuguese) {
+        upgrade.run(tpl.description, tpl.header_html, tpl.body_html, tpl.footer_html, tpl.theme, now, tpl.id);
+      }
     }
   }
 }
@@ -467,7 +474,7 @@ export function registerDocTemplateRoutes(app, { callBYOK }) {
       const b = req.body || {};
       const filename = String(b.filename || 'modelo.txt').trim();
       const docType = ['proposta', 'contrato', 'aviso'].includes(String(b.doc_type)) ? String(b.doc_type) : 'proposta';
-      const name = String(b.name || filename.replace(/\.[^.]+$/, '')).trim().slice(0, 120) || 'Modelo importado';
+      const name = String(b.name || filename.replace(/\.[^.]+$/, '')).trim().slice(0, 120) || 'قالب مستورد';
       if (!b.contentBase64) return res.status(400).json({ ok: false, error: 'أرسل الملف للاستيراد.' });
 
       const parsed = filename.toLowerCase().endsWith('.docx')
@@ -485,7 +492,7 @@ export function registerDocTemplateRoutes(app, { callBYOK }) {
         id,
         docType,
         name,
-        `Importado de ${filename}`,
+        `مستورد من ${filename}`,
         parsed.header_html,
         parsed.body_html,
         parsed.footer_html,
@@ -498,7 +505,7 @@ export function registerDocTemplateRoutes(app, { callBYOK }) {
       const row = db.prepare('SELECT * FROM document_templates WHERE id = ?').get(id);
       res.status(201).json({ ok: true, template: { ...row, margins: JSON.parse(row.margins_json || '{}') }, engine: filename.toLowerCase().endsWith('.docx') ? 'python3' : 'node' });
     } catch (err) {
-      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'Falha ao importar modelo.' });
+      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'تعذّر استيراد القالب.' });
     }
   });
 
@@ -601,7 +608,7 @@ export function registerDocTemplateRoutes(app, { callBYOK }) {
         usedAi: Boolean(aiScopeText),
       });
     } catch (err) {
-      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'Falha ao gerar documento via Python.' });
+      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'تعذّر إنشاء المستند.' });
     }
   });
 }

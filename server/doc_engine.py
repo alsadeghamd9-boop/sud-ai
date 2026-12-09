@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-ZapFlow OS — Motor Python de Documentos (Propostas, Contratos e Avisos).
-Lê diretamente do SQLite do CRM (contatos, dossiê, mensagens, pedidos, reuniões,
-produtos, configurações e modelos) e renderiza a folha A4 preenchida + texto WhatsApp.
-Também extrai modelos .docx usando zipfile + ElementTree (stdlib puro).
+محرّك المستندات بلغة Python (عروض الأسعار والعقود والإشعارات).
+يقرأ مباشرة من قاعدة SQLite الخاصة بـ CRM (جهات الاتصال، الملف، الرسائل، الطلبات،
+الاجتماعات، المنتجات، الإعدادات والقوالب) ويُخرج ورقة A4 معبّأة + نص واتساب.
+ويستخرج قوالب .docx باستخدام zipfile + ElementTree (مكتبة قياسية فقط).
 """
 
 import base64
@@ -47,7 +47,7 @@ def text_to_html(text: str) -> str:
             continue
         if all(ln.startswith("•") or ln.startswith("- ") for ln in lines):
             items = "".join(
-                f"<li>{html.escape(re.sub(r'^[•-]\\s*', '', ln))}</li>" for ln in lines
+                f"<li>{html.escape(re.sub(r'^[•-]\s*', '', ln))}</li>" for ln in lines
             )
             out.append(f'<ul style="margin:6px 0 10px 18px;">{items}</ul>')
         else:
@@ -153,7 +153,7 @@ def handle_import_docx(payload: dict) -> dict:
         ftr_name = next((n for n in ("word/footer1.xml", "word/footer2.xml") if n in names), None)
         body_html = word_xml_to_html(doc_xml)
         if not body_html.strip():
-            raise ValueError("Não foi possível extrair texto do arquivo .docx.")
+            raise ValueError("تعذّر استخراج نص من ملف .docx هذا.")
         return {
             "ok": True,
             "header_html": word_xml_to_html(zf.read(hdr_name)) if hdr_name else "",
@@ -184,7 +184,7 @@ def handle_generate(payload: dict) -> dict:
     try:
         contact = conn.execute("SELECT * FROM contacts WHERE id = ?", (contact_id,)).fetchone()
         if not contact:
-            raise ValueError("Cliente não encontrado no banco do CRM.")
+            raise ValueError("العميل غير موجود في قاعدة بيانات CRM.")
 
         product_id = payload.get("product_id") or contact["recommended_product_id"]
         product = (
@@ -259,9 +259,9 @@ def handle_generate(payload: dict) -> dict:
     doc_code = str(payload.get("doc_code") or "DOC").upper()[:12]
 
     default_titles = {
-        "proposta": f"Proposta · {product['name']}" if product else f"Proposta Comercial · {contact['name']}",
-        "contrato": f"Contrato · {product['name']}" if product else f"Contrato de Prestação de Serviços · {contact['name']}",
-        "aviso": f"Comunicado · {contact['name']}",
+        "proposta": f"عرض سعر · {product['name']}" if product else f"عرض سعر تجاري · {contact['name']}",
+        "contrato": f"عقد · {product['name']}" if product else f"عقد تقديم خدمات · {contact['name']}",
+        "aviso": f"تعميم · {contact['name']}",
     }
     title = str(payload.get("title") or default_titles[doc_type]).strip()[:200]
     instructions = str(payload.get("instructions") or "").strip()
@@ -274,53 +274,53 @@ def handle_generate(payload: dict) -> dict:
             desc = product["description"] or product["pitch"] or ""
             bullets.append(f"• {product['name']} ({format_brl(product['price'])}){': ' + desc if desc else ''}")
         if dossier.get("pain"):
-            bullets.append(f"• Dor identificada no CRM: {dossier['pain']}")
+            bullets.append(f"• الاحتياج المسجّل في CRM: {dossier['pain']}")
         if dossier.get("summary"):
-            bullets.append(f"• Contexto do cliente: {dossier['summary']}")
+            bullets.append(f"• سياق العميل: {dossier['summary']}")
         if dossier.get("nextStep"):
-            bullets.append(f"• Próximo passo combinado: {dossier['nextStep']}")
+            bullets.append(f"• الخطوة التالية المتفق عليها: {dossier['nextStep']}")
         if orders:
             ord_sum = ", ".join(f"{o['item_name']} ({format_brl(o['total_amount'])})" for o in orders[:3])
-            bullets.append(f"• Histórico de pedidos no CRM: {ord_sum}")
+            bullets.append(f"• سجل الطلبات في CRM: {ord_sum}")
         if meetings:
-            mtg_sum = ", ".join(f"{m['title']} ({m['scheduled_at'][:10]})" for m in meetings[:2])
-            bullets.append(f"• Reuniões registradas: {mtg_sum}")
+            mtg_sum = "، ".join(f"{m['title']} ({m['scheduled_at'][:10]})" for m in meetings[:2])
+            bullets.append(f"• الاجتماعات المسجّلة: {mtg_sum}")
         if instructions:
-            bullets.append(f"• Diretriz definida: {instructions}")
+            bullets.append(f"• التوجيه المحدّد: {instructions}")
         client_msgs = [m for m in messages if m["sender"] == "client"]
         if client_msgs:
-            bullets.append(f"• Última mensagem do cliente: \"{str(client_msgs[-1]['body'])[:160]}\"")
+            bullets.append(f"• آخر رسالة من العميل: \"{str(client_msgs[-1]['body'])[:160]}\"")
         if not bullets:
             bullets.append(
-                "• Execução integral dos serviços acordados conforme escopo comercial."
+                "• تنفيذ كامل للخدمات المتفق عليها وفق النطاق التجاري."
                 if doc_type == "contrato"
-                else "• Atualização importante sobre o seu atendimento em nossa operação."
+                else "• تحديث مهم بشأن خدمتكم في تشغيلنا."
                 if doc_type == "aviso"
-                else "• Implantação completa sob medida com suporte direto no WhatsApp."
+                else "• تنفيذ كامل مُصمّم حسب الحاجة مع دعم مباشر على واتساب."
             )
         ai_scope_text = "\n".join(bullets)
 
     orders_summary = (
         "; ".join(f"{o['item_name']} ({format_brl(o['total_amount'])})" for o in orders)
         if orders
-        else "Nenhum pedido anterior registrado"
+        else "لا توجد طلبات سابقة مسجّلة"
     )
     meetings_summary = (
-        "; ".join(f"{m['title']} em {m['scheduled_at'][:10]}" for m in meetings)
+        "؛ ".join(f"{m['title']} في {m['scheduled_at'][:10]}" for m in meetings)
         if meetings
-        else "Nenhuma reunião agendada"
+        else "لا توجد اجتماعات مجدولة"
     )
 
     tokens = {
         "{{cliente.nome}}": html.escape(str(contact["name"])),
-        "{{cliente.telefone}}": html.escape(str(contact["phone"] or "Não informado")),
+        "{{cliente.telefone}}": html.escape(str(contact["phone"] or "غير مُدخل")),
         "{{cliente.etapa}}": html.escape(str(contact["stage"] or "proposta")),
         "{{cliente.nicho}}": html.escape(str(contact["niche"] or "geral")),
-        "{{cliente.dor}}": html.escape(str(dossier.get("pain") or dossier.get("summary") or "Atendimento sob medida conforme necessidade do cliente.")),
-        "{{cliente.resumo}}": html.escape(str(dossier.get("summary") or "Cliente acompanhado no CRM ZapFlow.")),
+        "{{cliente.dor}}": html.escape(str(dossier.get("pain") or dossier.get("summary") or "خدمة مُصمّمة حسب حاجة العميل.")),
+        "{{cliente.resumo}}": html.escape(str(dossier.get("summary") or "عميل متابَع في CRM.")),
         "{{cliente.pedidos}}": html.escape(orders_summary),
         "{{cliente.reunioes}}": html.escape(meetings_summary),
-        "{{produto.nome}}": html.escape(str(product["name"] if product else "Sob medida")),
+        "{{produto.nome}}": html.escape(str(product["name"] if product else "حسب الطلب")),
         "{{produto.preco}}": html.escape(format_brl(product["price"] if product else amount)),
         "{{proposta.titulo}}": html.escape(title),
         "{{proposta.valor}}": html.escape(format_brl(amount)),
@@ -328,9 +328,9 @@ def handle_generate(payload: dict) -> dict:
         "{{proposta.validade}}": valid_until.strftime("%d/%m/%Y"),
         "{{proposta.codigo}}": html.escape(doc_code),
         "{{empresa.nome}}": html.escape(str(sys_cfg.get("systemName") or "ZapFlow OS")),
-        "{{operador.nome}}": html.escape(str(sys_cfg.get("operatorName") or "Equipe Comercial")),
+        "{{operador.nome}}": html.escape(str(sys_cfg.get("operatorName") or "الفريق التجاري")),
         "{{operador.email}}": html.escape(str(sys_cfg.get("operatorEmail") or "")),
-        "{{pix.chave}}": html.escape(str(pix_cfg.get("key") or "Consultar chave Pix no atendimento")),
+        "{{pix.chave}}": html.escape(str(pix_cfg.get("key") or "اطلب مفتاح الدفع في المحادثة")),
         "{{ia.escopo}}": text_to_html(ai_scope_text),
     }
 
@@ -394,7 +394,7 @@ def main():
         elif action == "generate":
             result = handle_generate(payload)
         else:
-            raise ValueError(f"Ação desconhecida: {action}")
+            raise ValueError(f"إجراء غير معروف: {action}")
         sys.stdout.write(json.dumps(result, ensure_ascii=False))
     except Exception as exc:
         sys.stdout.write(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False))

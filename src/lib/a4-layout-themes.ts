@@ -35,7 +35,7 @@ export const A4_LAYOUT_THEMES: A4LayoutTheme[] = [
     swatchHeader: '#0f172a',
     swatchAccent: '#0d9488',
     swatchText: '#0f172a',
-    fontFamily: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
+    fontFamily: "'Cairo', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
     pageBg: '#ffffff',
     textColor: '#1e293b',
     accentColor: '#0d9488',
@@ -53,7 +53,7 @@ export const A4_LAYOUT_THEMES: A4LayoutTheme[] = [
     swatchHeader: '#f8fafc',
     swatchAccent: '#111827',
     swatchText: '#111827',
-    fontFamily: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
+    fontFamily: "'Cairo', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
     pageBg: '#ffffff',
     textColor: '#111827',
     accentColor: '#111827',
@@ -71,7 +71,7 @@ export const A4_LAYOUT_THEMES: A4LayoutTheme[] = [
     swatchHeader: '#1e293b',
     swatchAccent: '#2563eb',
     swatchText: '#0f172a',
-    fontFamily: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
+    fontFamily: "'Cairo', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
     pageBg: '#ffffff',
     textColor: '#1e293b',
     accentColor: '#2563eb',
@@ -90,7 +90,7 @@ export const A4_LAYOUT_THEMES: A4LayoutTheme[] = [
     swatchHeader: '#f4f1ea',
     swatchAccent: '#334155',
     swatchText: '#1c1917',
-    fontFamily: "Georgia, 'Times New Roman', serif",
+    fontFamily: "'Amiri', 'Cairo', Georgia, 'Times New Roman', serif",
     pageBg: '#fcfbf8',
     textColor: '#1c1917',
     accentColor: '#334155',
@@ -108,7 +108,7 @@ export const A4_LAYOUT_THEMES: A4LayoutTheme[] = [
     swatchHeader: '#1d4ed8',
     swatchAccent: '#0ea5e9',
     swatchText: '#0f172a',
-    fontFamily: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
+    fontFamily: "'Cairo', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
     pageBg: '#ffffff',
     textColor: '#0f172a',
     accentColor: '#1d4ed8',
@@ -126,7 +126,7 @@ export const A4_LAYOUT_THEMES: A4LayoutTheme[] = [
     swatchHeader: '#111215',
     swatchAccent: '#b45309',
     swatchText: '#18181b',
-    fontFamily: "Georgia, 'Times New Roman', serif",
+    fontFamily: "'Amiri', 'Cairo', Georgia, 'Times New Roman', serif",
     pageBg: '#fffdfa',
     textColor: '#18181b',
     accentColor: '#b45309',
@@ -160,14 +160,11 @@ export function buildA4ThemeCss(theme: A4LayoutTheme): string {
     .guia-themed-sheet .a4-banner-sub {
       opacity: 0.78;
       font-size: 8.5pt;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
     }
     .guia-themed-sheet .a4-banner-title {
       font-size: 16pt;
       font-weight: 800;
       margin: 4px 0 0;
-      letter-spacing: -0.02em;
     }
     .guia-themed-sheet .a4-meta-grid {
       display: grid;
@@ -184,8 +181,6 @@ export function buildA4ThemeCss(theme: A4LayoutTheme): string {
     .guia-themed-sheet .a4-meta-card span {
       display: block;
       font-size: 7.5pt;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
       opacity: 0.65;
       font-weight: 700;
     }
@@ -199,17 +194,15 @@ export function buildA4ThemeCss(theme: A4LayoutTheme): string {
       font-size: 11pt;
       font-weight: 800;
       color: ${theme.textColor};
-      border-left: 3px solid ${theme.accentColor};
-      padding-left: 10px;
+      border-inline-start: 3px solid ${theme.accentColor};
+      padding-inline-start: 10px;
       margin: 16px 0 8px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
     }
     .guia-themed-sheet .a4-callout {
       background: ${theme.cardBg};
       border: 1px solid ${theme.cardBorder};
-      border-left: 3px solid ${theme.accentColor};
-      border-radius: 0 8px 8px 0;
+      border-inline-start: 3px solid ${theme.accentColor};
+      border-radius: 8px;
       padding: 12px 14px;
       margin: 12px 0;
     }
@@ -229,7 +222,7 @@ export function buildA4ThemeCss(theme: A4LayoutTheme): string {
     }
     .guia-themed-sheet .a4-sidebar-accent {
       position: absolute;
-      left: 0;
+      inset-inline-start: 0;
       top: 0;
       bottom: 0;
       width: 14px;
