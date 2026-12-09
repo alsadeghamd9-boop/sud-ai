@@ -540,7 +540,7 @@ export function registerDocTemplateRoutes(app, { callBYOK }) {
 
           const aiOut = await callBYOK({
             system:
-              'Redija o miolo objetivo em português BR para o documento comercial usando SOMENTE os dados reais fornecidos. Use parágrafos curtos e bullets (•).',
+              'اكتب متن المستند التجاري بلغة العميل نفسها، وبالعربية إذا لم تتضح اللغة، وبأسلوب موجز. استخدم فقط البيانات الحقيقية المقدمة. استخدم فقرات قصيرة ونقاطاً (•). احتفظ باسم sud-ai والكلمات المعروفة (WhatsApp, API, CRM, PDF) كما هي.',
             messages: [{ role: 'user', content: contextBlob }],
             maxTokens: 600,
             telemetry: {

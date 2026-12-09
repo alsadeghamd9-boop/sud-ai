@@ -38,6 +38,14 @@ const AI_WORDS = [
   [/insight/gi, 'dado'],
 ];
 
+// Arabic chatbot residue: openers, closers and meta-talk that the model adds.
+const AR_RESIDUE = [
+  [/^(?:(?:بالتأكيد|بالطبع|حسناً|حسنا|تمام|ممتاز|رائع|سؤال رائع|سؤال ممتاز)!?\s*)+/gim, ''],
+  [/\n?(?:إذا احتجت أي شيء آخر[^.\n]*|أنا هنا للمساعدة[^.\n]*|لا تتردد في[^.\n]*)\.?\s*$/gim, ''],
+  [/\n*_?المصادر:[^_\n]*_?\s*/gi, '\n'],
+  [/\n*_?اضغط على[^.!\n]*[.!]?\s*/gi, '\n'],
+];
+
 const META_ASIDE = [
   /\n*_?Clica[^.!]*[.!]?\s*/gi,
   /\n*_?No mapa:[^.!]*[.!]?\s*/gi,
@@ -60,6 +68,7 @@ export function humanizeText(input) {
 
   for (const [re, to] of NOT_X_BUT_Y) s = s.replace(re, to);
   for (const [re, to] of AI_WORDS) s = s.replace(re, to);
+  for (const [re, to] of AR_RESIDUE) s = s.replace(re, to);
 
   s = s.replace(RUNUP_RE, '');
   s = s.replace(CLOSER_RE, '');

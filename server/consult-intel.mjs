@@ -87,7 +87,7 @@ export function fixTypos(raw) {
   return { question: out, corrected: out !== q, from: q };
 }
 
-const CAPABLE_HINT = 'Empresa (CNPJ), endereço (CEP), processo, câmbio, domínio.';
+const CAPABLE_HINT = 'شركة (CNPJ)، عنوان (CEP)، قضية، صرف عملة، نطاق.';
 
 const NONSENSE = [
   {
@@ -95,12 +95,12 @@ const NONSENSE = [
       /^(oi+|ola+|eai+|eae+|hey+|hello+|bom dia|boa tarde|boa noite)\b/.test(l) &&
       !/\b(cnpj|cep|processo|dolar|selic|dominio)\b/.test(l),
     answer: () =>
-      lines('Oi. Manda CNPJ, CEP, processo, domínio… eu puxo e amarro no CRM.', CAPABLE_HINT),
+      lines('مرحباً. أرسل CNPJ أو CEP أو رقم قضية أو نطاق… أستعلم وأربط في CRM.', CAPABLE_HINT),
   },
   {
     test: (l) => /\b(piada|conte uma piada|me faz rir|cant[ae] uma musica|horoscopo|horóscopo)\b/.test(l),
     answer: () =>
-      lines('Isso eu não faço.', `Consigo: ${CAPABLE_HINT}`),
+      lines('لا أقدّم هذا.', `أستطيع: ${CAPABLE_HINT}`),
   },
   {
     test: (l) =>
@@ -108,7 +108,7 @@ const NONSENSE = [
         l
       ),
     answer: () =>
-      lines('Não consigo isso.', `Consigo: ${CAPABLE_HINT}`),
+      lines('لا أستطيع هذا.', `أستطيع: ${CAPABLE_HINT}`),
   },
   {
     test: (l) =>
@@ -116,14 +116,14 @@ const NONSENSE = [
         l
       ),
     answer: () =>
-      lines('Oxe. Isso não é pergunta.', `Manda algo útil: ${CAPABLE_HINT}`),
+      lines('هذا ليس سؤالاً.', `أرسل طلباً مفيداً: ${CAPABLE_HINT}`),
   },
   {
     test: (l) =>
       l.length < 2 ||
       /^(.)\1{4,}$/.test(l) ||
       /^(asdf|qwer|teste123|xxx+|kkk+)\b/.test(l),
-    answer: () => lines('Não entendi.', CAPABLE_HINT),
+    answer: () => lines('لم أفهم.', CAPABLE_HINT),
   },
 ];
 
@@ -149,23 +149,23 @@ export function softRefuse(question, { corrected, from } = {}) {
   const l = fold(question);
   let nudge = CAPABLE_HINT;
   if (/\b(cpf|rg|passaporte)\b/.test(l)) {
-    nudge = 'CPF/RG não entram no público. CNPJ de empresa, sim.';
+    nudge = 'CPF/RG ليست بيانات عامة. CNPJ الشركة نعم.';
   } else if (/\b(nota fiscal|nfe|xml fiscal)\b/.test(l)) {
-    nudge = 'Nota fiscal não. CNPJ, CNAE e domínio, sim.';
+    nudge = 'لا فاتورة ضريبية. CNPJ وCNAE والنطاق نعم.';
   } else if (/\b(whatsapp|wpp)\b/.test(l) && !/\b(cnpj|empresa|telefone)\b/.test(l)) {
-    nudge = 'Não mando mensagem no WhatsApp daqui. Posso achar telefone público de um CNPJ.';
+    nudge = 'لا أرسل رسائل WhatsApp من هنا. أستطيع إيجاد هاتف عام من CNPJ.';
   } else if (/\b(contrato|peticao|petição|parecer)\b/.test(l)) {
-    nudge = 'Não redijo peça. Processo CNJ e empresa (CNPJ), sim.';
+    nudge = 'لا أكتب مذكرات قانونية. قضية CNJ وشركة (CNPJ) نعم.';
   } else if (/\b(preco|preço|orcamento|orçamento|proposta comercial)\b/.test(l)) {
-    nudge = 'Não monto proposta. Cotação pública (dólar, SELIC, FIPE), sim.';
+    nudge = 'لا أُعدّ عروض سعر. أسعار عامة (دولار، SELIC، FIPE) نعم.';
   } else if (/\b(traduz|resumo de texto|escreve(r)? (email|e-mail|mensagem))\b/.test(l)) {
-    nudge = 'Não sou redator. Consulto dado público e amarro no CRM.';
+    nudge = 'لست كاتباً. أستعلم بيانات عامة وأربطها في CRM.';
   }
   return {
     ok: true,
-    title: 'Não consigo isso',
+    title: 'لا أستطيع هذا',
     answer: lines(
-      'Não consigo isso do jeito que veio.',
+      'لا أستطيع هذا بالصيغة الحالية.',
       corrected && from ? `Li como: ${question}` : null,
       nudge
     ),
@@ -315,7 +315,7 @@ export async function dossierCnpj(cnpj, hitCatalog) {
     return {
       ok: false,
       title: 'CNPJ',
-      answer: 'Manda o CNPJ com 14 dígitos. Ex: 04.656.148/0001-75',
+      answer: 'أرسل CNPJ بـ 14 رقماً. مثال: 04.656.148/0001-75',
       sources: [],
     };
   }
@@ -361,7 +361,7 @@ export async function dossierCnpj(cnpj, hitCatalog) {
     return {
       ok: false,
       title: 'CNPJ',
-      answer: 'Nenhuma fonte pública respondeu esse CNPJ agora. Tenta de novo em alguns segundos.',
+      answer: 'لا مصدر عام رد على هذا CNPJ الآن. أعد المحاولة بعد ثوانٍ.',
       sources: settled.map((r) => ({ name: r.toolName, toolId: r.toolId, note: r.error || `HTTP ${r.status}` })),
     };
   }
@@ -386,24 +386,24 @@ export async function dossierCnpj(cnpj, hitCatalog) {
       ? `CNAE: ${company.cnaeCode ? `${company.cnaeCode} — ` : ''}${company.cnae || cnaeExtra}`
       : 'CNAE: —',
     company.secundarias?.length
-      ? `Secundárias:\n${company.secundarias
+      ? `ثانوية:\n${company.secundarias
           .slice(0, 6)
           .map((s) => `· ${clip(s, 90)}`)
           .join('\n')}`
       : null,
     '',
-    'Endereço',
+    'العنوان',
     endereco || '—',
     cidadeUf ? `${cidadeUf}${company.cep ? ` · CEP ${company.cep}` : ''}` : company.cep ? `CEP ${company.cep}` : null,
     geoLine || null,
     '',
-    'Contatos públicos',
+    'جهات اتصال عامة',
     phones.length ? `Telefone: ${phones.join(' · ')}` : 'Telefone: —',
     emails.length ? `E-mail: ${emails.join(' · ')}` : 'E-mail: —',
     sites.length ? `Site: ${sites.join(' · ')}` : null,
     '',
     company.socios?.length
-      ? `Quadro societário\n${company.socios
+      ? `الشركاء\n${company.socios
           .slice(0, 8)
           .map((s) => `· ${s.nome}${s.qual ? ` — ${s.qual}` : ''}`)
           .join('\n')}`
@@ -459,8 +459,8 @@ export async function dossierDomain(domain, hitCatalog) {
   if (!host || !host.includes('.')) {
     return {
       ok: false,
-      title: 'Domínio',
-      answer: 'Manda um domínio válido. Ex: google.com.br ou nubank.com.br',
+      title: 'النطاق',
+      answer: 'أرسل نطاقاً صالحاً. مثال: google.com.br أو nubank.com.br',
       sources: [],
     };
   }
@@ -596,7 +596,7 @@ export function findCrmMatches(entities) {
            WHERE notes LIKE ? OR dossier_json LIKE ? LIMIT 8`
         )
         .all(like, like);
-      for (const r of rows) push(r, 'processo no histórico');
+      for (const r of rows) push(r, 'قضية في السجل');
     }
     if (entities.sites?.[0]) {
       const like = `%${entities.sites[0]}%`;
@@ -606,7 +606,7 @@ export function findCrmMatches(entities) {
            WHERE notes LIKE ? OR dossier_json LIKE ? OR email LIKE ? LIMIT 8`
         )
         .all(like, like, `%@${entities.sites[0]}%`);
-      for (const r of rows) push(r, 'domínio ligado à ficha');
+      for (const r of rows) push(r, 'نطاق مرتبط بالملف');
     }
     // nome fantasia / razão → LIKE no CRM
     const nameHint = entities.fantasy || entities.name;
@@ -733,7 +733,7 @@ function buildSeedNotes(entities) {
   const bits = [];
   if (entities.cnpj) bits.push(`CNPJ ${entities.cnpj}`);
   if (entities.cnae) bits.push(`CNAE ${entities.cnae}`);
-  if (entities.situation) bits.push(`Situação ${entities.situation}`);
+  if (entities.situation) bits.push(`الحالة ${entities.situation}`);
   if (entities.address) bits.push(entities.address);
   if (entities.processNumber) bits.push(`Processo ${entities.processNumber}`);
   if (entities.sites?.length) bits.push(`Site ${entities.sites.join(', ')}`);
@@ -771,7 +771,7 @@ export function applyConsultAction(body = {}) {
     if (!contact) return {ok:false,error:'جهة الاتصال غير موجودة.'};
     const name = contact.name.split(' ')[0];
     const latest = db.prepare("SELECT body FROM messages WHERE sender='client' AND contact_id=? ORDER BY julianday(created_at) DESC,rowid DESC LIMIT 1").get(payload.contactId);
-    const draft = latest ? `Oi, ${name}! Você comentou “${latest.body.slice(0,140)}”. Podemos retomar por aí?` : `Oi ${name}, retomei seu atendimento. Posso te ajudar a avançar no que combinamos?`;
+    const draft = latest ? `مرحباً ${name}! ذكرت “${latest.body.slice(0,140)}”. هل نكمل من هنا؟` : `مرحباً ${name}، عدت إلى محادثتك. أساعدك على المتابعة فيما اتفقنا عليه؟`;
     return {
       ok: true,
       action,
@@ -919,12 +919,12 @@ export function getMindMap(opts = {}) {
     title: 'Consulta ↔ CRM',
     live: false,
     nodes: [
-      { id: 'consulta', label: 'Consulta', blurb: 'Cérebro', group: 'hub' },
+      { id: 'consulta', label: 'الاستعلام', blurb: 'المحرك', group: 'hub' },
       { id: 'crm', label: 'CRM', blurb: 'Contatos · Inbox · Pedidos', group: 'crm' },
       {
         id: 'apis',
         label: `${PUBLIC_API_CATALOG.length} APIs`,
-        blurb: 'catálogo público',
+        blurb: 'كتالوج عام',
         group: 'data',
       },
     ],

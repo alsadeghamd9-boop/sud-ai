@@ -4,15 +4,15 @@
  */
 
 export const CRM_MODULES = [
-  { id: 'tracking', label: 'Rastreamento', blurb: 'De onde veio o lead (campanha, UTM, indicação)' },
-  { id: 'customers', label: 'Clientes', blurb: 'Carteira, LTV, origem, fichas' },
-  { id: 'kanban', label: 'Funil', blurb: 'Etapas comerciais e operacionais' },
-  { id: 'inbox', label: 'Conversas', blurb: 'Atendimento + enriquecimento ao vivo' },
-  { id: 'catalog', label: 'Catálogo', blurb: 'Ofertas, estoque, pacotes' },
-  { id: 'meetings', label: 'Agenda', blurb: 'Visitas, sessões, calls' },
-  { id: 'cash', label: 'Financeiro', blurb: 'Pix, tickets, ROAS, reajuste' },
-  { id: 'workflow', label: 'Fluxograma', blurb: 'Automações do nicho' },
-  { id: 'agents', label: 'Agentes & APIs', blurb: 'Ferramentas conectadas ao CRM' },
+  { id: 'tracking', label: 'التتبع', blurb: 'من أين جاء العميل المحتمل (حملة، UTM، إحالة)' },
+  { id: 'customers', label: 'العملاء', blurb: 'المحفظة والقيمة والعمر والمصدر والملفات' },
+  { id: 'kanban', label: 'المسار', blurb: 'المراحل التجارية والتشغيلية' },
+  { id: 'inbox', label: 'المحادثات', blurb: 'خدمة العملاء مع إثراء مباشر' },
+  { id: 'catalog', label: 'الكتالوج', blurb: 'العروض والمخزون والحزم' },
+  { id: 'meetings', label: 'المواعيد', blurb: 'زيارات وجلسات ومكالمات' },
+  { id: 'cash', label: 'المالية', blurb: 'Pix والفواتير وROAS والتعديل' },
+  { id: 'workflow', label: 'المخطط', blurb: 'أتمتة المجال' },
+  { id: 'agents', label: 'الوكلاء وواجهات API', blurb: 'أدوات متصلة بـ CRM' },
 ];
 
 /** @typedef {{ id: string, name: string, color: string, promise: string, tracking: string[], stages: string[], modules: string[], apis: string[], kpis: string[], enrichment: string[] }} NichePlaybook */
@@ -23,7 +23,7 @@ export const NICHE_PLAYBOOKS = [
     id: 'advogado',
     name: 'Advocacia',
     color: '#6366f1',
-    promise: 'Lead jurídico → ficha enriquecida → andamento DataJud → proposta → honorário',
+    promise: 'عميل قانوني → ملف مُثرى → تحرك DataJud → عرض سعر → أتعاب',
     tracking: [
       'Google Ads (busca: “advogado trabalhista [cidade]”)',
       'Meta Ads (remarketing de conteúdo jurídico)',
@@ -57,7 +57,7 @@ export const NICHE_PLAYBOOKS = [
     id: 'nutricionista',
     name: 'Clínica · Nutri · Saúde',
     color: '#10b981',
-    promise: 'Anúncio → anamnese → pacote de sessões → retorno automático → LTV',
+    promise: 'إعلان → استمارة → حزمة جلسات → متابعة تلقائية → قيمة العميل',
     tracking: [
       'Meta Ads (antes/depois, reels)',
       'Google Ads (busca local “nutricionista”)',
@@ -79,7 +79,7 @@ export const NICHE_PLAYBOOKS = [
     id: 'agencia',
     name: 'Agência · Sites · Serviços',
     color: '#f59e0b',
-    promise: 'Lead de site → auditoria ao vivo → proposta → fechamento → upsell',
+    promise: 'عميل من الموقع → تدقيق مباشر → عرض سعر → إتمام → بيع إضافي',
     tracking: [
       'Google Ads (criação de site / tráfego)',
       'Meta Ads (cases)',
@@ -102,7 +102,7 @@ export const NICHE_PLAYBOOKS = [
     id: 'loja',
     name: 'Loja · E-commerce · Varejo',
     color: '#ec4899',
-    promise: 'Clique no anúncio → conversa → estoque vivo → pedido → frete → recompra',
+    promise: 'نقرة على الإعلان → محادثة → مخزون فعلي → طلب → شحن → إعادة شراء',
     tracking: [
       'Meta Ads (catálogo / retarget)',
       'Google Ads Shopping / Performance Max',
@@ -140,7 +140,7 @@ export const NICHE_PLAYBOOKS = [
     id: 'imobiliaria',
     name: 'Imobiliária · Corretores',
     color: '#06b6d4',
-    promise: 'Campanha de imóvel → qualificação → visita → proposta → fechamento',
+    promise: 'حملة عقار → تأهيل → زيارة → عرض سعر → إتمام',
     tracking: [
       'Meta Ads (carrossel de imóveis)',
       'Google Ads (bairro + “aluguel/venda”)',
@@ -164,7 +164,7 @@ export const NICHE_PLAYBOOKS = [
     id: 'infoprodutor',
     name: 'Infoprodutor · Mentoria',
     color: '#a855f7',
-    promise: 'Campanha → qualificação de momento → oferta certa → call → pagamento → turma',
+    promise: 'حملة → تأهيل الحالة → العرض المناسب → مكالمة → دفع → دفعة تدريب',
     tracking: [
       'Meta Ads (VSL / lead magnet)',
       'YouTube / Google Ads',

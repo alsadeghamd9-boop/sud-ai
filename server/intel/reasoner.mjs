@@ -718,22 +718,22 @@ async function planWithLlm(question, context, interp, aiConfig, fetchImpl = fetc
   if (!aiConfig || aiConfig.effectiveMode !== 'llm' || !aiConfig.configured) return null;
   const defs = listToolDefs().filter(t => !t.sensitive && !['list_public_apis','call_public_api'].includes(t.name));
   const catalog = defs.map((t) => `- ${t.name}: ${t.description}`).join('\n');
-  const sys = `Você é o planejador da Consulta ZapFlow. Responda APENAS JSON válido:
+  const sys = `أنت مُخطِّط الاستعلام في sud-ai. أخرج JSON صالحاً فقط:
 {"steps":[{"tool":"nome","args":{...}}]}
 Tools:
 ${catalog}
-Regras: CRM para leads/clientes; nunca peça CNPJ se a pergunta for pessoa/CRM; máx 6 steps; args curtos; use crm_origin_funnel / proposals_no_reply / objection_stats / operation_diagnosis / finance_summary / catalog_overview quando couber.`;
+القواعد: استخدم أدوات CRM للعملاء؛ لا تطلب CNPJ إذا كان السؤال عن شخص أو عن CRM؛ بحد أقصى 6 خطوات؛ وسائط قصيرة؛ استخدم crm_origin_funnel / proposals_no_reply / objection_stats / operation_diagnosis / finance_summary / catalog_overview عند الحاجة.`;
   const res = await callBYOK({
     system: sys,
     messages: [
       {
         role: 'user',
         content: lines(
-          `Pergunta: ${question}`,
-          `Goals: ${(interp?.goals || []).join(', ')}`,
-          interp?.nameHint ? `Nome: ${interp.nameHint}` : null,
-          interp?.source ? `Origem: ${interp.source}` : null,
-          context?.entities ? `Foco: ${JSON.stringify(context.entities).slice(0, 300)}` : null
+          `السؤال: ${question}`,
+          `الأهداف: ${(interp?.goals || []).join(', ')}`,
+          interp?.nameHint ? `الاسم: ${interp.nameHint}` : null,
+          interp?.source ? `المصدر: ${interp.source}` : null,
+          context?.entities ? `التركيز: ${JSON.stringify(context.entities).slice(0, 300)}` : null
         ),
       },
     ],
@@ -777,7 +777,7 @@ async function synthesizeWithLlm(question, baseOut, traces, context, aiConfig, m
       aiEngine: {
         mode: 'local',
         provider: null,
-        providerName: 'Modo local',
+        providerName: 'الوضع المحلي',
         model: null,
         usedLlm: false,
       },
@@ -787,29 +787,30 @@ async function synthesizeWithLlm(question, baseOut, traces, context, aiConfig, m
   const traceDigest = (traces || [])
     .slice(0, 10)
     .map((t) => {
-      const payload = t.ok ? JSON.stringify(t.data ?? {}).slice(0, 650) : `ERRO: ${t.error || 'falhou'}`;
-      return `[${t.tool}] (${t.ok ? 'ok' : 'falhou'}): ${payload}`;
+      const payload = t.ok ? JSON.stringify(t.data ?? {}).slice(0, 650) : `خطأ: ${t.error || 'فشل'}`;
+      return `[${t.tool}] (${t.ok ? 'نجح' : 'فشل'}): ${payload}`;
     })
     .join('\n');
 
   const sys = [
-    'Você é a Consulta do ZapFlow OS — um copiloto operacional conectado diretamente ao CRM, Financeiro, Rastreamento, Catálogo, Agenda e APIs públicas.',
-    'REGRAS INVIOLÁVEIS:',
-    '1. Responda em português do Brasil, de forma direta, clara, analítica e natural, sem rodeios nem meta-fala.',
-    '2. Use EXCLUSIVAMENTE os fatos, números, nomes e resultados presentes nas evidências das ferramentas abaixo.',
-    '3. NUNCA invente números, contatos, vendas, links, saldos ou respostas de integrações que falharam ou não foram consultadas.',
-    '4. Se alguma ferramenta ou API falhou ou faltou dado, informe objetivamente a limitação.',
-    '5. Quando houver recomendação prática baseada nos dados reais, destaque o próximo passo objetivo.',
+    'أنت مساعد الاستعلام في sud-ai — مساعد تشغيلي متصل مباشرة بـ CRM والمالية والتتبع والكتالوج والمواعيد وواجهات API العامة.',
+    'قواعد لا تُخالَف:',
+    '1. اكتب الجواب بلغة رسالة الشخص نفسه: العربية للعربية، والإنجليزية للإنجليزية، وهكذا. إذا كانت الرسالة قصيرة أو غامضة أو لم تتضح لغتها، استخدم العربية. لا تستخدم البرتغالية إلا إذا كتب الشخص بالبرتغالية. لا تستخدم عبارات أو تحيات أو شخصيات بالبرتغالية.',
+    '2. استخدم فقط الحقائق والأرقام والأسماء والنتائج الموجودة في أدلة الأدوات أدناه.',
+    '3. لا تختلق أرقاماً أو جهات اتصال أو مبيعات أو روابط أو أرصدة أو ردوداً من تكاملات فشلت أو لم تُستعلم.',
+    '4. إذا فشلت أداة أو واجهة API أو نقصت بيانات، فاذكر الحد بوضوح.',
+    '5. إذا وجدت خطوة عملية مبنية على بيانات حقيقية، فبيّن الخطوة التالية باختصار.',
+    '6. احتفظ باسم sud-ai والكلمات المعروفة (WhatsApp, API, CRM, PDF) كما هي.',
   ].join('\n');
 
   const userPrompt = lines(
-    `Pergunta do operador: ${question}`,
+    `سؤال المشغّل: ${question}`,
     '',
-    'Resumo determinístico local (referência fiel):',
+    'ملخص محلي حتمي (مرجع أمين):',
     String(baseOut.answer || '').slice(0, 1800),
     '',
-    'Evidências coletadas das ferramentas do ZapFlow:',
-    traceDigest || '(nenhuma ferramenta retornou dados extras)'
+    'أدلة جُمعت من أدوات sud-ai:',
+    traceDigest || '(لم تعِد أي أداة بيانات إضافية)'
   );
 
   const res = await callBYOK({

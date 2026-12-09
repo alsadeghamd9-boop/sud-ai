@@ -311,8 +311,8 @@ async function runWhoIs(subjectRaw) {
   if (!subject || subject.length < 2) {
     return {
       ok: false,
-      title: 'Quem / o quê',
-      answer: 'Manda o nome (empresa, marca, pessoa pública). Ex: `quem é a Korely`.',
+      title: 'من / ما',
+      answer: 'أرسل الاسم (شركة، علامة، شخص عام). مثال: `من هي Korely`.',
       sources: [],
     };
   }
@@ -722,7 +722,7 @@ const ROUTES = [
         `Banco: ${r.json?.bank?.name || '—'}`,
         `País: ${r.json?.country?.name || '—'}`
       ),
-    title: 'BIN do cartão',
+    title: 'BIN البطاقة',
   },
   {
     id: 'cambio',
@@ -739,7 +739,7 @@ const ROUTES = [
         .map((x) => `**${x.name}**: R$ ${x.bid} (var ${x.pctChange}%)`)
         .join('\n');
     },
-    title: 'Câmbio ao vivo',
+    title: 'سعر الصرف المباشر',
   },
   {
     id: 'bcb_selic',
@@ -750,7 +750,7 @@ const ROUTES = [
       Array.isArray(r.json)
         ? r.json.map((x) => `· ${x.data}: **${x.valor}%**`).join('\n')
         : summarizeJson(r.json),
-    title: 'BCB · SELIC diária',
+    title: 'BCB · SELIC اليومي',
   },
   {
     id: 'bcb_ipca',
@@ -807,7 +807,7 @@ const ROUTES = [
         return {
           ok: false,
           title: 'Processo CNJ',
-          answer: 'Manda o número CNJ completo (20 dígitos). Ex: `0000832-35.2018.4.01.3202`',
+          answer: 'أرسل رقم CNJ كاملاً (20 رقماً). مثال: `0000832-35.2018.4.01.3202`',
           sources: [],
         };
       }
@@ -861,7 +861,7 @@ const ROUTES = [
       return onlyDigits(m?.[0] || '');
     },
     run: async (input) => dossierCnpj(input, hitCatalog),
-    title: 'Dossiê CNPJ',
+    title: 'ملف CNPJ',
   },
   {
     id: 'cep',
@@ -908,7 +908,7 @@ const ROUTES = [
       return (m?.[1] || '').toLowerCase();
     },
     run: async (input) => dossierDomain(input, hitCatalog),
-    title: 'Dossiê domínio',
+    title: 'ملف النطاق',
   },
   {
     id: 'banco',
@@ -947,7 +947,7 @@ const ROUTES = [
     test: (l) => /\bfipe\b/.test(l) && /\bcaminh/.test(l),
     input: () => '',
     format: (r) => summarizeJson(r.json),
-    title: 'FIPE · Caminhões',
+    title: 'FIPE · الشاحنات',
   },
   {
     id: 'fipe',
@@ -1015,7 +1015,7 @@ const ROUTES = [
         ? lines(`**${p.product_name || 'Produto'}**`, `Marca: ${p.brands || '—'}`, `Qtd: ${p.quantity || '—'}`)
         : 'Produto não encontrado.';
     },
-    title: 'Código de barras (EAN)',
+    title: 'الباركود (EAN)',
   },
   {
     id: 'github',
@@ -1046,7 +1046,7 @@ const ROUTES = [
       const hit = Array.isArray(r.json) ? r.json[0] : null;
       return hit ? lines(`**${hit.display_name}**`, `Lat: ${hit.lat} · Lon: ${hit.lon}`) : 'Endereço não encontrado.';
     },
-    title: 'Geocodificação',
+    title: 'الترميز الجغرافي',
   },
   {
     id: 'ncm',
@@ -1104,7 +1104,7 @@ const ROUTES = [
           .join('\n') + (list.length > 20 ? `\n… +${list.length - 20} municípios` : '')
       );
     },
-    title: 'Municípios (IBGE)',
+    title: 'البلديات (IBGE)',
   },
   {
     id: 'nomes',
@@ -1117,7 +1117,7 @@ const ROUTES = [
         .trim()
         .split(/\s+/)[0] || 'matheus',
     format: (r) => summarizeJson(r.json),
-    title: 'Frequência de nomes (IBGE)',
+    title: 'تكرار الأسماء (IBGE)',
   },
   {
     id: 'pncp',
@@ -1125,7 +1125,7 @@ const ROUTES = [
     test: (l) => /\bpncp\b|licitac|compras publicas|pregao/.test(l),
     input: () => '',
     format: (r) => summarizeJson(r.json),
-    title: 'PNCP · Licitações',
+    title: 'PNCP · المناقصات',
   },
   {
     id: 'deputados',
@@ -1141,7 +1141,7 @@ const ROUTES = [
             .join('\n')
         : summarizeJson(r.json);
     },
-    title: 'Deputados (Câmara)',
+    title: 'النواب (المجلس)',
   },
   {
     id: 'pls',
@@ -1200,7 +1200,7 @@ const ROUTES = [
         `IP: ${r.json?.query} · ISP: ${r.json?.isp || '—'}`,
         r.json?.lat != null ? `Geo: ${r.json.lat}, ${r.json.lon}` : null
       ),
-    title: 'Geolocalização por IP',
+    title: 'الموقع الجغرافي عبر IP',
   },
   {
     id: 'acoes',
@@ -1221,7 +1221,7 @@ const ROUTES = [
           )
         : summarizeJson(r.json);
     },
-    title: 'Ação B3',
+    title: 'سهم B3',
   },
   {
     id: 'wikipedia',
@@ -1282,10 +1282,10 @@ const ROUTES = [
       return lines(
         `**${nome}** (${iso})`,
         `Região: ${regiao} · Capital: ${capital}`,
-        `Moeda: ${moedas}${linguas ? ` · Idioma: ${linguas}` : ''}`
+        `العملة: ${moedas}${linguas ? ` · اللغة: ${linguas}` : ''}`
       );
     },
-    title: 'País (IBGE)',
+    title: 'الدولة (IBGE)',
   },
   {
     id: 'fuso',
@@ -1303,7 +1303,7 @@ const ROUTES = [
           ? `Dia: ${r.json?.dayOfWeek || r.json?.day_of_week}`
           : null
       ),
-    title: 'Fuso horário',
+    title: 'المنطقة الزمنية',
   },
   {
     id: 'minhareceita',
@@ -1367,7 +1367,7 @@ const ROUTES = [
         : r.json?.disposable === false
           ? 'OK · E-mail parece permanente.'
           : summarizeJson(r.json),
-    title: 'E-mail descartável?',
+    title: 'بريد مؤقت؟',
   },
   {
     id: 'encurtar',
@@ -1587,7 +1587,7 @@ function helpAnswer() {
     ok: true,
     title: 'Consulta',
     answer: lines(
-      'Pergunta em português. Eu puxo dado público e amarro no CRM.',
+      'اسأل بأي لغة. أستعلم بيانات عامة وأربطها في CRM.',
       '',
       'Empresa → CNPJ',
       'Endereço → CEP ou rua',
@@ -2016,7 +2016,7 @@ export async function consultQuery(question, context = null) {
       return packOut({
         ok: Boolean(hit?.ok),
         title: `CEP · ${context.entities.fantasy || context.entities.name || cmd.cep}`,
-        answer: hit?.ok ? formatCep(hit.json) : hit?.error || 'CEP sem resposta.',
+        answer: hit?.ok ? formatCep(hit.json) : hit?.error || 'لا رد من CEP.',
         intent: 'ops_context',
         entities: context.entities,
         data: context.data,
@@ -2159,7 +2159,7 @@ export async function consultQuery(question, context = null) {
         title: 'CRM',
         answer: lines(
           'Consultei o que deu no CRM e não fechei um achado sólido.',
-          'Tenta nome do lead, “leads sem resposta”, “visão geral do funil” ou “diagnóstico do CRM”.'
+          'جرّب اسم العميل المحتمل، أو «عملاء بلا رد»، أو «نظرة عامة على المسار»، أو «تشخيص CRM».'
         ),
         intent: 'crm_miss',
         sources: [{ name: 'CRM ZapFlow', note: 'sem match' }],
@@ -2201,11 +2201,11 @@ export const CONSULT_SUGGESTIONS = [
   { label: 'CEP', prompt: 'CEP 01310-100' },
   { label: 'CNPJ', prompt: 'CNPJ 19131243000197' },
   { label: 'Processo', prompt: 'processo 00008323520184013202' },
-  { label: 'Dólar', prompt: 'dólar hoje' },
+  { label: 'دولار', prompt: 'dólar hoje' },
   { label: 'SELIC', prompt: 'SELIC' },
   { label: 'DDD', prompt: 'DDD 11' },
-  { label: 'Municípios', prompt: 'municípios SP' },
-  { label: 'Domínio', prompt: 'domínio google.com.br' },
+  { label: 'البلديات', prompt: 'municípios SP' },
+  { label: 'النطاق', prompt: 'domínio google.com.br' },
   { label: 'FIPE', prompt: 'FIPE carros' },
   { label: 'Pix', prompt: 'pix participantes' },
   { label: 'NCM', prompt: 'NCM computador' },

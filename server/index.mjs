@@ -399,7 +399,7 @@ app.post('/api/settings/ai', (req, res) => {
 
 app.post('/api/settings/ai/test', async (_req, res) => {
   const r = await callBYOK({
-    system: 'Responda apenas: OK ZapFlow conectado!',
+    system: 'أجب فقط: OK sud-ai متصل!',
     messages: [{ role: 'user', content: 'Teste de conexão' }],
     maxTokens: 30,
     telemetry: { module: 'settings', feature: 'connection_test' },
@@ -1106,7 +1106,7 @@ app.post('/api/contacts/:id/audio-upload', async (req, res) => {
 // --- Upload e reconhecimento de FOTO (Visão IA) ---
 async function analyzeImageWithVision(dataUrl, caption = '') {
   const aiCfg = getSetting('ai_config', {});
-  const prompt = `Analise esta imagem enviada em um atendimento comercial no WhatsApp (pode ser comprovante Pix, produto, documento, print de erro ou orçamento). Responda em português de forma objetiva em 2 a 4 linhas: o que aparece na imagem e qual ação sugerida.${caption ? `\nLegenda do cliente: ${caption}` : ''}`;
+  const prompt = `حلّل هذه الصورة المرسلة في محادثة تجارية على WhatsApp (قد تكون إيصال Pix أو منتجاً أو مستنداً أو صورة خطأ أو عرض سعر). اكتب بلغة تعليق العميل نفسه، وبالعربية إذا لم يتضح، في 2 إلى 4 أسطر: ما يظهر في الصورة وما الإجراء المقترح.${caption ? `\nتعليق العميل: ${caption}` : ''}`;
 
   if (aiCfg.provider === 'openai' && aiCfg.apiKey) {
     try {
@@ -1210,7 +1210,7 @@ async function buildFollowupText(contact) {
   const assunto = dossier.pain && dossier.pain !== 'Em levantamento' ? dossier.pain : 'seu projeto';
   const modelo = getAutoReplyConfig().followup.text;
   const aiRes = await callBYOK({
-    system: `Escreva um follow-up curto (2-3 linhas) e inteligente para WhatsApp baseado no dossiê do cliente. Nunca diga "oi sumiu". Use este modelo do usuário como base de tom e conteúdo: ${modelo}`,
+    system: `اكتب متابعة قصيرة (2 إلى 3 أسطر) وذكية على WhatsApp بناءً على ملف العميل. لا تقل أبداً "أين اختفيت". اكتب بلغة المحادثة نفسها، وبالعربية إذا لم تتضح. استخدم نص المستخدم التالي أساساً للنبرة والمحتوى: ${modelo}`,
     messages: [{ role: 'user', content: `Cliente: ${contact.name}\nEstágio: ${contact.stage}\nDossiê: ${JSON.stringify(dossier)}` }],
     maxTokens: 180,
     telemetry: {

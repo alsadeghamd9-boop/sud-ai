@@ -30,21 +30,21 @@ export function buildInsight(out = {}) {
     if (e.situation) bits.push(e.situation);
     if (e.city || e.uf) bits.push([e.city, e.uf].filter(Boolean).join('/'));
     if (c.porte) bits.push(c.porte);
-    if (!(e.phones || []).length) bits.push('sem telefone público');
+    if (!(e.phones || []).length) bits.push('لا هاتف عام');
     else bits.push('tem telefone');
     if ((e.sites || []).length) bits.push(`site ${e.sites[0]}`);
-    if (matches.length) bits.push(`já na base (${matches[0].name})`);
+    if (matches.length) bits.push(`موجود في القاعدة (${matches[0].name})`);
     else bits.push('fora da base');
   } else if (e.kind === 'domain') {
-    bits.push(e.name || 'domínio');
+    bits.push(e.name || 'نطاق');
     if ((e.emails || []).length) bits.push('e-mail no registro');
-    if (matches.length) bits.push('já na base');
+    if (matches.length) bits.push('موجود في القاعدة');
     else bits.push('fora da base');
   } else if (e.kind === 'process') {
     if (e.tribunal) bits.push(e.tribunal);
     if (e.classe) bits.push(e.classe);
     if (matches.length) bits.push(`ligado a ${matches[0].name}`);
-    else bits.push('sem vínculo na base');
+    else bits.push('بلا ربط في القاعدة');
   }
 
   return bits.filter(Boolean).slice(0, 5).join(' · ');
@@ -58,11 +58,11 @@ export function buildFollowUps(out = {}) {
   const asks = [];
 
   if (e.kind === 'company') {
-    if ((c.socios || []).length) asks.push('Quem são os sócios?');
+    if ((c.socios || []).length) asks.push('من هم الشركاء؟');
     if ((e.phones || []).length || (e.emails || []).length) asks.push('Me passa os contatos');
-    else if ((e.sites || []).length) asks.push(`Consulta o domínio ${e.sites[0]}`);
+    else if ((e.sites || []).length) asks.push(`استعلم عن النطاق ${e.sites[0]}`);
     if (e.address || e.cep) asks.push('Onde fica?');
-    if (matches.length) asks.push('Já está na base?');
+    if (matches.length) asks.push('هل هو في القاعدة؟');
     else asks.push('Vira lead');
     if ((e.sites || []).length && !asks.some((a) => /domínio/i.test(a))) {
       asks.push(`Olha o site ${e.sites[0]}`);
@@ -70,10 +70,10 @@ export function buildFollowUps(out = {}) {
     if (c.capital) asks.push('Qual o capital social?');
   } else if (e.kind === 'domain') {
     asks.push('Tem e-mail no registro?');
-    asks.push(matches.length ? 'Já está na base?' : 'Vira lead');
+    asks.push(matches.length ? 'هل هو في القاعدة؟' : 'حوّله إلى عميل محتمل');
     if (e.name) asks.push(`DNS de ${e.name}`);
   } else if (e.kind === 'process') {
-    asks.push(matches.length ? 'Quem é o cliente vinculado?' : 'Já está na base?');
+    asks.push(matches.length ? 'من العميل المرتبط؟' : 'هل هو في القاعدة؟');
     asks.push('Qual o tribunal?');
   }
 
@@ -148,15 +148,15 @@ export function parseOpsCommand(question, context = {}) {
           ...action,
           payload: { ...action.payload, contactId: matches[0].id },
         },
-        confirm: `Vínculo com ${matches[0].name}.`,
+        confirm: `ربط مع ${matches[0].name}.`,
       };
     }
     if (!matches.length) {
       return {
         type: 'say',
-        title: 'Vínculo',
+        title: 'الربط',
         answer: lines(
-          `${name} ainda não bateu com ninguém na base.`,
+          `${name} لا يطابق أي سجل في القاعدة بعد.`,
           'Cria o lead ou busca o cliente em Clientes.'
         ),
       };
@@ -192,7 +192,7 @@ export function parseOpsCommand(question, context = {}) {
       return { type: 'copy', value: entities.cnpj, title: 'CNPJ', answer: entities.cnpj };
     }
     if (/\b(endereco|endereço)\b/.test(l) && entities.address) {
-      return { type: 'copy', value: entities.address, title: 'Endereço', answer: entities.address };
+      return { type: 'copy', value: entities.address, title: 'العنوان', answer: entities.address };
     }
     if (/\b(processo)\b/.test(l) && entities.processNumber) {
       return {
@@ -228,7 +228,7 @@ export function parseOpsCommand(question, context = {}) {
       value: phone,
       wa: `https://wa.me/55${String(phone).replace(/^55/, '')}`,
       title: 'WhatsApp',
-      answer: lines(`WhatsApp: ${phone}`, 'Abre pelo botão do board ou cola no app.'),
+      answer: lines(`WhatsApp: ${phone}`, 'افتحه من زر اللوحة أو الصقه في التطبيق.'),
     };
   }
 
@@ -278,7 +278,7 @@ export function runOpsCommand(cmd) {
   }
   if (cmd.type === 'crm' && cmd.action) {
     return {
-      ok:true,title:'Confirmar ação',answer:'Revise a alteração antes de aplicar no CRM.',
+      ok:true,title:'تأكيد الإجراء',answer:'راجع التغيير قبل تطبيقه في CRM.',
       intent:'ops_command',pendingAction:{needsConfirmation:true,action:cmd.action.id,payload:cmd.action.payload || {},message:cmd.action.label},suggestions:[]
     };
   }
@@ -295,7 +295,7 @@ export function answerBrainFollowup(question, context = {}) {
   }
 
   const l = fold(question);
-  const name = entities.fantasy || entities.name || 'esta operação';
+  const name = entities.fantasy || entities.name || 'هذه العملية';
 
   const pack = (title, answer, extra = {}) => ({
     ok: true,
@@ -307,7 +307,7 @@ export function answerBrainFollowup(question, context = {}) {
     matches,
     actions: context.actions || [],
     followUps: buildFollowUps({ entities, data: context.data, matches }),
-    sources: [{ name: 'Contexto da operação aberta', note: 'ok' }],
+    sources: [{ name: 'سياق العملية المفتوحة', note: 'ok' }],
     ...extra,
   });
 
@@ -318,7 +318,7 @@ export function answerBrainFollowup(question, context = {}) {
       lines(
         name,
         entities.cnpj ? `CNPJ ${entities.cnpj}` : null,
-        entities.situation ? `Situação: ${entities.situation}` : null,
+        entities.situation ? `الحالة: ${entities.situation}` : null,
         company.porte ? `Porte: ${company.porte}` : null,
         company.abertura ? `Abertura: ${company.abertura}` : null,
         company.capital ? `Capital: ${company.capital}` : null,
@@ -336,23 +336,23 @@ export function answerBrainFollowup(question, context = {}) {
   if (/\b(capital|patrimonio|patrimônio)\b/.test(l)) {
     return pack(
       `Capital · ${name}`,
-      company.capital ? `Capital social: ${company.capital}` : 'Capital social não veio nas fontes.'
+      company.capital ? `رأس المال: ${company.capital}` : 'رأس المال لم يظهر في المصادر.'
     );
   }
 
   if (/\b(situacao|situação|ativa|baixada|inapta|suspensa)\b/.test(l)) {
     return pack(
-      `Situação · ${name}`,
+      `الحالة · ${name}`,
       entities.situation
-        ? `${name} está ${entities.situation}.`
-        : 'Situação cadastral não veio nas fontes.'
+        ? `${name} حالته ${entities.situation}.`
+        : 'الحالة السجلاتية لم تظهر في المصادر.'
     );
   }
 
   if (/\b(idade|quando abriu|abertura|fundada|fundacao|fundação)\b/.test(l)) {
     return pack(
       `Abertura · ${name}`,
-      company.abertura ? `Abertura: ${company.abertura}` : 'Data de abertura não veio.'
+      company.abertura ? `التأسيس: ${company.abertura}` : 'تاريخ التأسيس لم يظهر.'
     );
   }
 
@@ -360,19 +360,19 @@ export function answerBrainFollowup(question, context = {}) {
     const notes = [];
     if (entities.situation) {
       const sit = fold(entities.situation);
-      if (/ativa|ativa regular|isenta/.test(sit)) notes.push(`Situação pública: ${entities.situation}.`);
-      else notes.push(`Atenção: situação ${entities.situation}.`);
+      if (/ativa|ativa regular|isenta/.test(sit)) notes.push(`الحالة العامة: ${entities.situation}.`);
+      else notes.push(`تنبيه: الحالة ${entities.situation}.`);
     }
     if (company.porte) notes.push(`Porte: ${company.porte}.`);
     if (company.abertura) notes.push(`Aberta em ${company.abertura}.`);
-    if (!(ePhones(entities).length)) notes.push('Sem telefone público nas fontes.');
-    notes.push('Isso é leitura de dado público, não due diligence.');
+    if (!(ePhones(entities).length)) notes.push('لا هاتف عام في المصادر.');
+    notes.push('هذه قراءة لبيانات عامة وليست تدقيقاً شاملاً.');
     return pack(`Leitura · ${name}`, lines(...notes));
   }
 
   if (/\b(secundari|outras atividades|cnaes?\s+secund)\b/.test(l)) {
     const list = company.secundarias || [];
-    if (!list.length) return pack(`CNAEs · ${name}`, 'Sem CNAEs secundários nas fontes.');
+    if (!list.length) return pack(`الأنشطة · ${name}`, 'لا أنشطة ثانوية في المصادر.');
     return pack(
       `CNAEs · ${name}`,
       lines(...list.slice(0, 8).map((s) => `· ${s}`))
@@ -382,7 +382,7 @@ export function answerBrainFollowup(question, context = {}) {
   if (/\b(natureza|juridica|jurídica)\b/.test(l)) {
     return pack(
       `Natureza · ${name}`,
-      company.natureza || 'Natureza jurídica não veio.'
+      company.natureza || 'الشكل القانوني لم يظهر.'
     );
   }
 
@@ -402,13 +402,13 @@ export function answerBrainFollowup(question, context = {}) {
     const moves = [];
     if (!matches.length) moves.push('Criar lead ou colocar na esteira');
     else moves.push(`Vincular a ${matches[0].name}`);
-    if ((entities.phones || [])[0]) moves.push('Abrir WhatsApp do contato público');
-    if ((entities.sites || [])[0]) moves.push(`Consultar o domínio ${entities.sites[0]}`);
+    if ((entities.phones || [])[0]) moves.push('افتح WhatsApp للرقم العام');
+    if ((entities.sites || [])[0]) moves.push(`استعلم عن النطاق ${entities.sites[0]}`);
     if (!(entities.phones || []).length && (entities.sites || []).length) {
       moves.push('Buscar contato no site');
     }
     return pack(
-      `Próximo · ${name}`,
+      `التالي · ${name}`,
       lines(insight, '', ...moves.map((m, i) => `${i + 1}. ${m}`))
     );
   }
@@ -443,7 +443,7 @@ export function answerBrainFollowup(question, context = {}) {
       title: name,
       answer: lines(
         `Ainda em **${name}**.`,
-        'Manda uma pergunta de verdade: site, sócios, lead, esteira…'
+        'أرسل سؤالاً حقيقياً: موقع، شركاء، عميل محتمل، المسار…'
       ),
       intent: 'chat_react',
       entities,
@@ -463,7 +463,7 @@ export function answerBrainFollowup(question, context = {}) {
       answer: lines(
         `Ainda em **${name}**.`,
         buildInsight({ entities, data: context.data, matches }),
-        'Pode pedir site, sócios, contato, lead ou esteira.'
+        'يمكنك طلب الموقع أو الشركاء أو جهة الاتصال أو العميل المحتمل أو المسار.'
       ),
       intent: 'chat_react',
       entities,

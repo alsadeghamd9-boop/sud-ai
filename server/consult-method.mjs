@@ -15,34 +15,34 @@ import { db, uid } from './db.mjs';
 
 export const CONSULT_METHOD = {
   version: 1,
-  name: 'Consulta · método operacional',
+  name: 'الاستعلام · المنهج التشغيلي',
   steps: [
-    { id: 'entender', label: 'Entender', do: 'Corrige typo, extrai assunto, decide intent.' },
-    { id: 'lembrar', label: 'Lembrar', do: 'Olha conhecimento salvo, CRM e marcas locais.' },
-    { id: 'rotear', label: 'Rotear', do: 'Atalho duro (CNPJ/CEP/processo) ou who_is/site.' },
-    { id: 'buscar', label: 'Buscar', do: 'Camadas: local → wiki → DNS/site → GitHub → web.' },
-    { id: 'montar', label: 'Montar', do: 'Board com entidade; senão resposta curta.' },
-    { id: 'agir', label: 'Agir', do: 'Lead, esteira, copiar, abrir ficha.' },
-    { id: 'falhar', label: 'Falhar bem', do: 'Zero achado → frase zoada + reformula.' },
-    { id: 'aprender', label: 'Aprender', do: 'Usuário salva o que a busca descobriu.' },
+    { id: 'entender', label: 'الفهم', do: 'تصحيح الأخطاء واستخراج الموضوع وتحديد النية.' },
+    { id: 'lembrar', label: 'التذكر', do: 'المعرفة المحفوظة وCRM والأسماء المحلية.' },
+    { id: 'rotear', label: 'التوجيه', do: 'مسار مباشر (CNPJ/CEP/قضية) أو who_is/الموقع.' },
+    { id: 'buscar', label: 'البحث', do: 'طبقات: محلي → ويكي → DNS/الموقع → GitHub → الويب.' },
+    { id: 'montar', label: 'التركيب', do: 'لوحة عند وجود كيان؛ وإلا جواب قصير.' },
+    { id: 'agir', label: 'التصرف', do: 'عميل محتمل، مسار، نسخ، فتح الملف.' },
+    { id: 'falhar', label: 'الفشل الحسن', do: 'لا نتيجة → رسالة واضحة وطلب صياغة أخرى.' },
+    { id: 'aprender', label: 'التعلم', do: 'المستخدم يحفظ ما وجده البحث.' },
   ],
 };
 
 const MISS_LINES = [
-  'Lá ele. Não achei isso.',
-  'Chefe… isso aí não pingou em lugar nenhum.',
-  'Zero. Formule melhor essa pergunta ae.',
-  'Não encontrei. Joga de novo com CNPJ, domínio ou nome mais seco.',
-  'Caiu no vazio. Reformula pra mim.',
-  'Não rolou. Me dá um gancho: site, CNPJ, processo…',
-  'Busquei e deu mole. Tenta outra formulação.',
-  'Oxe, não achei ficha. Manda o domínio ou o CNPJ.',
+  'لم أجد هذا في المصادر المتاحة.',
+  'لم يظهر أي شيء بهذا الاسم في البحث.',
+  'لا نتائج. جرّب صياغة أوضح.',
+  'لم أعثر على نتيجة. أضف CNPJ أو اسم النطاق أو الاسم الرسمي.',
+  'البحث لم يرجع شيئاً. أعد الصياغة من فضلك.',
+  'لم أنجح. أعطني مرجعاً: موقع، CNPJ، رقم قضية…',
+  'بحثت ولم أجد. جرّب صيغة مختلفة.',
+  'لا ملف بهذا الاسم. أرسل النطاق أو رقم CNPJ.',
 ];
 
 const MISS_NUDGES = [
-  'Ex: `quem é a Korely` · `domínio notholy.com` · `CNPJ 00.000.000/0001-91`.',
-  'Nome sozinho às vezes não basta. Site ou CNPJ fecha.',
-  'Pergunta torta eu engulo; pergunta vazia eu devolvo.',
+  'مثال: `من هي Korely` · `نطاق notholy.com` · `CNPJ 00.000.000/0001-91`.',
+  'الاسم وحده قد لا يكفي. الموقع أو رقم CNPJ يحسم الأمر.',
+  'أعيد السؤال الغامض بصياغة أوضح.',
 ];
 
 function fold(s) {
@@ -132,7 +132,7 @@ export function listKnowledge(limit = 40) {
 export function saveKnowledge({ name, blurb = '', site = '', tags = [], payload = {} }) {
   const key = knowledgeKey(name);
   if (!key || !String(name || '').trim()) {
-    return { ok: false, error: 'Falta o nome pra salvar.' };
+    return { ok: false, error: 'أدخل اسماً للحفظ.' };
   }
   const now = new Date().toISOString();
   const existing = db.prepare('SELECT id, hits FROM consult_knowledge WHERE key = ?').get(key);
@@ -190,18 +190,18 @@ export function deleteKnowledge(idOrKey) {
 
 /** Frase zoada + pedido de reformular — método passo 7 */
 export function missAnswer(subject = '', { tried = [] } = {}) {
-  const who = subject ? `**${subject}**` : 'isso';
+  const who = subject ? `**${subject}**` : 'هذا';
   return {
     ok: true,
-    title: 'Não achei',
-    answer: [pick(MISS_LINES), `Sobre ${who}.`, tried.length ? `Tentei: ${tried.join(' · ')}.` : null, pick(MISS_NUDGES)]
+    title: 'لم أجد',
+    answer: [pick(MISS_LINES), `بخصوص ${who}.`, tried.length ? `Tentei: ${tried.join(' · ')}.` : null, pick(MISS_NUDGES)]
       .filter(Boolean)
       .join('\n'),
     intent: 'miss',
     suggestions: subject
-      ? [`domínio ${knowledgeKey(subject) || 'empresa'}.com`, `CNPJ de ${subject}`, 'ajuda']
-      : ['ajuda'],
-    followUps: subject ? [`domínio ${knowledgeKey(subject)}.com`, 'Formule com CNPJ'] : ['ajuda'],
+      ? [`نطاق ${knowledgeKey(subject) || 'empresa'}.com`, `CNPJ لـ ${subject}`, 'مساعدة']
+      : ['مساعدة'],
+    followUps: subject ? [`نطاق ${knowledgeKey(subject)}.com`, 'صغ السؤال مع CNPJ'] : ['مساعدة'],
     methodStep: 'falhar',
   };
 }
@@ -210,10 +210,10 @@ export function missAnswer(subject = '', { tried = [] } = {}) {
 export function methodRefuse(question, { corrected, from, nudge } = {}) {
   return {
     ok: true,
-    title: 'Lá ele',
+    title: 'لم أستطع',
     answer: [
       pick(MISS_LINES),
-      corrected && from ? `Li como: ${question}` : null,
+      corrected && from ? `فهمت السؤال: ${question}` : null,
       nudge || pick(MISS_NUDGES),
     ]
       .filter(Boolean)

@@ -72,7 +72,7 @@ export function formatFriendlyAiError(rawErr, provider = '', model = '') {
     return `Falha de rede ao alcançar o servidor de ${provider || 'IA'}. Verifique internet e URL base.`;
   }
   if (/timeout|aborted/.test(l)) {
-    return `Tempo limite excedido ao aguardar resposta de ${provider || 'IA'}.`;
+    return `انتهت المهلة في انتظار رد من ${provider || 'IA'}.`;
   }
   return msg.slice(0, 220);
 }
@@ -227,7 +227,7 @@ export async function testConsultAiConnection({ provider = null, model = null, f
 
   const started = Date.now();
   const out = await callBYOK({
-    system: 'Responda apenas: OK.',
+    system: 'أجب فقط: OK.',
     messages: [{ role: 'user', content: 'Teste de conexão ZapFlow.' }],
     maxTokens: 20,
     temperature: 0,
@@ -591,19 +591,19 @@ export async function processIncomingMessage(contactId, text, { live = false } =
     .map((p) => {
       const availLabel =
         p.availability === 'paused'
-          ? 'INDISPONÍVEL (pausado)'
+          ? 'غير متاح (موقوف)'
           : p.production_capacity
             ? p.production_capacity.unlimited
-              ? 'disponível'
-              : `${p.production_capacity.producibleUnits} un. produzíveis`
+              ? 'متاح'
+              : `${p.production_capacity.producibleUnits} وحدة قابلة للإنتاج`
             : !p.track_stock
-              ? 'disponível (serviço/digital)'
+              ? 'متاح (خدمة/رقمي)'
               : (p.available_stock ?? 0) > 0
-                ? `${p.available_stock} ${p.unit} disponíveis`
-                : 'SEM ESTOQUE (NÃO OFERECER)';
+                ? `${p.available_stock} ${p.unit} متاح`
+                : 'بدون مخزون (لا تعرضه)';
       const varLabel =
         Array.isArray(p.variants) && p.variants.length > 0
-          ? ` | variações: ${p.variants.filter((v) => v.active !== false).map((v) => `${v.name} R$ ${v.price}`).join(', ')}`
+          ? ` | الخيارات: ${p.variants.filter((v) => v.active !== false).map((v) => `${v.name} R$ ${v.price}`).join(', ')}`
           : '';
       return `- ${p.name} [${p.category}] · R$ ${p.price}/${p.unit} · ${availLabel}${varLabel}: ${p.description}`;
     })
@@ -614,24 +614,24 @@ export async function processIncomingMessage(contactId, text, { live = false } =
   let companyContextText = '';
   if (companyProfile && typeof companyProfile === 'object') {
     const lines = [];
-    if (companyProfile.companyName) lines.push(`Empresa: ${companyProfile.companyName}${companyProfile.segment ? ` (${companyProfile.segment})` : ''}`);
-    if (companyProfile.whatWeDo) lines.push(`O que fazemos: ${companyProfile.whatWeDo}`);
-    if (companyProfile.whoWeServe) lines.push(`Para quem resolvemos (ICP): ${companyProfile.whoWeServe}`);
-    if (companyProfile.differentials) lines.push(`Diferenciais reais: ${companyProfile.differentials}`);
-    if (companyProfile.toneOfVoice) lines.push(`Tom de voz obrigatório: ${companyProfile.toneOfVoice}`);
-    if (companyProfile.businessHours) lines.push(`Horário comercial: ${companyProfile.businessHours}`);
-    if (companyProfile.serviceRules) lines.push(`Regras de atendimento: ${companyProfile.serviceRules}`);
+    if (companyProfile.companyName) lines.push(`الشركة: ${companyProfile.companyName}${companyProfile.segment ? ` (${companyProfile.segment})` : ''}`);
+    if (companyProfile.whatWeDo) lines.push(`ما نقدّمه: ${companyProfile.whatWeDo}`);
+    if (companyProfile.whoWeServe) lines.push(`لمن نعمل (ICP): ${companyProfile.whoWeServe}`);
+    if (companyProfile.differentials) lines.push(`الفروق الحقيقية: ${companyProfile.differentials}`);
+    if (companyProfile.toneOfVoice) lines.push(`نبرة الصوت المطلوبة: ${companyProfile.toneOfVoice}`);
+    if (companyProfile.businessHours) lines.push(`ساعات العمل: ${companyProfile.businessHours}`);
+    if (companyProfile.serviceRules) lines.push(`قواعد خدمة العملاء: ${companyProfile.serviceRules}`);
     if (Array.isArray(companyProfile.blacklist) && companyProfile.blacklist.length) {
-      lines.push(`LISTA NEGRA (NUNCA abordar, mencionar ou atender fora da política): ${companyProfile.blacklist.join(', ')}`);
+      lines.push(`قائمة الحجب (لا تخاطبها ولا تذكرها ولا تخدمها خارج السياسة): ${companyProfile.blacklist.join(', ')}`);
     }
     if (Array.isArray(companyProfile.forbiddenJargon) && companyProfile.forbiddenJargon.length) {
-      lines.push(`JARGÕES E PALAVRAS PROIBIDAS (NUNCA usar na resposta): ${companyProfile.forbiddenJargon.join(', ')}`);
+      lines.push(`كلمات ومصطلحات ممنوعة (لا تستخدمها في الجواب أبداً): ${companyProfile.forbiddenJargon.join(', ')}`);
     }
     if (lines.length) {
-      companyContextText = `\n\nIDENTIDADE E REGRAS DA EMPRESA:\n${lines.join('\n')}`;
+      companyContextText = `\n\nهوية الشركة وقواعدها:\n${lines.join('\n')}`;
     }
   }
-  const agentPromptText = chosenAgent?.system_prompt || 'Você é um assistente comercial consultivo no WhatsApp.';
+  const agentPromptText = chosenAgent?.system_prompt || 'أنت مساعد تجاري استشاري على WhatsApp.';
   let skillPromptText = '';
   try {
     const skillIds = JSON.parse(chosenAgent?.skills_json || '[]');
@@ -645,12 +645,13 @@ export async function processIncomingMessage(contactId, text, { live = false } =
   } catch {}
   const crmText = `Catálogo:\n${catalogSummary}\nDossiê:\n${JSON.stringify(dossier)}`;
   const systemPrompt = `${agentPromptText}${companyContextText}${skillPromptText}
-Responda em português do Brasil, de forma curta e humana (2 a 4 linhas, estilo WhatsApp).
-REGRA OBRIGATÓRIA DE CATÁLOGO: use SOMENTE os preços e variações listados abaixo. NUNCA ofereça item marcado como SEM ESTOQUE ou INDISPONÍVEL e NUNCA invente preços.
-Catálogo real consultado agora:
-${catalogSummary || '(Nenhum item ativo no catálogo)'}
-Dossiê atual do cliente: ${JSON.stringify(dossier)}
-${packInsight ? `Informação externa consultada agora: ${packInsight}` : ''}`;
+اكتب الجواب بلغة رسالة العميل نفسها: العربية للعربية، والإنجليزية للإنجليزية، وهكذا. إذا كانت الرسالة قصيرة أو غامضة، استخدم العربية. لا تستخدم البرتغالية إلا إذا كتب العميل بالبرتغالية. لا تستخدم تحيات أو عبارات أو شخصيات بالبرتغالية. اكتب قصيراً وطبيعياً (2 إلى 4 أسطر، بأسلوب WhatsApp).
+احتفظ باسم sud-ai والكلمات المعروفة (WhatsApp, API, CRM, PDF) كما هي.
+قاعدة الكتالوج الإلزامية: استخدم فقط الأسعار والخيارات المذكورة أدناه. لا تعرض أبداً عنصراً مكتوباً عليه «بدون مخزون» أو «غير متاح»، ولا تختلق أسعاراً.
+الكتالوج الحقيقي المستعلم الآن:
+${catalogSummary || '(لا يوجد عنصر نشط في الكتالوج)'}
+ملف العميل الحالي: ${JSON.stringify(dossier)}
+${packInsight ? `معلومة خارجية مستعلمة الآن: ${packInsight}` : ''}`;
 
   const aiMessages = history.map((m) => ({
     role: m.sender === 'client' ? 'user' : 'assistant',
@@ -682,7 +683,7 @@ ${packInsight ? `Informação externa consultada agora: ${packInsight}` : ''}`;
   if (!replyText) {
     // Clean deterministic fallback when user hasn't pasted an API key yet
     if (packInsight) {
-      replyText = packInsight + (live ? '' : `\n\n(Dica: conecte sua chave de IA na aba Conexões para respostas 100% personalizadas pelo agente ${chosenAgent?.name || 'IA'}.)`);
+      replyText = packInsight + (live ? '' : `\n\n(ملاحظة: اربط مفتاح الذكاء الاصطناعي في تبويب التوصيلات لردود مخصصة بالكامل من الوكيل ${chosenAgent?.name || 'IA'}.)`);
     } else if (/pre[çc]o|valor|proposta|quanto/i.test(text)) {
       // Mesma regra do resumo do catálogo: não oferecer insumo, item pausado ou sem estoque.
       const canOffer = (p) =>
@@ -693,10 +694,10 @@ ${packInsight ? `Informação externa consultada agora: ${packInsight}` : ''}`;
           : !p.track_stock || (p.available_stock ?? 0) > 0);
       const rec = products.find(canOffer);
       replyText = rec
-        ? `Perfeito, ${contact.name.split(' ')[0]}! Pelo que você me contou, o que melhor encaixa é "${rec.name}" (R$ ${rec.price}). Quer que eu já te envie a proposta detalhada ou prefere alinhar numa call rápida no Meet?`
-        : 'Perfeito! Me conta rapidinho qual seu objetivo principal para eu te passar a melhor opção.';
+        ? `تمام، ${contact.name.split(' ')[0]}! حسب ما ذكرت، الأنسب هو "${rec.name}" (R$ ${rec.price}). أرسل لك العرض التفصيلي الآن أم تفضّل مكالمة سريعة في Meet؟`
+        : 'تمام! أخبرني باختصار ما هدفك الأول لأدلّك على الخيار الأنسب.';
     } else {
-      replyText = `Recebido, ${contact.name.split(' ')[0]}! Anotei tudo aqui no seu histórico. Me diz qual é a sua maior prioridade hoje para eu te indicar o melhor caminho?${live ? '' : ' (Configure sua chave BYOK em Conexões para ativar o LLM ao vivo.)'}`;
+      replyText = `وصل، ${contact.name.split(' ')[0]}! سجّلت كل شيء في ملفك. ما أهم أولوية عندك اليوم لأدلّك على الطريق الأفضل؟${live ? '' : ' (اضبط مفتاح BYOK في التوصيلات لتشغيل النموذج المباشر.)'}`;
     }
   }
 
@@ -704,7 +705,7 @@ ${packInsight ? `Informação externa consultada agora: ${packInsight}` : ''}`;
   const nextDossier = {
     ...dossier,
     lastIntent: text.slice(0, 140),
-    pain: dossier.pain || (/site|lento|venda|processo|peso|dieta|estoque/i.test(text) ? text.slice(0, 120) : 'Em levantamento'),
+    pain: dossier.pain || (/site|lento|venda|processo|peso|dieta|estoque/i.test(text) ? text.slice(0, 120) : 'قيد الاستكشاف'),
     updatedAt: new Date().toISOString(),
   };
   if (packInsight) nextDossier.packInsight = packInsight;
