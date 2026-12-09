@@ -1987,7 +1987,7 @@ export function checkProductAvailability({ productId = null, query = '', quantit
     const matches = listCatalogProducts({ search: query });
     prod = matches[0] || null;
   }
-  if (!prod) return { ok: false, found: false, message: 'Produto ou serviço não encontrado no catálogo.' };
+  if (!prod) return { ok: false, found: false, message: 'المنتج أو الخدمة غير موجود في الكتالوج.' };
 
   const qty = Math.max(1, Number(quantity || 1));
   const settings = getCatalogSettings();

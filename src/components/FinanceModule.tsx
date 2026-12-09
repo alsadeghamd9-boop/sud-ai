@@ -67,7 +67,7 @@ function fmtDate(iso?: string | null) {
 }
 
 function fmtMoney(v: number | null | undefined, digits = 2) {
-  if (v == null || !Number.isFinite(Number(v))) return 'Indisponível';
+  if (v == null || !Number.isFinite(Number(v))) return 'غير متاح';
   return Number(v).toLocaleString('ar', {
     style: 'currency',
     currency: 'SDG',
@@ -78,32 +78,32 @@ function fmtMoney(v: number | null | undefined, digits = 2) {
 
 function dueBadge(dueDate?: string | null, status?: string) {
   if (!dueDate) return null;
-  if (status === 'paid') return { label: 'Liquidado', tone: 'ok' };
-  if (status === 'refunded') return { label: 'Estornado', tone: 'muted' };
-  if (status === 'canceled') return { label: 'Cancelado', tone: 'muted' };
+  if (status === 'paid') return { label: 'مسوّى', tone: 'ok' };
+  if (status === 'refunded') return { label: 'مسترد', tone: 'muted' };
+  if (status === 'canceled') return { label: 'ملغى', tone: 'muted' };
   const today = new Date().toISOString().slice(0, 10);
   const diff = Math.round((new Date(`${dueDate.slice(0, 10)}T12:00:00Z`).getTime() - new Date(`${today}T12:00:00Z`).getTime()) / 86400_000);
-  if (diff < 0) return { label: `Vencido há ${Math.abs(diff)}d`, tone: 'alerta' };
-  if (diff === 0) return { label: 'Vence hoje', tone: 'alerta' };
-  if (diff <= 5) return { label: `Vence em ${diff}d`, tone: 'warn' };
-  return { label: status === 'partial' ? 'Parcial' : 'Em aberto', tone: 'muted' };
+  if (diff < 0) return { label: `متأخر منذ ${Math.abs(diff)}d`, tone: 'alerta' };
+  if (diff === 0) return { label: 'يستحق اليوم', tone: 'alerta' };
+  if (diff <= 5) return { label: `يستحق في ${diff}d`, tone: 'warn' };
+  return { label: status === 'partial' ? 'جزئي' : 'مفتوح', tone: 'muted' };
 }
 
 const ORIGIN_LABELS: Record<string, string> = {
-  order: 'Pedido',
-  contract: 'Contrato',
-  campaign: 'Campanha',
-  agent: 'Agente',
+  order: 'الطلب',
+  contract: 'العقد',
+  campaign: 'حملة',
+  agent: 'الوكيل',
   ai_usage: 'Consumo IA',
-  supplier: 'Fornecedor',
+  supplier: 'المورد',
   api: 'API',
-  project: 'Projeto',
+  project: 'المشروع',
   manual: 'Manual',
   import: 'Extrato',
   pix: 'Pix EMVCo',
-  restock: 'Reposição',
+  restock: 'إعادة التوريد',
   legacy_expense: 'Despesa',
-  transfer: 'Transferência',
+  transfer: 'تحويل',
 };
 
 const PROVIDER_NAMES: Record<string, string> = {
@@ -225,7 +225,7 @@ export function FinanceModule({
   const [budgetForm, setBudgetForm] = useState({
     scope_type: 'ai',
     scope_id: '*',
-    scope_label: 'Consumo mensal de IA',
+    scope_label: 'الاستهلاك الشهري للذكاء الاصطناعي',
     period: 'monthly',
     limitBrl: '200',
     enforce_block: false,
@@ -245,7 +245,7 @@ export function FinanceModule({
 
   const [pixCfg, setPixCfg] = useState({
     key: bootstrapData?.pixConfig?.key || '',
-    merchantName: bootstrapData?.pixConfig?.merchantName || 'ZAPFLOW',
+    merchantName: bootstrapData?.pixConfig?.merchantName || 'sud-ai',
     city: bootstrapData?.pixConfig?.city || 'SAO PAULO',
   });
   const [pixChargeForm, setPixChargeForm] = useState({ amount: '', description: '', contact_id: '', due_date: new Date().toISOString().slice(0, 10) });
@@ -269,7 +269,7 @@ export function FinanceModule({
         fetch('/api/finance/v3/ai/prices').then((r) => r.json()),
         fetch('/api/finance/v3/audit').then((r) => r.json()),
       ]);
-      if (!rOv.ok) throw new Error('Falha ao carregar o Financeiro.');
+      if (!rOv.ok) throw new Error('فشل تحميل المالية.');
       setLoadError('');
       setOv(rOv);
       if (rProf.ok) setProf(rProf);
@@ -283,7 +283,7 @@ export function FinanceModule({
         emitZapFlowSync(['finance', 'dashboard', 'kanban']);
       }
     } catch {
-      setLoadError('Não foi possível carregar os dados financeiros.');
+      setLoadError('تعذّر تحميل البيانات المالية.');
     } finally {
       setLoading(false);
     }
@@ -314,7 +314,7 @@ export function FinanceModule({
     if (bootstrapData?.pixConfig) {
       setPixCfg({
         key: bootstrapData.pixConfig.key || '',
-        merchantName: bootstrapData.pixConfig.merchantName || 'ZAPFLOW',
+        merchantName: bootstrapData.pixConfig.merchantName || 'sud-ai',
         city: bootstrapData.pixConfig.city || 'SAO PAULO',
       });
     }
@@ -458,13 +458,13 @@ export function FinanceModule({
       });
       const out = await r.json();
       if (!r.ok || !out.ok) throw new Error(out.error || 'Erro ao importar.');
-      toast(`Importado: ${out.inserted} lançamento(s) (${out.duplicatesSkipped} duplicados ignorados).`);
+      toast(`Importado: ${out.inserted} قيد (${out.duplicatesSkipped} duplicados ignorados).`);
       setImpFile(null);
       setImpPreview(null);
       setDrawer(null);
       await loadAll(true);
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Erro na importação.');
+      toast(err instanceof Error ? err.message : 'خطأ في الاستيراد.');
     } finally {
       setImpBusy(false);
     }
@@ -474,18 +474,18 @@ export function FinanceModule({
     const eligible = filteredEntries.filter(
       (e) => selectedEntryIds.includes(e.id) && ['pending', 'partial', 'overdue', 'planned'].includes(e.status) && ['income', 'expense'].includes(e.entry_type)
     );
-    if (!eligible.length) return toast('Selecione lançamentos em aberto para liquidar.');
+    if (!eligible.length) return toast('حدّد القيود المفتوحة لتسويتها.');
     let okCount = 0;
     for (const e of eligible) {
       const r = await fetch(`/api/finance/v3/entries/${e.id}/payment`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ method: 'pix', note: 'Liquidação em lote' }),
+        body: JSON.stringify({ method: 'pix', note: 'تسوية جماعية' }),
       });
       if (r.ok) okCount += 1;
     }
     setSelectedEntryIds([]);
-    toast(`${okCount} lançamento(s) liquidado(s).`);
+    toast(`${okCount} قيد مسوّى.`);
     await loadAll();
   };
 
@@ -495,7 +495,7 @@ export function FinanceModule({
         <div className="trk-empty">
           <strong>{loadError}</strong>
           <button type="button" className="btn btn-acao" onClick={() => loadAll(false)}>
-            Tentar novamente
+            المحاولة مرة أخرى
           </button>
         </div>
       </section>
@@ -540,7 +540,7 @@ export function FinanceModule({
         label: x.label,
         sub: `${x.calls} chamadas · ${(x.inputTokens + x.outputTokens).toLocaleString('ar')} tokens`,
         value: x.costBrl || x.calls,
-        display: x.unavailableCalls === x.calls ? 'Indisponível' : fmtMoney(x.costBrl, 4),
+        display: x.unavailableCalls === x.calls ? 'غير متاح' : fmtMoney(x.costBrl, 4),
         tone: 'azul' as const,
       }));
     if (aiInvestigateTab === 'agents') return mapList(ai.byAgent);
@@ -568,14 +568,14 @@ export function FinanceModule({
     <div className="miolo trk fin3">
       {/* Toolbar limpa e estável com 7 sub-abas + período + CTA principal */}
       <div className="trk-toolbar">
-        <div className="segmentado" role="tablist" aria-label="Seções do Financeiro">
+        <div className="segmentado" role="tablist" aria-label="أقسام المالية">
           {(
             [
-              ['visao', 'Visão geral'],
-              ['fluxo', 'Fluxo de caixa'],
+              ['visao', 'نظرة عامة'],
+              ['fluxo', 'التدفق النقدي'],
               ['lancamentos', 'Receitas & Despesas'],
               ['contratos', `Contratos${(ov?.contracts || []).length ? ` (${ov.contracts.length})` : ''}`],
-              ['ia', 'Consumo de IA'],
+              ['ia', 'استهلاك الذكاء الاصطناعي'],
               ['rentabilidade', 'Rentabilidade'],
               ['fechamento', 'Fechamento'],
             ] as [FinSubTab, string][]
@@ -587,7 +587,7 @@ export function FinanceModule({
         </div>
 
         <div className="trk-toolbar-right">
-          <div className="trk-period" role="group" aria-label="Janela financeira">
+          <div className="trk-period" role="group" aria-label="الفترة المالية">
             {[7, 30, 90].map((d) => (
               <button key={d} type="button" className={days === d ? 'on' : ''} onClick={() => setDays(d)}>
                 {d}d
@@ -602,7 +602,7 @@ export function FinanceModule({
               setDrawer('entry');
             }}
           >
-            <Plus size={15} /> Novo lançamento
+            <Plus size={15} /> قيد مالي جديد
           </button>
         </div>
       </div>
@@ -617,14 +617,14 @@ export function FinanceModule({
             <article className="bento-card trk-kpi trk-kpi-ink">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Saldo disponível</div>
-                  <div className="bento-sub">{accountsList.length} conta(s) · caixa líquido {days}d</div>
+                  <div className="bento-title">الرصيد المتاح</div>
+                  <div className="bento-sub">{accountsList.length} حساب · صندوق صافٍ {days}d</div>
                 </div>
                 <span className="trk-kpi-ico"><Landmark size={15} /></span>
               </div>
               <div className="bento-big mono">{fmtMoney(s.accountsBalanceBrl ?? 0)}</div>
               <div className="trk-roas">
-                <span>Fluxo realizado ({days}d)</span>
+                <span>التدفق الفعلي ({days}d)</span>
                 <strong className="mono">{fmtMoney(s.cashFlowNetBrl ?? 0)}</strong>
               </div>
             </article>
@@ -634,7 +634,7 @@ export function FinanceModule({
               <div className="bento-head">
                 <div>
                   <div className="bento-title">Receita recebida</div>
-                  <div className="bento-sub">Caixa efetivo · últimos {days}d</div>
+                  <div className="bento-sub">الصندوق الفعلي · آخر {days}d</div>
                 </div>
                 {cmp.deltasPct?.received != null && (
                   <span className={`fin-delta mono ${cmp.deltasPct.received >= 0 ? 'is-up' : 'is-down'}`}>
@@ -645,7 +645,7 @@ export function FinanceModule({
               </div>
               <div className="bento-big mono">{fmtMoney(s.receivedBrl ?? 0)}</div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Faturado (competência)</span>
+                <span className="bento-meta-k">المفوتر (الاستحقاق)</span>
                 <span className="bento-meta-v mono">{fmtMoney(s.billedBrl ?? 0)}</span>
               </div>
             </article>
@@ -654,18 +654,18 @@ export function FinanceModule({
             <article className="bento-card trk-kpi">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">A receber</div>
+                  <div className="bento-title">مستحق للتحصيل</div>
                   <div className="bento-sub">
-                    {s.arOverdueBrl > 0 ? `${fmtMoney(s.arOverdueBrl)} vencido(s)` : `${s.arOpenCount || 0} título(s) em aberto`}
+                    {s.arOverdueBrl > 0 ? `${fmtMoney(s.arOverdueBrl)} vencido(s)` : `${s.arOpenCount || 0} مستحق مفتوح`}
                   </div>
                 </div>
-                <button type="button" className="trk-icon-btn" aria-label="Abrir contas a receber" onClick={() => { setEntryFilter('ar'); setSub('lancamentos'); }}>
+                <button type="button" className="trk-icon-btn" aria-label="فتح المستحقات" onClick={() => { setEntryFilter('ar'); setSub('lancamentos'); }}>
                   <ArrowUpRight size={14} />
                 </button>
               </div>
               <div className="bento-big mono">{fmtMoney(s.arOpenBrl ?? 0)}</div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">A pagar em aberto</span>
+                <span className="bento-meta-k">مستحق للدفع</span>
                 <span className="bento-meta-v mono">{fmtMoney(s.apOpenBrl ?? 0)}</span>
               </div>
             </article>
@@ -676,14 +676,14 @@ export function FinanceModule({
                 <div>
                   <div className="bento-title">Resultado gerencial</div>
                   <div className="bento-sub">
-                    Margem: {s.operatingMarginPct != null ? `${s.operatingMarginPct}%` : 'Indisponível'}
+                    الهامش: {s.operatingMarginPct != null ? `${s.operatingMarginPct}%` : 'غير متاح'}
                   </div>
                 </div>
                 <span className="trk-kpi-ico"><Wallet size={15} /></span>
               </div>
               <div className="bento-big mono">{fmtMoney(s.operatingResultBrl ?? 0)}</div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Despesas ({days}d)</span>
+                <span className="bento-meta-k">المصروفات ({days}d)</span>
                 <span className="bento-meta-v mono">{fmtMoney(s.competenceExpensesBrl ?? 0)}</span>
               </div>
             </article>
@@ -694,20 +694,20 @@ export function FinanceModule({
             <section className="trk-panel">
               <div className="trk-panel-head trk-jr-toolbar">
                 <div>
-                  <h3>Fluxo financeiro ({days}d)</h3>
-                  <p>Entradas realizadas em sólido, a receber previsto em hachura diagonal e saídas pagas — sem séries inventadas.</p>
+                  <h3>التدفق المالي ({days}d)</h3>
+                  <p>الإدخالات المنفذة بلون ثابت، والمتوقع تحصيله بخطوط مائلة، والمصروفات المدفوعة — دون بيانات مُفترضة.</p>
                 </div>
                 <div className="trk-inline-actions">
-                  <div className="trk-period" role="group" aria-label="Modo do gráfico">
+                  <div className="trk-period" role="group" aria-label="وضع الرسم">
                     <button type="button" className={chartStyle === 'bars' ? 'on' : ''} onClick={() => setChartStyle('bars')}>Barras</button>
                     <button type="button" className={chartStyle === 'line' ? 'on' : ''} onClick={() => setChartStyle('line')}>Curva</button>
                   </div>
                   <button
                     type="button"
                     className="btn btn-quieto"
-                    onClick={() => openConsult(`Investigue este período financeiro de ${days} dias: saldo disponível, recebimentos pendentes, despesas e resultado gerencial.`)}
+                    onClick={() => openConsult(`افحص هذه الفترة المالية لـ ${days} يوماً: الرصيد المتاح والمستحقات قيد التحصيل والمصروفات والنتيجة الإدارية.`)}
                   >
-                    <Bot size={13} /> Investigar período
+                    <Bot size={13} /> فحص الفترة
                   </button>
                 </div>
               </div>
@@ -716,13 +716,13 @@ export function FinanceModule({
 
               <div className="fin-chart-foot">
                 <div className="fin-legend">
-                  <span><i className="fin-dot is-in" /> Recebido (caixa)</span>
-                  <span><i className="fin-dot is-prev-hatch" /> A receber (previsto)</span>
-                  <span><i className="fin-dot is-out" /> Saídas pagas</span>
+                  <span><i className="fin-dot is-in" /> المحصّل (الصندوق)</span>
+                  <span><i className="fin-dot is-prev-hatch" /> المستحق (المتوقع)</span>
+                  <span><i className="fin-dot is-out" /> المصروفات المدفوعة</span>
                 </div>
                 {cmp.previousPeriod && (
                   <span className="fin-cmp-note mono">
-                    Período anterior ({days}d): Recebido {fmtMoney(cmp.previousPeriod.receivedBrl)} · Despesas {fmtMoney(cmp.previousPeriod.expensesBrl)}
+                    الفترة السابقة ({days}d): Recebido {fmtMoney(cmp.previousPeriod.receivedBrl)} · المصروفات {fmtMoney(cmp.previousPeriod.expensesBrl)}
                   </span>
                 )}
               </div>
@@ -731,8 +731,8 @@ export function FinanceModule({
             <section className="trk-panel fin-health-panel">
               <div className="trk-panel-head">
                 <div>
-                  <h3>Saúde & Atenção</h3>
-                  <p>Índice de caixa e pendências reais</p>
+                  <h3>الصحة والتنبيهات</h3>
+                  <p>مؤشر الصندوق والمتأخرات الفعلية</p>
                 </div>
                 <button type="button" className="btn btn-quieto" onClick={() => setSub('fechamento')}>
                   Fechamento <ArrowRight size={13} />
@@ -743,12 +743,12 @@ export function FinanceModule({
                 value={s.healthScore ?? null}
                 subtitle={
                   s.healthScore == null
-                    ? 'Aguardando movimentações para calcular índice.'
+                    ? 'بانتظار الحركات لحساب المؤشر.'
                     : s.receivedBrl === 0 && s.arOpenBrl > 0
-                      ? 'Há faturamento pendente de recebimento — confirme pagamentos reais.'
+                      ? 'توجد مبيعات تنتظر التحصيل — أكّد المدفوعات الفعلية.'
                       : s.apOverdueBrl > 0
-                        ? `Atenção: ${fmtMoney(s.apOverdueBrl)} em contas a pagar vencidas.`
-                        : 'Caixa monitorado com base nas liquidações confirmadas.'
+                        ? `تنبيه: ${fmtMoney(s.apOverdueBrl)} في مستحقات دفع متأخرة.`
+                        : 'الصندوق مراقب حسب التسويات المؤكدة.'
                 }
               />
 
@@ -756,34 +756,34 @@ export function FinanceModule({
               <div className="fin-ops-list">
                 <button type="button" className="fin-ops-row" onClick={() => { setEntryFilter('ar'); setSub('lancamentos'); }}>
                   <div>
-                    <strong>Recebimentos pendentes</strong>
-                    <span>{pendingReceivables.length} título(s){s.arOverdueBrl > 0 ? ` · ${fmtMoney(s.arOverdueBrl)} vencido(s)` : ''}</span>
+                    <strong>مستحقات قيد التحصيل</strong>
+                    <span>{pendingReceivables.length} مستحق{s.arOverdueBrl > 0 ? ` · ${fmtMoney(s.arOverdueBrl)} vencido(s)` : ''}</span>
                   </div>
                   <b className="mono">{fmtMoney(s.arOpenBrl ?? 0)}</b>
                 </button>
 
                 <button type="button" className="fin-ops-row" onClick={() => { setEntryFilter('ap'); setSub('lancamentos'); }}>
                   <div>
-                    <strong>Próximos pagamentos</strong>
-                    <span>{pendingPayables.length} título(s) a pagar</span>
+                    <strong>المدفوعات القادمة</strong>
+                    <span>{pendingPayables.length} مستحق للدفع</span>
                   </div>
                   <b className="mono">{fmtMoney(s.apOpenBrl ?? 0)}</b>
                 </button>
 
                 <button type="button" className="fin-ops-row" onClick={() => setSub('contratos')}>
                   <div>
-                    <strong>Contratos & renovações</strong>
-                    <span>{expiringContracts.length} próximo(s) do vencimento</span>
+                    <strong>العقود والتجديدات</strong>
+                    <span>{expiringContracts.length} قريب من الاستحقاق</span>
                   </div>
-                  <b className="mono">{(ov?.contracts || []).length} ativo(s)</b>
+                  <b className="mono">{(ov?.contracts || []).length} نشط</b>
                 </button>
 
                 <button type="button" className="fin-ops-row" onClick={() => setSub('ia')}>
                   <div>
-                    <strong>Consumo de IA ({days}d)</strong>
-                    <span>{s.aiCalls || 0} chamadas · {(s.aiTokens || 0).toLocaleString('ar')} tokens</span>
+                    <strong>استهلاك الذكاء الاصطناعي ({days}d)</strong>
+                    <span>{s.aiCalls || 0} نداء · {(s.aiTokens || 0).toLocaleString('ar')} الرموز</span>
                   </div>
-                  <b className="mono">{s.aiCostBrl != null ? fmtMoney(s.aiCostBrl, 4) : 'Sem consumo'}</b>
+                  <b className="mono">{s.aiCostBrl != null ? fmtMoney(s.aiCostBrl, 4) : 'بدون استهلاك'}</b>
                 </button>
               </div>
             </section>
@@ -794,15 +794,15 @@ export function FinanceModule({
             <section className="trk-panel">
               <div className="trk-panel-head">
                 <div>
-                  <h3>Distribuição de despesas ({days}d)</h3>
-                  <p>Categorias liquidadas e previstas, incluindo IA e mídia paga sem dupla contagem.</p>
+                  <h3>توزيع المصروفات ({days}d)</h3>
+                  <p>الفئات المسوّاة والمتوقعة، بما فيها الذكاء الاصطناعي والإعلانات المدفوعة دون تكرار.</p>
                 </div>
-                <button type="button" className="btn btn-quieto" onClick={() => openConsult('Identifique minhas maiores despesas e diga quais posso revisar.')}>
-                  <Bot size={13} /> Revisar despesas
+                <button type="button" className="btn btn-quieto" onClick={() => openConsult('حدّد أكبر مصروفاتي وقُل أيها يمكن مراجعته.')}>
+                  <Bot size={13} /> مراجعة المصروفات
                 </button>
               </div>
               {(ov?.expenseBreakdown || []).length === 0 ? (
-                <p className="cli-d-muted">Nenhuma despesa registrada nos últimos {days} dias.</p>
+                <p className="cli-d-muted">لا مصروفات مسجّلة في آخر {days} dias.</p>
               ) : (
                 <HorizontalRankBars
                   items={(ov.expenseBreakdown || []).slice(0, 6).map((x: any, idx: number) => ({
@@ -819,9 +819,9 @@ export function FinanceModule({
             {/* Referência Macro (secundária, discreta, como pedido no item 3) */}
             <aside className="fin-macro-bar">
               <div className="fin-macro-head">
-                <span>Referência de mercado (BCB)</span>
+                <span>مرجع السوق (BCB)</span>
                 <button type="button" className="btn btn-quieto" disabled={marketPulse.loading} onClick={loadMarketPulse}>
-                  <RefreshCw size={12} /> {marketPulse.loading ? 'Atualizando…' : 'Atualizar'}
+                  <RefreshCw size={12} /> {marketPulse.loading ? 'Atualizando…' : 'تحديث'}
                 </button>
               </div>
               <div className="fin-macro-metrics">
@@ -830,11 +830,11 @@ export function FinanceModule({
                   <strong className="mono">{marketPulse.usd || (fxRates[0] ? `ج.س ${Number(fxRates[0].rate).toFixed(2)}` : '—')}</strong>
                 </div>
                 <div>
-                  <span>Taxa SELIC</span>
+                  <span>سعر SELIC</span>
                   <strong className="mono">{marketPulse.selic || '—'}</strong>
                 </div>
                 <div>
-                  <span>Negociado (propostas)</span>
+                  <span>المتفاوض عليه (العروض)</span>
                   <strong className="mono">{fmtMoney(s.negotiatedBrl ?? 0)}</strong>
                 </div>
               </div>
@@ -850,19 +850,19 @@ export function FinanceModule({
         <>
           <div className="fin-strip-5">
             <div className="fin-strip-cell">
-              <span>Saldo inicial</span>
+              <span>الرصيد الابتدائي</span>
               <strong className="mono">{fmtMoney(chronologicalLedger.initialBrl)}</strong>
             </div>
             <div className="fin-strip-cell">
-              <span>+ Entradas realizadas</span>
+              <span>+ الإدخالات المنفذة</span>
               <strong className="mono is-ok">{fmtMoney(s.receivedBrl ?? 0)}</strong>
             </div>
             <div className="fin-strip-cell">
-              <span>− Saídas pagas</span>
+              <span>− المصروفات المدفوعة</span>
               <strong className="mono">{fmtMoney(s.paidExpensesBrl ?? 0)}</strong>
             </div>
             <div className="fin-strip-cell">
-              <span>= Saldo atual</span>
+              <span>= الرصيد الحالي</span>
               <strong className="mono">
                 {fmtMoney(
                   fluxAccountFilter === 'all'
@@ -872,7 +872,7 @@ export function FinanceModule({
               </strong>
             </div>
             <div className={`fin-strip-cell ${cashRisk ? 'is-risk' : ''}`}>
-              <span>Saldo previsto (30d)</span>
+              <span>الرصيد المتوقع (30 يوماً)</span>
               <strong className="mono">{fmtMoney(ov?.forecast?.projectedEndBalanceBrl ?? 0)}</strong>
             </div>
           </div>
@@ -881,7 +881,7 @@ export function FinanceModule({
             <div className="fin-risk-banner" role="alert">
               <AlertTriangle size={15} />
               <span>
-                Risco de insuficiência de caixa nos próximos 30 dias: saldo projetado de <b className="mono">{fmtMoney(ov.forecast.projectedEndBalanceBrl)}</b> com base nos compromissos já lançados.
+                خطر نقص الصندوق في الثلاثين يوماً القادمة: الرصيد المتوقع <b className="mono">{fmtMoney(ov.forecast.projectedEndBalanceBrl)}</b> حسب الالتزامات المسجّلة.
               </span>
             </div>
           )}
@@ -890,26 +890,26 @@ export function FinanceModule({
             <section className="trk-panel">
               <div className="trk-panel-head trk-jr-toolbar">
                 <div>
-                  <h3>Evolução & Extrato Cronológico</h3>
-                  <p>Filtre por conta e alterne entre caixa realizado e previsto.</p>
+                  <h3>التطور وكشف الحساب الزمني</h3>
+                  <p>صفِّ حسب الحساب وبدّل بين الصندوق الفعلي والمتوقع.</p>
                 </div>
                 <div className="trk-inline-actions">
-                  <select className="trk-assign-select" aria-label="Filtrar por conta" value={fluxAccountFilter} onChange={(e) => setFluxAccountFilter(e.target.value)}>
-                    <option value="all">Todas as contas</option>
+                  <select className="trk-assign-select" aria-label="تصفية حسب الحساب" value={fluxAccountFilter} onChange={(e) => setFluxAccountFilter(e.target.value)}>
+                    <option value="all">جميع الحسابات</option>
                     {accountsList.map((a: any) => (
                       <option key={a.id} value={a.id}>{a.name}</option>
                     ))}
                   </select>
-                  <div className="trk-period" role="group" aria-label="Realizado ou previsto">
-                    <button type="button" className={chartMode === 'both' ? 'on' : ''} onClick={() => setChartMode('both')}>Ambos</button>
-                    <button type="button" className={chartMode === 'realized' ? 'on' : ''} onClick={() => setChartMode('realized')}>Realizado</button>
-                    <button type="button" className={chartMode === 'forecast' ? 'on' : ''} onClick={() => setChartMode('forecast')}>Previsto</button>
+                  <div className="trk-period" role="group" aria-label="فعلي أو متوقع">
+                    <button type="button" className={chartMode === 'both' ? 'on' : ''} onClick={() => setChartMode('both')}>كلاهما</button>
+                    <button type="button" className={chartMode === 'realized' ? 'on' : ''} onClick={() => setChartMode('realized')}>فعلي</button>
+                    <button type="button" className={chartMode === 'forecast' ? 'on' : ''} onClick={() => setChartMode('forecast')}>متوقع</button>
                   </div>
                   <button type="button" className="btn" onClick={() => setDrawer('transfer')}>
-                    <ArrowLeftRight size={13} /> Transferir
+                    <ArrowLeftRight size={13} /> تحويل
                   </button>
                   <button type="button" className="btn" onClick={() => setDrawer('import')}>
-                    <Upload size={13} /> Importar extrato
+                    <Upload size={13} /> استيراد كشف الحساب
                   </button>
                 </div>
               </div>
@@ -920,16 +920,16 @@ export function FinanceModule({
                 <table className="trk-tbl">
                   <thead>
                     <tr>
-                      <th>Data</th>
-                      <th>Movimentação</th>
-                      <th>Status</th>
-                      <th className="r">Valor</th>
-                      <th className="r">Saldo acum.</th>
+                      <th>التاريخ</th>
+                      <th>الحركة</th>
+                      <th>الحالة</th>
+                      <th className="r">المبلغ</th>
+                      <th className="r">الرصيد التراكمي</th>
                     </tr>
                   </thead>
                   <tbody>
                     {chronologicalLedger.rows.length === 0 ? (
-                      <tr><td colSpan={5} className="cli-d-muted">Sem movimentações neste recorte.</td></tr>
+                      <tr><td colSpan={5} className="cli-d-muted">لا حركات في هذه الفترة.</td></tr>
                     ) : (
                       chronologicalLedger.rows.slice(0, 30).map((e: any) => {
                         const badge = dueBadge(e.due_date, e.status);
@@ -967,8 +967,8 @@ export function FinanceModule({
               <section className="trk-panel">
                 <div className="trk-panel-head">
                   <div>
-                    <h3>Contas financeiras</h3>
-                    <p>Saldos líquidos confirmados</p>
+                    <h3>الحسابات المالية</h3>
+                    <p>أرصدة صافية مؤكدة</p>
                   </div>
                 </div>
                 <div className="trk-flat-list">
@@ -987,18 +987,18 @@ export function FinanceModule({
               <section className="trk-panel">
                 <div className="trk-panel-head">
                   <div>
-                    <h3>DRE Gerencial ({days}d)</h3>
-                    <p>Competência interna · não fiscal</p>
+                    <h3>قائمة الدخل الإدارية ({days}d)</h3>
+                    <p>استحقاق داخلي · غير ضريبي</p>
                   </div>
                 </div>
                 <ul className="trk-cov-list">
-                  <li><span>Receita bruta</span><strong className="mono">{fmtMoney(dre.grossRevenueBrl ?? 0)}</strong></li>
-                  <li><span>(−) Deduções e estornos</span><strong className="mono">− {fmtMoney(dre.deductionsBrl ?? 0)}</strong></li>
-                  <li><span>(=) Receita líquida</span><strong className="mono">{fmtMoney(dre.netRevenueBrl ?? 0)}</strong></li>
-                  <li><span>(−) Custos diretos + IA</span><strong className="mono">− {fmtMoney(dre.directCostsBrl ?? 0)}</strong></li>
-                  <li><span>(=) Margem bruta</span><strong className="mono">{fmtMoney(dre.grossMarginBrl ?? 0)}</strong></li>
-                  <li><span>(−) Despesas operacionais</span><strong className="mono">− {fmtMoney(dre.operatingExpensesBrl ?? 0)}</strong></li>
-                  <li><span>(=) Resultado gerencial</span><strong className="mono">{fmtMoney(dre.netResultBrl ?? 0)}</strong></li>
+                  <li><span>الإيرادات الإجمالية</span><strong className="mono">{fmtMoney(dre.grossRevenueBrl ?? 0)}</strong></li>
+                  <li><span>(−) الخصومات والمردودات</span><strong className="mono">− {fmtMoney(dre.deductionsBrl ?? 0)}</strong></li>
+                  <li><span>(=) الإيرادات الصافية</span><strong className="mono">{fmtMoney(dre.netRevenueBrl ?? 0)}</strong></li>
+                  <li><span>(−) التكاليف المباشرة + الذكاء الاصطناعي</span><strong className="mono">− {fmtMoney(dre.directCostsBrl ?? 0)}</strong></li>
+                  <li><span>(=) الهامش الإجمالي</span><strong className="mono">{fmtMoney(dre.grossMarginBrl ?? 0)}</strong></li>
+                  <li><span>(−) المصروفات التشغيلية</span><strong className="mono">− {fmtMoney(dre.operatingExpensesBrl ?? 0)}</strong></li>
+                  <li><span>(=) النتيجة الإدارية</span><strong className="mono">{fmtMoney(dre.netResultBrl ?? 0)}</strong></li>
                 </ul>
               </section>
             </div>
@@ -1014,25 +1014,25 @@ export function FinanceModule({
           <div className="trk-panel-head trk-jr-toolbar">
             <div className="cli-chips">
               <button type="button" className={`cli-chip ${lancSection === 'ledger' ? 'on' : ''}`} onClick={() => setLancSection('ledger')}>
-                Lançamentos ({(ov?.entries || []).length})
+                القيود ({(ov?.entries || []).length})
               </button>
               <button type="button" className={`cli-chip ${lancSection === 'pix' ? 'on' : ''}`} onClick={() => setLancSection('pix')}>
-                Pix Real EMVCo ({(ov?.pixCharges || []).length})
+                Pix فعلي EMVCo ({(ov?.pixCharges || []).length})
               </button>
               <button type="button" className={`cli-chip ${lancSection === 'stock' ? 'on' : ''}`} onClick={() => setLancSection('stock')}>
-                Fornecedores & Reposição ({lowStock.length})
+                الموردون وإعادة التوريد ({lowStock.length})
               </button>
             </div>
 
             <div className="trk-inline-actions">
               {lancSection === 'pix' && (
                 <>
-                  <button type="button" className="btn" onClick={() => setDrawer('pix_config')}><QrCode size={14} /> Chave Pix</button>
-                  <button type="button" className="btn btn-acao" onClick={() => setDrawer('pix_charge')}><Plus size={14} /> Nova cobrança Pix</button>
+                  <button type="button" className="btn" onClick={() => setDrawer('pix_config')}><QrCode size={14} /> مفتاح Pix</button>
+                  <button type="button" className="btn btn-acao" onClick={() => setDrawer('pix_charge')}><Plus size={14} /> فاتورة Pix جديدة</button>
                 </>
               )}
               {lancSection === 'stock' && (
-                <button type="button" className="btn btn-acao" onClick={() => setDrawer('supplier')}><Plus size={14} /> Novo fornecedor</button>
+                <button type="button" className="btn btn-acao" onClick={() => setDrawer('supplier')}><Plus size={14} /> مورد جديد</button>
               )}
             </div>
           </div>
@@ -1042,19 +1042,19 @@ export function FinanceModule({
               {/* Resumo financeiro dinâmico dos registros filtrados */}
               <div className="fin-strip-4">
                 <div className="fin-strip-cell">
-                  <span>Registros exibidos</span>
+                  <span>السجلات المعروضة</span>
                   <strong className="mono">{filteredEntries.length}</strong>
                 </div>
                 <div className="fin-strip-cell">
-                  <span>Saldo filtrado</span>
+                  <span>الرصيد بعد التصفية</span>
                   <strong className="mono">{fmtMoney(filteredTotals.total)}</strong>
                 </div>
                 <div className="fin-strip-cell">
-                  <span>Liquidado</span>
+                  <span>مسوّى</span>
                   <strong className="mono">{fmtMoney(filteredTotals.paid)}</strong>
                 </div>
                 <div className="fin-strip-cell">
-                  <span>Em aberto {filteredTotals.overdue > 0 ? `(vencido ${fmtMoney(filteredTotals.overdue)})` : ''}</span>
+                  <span>مفتوح {filteredTotals.overdue > 0 ? `(vencido ${fmtMoney(filteredTotals.overdue)})` : ''}</span>
                   <strong className="mono">{fmtMoney(filteredTotals.open)}</strong>
                 </div>
               </div>
@@ -1064,9 +1064,9 @@ export function FinanceModule({
                 <div className="cli-chips">
                   {(
                     [
-                      ['all', 'Todos'],
-                      ['ar', 'A Receber'],
-                      ['ap', 'A Pagar'],
+                      ['all', 'الكل'],
+                      ['ar', 'مستحق للتحصيل'],
+                      ['ap', 'مستحق للدفع'],
                       ['paid', 'Liquidados'],
                       ['overdue', 'Vencidos'],
                     ] as [typeof entryFilter, string][]
@@ -1080,25 +1080,25 @@ export function FinanceModule({
                 <div className="cli-filters-right">
                   <label className="cli-search">
                     <Search size={14} />
-                    <input value={entrySearch} onChange={(e) => setEntrySearch(e.target.value)} placeholder="Buscar descrição ou categoria…" />
+                    <input value={entrySearch} onChange={(e) => setEntrySearch(e.target.value)} placeholder="ابحث بالوصف أو الفئة…" />
                   </label>
-                  <select className="trk-assign-select" aria-label="Origem" value={entryOriginFilter} onChange={(e) => setEntryOriginFilter(e.target.value)}>
-                    <option value="all">Todas origens</option>
+                  <select className="trk-assign-select" aria-label="المصدر" value={entryOriginFilter} onChange={(e) => setEntryOriginFilter(e.target.value)}>
+                    <option value="all">جميع المصادر</option>
                     {Object.entries(ORIGIN_LABELS).map(([k, lbl]) => (
                       <option key={k} value={k}>{lbl}</option>
                     ))}
                   </select>
-                  <select className="trk-assign-select" aria-label="Conta" value={entryAccountFilter} onChange={(e) => setEntryAccountFilter(e.target.value)}>
-                    <option value="all">Todas contas</option>
+                  <select className="trk-assign-select" aria-label="الحساب" value={entryAccountFilter} onChange={(e) => setEntryAccountFilter(e.target.value)}>
+                    <option value="all">جميع الحسابات</option>
                     {accountsList.map((a: any) => (
                       <option key={a.id} value={a.id}>{a.name}</option>
                     ))}
                   </select>
-                  <select className="trk-assign-select" aria-label="Ordenação" value={entrySort} onChange={(e) => setEntrySort(e.target.value as any)}>
-                    <option value="due_desc">Vencimento ↓</option>
-                    <option value="due_asc">Vencimento ↑</option>
-                    <option value="amount_desc">Maior valor</option>
-                    <option value="amount_asc">Menor valor</option>
+                  <select className="trk-assign-select" aria-label="الترتيب" value={entrySort} onChange={(e) => setEntrySort(e.target.value as any)}>
+                    <option value="due_desc">الاستحقاق ↓</option>
+                    <option value="due_asc">الاستحقاق ↑</option>
+                    <option value="amount_desc">الأعلى قيمة</option>
+                    <option value="amount_asc">الأقل قيمة</option>
                   </select>
                 </div>
               </div>
@@ -1106,13 +1106,13 @@ export function FinanceModule({
               {/* Barra contextual de seleção múltipla */}
               {selectedEntryIds.length > 0 && (
                 <div className="fin-batch-bar">
-                  <span><b>{selectedEntryIds.length}</b> selecionado(s)</span>
+                  <span><b>{selectedEntryIds.length}</b> محدد</span>
                   <div className="trk-inline-actions">
                     <button type="button" className="btn btn-acao" onClick={batchPaySelected}>
-                      <Check size={14} /> Liquidar selecionados
+                      <Check size={14} /> تسوية المحدد
                     </button>
                     <button type="button" className="btn btn-quieto" onClick={() => setSelectedEntryIds([])}>
-                      Limpar seleção
+                      مسح التحديد
                     </button>
                   </div>
                 </div>
@@ -1125,23 +1125,23 @@ export function FinanceModule({
                       <th style={{ width: 32 }}>
                         <input
                           type="checkbox"
-                          aria-label="Selecionar todos"
+                          aria-label="تحديد الكل"
                           checked={filteredEntries.length > 0 && selectedEntryIds.length === filteredEntries.length}
                           onChange={(e) => setSelectedEntryIds(e.target.checked ? filteredEntries.map((x: any) => x.id) : [])}
                         />
                       </th>
-                      <th>Lançamento</th>
-                      <th>Origem</th>
-                      <th>Vencimento</th>
-                      <th>Situação</th>
-                      <th className="r">Valor</th>
-                      <th className="r">Em aberto</th>
-                      <th className="r">Ação</th>
+                      <th>القيد</th>
+                      <th>المصدر</th>
+                      <th>الاستحقاق</th>
+                      <th>الحالة</th>
+                      <th className="r">المبلغ</th>
+                      <th className="r">مفتوح</th>
+                      <th className="r">الإجراء</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredEntries.length === 0 ? (
-                      <tr><td colSpan={8} className="cli-d-muted">Nenhum lançamento encontrado com os filtros aplicados.</td></tr>
+                      <tr><td colSpan={8} className="cli-d-muted">لا توجد قيود مطابقة للتصفية.</td></tr>
                     ) : (
                       filteredEntries.map((e: any) => {
                         const badge = dueBadge(e.due_date, e.status);
@@ -1196,7 +1196,7 @@ export function FinanceModule({
                                     setDrawer('pay_entry');
                                   }}
                                 >
-                                  {isInc ? 'Receber' : 'Pagar'}
+                                  {isInc ? 'استلام' : 'Pagar'}
                                 </button>
                               ) : (
                                 <button
@@ -1207,7 +1207,7 @@ export function FinanceModule({
                                     setDrawer('entry_detail');
                                   }}
                                 >
-                                  Detalhes
+                                  التفاصيل
                                 </button>
                               )}
                             </td>
@@ -1225,7 +1225,7 @@ export function FinanceModule({
             <div className="trk-flat-list">
               <div className="trk-flat-item">
                 <div className="trk-flat-main">
-                  <strong>Chave Pix EMVCo BACEN</strong>
+                  <strong>مفتاح Pix EMVCo BACEN</strong>
                   <span>{pixCfg.key ? `${pixCfg.key} · ${pixCfg.merchantName} (${pixCfg.city})` : 'Nenhuma chave configurada.'}</span>
                 </div>
                 <span className={`fin-status-dot tone-${pixCfg.key ? 'ok' : 'alerta'}`}>{pixCfg.key ? 'Ativa' : 'Pendente'}</span>
@@ -1238,21 +1238,21 @@ export function FinanceModule({
                     className="btn"
                     onClick={() => {
                       void copyToClipboard(lastGeneratedPix.brCode);
-                      toast('Pix Copia e Cola copiado.');
+                      toast('تم نسخ رمز Pix.');
                     }}
                   >
-                    Copiar
+                    نسخ
                   </button>
                 </div>
               )}
               {(ov?.pixCharges || []).length === 0 ? (
-                <p className="cli-d-muted">Nenhuma cobrança Pix gerada. Um QR Code estático nunca marca pagamento sozinho — confirme somente após conferência bancária.</p>
+                <p className="cli-d-muted">لا توجد فاتورة Pix منشأة. رمز QR الثابت لا يسجّل الدفع تلقائياً — أكّد فقط بعد التحقق من البنك.</p>
               ) : (
                 (ov?.pixCharges || []).map((p: any) => (
                   <div key={p.id} className="trk-flat-item">
                     <div className="trk-flat-main">
-                      <strong>{p.description || 'Cobrança Pix'} · {fmtMoney(p.amountBrl)}</strong>
-                      <span className="mono">Recebido: {fmtMoney(p.paidBrl)} · {p.status === 'confirmed' ? 'Confirmado' : 'Aguardando confirmação'} · {fmtDate(p.created_at)}</span>
+                      <strong>{p.description || 'فاتورة Pix'} · {fmtMoney(p.amountBrl)}</strong>
+                      <span className="mono">المحصّل: {fmtMoney(p.paidBrl)} · {p.status === 'confirmed' ? 'Confirmado' : 'بانتظار التأكيد'} · {fmtDate(p.created_at)}</span>
                     </div>
                     {p.status !== 'confirmed' && p.status !== 'refunded' && (
                       <button
@@ -1265,12 +1265,12 @@ export function FinanceModule({
                             body: JSON.stringify({ source: 'manual' }),
                           });
                           if (r.ok) {
-                            toast('Recebimento Pix confirmado com auditoria.');
+                            toast('تم تأكيد استلام Pix مع تدقيق.');
                             await loadAll(true);
                           }
                         }}
                       >
-                        Confirmar recebimento
+                        تأكيد الاستلام
                       </button>
                     )}
                   </div>
@@ -1282,16 +1282,16 @@ export function FinanceModule({
           {lancSection === 'stock' && (
             <div className="cli360-split-2">
               <div>
-                <h4 className="fin-subhead">Alertas de estoque baixo ({lowStock.length})</h4>
+                <h4 className="fin-subhead">تنبيهات المخزون المنخفض ({lowStock.length})</h4>
                 {lowStock.length === 0 ? (
-                  <p className="cli-d-muted">Nenhum item abaixo do estoque mínimo.</p>
+                  <p className="cli-d-muted">لا يوجد عنصر تحت الحد الأدنى.</p>
                 ) : (
                   <div className="trk-flat-list">
                     {lowStock.map((p: any) => (
                       <div key={p.id} className="trk-flat-item">
                         <div className="trk-flat-main">
                           <strong>{p.name}</strong>
-                          <span className="mono">Restam {p.stock} (mín {p.min_stock}) · {p.supplier_name || 'Sem fornecedor'}</span>
+                          <span className="mono">المتبقي {p.stock} (الحد الأدنى {p.min_stock}) · {p.supplier_name || 'بدون مورد'}</span>
                         </div>
                         {p.supplier_id && (
                           <button
@@ -1301,12 +1301,12 @@ export function FinanceModule({
                               const r = await fetch(`/api/suppliers/${p.supplier_id}/order-restock`, { method: 'POST' });
                               const out = await r.json();
                               if (out.ok) {
-                                toast(out.sentViaWhatsApp ? `Pedido enviado para ${out.supplier}!` : `Pedido montado para ${out.supplier} (copiado).`);
+                                toast(out.sentViaWhatsApp ? `أُرسل الطلب إلى ${out.supplier}!` : `أُعدّ الطلب لـ ${out.supplier} (copiado).`);
                                 if (!out.sentViaWhatsApp && out.message) void copyToClipboard(out.message);
                               }
                             }}
                           >
-                            <Truck size={14} /> Repor
+                            <Truck size={14} /> إعادة التوريد
                           </button>
                         )}
                       </div>
@@ -1316,9 +1316,9 @@ export function FinanceModule({
               </div>
 
               <div>
-                <h4 className="fin-subhead">Fornecedores cadastrados ({suppliers.length})</h4>
+                <h4 className="fin-subhead">الموردون المسجّلون ({suppliers.length})</h4>
                 {suppliers.length === 0 ? (
-                  <p className="cli-d-muted">Nenhum fornecedor cadastrado.</p>
+                  <p className="cli-d-muted">لا يوجد مورد مسجّل.</p>
                 ) : (
                   <div className="trk-flat-list">
                     {suppliers.map((sup: any) => (
@@ -1334,7 +1334,7 @@ export function FinanceModule({
                           onClick={async () => {
                             await fetch(`/api/suppliers/${sup.id}`, { method: 'DELETE' });
                             await reloadBootstrap();
-                            toast('Fornecedor removido.');
+                            toast('تمت إزالة المورد.');
                           }}
                         >
                           <Trash2 size={14} />
@@ -1356,23 +1356,23 @@ export function FinanceModule({
         <>
           <div className="fin-strip-5">
             <div className="fin-strip-cell">
-              <span>Valor contratado</span>
+              <span>القيمة المتعاقد عليها</span>
               <strong className="mono">{fmtMoney(contractStats.totalContracted)}</strong>
             </div>
             <div className="fin-strip-cell">
-              <span>Receita recorrente mensal</span>
+              <span>الإيراد الشهري المتكرر</span>
               <strong className="mono">{fmtMoney(contractStats.recurringMonthly)}</strong>
             </div>
             <div className="fin-strip-cell">
-              <span>Contratos ativos</span>
+              <span>العقود النشطة</span>
               <strong className="mono">{contractStats.activeCount}</strong>
             </div>
             <div className="fin-strip-cell">
-              <span>Renovações (≤ 30d)</span>
+              <span>التجديدات (≤ 30 يوماً)</span>
               <strong className="mono">{contractStats.expiringCount}</strong>
             </div>
             <div className="fin-strip-cell">
-              <span>Valores em aberto</span>
+              <span>المبالغ المفتوحة</span>
               <strong className="mono">{fmtMoney(contractStats.openTotal)}</strong>
             </div>
           </div>
@@ -1380,17 +1380,17 @@ export function FinanceModule({
           <section className="trk-panel">
             <div className="trk-panel-head">
               <div>
-                <h3>Carteira de Contratos</h3>
-                <p>Vigência, parcelas, renovações e obrigações financeiras sem duplicar pedidos já vinculados.</p>
+                <h3>محفظة العقود</h3>
+                <p>السريان والأقساط والتجديدات والالتزامات المالية دون تكرار الطلبات المرتبطة.</p>
               </div>
               <div className="trk-inline-actions">
                 {(ov?.contracts || []).length > 0 && (
-                  <button type="button" className="btn btn-quieto" onClick={() => openConsult('Quais contratos vencem nos próximos 30 dias e qual a receita recorrente comprometida?')}>
-                    <Bot size={13} /> Analisar renovações
+                  <button type="button" className="btn btn-quieto" onClick={() => openConsult('أي العقود تنتهي في الثلاثين يوماً القادمة، وما الإيراد المتكرر المرتبط بها؟')}>
+                    <Bot size={13} /> تحليل التجديدات
                   </button>
                 )}
                 <button type="button" className="btn btn-acao" onClick={() => setDrawer('contract')}>
-                  <Plus size={14} /> Novo contrato
+                  <Plus size={14} /> عقد جديد
                 </button>
               </div>
             </div>
@@ -1398,10 +1398,10 @@ export function FinanceModule({
             {!(ov?.contracts || []).length ? (
               <div className="fin-empty-rich">
                 <span className="fin-empty-ico"><FileText size={20} /></span>
-                <h4>Central de contratos pronta</h4>
-                <p>Cadastre contratos de clientes ou fornecedores para acompanhar vigência, gerar parcelas automáticas em Receitas & Despesas e receber alertas antes do vencimento.</p>
+                <h4>مركز العقود جاهز</h4>
+                <p>سجّل عقود العملاء أو الموردين لمتابعة السريان وإنشاء الأقساط تلقائياً في الإيرادات والمصروفات وتلقي تنبيهات قبل الاستحقاق.</p>
                 <button type="button" className="btn btn-acao" onClick={() => setDrawer('contract')}>
-                  <Plus size={14} /> Cadastrar primeiro contrato
+                  <Plus size={14} /> تسجيل أول عقد
                 </button>
               </div>
             ) : (
@@ -1409,12 +1409,12 @@ export function FinanceModule({
                 <table className="trk-tbl">
                   <thead>
                     <tr>
-                      <th>Contrato</th>
-                      <th>Vigência</th>
-                      <th className="r">Recorrente</th>
-                      <th className="r">Total</th>
-                      <th className="r">Em aberto</th>
-                      <th>Situação</th>
+                      <th>العقد</th>
+                      <th>السريان</th>
+                      <th className="r">متكرر</th>
+                      <th className="r">الإجمالي</th>
+                      <th className="r">مفتوح</th>
+                      <th>الحالة</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1430,7 +1430,7 @@ export function FinanceModule({
                         <td>
                           <strong>{c.title}</strong>
                           <div className="trk-tbl-sub">
-                            {c.kind === 'supplier' ? 'Fornecedor' : 'Cliente'}: {c.counterpartyName} · {c.installments}x ({c.periodicity})
+                            {c.kind === 'supplier' ? 'المورد' : 'العميل'}: {c.counterpartyName} · {c.installments}× ({c.periodicity})
                           </div>
                         </td>
                         <td className="mono">{fmtDate(c.start_date)} → {fmtDate(c.end_date)}</td>
@@ -1439,7 +1439,7 @@ export function FinanceModule({
                         <td className="r mono">{fmtMoney(c.openBrl)}</td>
                         <td>
                           <span className={`fin-status-dot tone-${c.expired || c.expiringSoon ? 'alerta' : c.status === 'active' ? 'ok' : 'muted'}`}>
-                            {c.expired ? 'Vencido' : c.expiringSoon ? 'Renovar ≤30d' : c.status === 'active' ? 'Ativo' : c.status}
+                            {c.expired ? 'متأخر' : c.expiringSoon ? 'Renovar ≤30d' : c.status === 'active' ? 'Ativo' : c.status}
                           </span>
                         </td>
                       </tr>
@@ -1459,15 +1459,15 @@ export function FinanceModule({
         <>
           <div className="fin-ai-topbar">
             <div>
-              <h3>Observabilidade & Custos de IA</h3>
-              <p>Monitoramento centralizado de agentes, Consulta, documentos e automações — sem armazenar prompts privados.</p>
+              <h3>مراقبة الذكاء الاصطناعي وتكاليفه</h3>
+              <p>مراقبة مركزية للوكلاء والاستعلام والمستندات والأتمتة — دون تخزين الطلبات الخاصة.</p>
             </div>
             <div className="trk-inline-actions">
               <button type="button" className="btn" onClick={() => setDrawer('budget')}>
-                <ShieldAlert size={14} /> Orçamentos ({(ov?.budgets || []).length})
+                <ShieldAlert size={14} /> الميزانيات ({(ov?.budgets || []).length})
               </button>
               <button type="button" className="btn" onClick={() => setDrawer('prices')}>
-                <SlidersHorizontal size={14} /> Tabela de preços ({aiPrices.length})
+                <SlidersHorizontal size={14} /> جدول الأسعار ({aiPrices.length})
               </button>
             </div>
           </div>
@@ -1477,38 +1477,38 @@ export function FinanceModule({
             <div className="fin-main-grid">
               <section className="trk-panel fin-ai-empty-hero">
                 <span className="fin-empty-ico"><Cpu size={22} /></span>
-                <h3>Telemetria de IA ativa e aguardando a primeira execução</h3>
+                <h3>قياس الذكاء الاصطناعي مفعّل وينتظر أول تنفيذ</h3>
                 <p>
-                  Todas as chamadas de LLM feitas pelos agentes de WhatsApp, pela Consulta, por propostas e pela geração de documentos A4 são medidas automaticamente aqui — incluindo tokens de entrada, saída, cache, retries e custo estimado em reais.
+                  تُقاس هنا تلقائياً كل نداءات LLM التي يجريها وكلاء WhatsApp والاستعلام والعروض وإنشاء مستندات A4 — بما فيها رموز الإدخال والإخراج والتخزين المؤقت والإعادة والتكلفة التقديرية.
                 </p>
 
                 <div className="fin-ai-checklist">
                   <div className="fin-ai-check-item">
-                    <strong>Provedor configurado</strong>
+                    <strong>المزود المضبوط</strong>
                     <span>
                       {hasAiKey
-                        ? `${PROVIDER_NAMES[aiCfg.provider] || aiCfg.provider} · modelo ${aiCfg.model || 'padrão'}`
-                        : 'Nenhuma chave BYOK conectada no momento (modo local ativo)'}
+                        ? `${PROVIDER_NAMES[aiCfg.provider] || aiCfg.provider} · modelo ${aiCfg.model || 'افتراضي'}`
+                        : 'لا مفتاح BYOK متصل الآن (الوضع المحلي مفعّل)'}
                     </span>
                   </div>
                   <div className="fin-ai-check-item">
-                    <strong>O que será rastreado automaticamente</strong>
-                    <span>Agentes de atendimento · Consulta & Reasoner · Propostas & Contratos A4 · Classificação operacional</span>
+                    <strong>ما يُتتبع تلقائياً</strong>
+                    <span>وكلاء الدعم · الاستعلام والتحليل · العروض والعقود A4 · التصنيف التشغيلي</span>
                   </div>
                   <div className="fin-ai-check-item">
-                    <strong>Precificação & Privacidade</strong>
-                    <span>{aiPrices.length} tarifas versionadas prontas (OpenAI, Anthropic, Gemini, Grok, Ollama) · chaves e mensagens privadas nunca são gravadas no log financeiro.</span>
+                    <strong>التسعير والخصوصية</strong>
+                    <span>{aiPrices.length} أسعار جاهزة بإصدارات (OpenAI وAnthropic وGemini وGrok وOllama) · لا تُسجّل المفاتيح والرسائل الخاصة في السجل المالي.</span>
                   </div>
                 </div>
 
                 <div className="trk-inline-actions">
                   {openConnections && (
                     <button type="button" className="btn btn-acao" onClick={openConnections}>
-                      <Settings2 size={14} /> {hasAiKey ? 'Revisar provedor em Conexões' : 'Conectar provedor de IA em Conexões'}
+                      <Settings2 size={14} /> {hasAiKey ? 'مراجعة المزود في التوصيلات' : 'ربط مزود ذكاء اصطناعي في التوصيلات'}
                     </button>
                   )}
                   <button type="button" className="btn" onClick={() => setDrawer('budget')}>
-                    <Plus size={14} /> Definir orçamento mensal de IA
+                    <Plus size={14} /> تحديد ميزانية شهرية للذكاء الاصطناعي
                   </button>
                 </div>
               </section>
@@ -1516,12 +1516,12 @@ export function FinanceModule({
               <section className="trk-panel">
                 <div className="trk-panel-head">
                   <div>
-                    <h3>Orçamentos & Limites</h3>
-                    <p>Alertas em 50%, 80%, 100% e bloqueio opcional</p>
+                    <h3>الميزانيات والحدود</h3>
+                    <p>تنبيهات عند 50% و80% و100% مع إمكانية الحظر</p>
                   </div>
                 </div>
                 {(ov?.budgets || []).length === 0 ? (
-                  <p className="cli-d-muted">Nenhum orçamento definido ainda. Você pode criar um teto global de IA, por agente ou para a Consulta.</p>
+                  <p className="cli-d-muted">لم تُحدد ميزانية بعد. يمكنك إنشاء سقف عام للذكاء الاصطناعي أو لكل وكيل أو للاستعلام.</p>
                 ) : (
                   <div className="trk-flat-list">
                     {(ov?.budgets || []).map((b: any) => (
@@ -1533,7 +1533,7 @@ export function FinanceModule({
                         <button
                           type="button"
                           className="trk-icon-btn danger"
-                          aria-label={`Remover orçamento ${b.scope_label}`}
+                          aria-label={`إزالة الميزانية ${b.scope_label}`}
                           onClick={async () => {
                             await fetch(`/api/finance/v3/ai/budgets/${b.id}`, { method: 'DELETE' });
                             await loadAll(true);
@@ -1555,16 +1555,16 @@ export function FinanceModule({
                 <article className="bento-card trk-kpi trk-kpi-ink">
                   <div className="bento-head">
                     <div>
-                      <div className="bento-title">Custo total de IA ({days}d)</div>
-                      <div className="bento-sub">Hoje: {fmtMoney(ai.summary.dailyCostBrl || 0, 4)}</div>
+                      <div className="bento-title">التكلفة الكلية للذكاء الاصطناعي ({days}d)</div>
+                      <div className="bento-sub">اليوم: {fmtMoney(ai.summary.dailyCostBrl || 0, 4)}</div>
                     </div>
                     {cmp.deltasPct?.aiCost != null && (
                       <span className="fin-delta-dark mono">{cmp.deltasPct.aiCost >= 0 ? '+' : ''}{cmp.deltasPct.aiCost}%</span>
                     )}
                   </div>
-                  <div className="bento-big mono">{ai.summary.totalCostBrl != null ? fmtMoney(ai.summary.totalCostBrl, 4) : 'Indisponível'}</div>
+                  <div className="bento-big mono">{ai.summary.totalCostBrl != null ? fmtMoney(ai.summary.totalCostBrl, 4) : 'غير متاح'}</div>
                   <div className="trk-roas">
-                    <span>Custo médio / chamada</span>
+                    <span>متوسط التكلفة للنداء</span>
                     <strong className="mono">{ai.summary.avgCostPerCallBrl != null ? fmtMoney(ai.summary.avgCostPerCallBrl, 5) : '—'}</strong>
                   </div>
                 </article>
@@ -1572,14 +1572,14 @@ export function FinanceModule({
                 <article className="bento-card trk-kpi">
                   <div className="bento-head">
                     <div>
-                      <div className="bento-title">Tokens consumidos</div>
-                      <div className="bento-sub">Cache lido: {(ai.summary.cacheReadTokens || 0).toLocaleString('ar')}</div>
+                      <div className="bento-title">الرموز المستهلكة</div>
+                      <div className="bento-sub">المقروء من الذاكرة: {(ai.summary.cacheReadTokens || 0).toLocaleString('ar')}</div>
                     </div>
                     <span className="trk-kpi-ico"><Layers size={15} /></span>
                   </div>
                   <div className="bento-big mono">{(ai.summary.totalTokens || 0).toLocaleString('ar')}</div>
                   <div className="bento-meta-row">
-                    <span className="bento-meta-k">Entrada / Saída</span>
+                    <span className="bento-meta-k">الإدخال / الإخراج</span>
                     <span className="bento-meta-v mono">{(ai.summary.inputTokens || 0).toLocaleString('ar')} / {(ai.summary.outputTokens || 0).toLocaleString('ar')}</span>
                   </div>
                 </article>
@@ -1587,14 +1587,14 @@ export function FinanceModule({
                 <article className="bento-card trk-kpi">
                   <div className="bento-head">
                     <div>
-                      <div className="bento-title">Execuções</div>
-                      <div className="bento-sub">Local: {ai.summary.localInfraCalls || 0} · Sem tarifa: {ai.summary.unavailableCount || 0}</div>
+                      <div className="bento-title">التنفيذات</div>
+                      <div className="bento-sub">الموقع: {ai.summary.localInfraCalls || 0} · بدون تسعير: {ai.summary.unavailableCount || 0}</div>
                     </div>
                     <span className="trk-kpi-ico"><Cpu size={15} /></span>
                   </div>
                   <div className="bento-big mono">{(ai.summary.totalCalls || 0).toLocaleString('ar')}</div>
                   <div className="bento-meta-row">
-                    <span className="bento-meta-k">Erros / Retries</span>
+                    <span className="bento-meta-k">الأخطاء / الإعادة</span>
                     <span className="bento-meta-v mono">{ai.summary.errorCalls || 0} / {ai.summary.totalRetries || 0}</span>
                   </div>
                 </article>
@@ -1602,8 +1602,8 @@ export function FinanceModule({
                 <article className="bento-card trk-kpi">
                   <div className="bento-head">
                     <div>
-                      <div className="bento-title">Orçamento & Estimativa</div>
-                      <div className="bento-sub">{(ov?.budgets || []).length} limite(s) ativo(s)</div>
+                      <div className="bento-title">الميزانية والتقدير</div>
+                      <div className="bento-sub">{(ov?.budgets || []).length} حد نشط</div>
                     </div>
                     <span className="trk-kpi-ico"><ShieldAlert size={15} /></span>
                   </div>
@@ -1611,7 +1611,7 @@ export function FinanceModule({
                     {(ov?.budgets || [])[0] ? `${(ov.budgets[0].pct ?? 0)}%` : fmtMoney(ai.summary.estimatedCostBrl || 0, 4)}
                   </div>
                   <div className="bento-meta-row">
-                    <span className="bento-meta-k">Confirmado provedor</span>
+                    <span className="bento-meta-k">المزود مؤكد</span>
                     <span className="bento-meta-v mono">{fmtMoney(ai.summary.confirmedCostBrl || 0, 4)}</span>
                   </div>
                 </article>
@@ -1625,12 +1625,12 @@ export function FinanceModule({
                       {(
                         [
                           ['agents', 'Agentes'],
-                          ['models', 'Modelos'],
+                          ['models', 'قوالب'],
                           ['providers', 'Provedores'],
-                          ['modules', 'Módulos'],
+                          ['modules', 'الوحدات'],
                           ['consult', 'Consulta'],
                           ['projects', 'Projetos'],
-                          ['clients', 'Clientes'],
+                          ['clients', 'العملاء'],
                         ] as [typeof aiInvestigateTab, string][]
                       ).map(([k, lbl]) => (
                         <button
@@ -1646,13 +1646,13 @@ export function FinanceModule({
                         </button>
                       ))}
                     </div>
-                    <button type="button" className="btn btn-quieto" onClick={() => openConsult('Por que meu gasto com IA está nesse nível? Aponte os maiores ofensores por agente, modelo e contexto.')}>
-                      <Bot size={13} /> Explicar consumo
+                    <button type="button" className="btn btn-quieto" onClick={() => openConsult('لماذا إنفاقي على الذكاء الاصطناعي بهذا المستوى؟ أشر إلى أكبر المتسببين حسب الوكيل والنموذج والسياق.')}>
+                      <Bot size={13} /> شرح الاستهلاك
                     </button>
                   </div>
 
                   {aiRankItems.length === 0 ? (
-                    <p className="cli-d-muted">Sem consumo registrado nesta dimensão nos últimos {days} dias.</p>
+                    <p className="cli-d-muted">لا استهلاك مسجّل في هذا البعد خلال آخر {days} dias.</p>
                   ) : (
                     <HorizontalRankBars items={aiRankItems} onSelect={(k) => setAiDrillKey(aiDrillKey === k ? null : k)} />
                   )}
@@ -1661,8 +1661,8 @@ export function FinanceModule({
                 <section className="trk-panel">
                   <div className="trk-panel-head">
                     <div>
-                      <h3>Contexto & Desperdícios</h3>
-                      <p>Decomposição estimada localmente (não oficial do provedor).</p>
+                      <h3>السياق والهدر</h3>
+                      <p>تحليل تقديري محلي (غير رسمي من المزود).</p>
                     </div>
                   </div>
                   {(ai.contextBreakdown?.parts || []).length > 0 && (
@@ -1694,21 +1694,21 @@ export function FinanceModule({
                 <div className="trk-panel-head">
                   <div>
                     <h3>
-                      Chamadas individuais ({aiCallsFiltered.length})
+                      النداءات الفردية ({aiCallsFiltered.length})
                       {aiDrillKey ? ` · filtro: ${aiDrillKey}` : ''}
                     </h3>
-                    <p>Clique em qualquer execução para abrir o raio-X de tokens, latência, retries e contexto.</p>
+                    <p>انقر على أي تنفيذ لعرض تفصيل الرموز وزمن الاستجابة والإعادة والسياق.</p>
                   </div>
                   {aiDrillKey && (
                     <button type="button" className="btn btn-quieto" onClick={() => setAiDrillKey(null)}>
-                      Limpar filtro
+                      مسح التصفية
                     </button>
                   )}
                 </div>
                 <div className="trk-table-wrap">
                   <table className="trk-tbl">
                     <thead>
-                      <tr><th>Data</th><th>Módulo</th><th>Modelo</th><th>Agente / Contato</th><th className="r">Tokens</th><th className="r">Custo</th><th>Status</th></tr>
+                      <tr><th>التاريخ</th><th>الوحدة</th><th>النموذج</th><th>الوكيل / جهة الاتصال</th><th className="r">الرموز</th><th className="r">التكلفة</th><th>الحالة</th></tr>
                     </thead>
                     <tbody>
                       {aiCallsFiltered.slice(0, 25).map((c: any) => (
@@ -1725,7 +1725,7 @@ export function FinanceModule({
                           <td className="mono">{c.provider}/{c.usedModel}</td>
                           <td>{c.agentName || c.contactName || '—'}</td>
                           <td className="r mono">{(c.inputTokens + c.outputTokens).toLocaleString('ar')}</td>
-                          <td className="r mono">{c.costBrl != null ? fmtMoney(c.costBrl, 4) : c.billingMode === 'local_infra' ? 'Infra local' : 'Indisponível'}</td>
+                          <td className="r mono">{c.costBrl != null ? fmtMoney(c.costBrl, 4) : c.billingMode === 'local_infra' ? 'Infra local' : 'غير متاح'}</td>
                           <td><span className={`fin-status-dot tone-${c.status === 'ok' ? 'ok' : 'alerta'}`}>{c.status}</span></td>
                         </tr>
                       ))}
@@ -1747,7 +1747,7 @@ export function FinanceModule({
             <div className="cli-chips">
               {(
                 [
-                  ['clients', `Clientes (${(prof?.clients || []).length})`],
+                  ['clients', `العملاء (${(prof?.clients || []).length})`],
                   ['agents', `Agentes (${(prof?.agents || []).length})`],
                   ['campaigns', `Campanhas (${(prof?.campaigns || []).length})`],
                   ['projects', `Projetos (${projectsList.length})`],
@@ -1761,7 +1761,7 @@ export function FinanceModule({
             <div className="trk-inline-actions">
               {profTab === 'projects' && (
                 <button type="button" className="btn btn-acao" onClick={() => setDrawer('project')}>
-                  <Plus size={14} /> Novo projeto
+                  <Plus size={14} /> مشروع جديد
                 </button>
               )}
               <button
@@ -1769,35 +1769,35 @@ export function FinanceModule({
                 className="btn btn-quieto"
                 onClick={() => {
                   const ptLabel = { clients: 'clientes', agents: 'agentes', campaigns: 'campanhas', projects: 'projetos' }[profTab];
-                  openConsult(`Analise a rentabilidade em ${ptLabel} nos últimos ${days} dias e destaque margens baixas ou custos desproporcionais.`);
+                  openConsult(`حلّل الربحية في ${ptLabel} في آخر ${days} يوماً وأبرز الهوامش المنخفضة أو التكاليف غير المتناسبة.`);
                 }}
               >
-                <Bot size={13} /> Analisar {({ clients: 'clientes', agents: 'agentes', campaigns: 'campanhas', projects: 'projetos' } as Record<string, string>)[profTab]}
+                <Bot size={13} /> تحليل {({ clients: 'clientes', agents: 'agentes', campaigns: 'campanhas', projects: 'projetos' } as Record<string, string>)[profTab]}
               </button>
             </div>
           </div>
 
           {profTab === 'clients' && (
             !(prof?.clients || []).length ? (
-              <p className="cli-d-muted">Sem clientes com receita ou consumo de IA no período.</p>
+              <p className="cli-d-muted">لا عملاء لديهم إيراد أو استهلاك ذكاء اصطناعي في الفترة.</p>
             ) : (
               <div className="trk-table-wrap">
                 <table className="trk-tbl">
                   <thead>
-                    <tr><th>Cliente</th><th>Origem</th><th className="r">Receita</th><th className="r">Recebido</th><th className="r">Custos + IA</th><th className="r">Contribuição</th><th className="r">Margem</th></tr>
+                    <tr><th>العميل</th><th>المصدر</th><th className="r">الإيرادات</th><th className="r">مُستلم</th><th className="r">التكاليف + الذكاء الاصطناعي</th><th className="r">المساهمة</th><th className="r">الهامش</th></tr>
                   </thead>
                   <tbody>
                     {(prof?.clients || []).map((c: any) => (
                       <tr key={c.contactId} className="trk-tbl-row" onClick={() => { setSelectedProfEntity({ kind: 'client', item: c }); setDrawer('prof_detail'); }}>
                         <td><strong>{c.name}</strong></td>
                         <td className="trk-tbl-sub">
-                          {c.originSource ? `${String(c.originSource).charAt(0).toUpperCase()}${String(c.originSource).slice(1)}` : 'Sem origem'}
+                          {c.originSource ? `${String(c.originSource).charAt(0).toUpperCase()}${String(c.originSource).slice(1)}` : 'بدون مصدر'}
                         </td>
                         <td className="r mono">{fmtMoney(c.revenueBrl)}</td>
                         <td className="r mono">{fmtMoney(c.receivedBrl)}</td>
                         <td className="r mono">{fmtMoney(c.totalCostBrl)}</td>
                         <td className="r mono"><strong>{fmtMoney(c.netContributionBrl)}</strong></td>
-                        <td className="r mono">{c.marginPct != null ? `${c.marginPct}%` : 'Indisponível'}</td>
+                        <td className="r mono">{c.marginPct != null ? `${c.marginPct}%` : 'غير متاح'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -1810,12 +1810,12 @@ export function FinanceModule({
             <div className="trk-table-wrap">
               <table className="trk-tbl">
                 <thead>
-                  <tr><th>Agente</th><th className="r">Atendimentos</th><th className="r">Qualificados</th><th className="r">Chamadas IA</th><th className="r">Custo IA</th><th className="r">Receita assoc.</th></tr>
+                  <tr><th>الوكيل</th><th className="r">المحادثات</th><th className="r">المؤهلون</th><th className="r">نداءات الذكاء الاصطناعي</th><th className="r">تكلفة الذكاء الاصطناعي</th><th className="r">الإيراد المرتبط</th></tr>
                 </thead>
                 <tbody>
                   {(prof?.agents || []).map((a: any) => (
                     <tr key={a.agentId} className="trk-tbl-row" onClick={() => { setSelectedProfEntity({ kind: 'agent', item: a }); setDrawer('prof_detail'); }}>
-                      <td><strong>{a.agentName}</strong><div className="trk-tbl-sub">{a.role || 'Agente'}</div></td>
+                      <td><strong>{a.agentName}</strong><div className="trk-tbl-sub">{a.role || 'الوكيل'}</div></td>
                       <td className="r mono">{a.attendances}</td>
                       <td className="r mono">{a.qualifiedLeads}</td>
                       <td className="r mono">{a.calls}</td>
@@ -1831,19 +1831,19 @@ export function FinanceModule({
           {profTab === 'campaigns' && (
             !(prof?.campaigns || []).length ? (
               <div className="fin-empty-rich">
-                <h4>Nenhuma campanha cadastrada no Rastreamento</h4>
-                <p>Assim que uma campanha for criada ou um relatório CSV/XLSX/PDF for importado no Rastreamento, o cruzamento de Mídia + IA × Receita aparece aqui separando ROAS de margem real.</p>
+                <h4>لا توجد حملات مسجّلة في التتبع</h4>
+                <p>عند إنشاء حملة أو استيراد تقرير CSV/XLSX/PDF في التتبع، يظهر هنا تقاطع الإعلانات والذكاء الاصطناعي مع الإيرادات، ويفصل ROAS عن الهامش الفعلي.</p>
               </div>
             ) : (
               <div className="trk-table-wrap">
                 <table className="trk-tbl">
                   <thead>
-                    <tr><th>Campanha</th><th className="r">Mídia</th><th className="r">IA</th><th className="r">Receita atrib.</th><th className="r">ROAS</th><th className="r">Margem contrib.</th></tr>
+                    <tr><th>حملة</th><th className="r">الإعلانات</th><th className="r">الذكاء الاصطناعي</th><th className="r">الإيراد المنسوب</th><th className="r">ROAS</th><th className="r">هامش المساهمة</th></tr>
                   </thead>
                   <tbody>
                     {(prof?.campaigns || []).map((c: any) => (
                       <tr key={c.campaignId} className="trk-tbl-row" onClick={() => { setSelectedProfEntity({ kind: 'campaign', item: c }); setDrawer('prof_detail'); }}>
-                        <td><strong>{c.name}</strong><div className="trk-tbl-sub">{c.provider} · {c.leads} leads · {c.sales} vendas</div></td>
+                        <td><strong>{c.name}</strong><div className="trk-tbl-sub">{c.provider} · {c.leads} عملاء محتملون · {c.sales} مبيعات</div></td>
                         <td className="r mono">{fmtMoney(c.mediaSpendBrl)}</td>
                         <td className="r mono">{fmtMoney(c.aiCostBrl, 4)}</td>
                         <td className="r mono">{fmtMoney(c.attributedRevenueBrl)}</td>
@@ -1860,17 +1860,17 @@ export function FinanceModule({
           {profTab === 'projects' && (
             !projectsList.length ? (
               <div className="fin-empty-rich">
-                <h4>Nenhum projeto ou centro de custo</h4>
-                <p>Agrupe receitas, despesas diretas, consumo de IA e rateios explícitos para acompanhar a margem individual de cada projeto.</p>
+                <h4>لا يوجد مشروع أو مركز تكلفة</h4>
+                <p>اجمع الإيرادات والمصروفات المباشرة واستهلاك الذكاء الاصطناعي والتوزيعات لمتابعة هامش كل مشروع.</p>
                 <button type="button" className="btn btn-acao" onClick={() => setDrawer('project')}>
-                  <Plus size={14} /> Novo projeto
+                  <Plus size={14} /> مشروع جديد
                 </button>
               </div>
             ) : (
               <div className="trk-table-wrap">
                 <table className="trk-tbl">
                   <thead>
-                    <tr><th>Projeto</th><th className="r">Receita</th><th className="r">Desp. Diretas</th><th className="r">IA</th><th className="r">Rateio</th><th className="r">Resultado</th><th className="r">Margem</th></tr>
+                    <tr><th>المشروع</th><th className="r">الإيرادات</th><th className="r">المصروفات المباشرة</th><th className="r">الذكاء الاصطناعي</th><th className="r">التوزيع</th><th className="r">النتيجة</th><th className="r">الهامش</th></tr>
                   </thead>
                   <tbody>
                     {projectsList.map((p: any) => (
@@ -1881,7 +1881,7 @@ export function FinanceModule({
                         <td className="r mono">{fmtMoney(p.aiCostBrl, 4)}</td>
                         <td className="r mono">{fmtMoney(p.sharedAllocatedBrl)}</td>
                         <td className="r mono"><strong>{fmtMoney(p.profitBrl)}</strong></td>
-                        <td className="r mono">{p.marginPct != null ? `${p.marginPct}%` : 'Indisponível'}</td>
+                        <td className="r mono">{p.marginPct != null ? `${p.marginPct}%` : 'غير متاح'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -1900,22 +1900,22 @@ export function FinanceModule({
           <section className="trk-panel fin-report-sheet">
             <div className="fin-report-head">
               <div>
-                <span className="proposal-kicker">REVISÃO DE FECHAMENTO · ÚLTIMOS {days} DIAS</span>
-                <h3>Relatório Financeiro Gerencial</h3>
-                <p>Emitido em {fmtDate(ov?.asOf)} · {bootstrapData?.workspaceProfile?.businessName || 'ZapFlow OS'}</p>
+                <span className="proposal-kicker">مراجعة الإقفال · آخر {days} أيام</span>
+                <h3>التقرير المالي الإداري</h3>
+                <p>صدر في {fmtDate(ov?.asOf)} · {bootstrapData?.workspaceProfile?.businessName || 'sud-ai'}</p>
               </div>
               <button type="button" className="btn btn-acao" onClick={openExecutiveReport}>
-                <Printer size={14} /> Exportar PDF A4
+                <Printer size={14} /> تصدير PDF A4
               </button>
             </div>
 
             <div className="fin-strip-4">
               <div className="fin-strip-cell">
-                <span>Recebido (caixa)</span>
+                <span>المحصّل (الصندوق)</span>
                 <strong className="mono">{fmtMoney(s.receivedBrl ?? 0)}</strong>
               </div>
               <div className="fin-strip-cell">
-                <span>Pago (caixa)</span>
+                <span>المدفوع (الصندوق)</span>
                 <strong className="mono">{fmtMoney(s.paidExpensesBrl ?? 0)}</strong>
               </div>
               <div className="fin-strip-cell">
@@ -1923,30 +1923,30 @@ export function FinanceModule({
                 <strong className="mono">{fmtMoney(s.operatingResultBrl ?? 0)}</strong>
               </div>
               <div className="fin-strip-cell">
-                <span>Pendências (a receber)</span>
+                <span>المتأخرات (للتحصيل)</span>
                 <strong className="mono">{fmtMoney(s.arOpenBrl ?? 0)}</strong>
               </div>
             </div>
 
             <div className="cli360-split-2">
               <div>
-                <h4 className="fin-subhead">Demonstrativo Gerencial</h4>
+                <h4 className="fin-subhead">القائمة الإدارية</h4>
                 <ul className="trk-cov-list">
-                  <li><span>Receita bruta</span><strong className="mono">{fmtMoney(dre.grossRevenueBrl ?? 0)}</strong></li>
-                  <li><span>Deduções / estornos</span><strong className="mono">− {fmtMoney(dre.deductionsBrl ?? 0)}</strong></li>
-                  <li><span>Custos diretos + IA</span><strong className="mono">− {fmtMoney(dre.directCostsBrl ?? 0)}</strong></li>
-                  <li><span>Despesas operacionais</span><strong className="mono">− {fmtMoney(dre.operatingExpensesBrl ?? 0)}</strong></li>
-                  <li><span>Resultado líquido gerencial</span><strong className="mono">{fmtMoney(dre.netResultBrl ?? 0)}</strong></li>
+                  <li><span>الإيرادات الإجمالية</span><strong className="mono">{fmtMoney(dre.grossRevenueBrl ?? 0)}</strong></li>
+                  <li><span>الخصومات / المردودات</span><strong className="mono">− {fmtMoney(dre.deductionsBrl ?? 0)}</strong></li>
+                  <li><span>التكاليف المباشرة + الذكاء الاصطناعي</span><strong className="mono">− {fmtMoney(dre.directCostsBrl ?? 0)}</strong></li>
+                  <li><span>المصروفات التشغيلية</span><strong className="mono">− {fmtMoney(dre.operatingExpensesBrl ?? 0)}</strong></li>
+                  <li><span>النتيجة الإدارية الصافية</span><strong className="mono">{fmtMoney(dre.netResultBrl ?? 0)}</strong></li>
                 </ul>
               </div>
               <div>
-                <h4 className="fin-subhead">Pendências para revisar antes de fechar</h4>
+                <h4 className="fin-subhead">متأخرات للمراجعة قبل الإقفال</h4>
                 <ul className="trk-cov-list">
-                  <li><span>Títulos a receber em aberto</span><strong className="mono">{s.arOpenCount || 0} ({fmtMoney(s.arOpenBrl ?? 0)})</strong></li>
-                  <li><span>Títulos a pagar em aberto</span><strong className="mono">{s.apOpenCount || 0} ({fmtMoney(s.apOpenBrl ?? 0)})</strong></li>
-                  <li><span>Contratos vencendo (≤ 30d)</span><strong className="mono">{expiringContracts.length}</strong></li>
-                  <li><span>Custo de IA apurado</span><strong className="mono">{s.aiCostBrl != null ? fmtMoney(s.aiCostBrl, 4) : 'Sem consumo'}</strong></li>
-                  <li><span>Itens de estoque baixo</span><strong className="mono">{lowStock.length}</strong></li>
+                  <li><span>مستحقات مفتوحة للتحصيل</span><strong className="mono">{s.arOpenCount || 0} ({fmtMoney(s.arOpenBrl ?? 0)})</strong></li>
+                  <li><span>مستحقات مفتوحة للدفع</span><strong className="mono">{s.apOpenCount || 0} ({fmtMoney(s.apOpenBrl ?? 0)})</strong></li>
+                  <li><span>عقود تنتهي (≤ 30 يوماً)</span><strong className="mono">{expiringContracts.length}</strong></li>
+                  <li><span>تكلفة الذكاء الاصطناعي المحتسبة</span><strong className="mono">{s.aiCostBrl != null ? fmtMoney(s.aiCostBrl, 4) : 'بدون استهلاك'}</strong></li>
+                  <li><span>عناصر مخزون منخفض</span><strong className="mono">{lowStock.length}</strong></li>
                 </ul>
               </div>
             </div>
@@ -1962,24 +1962,24 @@ export function FinanceModule({
                   body: JSON.stringify({ phone: closePhone }),
                 });
                 const out = await r.json();
-                toast(out.ok ? (out.sentViaWhatsApp ? 'Fechamento enviado no WhatsApp!' : 'Resumo preparado (WhatsApp desconectado).') : out.error || 'Erro ao enviar.');
+                toast(out.ok ? (out.sentViaWhatsApp ? 'أُرسل الإقفال في WhatsApp!' : 'Resumo preparado (WhatsApp desconectado).') : out.error || 'Erro ao enviar.');
               }}
             >
-              <input className="input mono" value={closePhone} onChange={(e) => setClosePhone(e.target.value)} placeholder="Enviar resumo no WhatsApp (ex.: 5511999990000)" />
-              <button type="submit" className="btn"><Send size={14} /> Enviar resumo</button>
+              <input className="input mono" value={closePhone} onChange={(e) => setClosePhone(e.target.value)} placeholder="إرسال الملخص في WhatsApp (مثال: 249912345678)" />
+              <button type="submit" className="btn"><Send size={14} /> إرسال الملخص</button>
             </form>
           </section>
 
           <section className="trk-panel">
             <div className="trk-panel-head">
               <div>
-                <h3>Auditoria financeira</h3>
-                <p>Alterações registradas ({auditLogs.length})</p>
+                <h3>التدقيق المالي</h3>
+                <p>التغييرات المسجّلة ({auditLogs.length})</p>
               </div>
             </div>
             <div className="trk-flat-list">
               {auditLogs.length === 0 ? (
-                <p className="cli-d-muted">Nenhuma alteração auditada ainda.</p>
+                <p className="cli-d-muted">لا تغييرات مدققة بعد.</p>
               ) : (
                 auditLogs.slice(0, 14).map((l: any) => (
                   <div key={l.id} className="trk-flat-item">
@@ -2005,26 +2005,26 @@ export function FinanceModule({
               <div>
                 <p className="proposal-kicker">FINANCEIRO</p>
                 <h3>
-                  {drawer === 'entry' && 'Novo lançamento'}
-                  {drawer === 'entry_detail' && (targetEntry?.title || 'Detalhes do lançamento')}
-                  {drawer === 'transfer' && 'Transferência entre contas'}
+                  {drawer === 'entry' && 'قيد مالي جديد'}
+                  {drawer === 'entry_detail' && (targetEntry?.title || 'تفاصيل القيد')}
+                  {drawer === 'transfer' && 'تحويل بين الحسابات'}
                   {drawer === 'import' && 'Importar extrato (CSV, XLSX, OFX)'}
-                  {drawer === 'contract' && 'Novo contrato'}
-                  {drawer === 'contract_detail' && (targetContract?.title || 'Detalhes do contrato')}
+                  {drawer === 'contract' && 'عقد جديد'}
+                  {drawer === 'contract_detail' && (targetContract?.title || 'تفاصيل العقد')}
                   {drawer === 'project' && 'Novo projeto / centro de custo'}
-                  {drawer === 'budget' && 'Orçamentos e limites'}
-                  {drawer === 'prices' && 'Tabela de preços versionada de IA'}
-                  {drawer === 'price_add' && 'Atualizar tarifa de IA'}
-                  {drawer === 'ai_call_detail' && 'Raio-X da chamada de IA'}
-                  {drawer === 'prof_detail' && 'Análise de rentabilidade'}
+                  {drawer === 'budget' && 'الميزانيات والحدود'}
+                  {drawer === 'prices' && 'جدول أسعار الذكاء الاصطناعي المُصدّر'}
+                  {drawer === 'price_add' && 'تحديث تسعيرة الذكاء الاصطناعي'}
+                  {drawer === 'ai_call_detail' && 'تفصيل نداء الذكاء الاصطناعي'}
+                  {drawer === 'prof_detail' && 'تحليل الربحية'}
                   {drawer === 'pix_config' && 'Chave Pix Real (EMVCo)'}
-                  {drawer === 'pix_charge' && 'Nova cobrança Pix EMVCo'}
-                  {drawer === 'supplier' && 'Novo fornecedor'}
+                  {drawer === 'pix_charge' && 'فاتورة Pix EMVCo جديدة'}
+                  {drawer === 'supplier' && 'مورد جديد'}
                   {drawer === 'pay_entry' && 'Registrar pagamento'}
                   {drawer === 'refund_entry' && 'Registrar estorno'}
                 </h3>
               </div>
-              <button type="button" aria-label="Fechar" onClick={() => setDrawer(null)}>
+              <button type="button" aria-label="إغلاق" onClick={() => setDrawer(null)}>
                 <X size={20} />
               </button>
             </div>
@@ -2047,8 +2047,8 @@ export function FinanceModule({
                     }),
                   });
                   const out = await r.json();
-                  if (!r.ok || !out.ok) return toast(out.error || 'Erro ao lançar.');
-                  toast(`Salvo: ${out.entries.length} lançamento(s).`);
+                  if (!r.ok || !out.ok) return toast(out.error || 'خطأ في التسجيل.');
+                  toast(`Salvo: ${out.entries.length} قيد.`);
                   setDrawer(null);
                   setEntryForm({ ...entryForm, title: '', amount: '' });
                   await loadAll(true);
@@ -2056,24 +2056,24 @@ export function FinanceModule({
               >
                 <div className="sys-form-grid">
                   <label>
-                    Tipo
+                    النوع
                     <select value={entryForm.entry_type} onChange={(e) => setEntryForm({ ...entryForm, entry_type: e.target.value })}>
-                      <option value="expense">Despesa (A Pagar)</option>
-                      <option value="income">Receita (A Receber)</option>
+                      <option value="expense">مصروف (للدفع)</option>
+                      <option value="income">إيراد (للتحصيل)</option>
                     </select>
                   </label>
                   <label>
-                    Situação
+                    الحالة
                     <select value={entryForm.status} onChange={(e) => setEntryForm({ ...entryForm, status: e.target.value })}>
-                      <option value="pending">Em aberto</option>
-                      <option value="paid">Já liquidado</option>
-                      <option value="planned">Previsto</option>
+                      <option value="pending">مفتوح</option>
+                      <option value="paid">مسوّى بالفعل</option>
+                      <option value="planned">متوقع</option>
                     </select>
                   </label>
                 </div>
                 <label>
-                  Descrição
-                  <input required value={entryForm.title} onChange={(e) => setEntryForm({ ...entryForm, title: e.target.value })} placeholder="Ex.: Servidor VPS, OpenAI API, Mensalidade" />
+                  الوصف
+                  <input required value={entryForm.title} onChange={(e) => setEntryForm({ ...entryForm, title: e.target.value })} placeholder="مثال: خادم VPS، OpenAI API، اشتراك شهري" />
                 </label>
                 <div className="sys-form-grid">
                   <label>
@@ -2081,27 +2081,27 @@ export function FinanceModule({
                     <input required type="number" min="0.01" step="0.01" className="mono" value={entryForm.amount} onChange={(e) => setEntryForm({ ...entryForm, amount: e.target.value })} />
                   </label>
                   <label>
-                    Vencimento
+                    الاستحقاق
                     <input required type="date" className="mono" value={entryForm.due_date} onChange={(e) => setEntryForm({ ...entryForm, due_date: e.target.value })} />
                   </label>
                 </div>
 
                 <button type="button" className="btn btn-quieto" onClick={() => setShowAdvancedEntry((v) => !v)}>
                   {showAdvancedEntry ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                  {showAdvancedEntry ? 'Ocultar opções avançadas' : 'Opções avançadas (categoria, conta, parcelas, recorrência)'}
+                  {showAdvancedEntry ? 'إخفاء الخيارات المتقدمة' : 'خيارات متقدمة (الفئة، الحساب، الأقساط، التكرار)'}
                 </button>
 
                 {showAdvancedEntry && (
                   <>
                     <div className="sys-form-grid">
                       <label>
-                        Categoria
+                        الفئة
                         <select value={entryForm.category_name} onChange={(e) => setEntryForm({ ...entryForm, category_name: e.target.value })}>
                           {(ov?.categories || []).map((c: any) => <option key={c.id} value={c.name}>{c.name}</option>)}
                         </select>
                       </label>
                       <label>
-                        Conta
+                        الحساب
                         <select value={entryForm.account_id} onChange={(e) => setEntryForm({ ...entryForm, account_id: e.target.value })}>
                           {accountsList.map((a: any) => <option key={a.id} value={a.id}>{a.name}</option>)}
                         </select>
@@ -2109,38 +2109,38 @@ export function FinanceModule({
                     </div>
                     <div className="sys-form-grid">
                       <label>
-                        Parcelas
+                        الأقساط
                         <input type="number" min="1" max="48" className="mono" value={entryForm.installments} onChange={(e) => setEntryForm({ ...entryForm, installments: e.target.value })} />
                       </label>
                       <label>
-                        Recorrência
+                        التكرار
                         <select value={entryForm.recurrence_rule} onChange={(e) => setEntryForm({ ...entryForm, recurrence_rule: e.target.value })}>
-                          <option value="none">Único / Parcelado</option>
-                          <option value="monthly">Mensal</option>
-                          <option value="weekly">Semanal</option>
-                          <option value="quarterly">Trimestral</option>
-                          <option value="yearly">Anual</option>
+                          <option value="none">دفعة واحدة / أقساط</option>
+                          <option value="monthly">شهري</option>
+                          <option value="weekly">أسبوعي</option>
+                          <option value="quarterly">ربع سنوي</option>
+                          <option value="yearly">سنوي</option>
                         </select>
                       </label>
                     </div>
                     {projectsList.length > 0 && (
                       <label>
-                        Projeto / Centro de custo
+                        المشروع / مركز التكلفة
                         <select value={entryForm.project_id} onChange={(e) => setEntryForm({ ...entryForm, project_id: e.target.value })}>
-                          <option value="">Sem vínculo</option>
+                          <option value="">بدون ربط</option>
                           {projectsList.map((p: any) => <option key={p.id} value={p.id}>{p.name}</option>)}
                         </select>
                       </label>
                     )}
                     <label className="trk-check-row">
-                      <input type="checkbox" checked={entryForm.is_shared} onChange={(e) => setEntryForm({ ...entryForm, is_shared: e.target.checked })} /> Despesa compartilhada (elegível a rateio)
+                      <input type="checkbox" checked={entryForm.is_shared} onChange={(e) => setEntryForm({ ...entryForm, is_shared: e.target.checked })} /> مصروف مشترك (قابل للتوزيع)
                     </label>
                   </>
                 )}
 
                 <div className="proposal-drawer-actions">
                   <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
-                  <button type="submit" className="btn btn-acao">Salvar lançamento</button>
+                  <button type="submit" className="btn btn-acao">حفظ القيد</button>
                 </div>
               </form>
             )}
@@ -2149,14 +2149,14 @@ export function FinanceModule({
             {drawer === 'entry_detail' && targetEntry && (
               <div className="proposal-fields">
                 <ul className="trk-cov-list">
-                  <li><span>Tipo</span><strong>{targetEntry.entry_type === 'income' ? 'Receita' : targetEntry.entry_type === 'expense' ? 'Despesa' : 'Transferência'}</strong></li>
-                  <li><span>Origem</span><strong>{ORIGIN_LABELS[targetEntry.origin_type] || targetEntry.origin_type}</strong></li>
-                  <li><span>Categoria</span><strong>{targetEntry.category_name}</strong></li>
-                  <li><span>Competência / Vencimento</span><strong className="mono">{fmtDate(targetEntry.competence_date)} · {fmtDate(targetEntry.due_date)}</strong></li>
-                  <li><span>Valor total</span><strong className="mono">{fmtMoney(targetEntry.amountBrl)}</strong></li>
-                  <li><span>Liquidado</span><strong className="mono">{fmtMoney(targetEntry.paidBrl)}</strong></li>
-                  <li><span>Em aberto</span><strong className="mono">{fmtMoney(targetEntry.openBrl)}</strong></li>
-                  {targetEntry.refundedBrl > 0 && <li><span>Estornado</span><strong className="mono">{fmtMoney(targetEntry.refundedBrl)}</strong></li>}
+                  <li><span>النوع</span><strong>{targetEntry.entry_type === 'income' ? 'الإيرادات' : targetEntry.entry_type === 'expense' ? 'Despesa' : 'تحويل'}</strong></li>
+                  <li><span>المصدر</span><strong>{ORIGIN_LABELS[targetEntry.origin_type] || targetEntry.origin_type}</strong></li>
+                  <li><span>الفئة</span><strong>{targetEntry.category_name}</strong></li>
+                  <li><span>الاستحقاق / تاريخ السداد</span><strong className="mono">{fmtDate(targetEntry.competence_date)} · {fmtDate(targetEntry.due_date)}</strong></li>
+                  <li><span>المبلغ الإجمالي</span><strong className="mono">{fmtMoney(targetEntry.amountBrl)}</strong></li>
+                  <li><span>مسوّى</span><strong className="mono">{fmtMoney(targetEntry.paidBrl)}</strong></li>
+                  <li><span>مفتوح</span><strong className="mono">{fmtMoney(targetEntry.openBrl)}</strong></li>
+                  {targetEntry.refundedBrl > 0 && <li><span>مسترد</span><strong className="mono">{fmtMoney(targetEntry.refundedBrl)}</strong></li>}
                 </ul>
                 <div className="proposal-drawer-actions">
                   {['pending', 'partial', 'overdue', 'planned'].includes(targetEntry.status) && ['income', 'expense'].includes(targetEntry.entry_type) && (
@@ -2182,7 +2182,7 @@ export function FinanceModule({
                         setDrawer('refund_entry');
                       }}
                     >
-                      Estornar
+                      رد
                     </button>
                   )}
                   <button
@@ -2190,12 +2190,12 @@ export function FinanceModule({
                     className="btn btn-quieto"
                     onClick={async () => {
                       await fetch(`/api/finance/v3/entries/${targetEntry.id}`, { method: 'DELETE' });
-                      toast('Lançamento cancelado.');
+                      toast('تم إلغاء القيد.');
                       setDrawer(null);
                       await loadAll(true);
                     }}
                   >
-                    Cancelar título
+                    إلغاء المستحق
                   </button>
                 </div>
               </div>
@@ -2206,35 +2206,35 @@ export function FinanceModule({
               <div className="proposal-fields">
                 <label className="trk-upload-box">
                   <span className="trk-upload-ico"><Upload size={18} /></span>
-                  <strong>{impFile ? impFile.filename : 'Selecionar extrato (.csv, .xlsx ou .ofx)'}</strong>
-                  <span>Deduplicação automática por hash e sugestão de conciliação.</span>
+                  <strong>{impFile ? impFile.filename : 'اختيار كشف حساب (.csv أو .xlsx أو .ofx)'}</strong>
+                  <span>إزالة التكرار تلقائياً وتقديم اقتراحات المطابقة.</span>
                   <input type="file" accept=".csv,.xlsx,.ofx,.txt" disabled={impBusy} style={{ display: 'none' }} onChange={(e) => handleImportFile(e.target.files?.[0] || null)} />
                 </label>
 
                 {impPreview && (
                   <div className="trk-preview-box">
                     <p className="trk-subcopy">
-                      Válidas: <b>{impPreview.stats.validRows}</b> · Duplicadas: <b>{impPreview.stats.duplicateRows}</b> · Entradas: <b className="mono">{fmtMoney(impPreview.stats.totalIncomeBrl)}</b> · Saídas: <b className="mono">{fmtMoney(impPreview.stats.totalExpenseBrl)}</b>
+                      الصالحة: <b>{impPreview.stats.validRows}</b> · المكررة: <b>{impPreview.stats.duplicateRows}</b> · الإدخالات: <b className="mono">{fmtMoney(impPreview.stats.totalIncomeBrl)}</b> · المصروفات: <b className="mono">{fmtMoney(impPreview.stats.totalExpenseBrl)}</b>
                     </p>
                     <div className="trk-table-wrap">
                       <table className="trk-tbl">
-                        <thead><tr><th>Data</th><th>Descrição</th><th className="r">Valor</th><th>Status</th></tr></thead>
+                        <thead><tr><th>التاريخ</th><th>الوصف</th><th className="r">المبلغ</th><th>الحالة</th></tr></thead>
                         <tbody>
                           {(impPreview.previewRows || []).slice(0, 8).map((r: any, idx: number) => (
                             <tr key={idx}>
                               <td className="mono">{fmtDate(r.date)}</td>
                               <td>{r.title}</td>
                               <td className="r mono">{fmtMoney(r.amount)}</td>
-                              <td>{r.isDuplicate ? 'Duplicado' : r.reconciliationSuggestion?.status === 'ambiguous' ? 'Ambíguo' : 'Novo'}</td>
+                              <td>{r.isDuplicate ? 'Duplicado' : r.reconciliationSuggestion?.status === 'ambiguous' ? 'غامض' : 'جديد'}</td>
                             </tr>
                           ))}
                         </tbody>
                       </table>
                     </div>
                     <div className="proposal-drawer-actions">
-                      <button type="button" className="btn" onClick={() => { setImpFile(null); setImpPreview(null); }}>Limpar</button>
+                      <button type="button" className="btn" onClick={() => { setImpFile(null); setImpPreview(null); }}>مسح</button>
                       <button type="button" className="btn btn-acao" disabled={impBusy || !impPreview.stats.validRows || impPreview.alreadyImportedFile} onClick={commitImport}>
-                        {impPreview.alreadyImportedFile ? 'Arquivo já importado' : `Confirmar (${impPreview.stats.validRows})`}
+                        {impPreview.alreadyImportedFile ? 'ملف مستورد مسبقاً' : `Confirmar (${impPreview.stats.validRows})`}
                       </button>
                     </div>
                   </div>
@@ -2242,12 +2242,12 @@ export function FinanceModule({
 
                 {(ov?.imports || []).length > 0 && (
                   <div className="trk-flat-list">
-                    <h4 className="fin-subhead">Histórico de importações</h4>
+                    <h4 className="fin-subhead">سجل الاستيراد</h4>
                     {(ov?.imports || []).slice(0, 6).map((imp: any) => (
                       <div key={imp.id} className="trk-flat-item">
                         <div className="trk-flat-main">
                           <strong>{imp.filename}</strong>
-                          <span>{imp.valid_rows} importados · {imp.status}</span>
+                          <span>{imp.valid_rows} مستورد · {imp.status}</span>
                         </div>
                         {imp.status === 'committed' && (
                           <button
@@ -2256,12 +2256,12 @@ export function FinanceModule({
                             onClick={async () => {
                               const r = await fetch(`/api/finance/v3/imports/${imp.id}/revert`, { method: 'POST' });
                               if (r.ok) {
-                                toast('Importação desfeita.');
+                                toast('تم التراجع عن الاستيراد.');
                                 await loadAll(true);
                               }
                             }}
                           >
-                            <RotateCcw size={13} /> Desfazer
+                            <RotateCcw size={13} /> تراجع
                           </button>
                         )}
                       </div>
@@ -2284,21 +2284,21 @@ export function FinanceModule({
                   });
                   const out = await r.json();
                   if (!r.ok || !out.ok) return toast(out.error || 'Erro ao transferir.');
-                  toast('Transferência registrada.');
+                  toast('تم تسجيل التحويل.');
                   setDrawer(null);
                   setTransferForm({ ...transferForm, amount: '', note: '' });
                   await loadAll(true);
                 }}
               >
                 <div className="sys-form-grid">
-                  <label>Origem<select value={transferForm.fromAccountId} onChange={(e) => setTransferForm({ ...transferForm, fromAccountId: e.target.value })}>{accountsList.map((a: any) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
-                  <label>Destino<select value={transferForm.toAccountId} onChange={(e) => setTransferForm({ ...transferForm, toAccountId: e.target.value })}>{accountsList.map((a: any) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
+                  <label>المصدر<select value={transferForm.fromAccountId} onChange={(e) => setTransferForm({ ...transferForm, fromAccountId: e.target.value })}>{accountsList.map((a: any) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
+                  <label>الجهة<select value={transferForm.toAccountId} onChange={(e) => setTransferForm({ ...transferForm, toAccountId: e.target.value })}>{accountsList.map((a: any) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
                 </div>
                 <label>Valor (ج.س)<input required type="number" min="0.01" step="0.01" className="mono" value={transferForm.amount} onChange={(e) => setTransferForm({ ...transferForm, amount: e.target.value })} /></label>
-                <label>Observação<input value={transferForm.note} onChange={(e) => setTransferForm({ ...transferForm, note: e.target.value })} placeholder="Opcional" /></label>
+                <label>ملاحظة<input value={transferForm.note} onChange={(e) => setTransferForm({ ...transferForm, note: e.target.value })} placeholder="اختياري" /></label>
                 <div className="proposal-drawer-actions">
                   <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
-                  <button type="submit" className="btn btn-acao">Transferir</button>
+                  <button type="submit" className="btn btn-acao">تحويل</button>
                 </div>
               </form>
             )}
@@ -2331,36 +2331,36 @@ export function FinanceModule({
                 }}
               >
                 <div className="sys-form-grid">
-                  <label>Tipo<select value={contractForm.kind} onChange={(e) => setContractForm({ ...contractForm, kind: e.target.value })}><option value="client">Cliente (Receita)</option><option value="supplier">Fornecedor (Despesa)</option></select></label>
-                  <label>Periodicidade<select value={contractForm.periodicity} onChange={(e) => setContractForm({ ...contractForm, periodicity: e.target.value })}><option value="monthly">Mensal</option><option value="quarterly">Trimestral</option><option value="yearly">Anual</option><option value="once">Único</option></select></label>
+                  <label>النوع<select value={contractForm.kind} onChange={(e) => setContractForm({ ...contractForm, kind: e.target.value })}><option value="client">عميل (إيراد)</option><option value="supplier">مورد (مصروف)</option></select></label>
+                  <label>الدورية<select value={contractForm.periodicity} onChange={(e) => setContractForm({ ...contractForm, periodicity: e.target.value })}><option value="monthly">شهري</option><option value="quarterly">ربع سنوي</option><option value="yearly">سنوي</option><option value="once">لمرة واحدة</option></select></label>
                 </div>
-                <label>Título<input required value={contractForm.title} onChange={(e) => setContractForm({ ...contractForm, title: e.target.value })} placeholder="Ex.: Fee Mensal · Clínica Costa" /></label>
+                <label>العنوان<input required value={contractForm.title} onChange={(e) => setContractForm({ ...contractForm, title: e.target.value })} placeholder="مثال: أتعاب شهرية · عيادة النور" /></label>
                 <label>
-                  {contractForm.kind === 'client' ? 'Cliente' : 'Fornecedor'}
+                  {contractForm.kind === 'client' ? 'العميل' : 'المورد'}
                   {contractForm.kind === 'client' ? (
                     <select value={contractForm.contact_id} onChange={(e) => setContractForm({ ...contractForm, contact_id: e.target.value })}>
-                      <option value="">Selecione (opcional)</option>
+                      <option value="">اختر (اختياري)</option>
                       {contacts.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
                     </select>
                   ) : (
                     <select value={contractForm.supplier_id} onChange={(e) => setContractForm({ ...contractForm, supplier_id: e.target.value })}>
-                      <option value="">Selecione (opcional)</option>
+                      <option value="">اختر (اختياري)</option>
                       {suppliers.map((sup: any) => <option key={sup.id} value={sup.id}>{sup.name}</option>)}
                     </select>
                   )}
                 </label>
                 <div className="sys-form-grid">
-                  <label>Valor total (ج.س)<input required type="number" min="0.01" step="0.01" className="mono" value={contractForm.total} onChange={(e) => setContractForm({ ...contractForm, total: e.target.value })} /></label>
-                  <label>Parcelas<input required type="number" min="1" max="60" className="mono" value={contractForm.installments} onChange={(e) => setContractForm({ ...contractForm, installments: e.target.value })} /></label>
+                  <label>المبلغ الإجمالي (ج.س)<input required type="number" min="0.01" step="0.01" className="mono" value={contractForm.total} onChange={(e) => setContractForm({ ...contractForm, total: e.target.value })} /></label>
+                  <label>الأقساط<input required type="number" min="1" max="60" className="mono" value={contractForm.installments} onChange={(e) => setContractForm({ ...contractForm, installments: e.target.value })} /></label>
                 </div>
                 <div className="sys-form-grid">
-                  <label>Início<input required type="date" className="mono" value={contractForm.start_date} onChange={(e) => setContractForm({ ...contractForm, start_date: e.target.value })} /></label>
-                  <label>Dia de vencimento<input type="number" min="1" max="28" className="mono" value={contractForm.due_day} onChange={(e) => setContractForm({ ...contractForm, due_day: e.target.value })} /></label>
+                  <label>البداية<input required type="date" className="mono" value={contractForm.start_date} onChange={(e) => setContractForm({ ...contractForm, start_date: e.target.value })} /></label>
+                  <label>يوم الاستحقاق<input type="number" min="1" max="28" className="mono" value={contractForm.due_day} onChange={(e) => setContractForm({ ...contractForm, due_day: e.target.value })} /></label>
                 </div>
-                <label className="trk-check-row"><input type="checkbox" checked={contractForm.generate_entries} onChange={(e) => setContractForm({ ...contractForm, generate_entries: e.target.checked })} /> Gerar contas a receber/pagar automaticamente</label>
+                <label className="trk-check-row"><input type="checkbox" checked={contractForm.generate_entries} onChange={(e) => setContractForm({ ...contractForm, generate_entries: e.target.checked })} /> إنشاء المستحقات تلقائياً</label>
                 <div className="proposal-drawer-actions">
                   <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
-                  <button type="submit" className="btn btn-acao">Salvar contrato</button>
+                  <button type="submit" className="btn btn-acao">حفظ العقد</button>
                 </div>
               </form>
             )}
@@ -2369,13 +2369,13 @@ export function FinanceModule({
             {drawer === 'contract_detail' && targetContract && (
               <div className="proposal-fields">
                 <ul className="trk-cov-list">
-                  <li><span>Contraparte</span><strong>{targetContract.counterpartyName}</strong></li>
-                  <li><span>Vigência</span><strong className="mono">{fmtDate(targetContract.start_date)} → {fmtDate(targetContract.end_date)}</strong></li>
-                  <li><span>Valor total / recorrente</span><strong className="mono">{fmtMoney(targetContract.totalBrl)} · {fmtMoney(targetContract.recurringBrl)}</strong></li>
-                  <li><span>Liquidado / Em aberto</span><strong className="mono">{fmtMoney(targetContract.paidBrl)} / {fmtMoney(targetContract.openBrl)}</strong></li>
-                  <li><span>Renovação automática</span><strong>{targetContract.auto_renew ? 'Sim' : 'Manual'}</strong></li>
+                  <li><span>الطرف الآخر</span><strong>{targetContract.counterpartyName}</strong></li>
+                  <li><span>السريان</span><strong className="mono">{fmtDate(targetContract.start_date)} → {fmtDate(targetContract.end_date)}</strong></li>
+                  <li><span>المبلغ الكلي / المتكرر</span><strong className="mono">{fmtMoney(targetContract.totalBrl)} · {fmtMoney(targetContract.recurringBrl)}</strong></li>
+                  <li><span>مسوّى / مفتوح</span><strong className="mono">{fmtMoney(targetContract.paidBrl)} / {fmtMoney(targetContract.openBrl)}</strong></li>
+                  <li><span>تجديد تلقائي</span><strong>{targetContract.auto_renew ? 'Sim' : 'Manual'}</strong></li>
                 </ul>
-                <h4 className="fin-subhead">Obrigações financeiras vinculadas</h4>
+                <h4 className="fin-subhead">الالتزامات المالية المرتبطة</h4>
                 <div className="trk-flat-list">
                   {(ov?.entries || []).filter((e: any) => e.contract_id === targetContract.id).map((e: any) => (
                     <div key={e.id} className="trk-flat-item">
@@ -2393,12 +2393,12 @@ export function FinanceModule({
                     className="btn"
                     onClick={() => {
                       setDrawer(null);
-                      openConsult(`Analise o contrato "${targetContract.title}" (${targetContract.counterpartyName}): valores, parcelas em aberto e renovação.`);
+                      openConsult(`حلّل العقد "${targetContract.title}" (${targetContract.counterpartyName}): القيم والأقساط المفتوحة والتجديد.`);
                     }}
                   >
-                    <Bot size={13} /> Investigar contrato
+                    <Bot size={13} /> فحص العقد
                   </button>
-                  <button type="button" className="btn btn-quieto" onClick={() => setDrawer(null)}>Fechar</button>
+                  <button type="button" className="btn btn-quieto" onClick={() => setDrawer(null)}>إغلاق</button>
                 </div>
               </div>
             )}
@@ -2416,21 +2416,21 @@ export function FinanceModule({
                   });
                   const out = await r.json();
                   if (!r.ok || !out.ok) return toast(out.error || 'Erro ao criar projeto.');
-                  toast('Projeto criado.');
+                  toast('تم إنشاء المشروع.');
                   setDrawer(null);
                   setProjectForm({ ...projectForm, name: '', budget: '', notes: '' });
                   await loadAll(true);
                 }}
               >
-                <label>Nome<input required value={projectForm.name} onChange={(e) => setProjectForm({ ...projectForm, name: e.target.value })} placeholder="Ex.: Implantação Clínica Costa" /></label>
+                <label>الاسم<input required value={projectForm.name} onChange={(e) => setProjectForm({ ...projectForm, name: e.target.value })} placeholder="مثال: تنفيذ عيادة النور" /></label>
                 <div className="sys-form-grid">
-                  <label>Tipo<select value={projectForm.kind} onChange={(e) => setProjectForm({ ...projectForm, kind: e.target.value })}><option value="project">Projeto</option><option value="cost_center">Centro de custo</option><option value="department">Operação</option></select></label>
-                  <label>Rateio<select value={projectForm.allocation_rule} onChange={(e) => setProjectForm({ ...projectForm, allocation_rule: e.target.value })}><option value="direct">Somente diretos</option><option value="equal">Rateio igualitário</option></select></label>
+                  <label>النوع<select value={projectForm.kind} onChange={(e) => setProjectForm({ ...projectForm, kind: e.target.value })}><option value="project">المشروع</option><option value="cost_center">مركز التكلفة</option><option value="department">العملية</option></select></label>
+                  <label>التوزيع<select value={projectForm.allocation_rule} onChange={(e) => setProjectForm({ ...projectForm, allocation_rule: e.target.value })}><option value="direct">المباشرة فقط</option><option value="equal">توزيع متساوٍ</option></select></label>
                 </div>
-                <label>Orçamento previsto (ج.س)<input type="number" min="0" step="0.01" className="mono" value={projectForm.budget} onChange={(e) => setProjectForm({ ...projectForm, budget: e.target.value })} /></label>
+                <label>الميزانية المتوقعة (ج.س)<input type="number" min="0" step="0.01" className="mono" value={projectForm.budget} onChange={(e) => setProjectForm({ ...projectForm, budget: e.target.value })} /></label>
                 <div className="proposal-drawer-actions">
                   <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
-                  <button type="submit" className="btn btn-acao">Salvar projeto</button>
+                  <button type="submit" className="btn btn-acao">حفظ المشروع</button>
                 </div>
               </form>
             )}
@@ -2448,38 +2448,38 @@ export function FinanceModule({
                       body: JSON.stringify({ ...budgetForm, limitBrl: Number(budgetForm.limitBrl) }),
                     });
                     if (r.ok) {
-                      toast('Orçamento salvo.');
+                      toast('تم حفظ الميزانية.');
                       await loadAll(true);
                     }
                   }}
                 >
-                  <label>Nome<input required value={budgetForm.scope_label} onChange={(e) => setBudgetForm({ ...budgetForm, scope_label: e.target.value })} /></label>
+                  <label>الاسم<input required value={budgetForm.scope_label} onChange={(e) => setBudgetForm({ ...budgetForm, scope_label: e.target.value })} /></label>
                   <div className="sys-form-grid">
                     <label>
-                      Escopo
+                      النطاق
                       <select value={budgetForm.scope_type} onChange={(e) => setBudgetForm({ ...budgetForm, scope_type: e.target.value })}>
-                        <option value="ai">Toda IA</option>
-                        <option value="global">Toda operação</option>
+                        <option value="ai">كل الذكاء الاصطناعي</option>
+                        <option value="global">كل العمليات</option>
                         <option value="consult">Consulta</option>
-                        <option value="agent">Agente</option>
-                        <option value="provider">Provedor</option>
-                        <option value="model">Modelo</option>
-                        <option value="project">Projeto</option>
+                        <option value="agent">الوكيل</option>
+                        <option value="provider">المزود</option>
+                        <option value="model">النموذج</option>
+                        <option value="project">المشروع</option>
                       </select>
                     </label>
-                    <label>Período<select value={budgetForm.period} onChange={(e) => setBudgetForm({ ...budgetForm, period: e.target.value })}><option value="monthly">Mensal</option><option value="weekly">Semanal</option><option value="daily">Diário</option></select></label>
+                    <label>الفترة<select value={budgetForm.period} onChange={(e) => setBudgetForm({ ...budgetForm, period: e.target.value })}><option value="monthly">شهري</option><option value="weekly">أسبوعي</option><option value="daily">يومي</option></select></label>
                   </div>
                   <div className="sys-form-grid">
-                    <label>Identificador (* = todos)<input className="mono" value={budgetForm.scope_id} onChange={(e) => setBudgetForm({ ...budgetForm, scope_id: e.target.value })} /></label>
-                    <label>Teto (ج.س)<input required type="number" min="1" step="0.01" className="mono" value={budgetForm.limitBrl} onChange={(e) => setBudgetForm({ ...budgetForm, limitBrl: e.target.value })} /></label>
+                    <label>المعرّف (* = الكل)<input className="mono" value={budgetForm.scope_id} onChange={(e) => setBudgetForm({ ...budgetForm, scope_id: e.target.value })} /></label>
+                    <label>السقف (ج.س)<input required type="number" min="1" step="0.01" className="mono" value={budgetForm.limitBrl} onChange={(e) => setBudgetForm({ ...budgetForm, limitBrl: e.target.value })} /></label>
                   </div>
-                  <label className="trk-check-row"><input type="checkbox" checked={budgetForm.enforce_block} onChange={(e) => setBudgetForm({ ...budgetForm, enforce_block: e.target.checked })} /> Bloquear novas chamadas de IA ao atingir 100%</label>
-                  <button type="submit" className="btn btn-acao">Salvar orçamento</button>
+                  <label className="trk-check-row"><input type="checkbox" checked={budgetForm.enforce_block} onChange={(e) => setBudgetForm({ ...budgetForm, enforce_block: e.target.checked })} /> حظر نداءات الذكاء الاصطناعي الجديدة عند 100%</label>
+                  <button type="submit" className="btn btn-acao">حفظ الميزانية</button>
                 </form>
 
                 {(ov?.budgets || []).length > 0 && (
                   <div className="trk-flat-list">
-                    <h4 className="fin-subhead">Ativos</h4>
+                    <h4 className="fin-subhead">نشطة</h4>
                     {(ov.budgets || []).map((b: any) => (
                       <div key={b.id} className="trk-flat-item">
                         <div className="trk-flat-main">
@@ -2508,12 +2508,12 @@ export function FinanceModule({
             {drawer === 'prices' && (
               <div className="proposal-fields">
                 <div className="trk-panel-head">
-                  <p className="trk-subcopy">Versões históricas são preservadas. Modelos locais (Ollama) usam custo de infraestrutura separado.</p>
-                  <button type="button" className="btn btn-acao" onClick={() => setDrawer('price_add')}><Plus size={13} /> Nova tarifa</button>
+                  <p className="trk-subcopy">تُحفظ الإصدارات السابقة. النماذج المحلية (Ollama) تستخدم تكلفة بنية تحتية منفصلة.</p>
+                  <button type="button" className="btn btn-acao" onClick={() => setDrawer('price_add')}><Plus size={13} /> تسعيرة جديدة</button>
                 </div>
                 <div className="trk-table-wrap">
                   <table className="trk-tbl">
-                    <thead><tr><th>Modelo</th><th>Modo</th><th className="r">In / 1M</th><th className="r">Out / 1M</th><th>Versão</th></tr></thead>
+                    <thead><tr><th>النموذج</th><th>الوضع</th><th className="r">إدخال / مليون</th><th className="r">إخراج / مليون</th><th>الإصدار</th></tr></thead>
                     <tbody>
                       {aiPrices.map((p: any) => (
                         <tr key={p.id}>
@@ -2541,23 +2541,23 @@ export function FinanceModule({
                     body: JSON.stringify(priceForm),
                   });
                   if (r.ok) {
-                    toast('Tarifa versionada salva.');
+                    toast('تم حفظ التسعيرة.');
                     setDrawer('prices');
                     await loadAll(true);
                   }
                 }}
               >
                 <div className="sys-form-grid">
-                  <label>Provedor<select value={priceForm.provider} onChange={(e) => setPriceForm({ ...priceForm, provider: e.target.value })}><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="gemini">Gemini</option><option value="grok">Grok</option><option value="ollama">Ollama</option></select></label>
-                  <label>Modelo<input required className="mono" value={priceForm.model_pattern} onChange={(e) => setPriceForm({ ...priceForm, model_pattern: e.target.value })} placeholder="gpt-4o-mini" /></label>
+                  <label>المزود<select value={priceForm.provider} onChange={(e) => setPriceForm({ ...priceForm, provider: e.target.value })}><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="gemini">Gemini</option><option value="grok">Grok</option><option value="ollama">Ollama</option></select></label>
+                  <label>النموذج<input required className="mono" value={priceForm.model_pattern} onChange={(e) => setPriceForm({ ...priceForm, model_pattern: e.target.value })} placeholder="gpt-4o-mini" /></label>
                 </div>
                 <div className="sys-form-grid">
-                  <label>Entrada / 1M<input type="number" step="0.0001" className="mono" value={priceForm.input_per_1m} onChange={(e) => setPriceForm({ ...priceForm, input_per_1m: e.target.value })} /></label>
-                  <label>Saída / 1M<input type="number" step="0.0001" className="mono" value={priceForm.output_per_1m} onChange={(e) => setPriceForm({ ...priceForm, output_per_1m: e.target.value })} /></label>
+                  <label>الإدخال / مليون<input type="number" step="0.0001" className="mono" value={priceForm.input_per_1m} onChange={(e) => setPriceForm({ ...priceForm, input_per_1m: e.target.value })} /></label>
+                  <label>الإخراج / مليون<input type="number" step="0.0001" className="mono" value={priceForm.output_per_1m} onChange={(e) => setPriceForm({ ...priceForm, output_per_1m: e.target.value })} /></label>
                 </div>
                 <div className="proposal-drawer-actions">
-                  <button type="button" className="btn" onClick={() => setDrawer('prices')}>Voltar</button>
-                  <button type="submit" className="btn btn-acao">Salvar tarifa</button>
+                  <button type="button" className="btn" onClick={() => setDrawer('prices')}>رجوع</button>
+                  <button type="submit" className="btn btn-acao">حفظ التسعيرة</button>
                 </div>
               </form>
             )}
@@ -2566,12 +2566,12 @@ export function FinanceModule({
             {drawer === 'ai_call_detail' && selectedAiCall && (
               <div className="proposal-fields">
                 <ul className="trk-cov-list">
-                  <li><span>Módulo / Recurso</span><strong>{selectedAiCall.module} · {selectedAiCall.feature}</strong></li>
-                  <li><span>Provedor / Modelo</span><strong className="mono">{selectedAiCall.provider} / {selectedAiCall.usedModel}</strong></li>
-                  <li><span>Tokens (Entrada / Saída / Cache)</span><strong className="mono">{selectedAiCall.inputTokens} / {selectedAiCall.outputTokens} / {selectedAiCall.cacheReadTokens}</strong></li>
-                  <li><span>Latência / Retries</span><strong className="mono">{selectedAiCall.latencyMs} ms · {selectedAiCall.retryCount} retry(s)</strong></li>
-                  <li><span>Custo ({selectedAiCall.costStatus})</span><strong className="mono">{selectedAiCall.costBrl != null ? fmtMoney(selectedAiCall.costBrl, 5) : 'Indisponível'}</strong></li>
-                  <li><span>Tabela / Câmbio</span><strong className="mono">{selectedAiCall.priceVersion} · {selectedAiCall.fxRate ?? '—'}</strong></li>
+                  <li><span>الوحدة / المورد</span><strong>{selectedAiCall.module} · {selectedAiCall.feature}</strong></li>
+                  <li><span>المزود / النموذج</span><strong className="mono">{selectedAiCall.provider} / {selectedAiCall.usedModel}</strong></li>
+                  <li><span>الرموز (الإدخال / الإخراج / الذاكرة)</span><strong className="mono">{selectedAiCall.inputTokens} / {selectedAiCall.outputTokens} / {selectedAiCall.cacheReadTokens}</strong></li>
+                  <li><span>زمن الاستجابة / الإعادة</span><strong className="mono">{selectedAiCall.latencyMs} مللي ثانية · {selectedAiCall.retryCount} إعادة</strong></li>
+                  <li><span>التكلفة ({selectedAiCall.costStatus})</span><strong className="mono">{selectedAiCall.costBrl != null ? fmtMoney(selectedAiCall.costBrl, 5) : 'غير متاح'}</strong></li>
+                  <li><span>الجدول / سعر الصرف</span><strong className="mono">{selectedAiCall.priceVersion} · {selectedAiCall.fxRate ?? '—'}</strong></li>
                 </ul>
               </div>
             )}
@@ -2582,32 +2582,32 @@ export function FinanceModule({
                 <ul className="trk-cov-list">
                   {selectedProfEntity.kind === 'client' && (
                     <>
-                      <li><span>Cliente</span><strong>{selectedProfEntity.item.name}</strong></li>
-                      <li><span>Receita / Recebido</span><strong className="mono">{fmtMoney(selectedProfEntity.item.revenueBrl)} / {fmtMoney(selectedProfEntity.item.receivedBrl)}</strong></li>
-                      <li><span>Custos diretos + IA</span><strong className="mono">{fmtMoney(selectedProfEntity.item.totalCostBrl)} ({selectedProfEntity.item.aiCalls} chamadas IA)</strong></li>
-                      <li><span>Margem</span><strong className="mono">{selectedProfEntity.item.marginPct != null ? `${selectedProfEntity.item.marginPct}%` : 'Indisponível'}</strong></li>
+                      <li><span>العميل</span><strong>{selectedProfEntity.item.name}</strong></li>
+                      <li><span>الإيراد / المحصّل</span><strong className="mono">{fmtMoney(selectedProfEntity.item.revenueBrl)} / {fmtMoney(selectedProfEntity.item.receivedBrl)}</strong></li>
+                      <li><span>التكاليف المباشرة + الذكاء الاصطناعي</span><strong className="mono">{fmtMoney(selectedProfEntity.item.totalCostBrl)} ({selectedProfEntity.item.aiCalls} نداءات الذكاء الاصطناعي)</strong></li>
+                      <li><span>الهامش</span><strong className="mono">{selectedProfEntity.item.marginPct != null ? `${selectedProfEntity.item.marginPct}%` : 'غير متاح'}</strong></li>
                     </>
                   )}
                   {selectedProfEntity.kind === 'agent' && (
                     <>
-                      <li><span>Agente</span><strong>{selectedProfEntity.item.agentName}</strong></li>
-                      <li><span>Atendimentos / Qualificados</span><strong className="mono">{selectedProfEntity.item.attendances} / {selectedProfEntity.item.qualifiedLeads}</strong></li>
-                      <li><span>Custo de IA / Tokens</span><strong className="mono">{fmtMoney(selectedProfEntity.item.costBrl, 4)} · {(selectedProfEntity.item.tokens || 0).toLocaleString('ar')}</strong></li>
-                      <li><span>Receita associada</span><strong className="mono">{fmtMoney(selectedProfEntity.item.associatedRevenueBrl)}</strong></li>
+                      <li><span>الوكيل</span><strong>{selectedProfEntity.item.agentName}</strong></li>
+                      <li><span>المحادثات / المؤهلون</span><strong className="mono">{selectedProfEntity.item.attendances} / {selectedProfEntity.item.qualifiedLeads}</strong></li>
+                      <li><span>تكلفة الذكاء الاصطناعي / الرموز</span><strong className="mono">{fmtMoney(selectedProfEntity.item.costBrl, 4)} · {(selectedProfEntity.item.tokens || 0).toLocaleString('ar')}</strong></li>
+                      <li><span>الإيراد المرتبط</span><strong className="mono">{fmtMoney(selectedProfEntity.item.associatedRevenueBrl)}</strong></li>
                     </>
                   )}
                   {selectedProfEntity.kind === 'campaign' && (
                     <>
-                      <li><span>Campanha</span><strong>{selectedProfEntity.item.name}</strong></li>
-                      <li><span>Mídia + IA</span><strong className="mono">{fmtMoney(selectedProfEntity.item.mediaSpendBrl)} + {fmtMoney(selectedProfEntity.item.aiCostBrl, 4)}</strong></li>
-                      <li><span>ROAS / Margem de contribuição</span><strong className="mono">{selectedProfEntity.item.roas != null ? `${selectedProfEntity.item.roas}x` : '—'} · {fmtMoney(selectedProfEntity.item.contributionMarginBrl)}</strong></li>
+                      <li><span>حملة</span><strong>{selectedProfEntity.item.name}</strong></li>
+                      <li><span>الإعلانات + الذكاء الاصطناعي</span><strong className="mono">{fmtMoney(selectedProfEntity.item.mediaSpendBrl)} + {fmtMoney(selectedProfEntity.item.aiCostBrl, 4)}</strong></li>
+                      <li><span>ROAS / هامش المساهمة</span><strong className="mono">{selectedProfEntity.item.roas != null ? `${selectedProfEntity.item.roas}x` : '—'} · {fmtMoney(selectedProfEntity.item.contributionMarginBrl)}</strong></li>
                     </>
                   )}
                   {selectedProfEntity.kind === 'project' && (
                     <>
-                      <li><span>Projeto</span><strong>{selectedProfEntity.item.name}</strong></li>
-                      <li><span>Receita / Custos totais</span><strong className="mono">{fmtMoney(selectedProfEntity.item.revenueBrl)} / {fmtMoney(selectedProfEntity.item.totalCostBrl)}</strong></li>
-                      <li><span>Resultado / Margem</span><strong className="mono">{fmtMoney(selectedProfEntity.item.profitBrl)} ({selectedProfEntity.item.marginPct != null ? `${selectedProfEntity.item.marginPct}%` : 'Indisponível'})</strong></li>
+                      <li><span>المشروع</span><strong>{selectedProfEntity.item.name}</strong></li>
+                      <li><span>الإيراد / التكاليف الكلية</span><strong className="mono">{fmtMoney(selectedProfEntity.item.revenueBrl)} / {fmtMoney(selectedProfEntity.item.totalCostBrl)}</strong></li>
+                      <li><span>النتيجة / الهامش</span><strong className="mono">{fmtMoney(selectedProfEntity.item.profitBrl)} ({selectedProfEntity.item.marginPct != null ? `${selectedProfEntity.item.marginPct}%` : 'غير متاح'})</strong></li>
                     </>
                   )}
                 </ul>
@@ -2621,16 +2621,16 @@ export function FinanceModule({
                       setDrawer(null);
                       openConsult(
                         k === 'agent'
-                          ? `Investigue o consumo de IA e o retorno associado do agente ${nm} nos últimos ${days} dias.`
+                          ? `افحص استهلاك الذكاء الاصطناعي والعائد المرتبط بالوكيل ${nm} في آخر ${days} dias.`
                           : k === 'client'
-                            ? `Analise a rentabilidade real do cliente ${nm} cruzando receita, atendimento e custos de IA.`
+                            ? `حلّل الربحية الفعلية للعميل ${nm} بمقاطعة الإيرادات وخدمة العملاء وتكاليف الذكاء الاصطناعي.`
                             : k === 'campaign'
-                              ? `Quanto custa adquirir e atender um cliente da campanha "${nm}" comparando ROAS e margem real?`
-                              : `Analise a rentabilidade do projeto "${nm}" e aponte oportunidades de ganho de margem.`
+                              ? `كم تبلغ تكلفة اكتساب عميل وخدمته من حملة "${nm}" بمقارنة ROAS والهامش الفعلي؟`
+                              : `حلّل ربحية مشروع "${nm}" وأشر إلى فرص تحسين الهامش.`
                       );
                     }}
                   >
-                    <Bot size={14} /> Investigar na Consulta
+                    <Bot size={14} /> التحقيق في الاستعلام
                   </button>
                 </div>
               </div>
@@ -2644,18 +2644,18 @@ export function FinanceModule({
                   e.preventDefault();
                   await fetch('/api/settings/pix', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pixCfg) });
                   await reloadBootstrap();
-                  toast('Chave Pix EMVCo salva.');
+                  toast('تم حفظ مفتاح Pix EMVCo.');
                   setDrawer(null);
                 }}
               >
-                <label>Chave Pix<input required className="mono" value={pixCfg.key} onChange={(e) => setPixCfg({ ...pixCfg, key: e.target.value })} /></label>
+                <label>مفتاح Pix<input required className="mono" value={pixCfg.key} onChange={(e) => setPixCfg({ ...pixCfg, key: e.target.value })} /></label>
                 <div className="sys-form-grid">
-                  <label>Recebedor<input value={pixCfg.merchantName} onChange={(e) => setPixCfg({ ...pixCfg, merchantName: e.target.value })} /></label>
-                  <label>Cidade<input value={pixCfg.city} onChange={(e) => setPixCfg({ ...pixCfg, city: e.target.value })} /></label>
+                  <label>المستلم<input value={pixCfg.merchantName} onChange={(e) => setPixCfg({ ...pixCfg, merchantName: e.target.value })} /></label>
+                  <label>المدينة<input value={pixCfg.city} onChange={(e) => setPixCfg({ ...pixCfg, city: e.target.value })} /></label>
                 </div>
                 <div className="proposal-drawer-actions">
                   <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
-                  <button type="submit" className="btn btn-acao">Salvar chave</button>
+                  <button type="submit" className="btn btn-acao">حفظ المفتاح</button>
                 </div>
               </form>
             )}
@@ -2671,19 +2671,19 @@ export function FinanceModule({
                     body: JSON.stringify({ ...pixChargeForm, amount: Number(pixChargeForm.amount), contact_id: pixChargeForm.contact_id || null }),
                   });
                   const out = await r.json();
-                  if (!r.ok || !out.ok) return toast(out.error || 'Erro ao gerar cobrança Pix.');
+                  if (!r.ok || !out.ok) return toast(out.error || 'خطأ في إنشاء فاتورة Pix.');
                   setLastGeneratedPix(out.pix);
-                  toast('Cobrança Pix gerada como pendente.');
+                  toast('تم إنشاء فاتورة Pix كمعلقة.');
                   setDrawer(null);
                   await loadAll(true);
                 }}
               >
                 <label>Valor (ج.س)<input required type="number" min="0.01" step="0.01" className="mono" value={pixChargeForm.amount} onChange={(e) => setPixChargeForm({ ...pixChargeForm, amount: e.target.value })} /></label>
-                <label>Descrição<input required value={pixChargeForm.description} onChange={(e) => setPixChargeForm({ ...pixChargeForm, description: e.target.value })} /></label>
-                <label>Cliente<select value={pixChargeForm.contact_id} onChange={(e) => setPixChargeForm({ ...pixChargeForm, contact_id: e.target.value })}><option value="">Opcional</option>{contacts.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+                <label>الوصف<input required value={pixChargeForm.description} onChange={(e) => setPixChargeForm({ ...pixChargeForm, description: e.target.value })} /></label>
+                <label>العميل<select value={pixChargeForm.contact_id} onChange={(e) => setPixChargeForm({ ...pixChargeForm, contact_id: e.target.value })}><option value="">اختياري</option>{contacts.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
                 <div className="proposal-drawer-actions">
                   <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
-                  <button type="submit" className="btn btn-acao">Gerar cobrança</button>
+                  <button type="submit" className="btn btn-acao">إنشاء فاتورة</button>
                 </div>
               </form>
             )}
@@ -2696,13 +2696,13 @@ export function FinanceModule({
                   await fetch('/api/suppliers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(supForm) });
                   setSupForm({ name: '', phone: '', category: 'Insumos' });
                   await reloadBootstrap();
-                  toast('Fornecedor cadastrado.');
+                  toast('تم تسجيل المورد.');
                   setDrawer(null);
                 }}
               >
-                <label>Nome<input required value={supForm.name} onChange={(e) => setSupForm({ ...supForm, name: e.target.value })} /></label>
+                <label>الاسم<input required value={supForm.name} onChange={(e) => setSupForm({ ...supForm, name: e.target.value })} /></label>
                 <label>WhatsApp<input required className="mono" value={supForm.phone} onChange={(e) => setSupForm({ ...supForm, phone: e.target.value })} /></label>
-                <label>Categoria<input value={supForm.category} onChange={(e) => setSupForm({ ...supForm, category: e.target.value })} /></label>
+                <label>الفئة<input value={supForm.category} onChange={(e) => setSupForm({ ...supForm, category: e.target.value })} /></label>
                 <div className="proposal-drawer-actions">
                   <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
                   <button type="submit" className="btn btn-acao">Salvar</button>
@@ -2727,15 +2727,15 @@ export function FinanceModule({
                   await loadAll(true);
                 }}
               >
-                <p className="trk-subcopy">Saldo em aberto: <b className="mono">{fmtMoney(targetEntry.openBrl)}</b></p>
+                <p className="trk-subcopy">الرصيد المفتوح: <b className="mono">{fmtMoney(targetEntry.openBrl)}</b></p>
                 <div className="sys-form-grid">
                   <label>Valor (ج.س)<input required type="number" min="0.01" step="0.01" className="mono" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} /></label>
-                  <label>Meio<select value={payMethod} onChange={(e) => setPayMethod(e.target.value)}><option value="pix">Pix</option><option value="transfer">Transferência</option><option value="card">Cartão</option><option value="boleto">Boleto</option><option value="cash">Dinheiro</option></select></label>
+                  <label>الوسيلة<select value={payMethod} onChange={(e) => setPayMethod(e.target.value)}><option value="pix">Pix</option><option value="transfer">تحويل</option><option value="card">بطاقة</option><option value="فاتورة">فاتورة</option><option value="cash">نقداً</option></select></label>
                 </div>
-                <label>Observação<input value={payNote} onChange={(e) => setPayNote(e.target.value)} placeholder="Opcional" /></label>
+                <label>ملاحظة<input value={payNote} onChange={(e) => setPayNote(e.target.value)} placeholder="اختياري" /></label>
                 <div className="proposal-drawer-actions">
                   <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
-                  <button type="submit" className="btn btn-acao">Confirmar</button>
+                  <button type="submit" className="btn btn-acao">تأكيد</button>
                 </div>
               </form>
             )}
@@ -2752,16 +2752,16 @@ export function FinanceModule({
                   });
                   const out = await r.json();
                   if (!r.ok || !out.ok) return toast(out.error || 'Erro ao estornar.');
-                  toast('Estorno registrado.');
+                  toast('تم تسجيل الرد.');
                   setDrawer(null);
                   await loadAll(true);
                 }}
               >
-                <label>Valor do estorno (ج.س)<input required type="number" min="0.01" step="0.01" className="mono" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} /></label>
-                <label>Motivo<input required value={payNote} onChange={(e) => setPayNote(e.target.value)} /></label>
+                <label>مبلغ الرد (ج.س)<input required type="number" min="0.01" step="0.01" className="mono" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} /></label>
+                <label>السبب<input required value={payNote} onChange={(e) => setPayNote(e.target.value)} /></label>
                 <div className="proposal-drawer-actions">
                   <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
-                  <button type="submit" className="btn btn-acao">Confirmar estorno</button>
+                  <button type="submit" className="btn btn-acao">تأكيد الرد</button>
                 </div>
               </form>
             )}

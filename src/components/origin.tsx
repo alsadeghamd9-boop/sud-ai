@@ -29,17 +29,17 @@ export function GoogleGlyph({ size = 16, strokeWidth = 2 }: { size?: number; str
 
 export const CHANNELS: Record<ChannelId, { label: string; short: string; tone: Tone; Icon: React.ComponentType<{ size?: number; strokeWidth?: number }> }> = {
   google_ads: { label: 'Google Ads', short: 'Google Ads', tone: 'azul', Icon: GoogleGlyph },
-  google_organic: { label: 'Google orgânico', short: 'Google', tone: 'menta', Icon: GoogleGlyph },
+  google_organic: { label: 'Google العضوي', short: 'Google', tone: 'menta', Icon: GoogleGlyph },
   meta_ads: { label: 'Meta Ads', short: 'Meta Ads', tone: 'lilas', Icon: Facebook },
   instagram: { label: 'Instagram', short: 'Instagram', tone: 'coral', Icon: Instagram },
   facebook: { label: 'Facebook', short: 'Facebook', tone: 'azul', Icon: Facebook },
   tiktok: { label: 'TikTok', short: 'TikTok', tone: 'neutro', Icon: Music2 },
   youtube: { label: 'YouTube', short: 'YouTube', tone: 'coral', Icon: Youtube },
-  referral: { label: 'Indicação', short: 'Indicação', tone: 'sol', Icon: Handshake },
-  email: { label: 'E-mail', short: 'E-mail', tone: 'azul', Icon: Mail },
-  site: { label: 'Site', short: 'Site', tone: 'menta', Icon: Globe },
-  other: { label: 'Outras fontes', short: 'Outros', tone: 'neutro', Icon: Link2 },
-  direct: { label: 'Sem origem', short: 'Direto', tone: 'neutro', Icon: MessageSquare },
+  referral: { label: 'ترشيح', short: 'ترشيح', tone: 'sol', Icon: Handshake },
+  email: { label: 'البريد الإلكتروني', short: 'البريد الإلكتروني', tone: 'azul', Icon: Mail },
+  site: { label: 'الموقع', short: 'الموقع', tone: 'menta', Icon: Globe },
+  other: { label: 'مصادر أخرى', short: 'Outros', tone: 'neutro', Icon: Link2 },
+  direct: { label: 'بدون مصدر', short: 'Direto', tone: 'neutro', Icon: MessageSquare },
 };
 
 export function channelOf({ source = '', medium = '', gclid = '' }: { source?: string; medium?: string; gclid?: string }): ChannelId {

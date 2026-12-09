@@ -193,7 +193,7 @@ export function setConsultAiPreference({ mode, provider, model } = {}) {
   if (!target || !target.configured) {
     return {
       ok: false,
-      error: 'Configure primeiro uma chave de IA em Configurações → Conexões → IA.',
+      error: 'اضبط مفتاح ذكاء اصطناعي أولاً في الإعدادات → التوصيلات → الذكاء الاصطناعي.',
       status: getConsultAiStatus(),
     };
   }
@@ -219,7 +219,7 @@ export async function testConsultAiConnection({ provider = null, model = null, f
   if (!resolved.configured || !resolved.provider) {
     return {
       ok: false,
-      error: 'Provedor de IA não configurado. Salve sua chave em Configurações → Conexões → IA.',
+      error: 'مزود الذكاء الاصطناعي غير مضبوط. احفظ مفتاحك في الإعدادات → التوصيلات → الذكاء الاصطناعي.',
       provider: provider || null,
       model: model || null,
     };

@@ -130,7 +130,7 @@ function renderTable(columns: string[], rows: string[][]): string {
   const head = columns.map((c) => `<th>${escapeHtml(c)}</th>`).join('');
   const body = rows.length
     ? rows.map((r) => `<tr>${r.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`).join('')
-    : `<tr><td colspan="${columns.length}" style="color:${TEXT_LABEL};text-align:center;padding:16px;">Nenhum registro encontrado.</td></tr>`;
+    : `<tr><td colspan="${columns.length}" style="color:${TEXT_LABEL};text-align:center;padding:16px;">لا شيء registro encontrado.</td></tr>`;
   return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }
 
@@ -147,18 +147,18 @@ export function buildExecutiveReportHtml(spec: ExecutiveReportSpec): string {
       <rect x="15" y="15" width="48" height="48" rx="8" fill="${TEAL}" opacity="0.22" transform="rotate(45 39 39)" />
       <rect x="27" y="27" width="48" height="48" rx="8" fill="${TEAL}" opacity="0.34" transform="rotate(45 51 51)" />
     </svg>
-    <div class="cover-kicker">${escapeHtml(spec.workspaceName.toUpperCase())} · RELATÓRIO EXECUTIVO</div>
+    <div class="cover-kicker">${escapeHtml(spec.workspaceName.toUpperCase())} · التقرير التنفيذي</div>
     <h1 class="cover-title">${escapeHtml(spec.reportTitle)}</h1>
     <p class="cover-sub">${escapeHtml(spec.subtitle)}</p>
     <div class="cover-meta">
-      <div><span>PERÍODO DE REFERÊNCIA</span><strong>${escapeHtml(spec.periodLabel)}</strong></div>
-      <div><span>EMITIDO EM</span><strong>${dateStr} às ${timeStr}</strong></div>
-      <div><span>ORIGEM DOS DADOS</span><strong>Banco SQLite local (ZapFlow OS)</strong></div>
-      <div><span>SEÇÕES</span><strong>${spec.sections.length} cadernos analíticos</strong></div>
+      <div><span>فترة المرجع</span><strong>${escapeHtml(spec.periodLabel)}</strong></div>
+      <div><span>صدر في</span><strong>${dateStr} الساعة ${timeStr}</strong></div>
+      <div><span>مصدر البيانات</span><strong>قاعدة SQLite المحلية (sud-ai)</strong></div>
+      <div><span>الأقسام</span><strong>${spec.sections.length} دفاتر تحليلية</strong></div>
     </div>
     <div class="page-footer">
       <span>${escapeHtml(spec.reportTitle)}</span>
-      <span>Página 1 de ${totalPages}</span>
+      <span>الصفحة 1 من ${totalPages}</span>
       <span>${dateStr} ${timeStr}</span>
     </div>
   </section>`;
@@ -171,7 +171,7 @@ export function buildExecutiveReportHtml(spec: ExecutiveReportSpec): string {
       <section class="page ${isLast ? 'last' : ''}">
         <div class="page-header">
           <div class="page-header-row">
-            <span>${escapeHtml(spec.workspaceName.toUpperCase())} — OPERAÇÃO CRM</span>
+            <span>${escapeHtml(spec.workspaceName.toUpperCase())} — عمليات CRM</span>
             <span>${escapeHtml(sec.kicker)}</span>
           </div>
           <div class="sep"></div>
@@ -195,13 +195,13 @@ export function buildExecutiveReportHtml(spec: ExecutiveReportSpec): string {
         </div>` : ''}
 
         ${sec.insights?.length ? `<div class="insights">
-          <div class="insights-title">INSIGHTS EXECUTIVOS</div>
+          <div class="insights-title">رؤى تنفيذية</div>
           ${sec.insights.map((txt) => `<p><span>▪</span><span>${escapeHtml(txt)}</span></p>`).join('')}
         </div>` : ''}
 
         <div class="page-footer">
           <span>${escapeHtml(spec.reportTitle)}</span>
-          <span>Página ${pageNum} de ${totalPages}</span>
+          <span>Página ${pageNum} من ${totalPages}</span>
           <span>${dateStr} ${timeStr}</span>
         </div>
       </section>`;
@@ -285,45 +285,45 @@ export function buildExecutiveReportHtml(spec: ExecutiveReportSpec): string {
 </html>`;
 }
 
-export function openDailyCloseExecutiveReport(data: BootstrapData, workspaceName = 'ZapFlow OS') {
+export function openDailyCloseExecutiveReport(data: BootstrapData, workspaceName = 'sud-ai') {
   const dc = data.dailyClose;
   const marginPct = dc.totalSales > 0 ? Math.round((dc.netProfit / dc.totalSales) * 100) : 0;
   const html = buildExecutiveReportHtml({
     workspaceName,
-    reportTitle: 'Relatório Executivo — Fechamento & Caixa',
-    subtitle: 'Consolidado financeiro do dia com faturamento, custos operacionais, lucro líquido, pedidos e alerta de reposição de estoque.',
-    periodLabel: `Fechamento de ${dc.date}`,
+    reportTitle: 'التقرير التنفيذي — الإقفال والصندوق',
+    subtitle: 'ملخص مالي لليوم مع المبيعات والتكاليف التشغيلية والربح الصافي والطلبات وتنبيه إعادة التوريد.',
+    periodLabel: `إقفال ${dc.date}`,
     sections: [
       {
-        kicker: 'SEÇÃO 01 · FINANCEIRO DO DIA',
-        title: 'Resumo de Caixa e Resultado',
+        kicker: 'القسم 01 · مالية اليوم',
+        title: 'ملخص الصندوق والنتيجة',
         kpis: [
-          { label: 'Faturamento', value: money(dc.totalSales), trend: dc.totalSales > 0 ? 'up' : 'flat', trendLabel: `${dc.ordersCount} pedidos` },
-          { label: 'Custos lançados', value: money(dc.totalExpenses), trend: dc.totalExpenses > 0 ? 'down' : 'flat', trendLabel: `${data.expenses.length} itens` },
-          { label: 'Lucro líquido', value: money(dc.netProfit), trend: dc.netProfit >= 0 ? 'up' : 'down', trendLabel: `${marginPct}% margem` },
-          { label: 'Reposição', value: String(dc.lowStock.length), sub: 'Itens abaixo do mínimo', trend: dc.lowStock.length > 0 ? 'down' : 'up', trendLabel: dc.lowStock.length > 0 ? 'Atenção' : 'Ok' },
+          { label: 'المبيعات', value: money(dc.totalSales), trend: dc.totalSales > 0 ? 'up' : 'flat', trendLabel: `${dc.ordersCount} طلب` },
+          { label: 'التكاليف المسجّلة', value: money(dc.totalExpenses), trend: dc.totalExpenses > 0 ? 'down' : 'flat', trendLabel: `${data.expenses.length} عنصر` },
+          { label: 'الربح الصافي', value: money(dc.netProfit), trend: dc.netProfit >= 0 ? 'up' : 'down', trendLabel: `هامش ${marginPct}%` },
+          { label: 'إعادة التوريد', value: String(dc.lowStock.length), sub: 'عناصر تحت الحد الأدنى', trend: dc.lowStock.length > 0 ? 'down' : 'up', trendLabel: dc.lowStock.length > 0 ? 'تنبيه' : 'جيد' },
         ],
         donut: {
-          title: 'Receita vs Custos',
+          title: 'الإيرادات مقابل التكاليف',
           items: [
-            { label: 'Lucro líquido', value: Math.max(0, dc.netProfit), color: '#0D9488' },
-            { label: 'Custos operacionais', value: Math.max(0, dc.totalExpenses), color: '#D97706' },
+            { label: 'الربح الصافي', value: Math.max(0, dc.netProfit), color: '#0D9488' },
+            { label: 'التكاليف التشغيلية', value: Math.max(0, dc.totalExpenses), color: '#D97706' },
           ],
         },
         bars: {
-          title: 'Pedidos recentes',
+          title: 'أحدث الطلبات',
           items: data.orders.slice(0, 6).map((o) => ({ label: o.customer_name, value: Number(o.total_amount || 0), formatted: money(o.total_amount) })),
         },
         table: {
-          title: 'Ordens e pedidos',
-          columns: ['Cliente', 'Item', 'Qtd', 'Etapa', 'Total'],
+          title: 'الأوامر والطلبات',
+          columns: ['العميل', 'العنصر', 'الكمية', 'المرحلة', 'الإجمالي'],
           rows: data.orders.slice(0, 14).map((o) => [o.customer_name, o.item_name, String(o.quantity), o.op_stage, money(o.total_amount)]),
         },
         insights: [
-          `Faturamento consolidado de ${money(dc.totalSales)} com margem líquida de ${marginPct}% (${money(dc.netProfit)}).`,
+          `المبيعات المجمّعة في ${money(dc.totalSales)} بهامش صافٍ قدره ${marginPct}% (${money(dc.netProfit)}).`,
           dc.lowStock.length > 0
-            ? `${dc.lowStock.length} item(ns) atingiram estoque mínimo e precisam de reposição.`
-            : 'Estoque saudável: nenhum item abaixo do mínimo configurado.',
+            ? `${dc.lowStock.length} عنصر وصل إلى الحد الأدنى ويحتاج إعادة توريد.`
+            : 'المخزون جيد: لا عنصر تحت الحد الأدنى المضبوط.',
         ],
       },
     ],
@@ -331,7 +331,7 @@ export function openDailyCloseExecutiveReport(data: BootstrapData, workspaceName
   openHtmlPrintWindow(html);
 }
 
-export function openDashboardExecutiveReport(data: BootstrapData, workspaceName = 'ZapFlow OS') {
+export function openDashboardExecutiveReport(data: BootstrapData, workspaceName = 'sud-ai') {
   const totalPipeline = data.contacts.reduce((s, c) => s + Number(c.deal_value || 0), 0);
   const stageCounts: Record<string, number> = {};
   for (const c of data.contacts) stageCounts[c.stage] = (stageCounts[c.stage] || 0) + 1;
@@ -339,38 +339,38 @@ export function openDashboardExecutiveReport(data: BootstrapData, workspaceName 
 
   const html = buildExecutiveReportHtml({
     workspaceName,
-    reportTitle: 'Relatório Executivo — Operação CRM',
-    subtitle: 'Panorama consolidado de funil comercial, propostas, pedidos operacionais e faturamento do ZapFlow.',
-    periodLabel: `Posição em ${new Date().toLocaleDateString('ar')}`,
+    reportTitle: 'التقرير التنفيذي — عمليات CRM',
+    subtitle: 'نظرة شاملة على مسار المبيعات والعروض والطلبات التشغيلية ومبيعات sud-ai.',
+    periodLabel: `الوضع في ${new Date().toLocaleDateString('ar')}`,
     sections: [
       {
-        kicker: 'SEÇÃO 01 · PANORAMA COMERCIAL',
-        title: 'Funil, Contatos e Propostas',
+        kicker: 'القسم 01 · النظرة التجارية',
+        title: 'المسار وجهات الاتصال والعروض',
         kpis: [
-          { label: 'Contatos no CRM', value: String(data.contacts.length), trend: 'up', trendLabel: 'Base ativa' },
-          { label: 'Pipeline total', value: money(totalPipeline), trend: 'up', trendLabel: 'Em negociação' },
-          { label: 'Propostas', value: String(data.proposals.length), sub: `${data.proposals.filter((p) => p.status === 'accepted').length} aceitas` },
-          { label: 'Lucro do dia', value: money(data.dailyClose.netProfit), trend: data.dailyClose.netProfit >= 0 ? 'up' : 'down', trendLabel: `${data.orders.length} pedidos` },
+          { label: 'جهات الاتصال في CRM', value: String(data.contacts.length), trend: 'up', trendLabel: 'قاعدة نشطة' },
+          { label: 'إجمالي المسار', value: money(totalPipeline), trend: 'up', trendLabel: 'قيد التفاوض' },
+          { label: 'العروض', value: String(data.proposals.length), sub: `${data.proposals.filter((p) => p.status === 'accepted').length} مقبولة` },
+          { label: 'ربح اليوم', value: money(data.dailyClose.netProfit), trend: data.dailyClose.netProfit >= 0 ? 'up' : 'down', trendLabel: `${data.orders.length} طلب` },
         ],
         donut: {
-          title: 'Distribuição por Etapa',
+          title: 'التوزيع حسب المرحلة',
           items: Object.entries(stageCounts).map(([label, value], i) => ({ label, value, color: stageColors[i % stageColors.length] })),
         },
         bars: {
-          title: 'Maiores oportunidades',
+          title: 'أكبر الفرص',
           items: [...data.contacts]
             .sort((a, b) => Number(b.deal_value || 0) - Number(a.deal_value || 0))
             .slice(0, 6)
             .map((c) => ({ label: c.name, value: Number(c.deal_value || 0), formatted: money(c.deal_value) })),
         },
         table: {
-          title: 'Carteira ativa',
-          columns: ['Cliente', 'WhatsApp', 'Nicho', 'Etapa', 'Valor'],
+          title: 'المحفظة النشطة',
+          columns: ['العميل', 'WhatsApp', 'المجال', 'المرحلة', 'المبلغ'],
           rows: data.contacts.slice(0, 15).map((c) => [c.name, c.phone, c.niche, c.stage, money(c.deal_value)]),
         },
         insights: [
-          `Pipeline comercial soma ${money(totalPipeline)} distribuídos em ${data.contacts.length} contatos ativos.`,
-          `Módulo de Propostas registra ${data.proposals.length} documento(s) e ${data.meetings.length} reunião(ões) na agenda.`,
+          `مسار المبيعات يبلغ ${money(totalPipeline)} موزعاً على ${data.contacts.length} جهة اتصال نشطة.`,
+          `وحدة العروض تسجّل ${data.proposals.length} مستند و ${data.meetings.length} اجتماع في المواعيد.`,
         ],
       },
     ],
@@ -378,40 +378,40 @@ export function openDashboardExecutiveReport(data: BootstrapData, workspaceName 
   openHtmlPrintWindow(html);
 }
 
-export function openProposalsExecutiveReport(data: BootstrapData, workspaceName = 'ZapFlow OS') {
+export function openProposalsExecutiveReport(data: BootstrapData, workspaceName = 'sud-ai') {
   const openAmt = data.proposals.filter((p) => ['draft', 'sent'].includes(p.status)).reduce((s, p) => s + Number(p.amount || 0), 0);
   const accAmt = data.proposals.filter((p) => p.status === 'accepted').reduce((s, p) => s + Number(p.amount || 0), 0);
   const html = buildExecutiveReportHtml({
     workspaceName,
-    reportTitle: 'Relatório Executivo — Propostas Comerciais',
-    subtitle: 'Consolidado de propostas em rascunho, enviadas, aceitas e recusadas com valores e taxa de conversão.',
-    periodLabel: `Emitido em ${new Date().toLocaleDateString('ar')}`,
+    reportTitle: 'التقرير التنفيذي — العروض التجارية',
+    subtitle: 'ملخص العروض المسودة والمرسلة والمقبولة والمرفوضة مع القيم ومعدل التحويل.',
+    periodLabel: `صدر في ${new Date().toLocaleDateString('ar')}`,
     sections: [
       {
-        kicker: 'SEÇÃO 01 · COMERCIAL / PROPOSTAS',
-        title: 'Performance de Propostas',
+        kicker: 'القسم 01 · المبيعات والعروض',
+        title: 'أداء العروض',
         kpis: [
-          { label: 'Total emitidas', value: String(data.proposals.length) },
-          { label: 'Valor em aberto', value: money(openAmt), trend: 'flat', trendLabel: 'Rascunho + enviadas' },
-          { label: 'Valor aceito', value: money(accAmt), trend: accAmt > 0 ? 'up' : 'flat', trendLabel: 'Fechado' },
-          { label: 'Recusadas', value: String(data.proposals.filter((p) => p.status === 'rejected').length) },
+          { label: 'إجمالي المُصدر', value: String(data.proposals.length) },
+          { label: 'المبلغ المفتوح', value: money(openAmt), trend: 'flat', trendLabel: 'مسودة + مرسلة' },
+          { label: 'القيمة المقبولة', value: money(accAmt), trend: accAmt > 0 ? 'up' : 'flat', trendLabel: 'مغلق' },
+          { label: 'المرفوضة', value: String(data.proposals.filter((p) => p.status === 'rejected').length) },
         ],
         donut: {
-          title: 'Status das Propostas',
+          title: 'حالة العروض',
           items: [
-            { label: 'Rascunho', value: data.proposals.filter((p) => p.status === 'draft').length, color: '#64748B' },
-            { label: 'Enviada', value: data.proposals.filter((p) => p.status === 'sent').length, color: '#2563EB' },
-            { label: 'Aceita', value: data.proposals.filter((p) => p.status === 'accepted').length, color: '#16A34A' },
-            { label: 'Recusada', value: data.proposals.filter((p) => p.status === 'rejected').length, color: '#DC2626' },
+            { label: 'مسودة', value: data.proposals.filter((p) => p.status === 'draft').length, color: '#64748B' },
+            { label: 'مرسلة', value: data.proposals.filter((p) => p.status === 'sent').length, color: '#2563EB' },
+            { label: 'مقبولة', value: data.proposals.filter((p) => p.status === 'accepted').length, color: '#16A34A' },
+            { label: 'مرفوضة', value: data.proposals.filter((p) => p.status === 'rejected').length, color: '#DC2626' },
           ],
         },
         table: {
-          title: 'Lista de propostas',
-          columns: ['Título', 'Cliente', 'Status', 'Data', 'Valor'],
-          rows: data.proposals.map((p) => [p.title, p.contact_name || 'Cliente', p.status, new Date(p.created_at).toLocaleDateString('ar'), money(p.amount)]),
+          title: 'قائمة العروض',
+          columns: ['العنوان', 'العميل', 'الحالة', 'التاريخ', 'المبلغ'],
+          rows: data.proposals.map((p) => [p.title, p.contact_name || 'العميل', p.status, new Date(p.created_at).toLocaleDateString('ar'), money(p.amount)]),
         },
         insights: [
-          `Valor total em aberto nas propostas: ${money(openAmt)}; valor já aceito: ${money(accAmt)}.`,
+          `إجمالي المفتوح في العروض: ${money(openAmt)}؛ والقيمة المقبولة: ${money(accAmt)}.`,
         ],
       },
     ],

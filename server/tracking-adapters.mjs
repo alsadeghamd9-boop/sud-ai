@@ -98,7 +98,7 @@ export const PAID_MEDIA_ADAPTERS = {
       try {
         const [row] = await googleSearch(cfg, 'SELECT customer.id, customer.currency_code FROM customer LIMIT 1');
         if (!row?.customer) throw new Error('Conta Google Ads indisponível.');
-        return { ok: true, status: 'connected', account: row.customer, message: 'Acesso à conta Google Ads confirmado.' };
+        return { ok: true, status: 'connected', account: row.customer, message: 'تم تأكيد الوصول إلى حساب Google Ads.' };
       } catch (error) {
         return {ok:false, status:'auth_failed', message:error.message};
       }
@@ -131,7 +131,7 @@ export const PAID_MEDIA_ADAPTERS = {
       const actId = cfg.adAccountId.startsWith('act_') ? cfg.adAccountId : `act_${cfg.adAccountId}`;
       const res = await fetch(`https://graph.facebook.com/v23.0/${encodeURIComponent(actId)}?fields=id,name,currency,account_status`, {headers: {Authorization: `Bearer ${cfg.accessToken}`}, signal: AbortSignal.timeout(30000)});
       if (!res.ok) {
-        return { ok: false, status: 'auth_failed', message: `Meta Graph API retornou HTTP ${res.status}. Verifique token e permissões.` };
+        return { ok: false, status: 'auth_failed', message: `أعادت Meta Graph API الرمز HTTP ${res.status}. تحقق من الرمز والصلاحيات.` };
       }
       const data = await res.json();
       return { ok: true, status: 'connected', account: data, message: `Conta Meta "${data.name || actId}" conectada.` };
@@ -157,11 +157,11 @@ export const PAID_MEDIA_ADAPTERS = {
         return {
           ok: false,
           status: 'missing_credentials',
-          message: 'Informe Access Token e Advertiser ID do TikTok for Business.',
+          message: 'أدخل رمز الوصول ومعرّف المعلن من TikTok for Business.',
           pendingRequirements: ['TikTok Marketing API App aprovado', 'Access Token', 'Advertiser ID'],
         };
       }
-      return { ok: false, status: 'approval_required', message: 'TikTok Marketing API exige validação de app aprovado; use importação CSV/XLSX enquanto aguarda.' };
+      return { ok: false, status: 'approval_required', message: 'تتطلب TikTok Marketing API تطبيقاً معتمداً؛ استخدم استيراد CSV/XLSX أثناء الانتظار.' };
     },
   },
   microsoft_ads: {
@@ -184,11 +184,11 @@ export const PAID_MEDIA_ADAPTERS = {
         return {
           ok: false,
           status: 'missing_credentials',
-          message: 'Informe Developer Token, Refresh Token e Account ID do Microsoft Advertising.',
+          message: 'أدخل رمز المطوّر ورمز التحديث ومعرّف الحساب من Microsoft Advertising.',
           pendingRequirements: ['Microsoft Advertising Developer Token', 'OAuth Refresh Token', 'Account ID'],
         };
       }
-      return { ok: false, status: 'approval_required', message: 'Conexão Microsoft Advertising pronta para credenciais OAuth válidas; importação CSV/XLSX disponível.' };
+      return { ok: false, status: 'approval_required', message: 'اتصال Microsoft Advertising جاهز لبيانات OAuth الصالحة؛ واستيراد CSV/XLSX متاح.' };
     },
   },
   ga4: {
@@ -211,11 +211,11 @@ export const PAID_MEDIA_ADAPTERS = {
         return {
           ok: false,
           status: 'missing_credentials',
-          message: 'Informe Measurement ID (G-XXXX) e API Secret do Measurement Protocol do GA4.',
+          message: 'أدخل معرّف القياس (G-XXXX) وسر API لـ Measurement Protocol في GA4.',
           pendingRequirements: ['Measurement ID (G-...)', 'Measurement Protocol API Secret'],
         };
       }
-      return { ok: false, status: 'configured', message: 'Campos do GA4 preenchidos. Conexão externa não verificada.' };
+      return { ok: false, status: 'configured', message: 'حقول GA4 معبّأة. الاتصال الخارجي غير متحقق.' };
     },
   },
   webhooks_events: {
@@ -234,9 +234,9 @@ export const PAID_MEDIA_ADAPTERS = {
     requiredFields: ['endpointUrl'],
     async testConnection(cfg) {
       if (!cfg.endpointUrl) {
-        return { ok: false, status: 'missing_credentials', message: 'Informe a URL HTTPS do webhook de destino.' };
+        return { ok: false, status: 'missing_credentials', message: 'أدخل رابط HTTPS لـ Webhook الهدف.' };
       }
-      return { ok: false, status: 'configured', message: 'Destino configurado. Entrega externa não verificada.' };
+      return { ok: false, status: 'configured', message: 'تم ضبط الهدف. التسليم الخارجي غير متحقق.' };
     },
   },
 };

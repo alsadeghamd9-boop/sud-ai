@@ -103,7 +103,7 @@ export function LeadOpsMap({
   const [tab, setTab] = useState<Tab>('resumo');
   const [copied, setCopied] = useState('');
   const x = useMemo(() => extras(data), [data]);
-  const title = entities.fantasy || entities.name || 'Operação';
+  const title = entities.fantasy || entities.name || 'العملية';
   const legal = entities.name && entities.fantasy && entities.name !== entities.fantasy ? entities.name : '';
 
   const lead = actions.find((a) => a.id === 'create_lead');
@@ -114,17 +114,17 @@ export function LeadOpsMap({
     followUps && followUps.length
       ? followUps
       : entities.kind === 'company'
-        ? ['Quem são os sócios?', 'Tem telefone?', 'Já está na base?']
+        ? ['من هم الشركاء؟', 'Tem telefone?', 'هل هو في القاعدة؟']
         : entities.kind === 'domain'
-          ? ['Tem e-mail no registro?', 'Já está na base?']
+          ? ['هل يوجد بريد في السجل؟', 'هل هو في القاعدة؟']
           : entities.kind === 'process'
-            ? ['Já está na base?', 'Qual o tribunal?']
+            ? ['هل هو في القاعدة؟', 'ما المحكمة؟']
             : entities.kind === 'brand' || entities.kind === 'product'
-              ? ['Salvar conhecimento', 'Vira lead', 'Colocar na esteira', 'Copia o site']
+              ? ['Salvar conhecimento', 'Vira lead', 'إضافة إلى المسار', 'انسخ الموقع']
               : [];
 
   const copy = async (value: string) => {
-    onAction({ id: 'copy', label: 'Copiar', kind: 'copy', value });
+    onAction({ id: 'copy', label: 'نسخ', kind: 'copy', value });
     setCopied(value);
     window.setTimeout(() => setCopied(''), 1000);
   };
@@ -145,7 +145,7 @@ export function LeadOpsMap({
     const isCopied = copied === value;
     return (
       <div className="ops3-fact">
-        <button type="button" className="ops3-fact-btn" onClick={() => copy(value)} title="Copiar">
+        <button type="button" className="ops3-fact-btn" onClick={() => copy(value)} title="نسخ">
           <span>{label}</span>
           <strong>{value}</strong>
           {isCopied ? <Check size={12} /> : <Copy size={12} />}
@@ -185,8 +185,8 @@ export function LeadOpsMap({
       <div className="ops3-tabs" role="tablist">
         {(
           [
-            ['resumo', 'Resumo'],
-            ['contato', 'Contato'],
+            ['resumo', 'الملخص'],
+            ['contato', 'جهة الاتصال'],
             ['local', 'Local'],
             ['pessoas', 'Pessoas'],
           ] as [Tab, string][]
@@ -207,15 +207,15 @@ export function LeadOpsMap({
       <div className="ops3-body">
         {tab === 'resumo' && (
           <>
-            <Fact label="CNAE" value={entities.cnae} />
-            <Fact label="Natureza" value={x.natureza} />
-            <Fact label="Porte" value={x.porte} />
-            <Fact label="Abertura" value={x.abertura} />
+            <Fact label="النشاط الاقتصادي" value={entities.cnae} />
+            <Fact label="الطبيعة القانونية" value={x.natureza} />
+            <Fact label="الحجم" value={x.porte} />
+            <Fact label="التأسيس" value={x.abertura} />
             <Fact
-              label="Cidade"
+              label="المدينة"
               value={[entities.city, entities.uf].filter(Boolean).join(' / ') || undefined}
             />
-            {(entities.phones || [])[0] && <Fact label="Tel" value={fmtPhone(entities.phones![0])} />}
+            {(entities.phones || [])[0] && <Fact label="الهاتف" value={fmtPhone(entities.phones![0])} />}
           </>
         )}
 
@@ -224,7 +224,7 @@ export function LeadOpsMap({
             {(entities.phones || []).map((p) => (
               <Fact
                 key={p}
-                label="Telefone"
+                label="الهاتف"
                 value={fmtPhone(p)}
                 action={{
                   label: 'WhatsApp',
@@ -242,54 +242,54 @@ export function LeadOpsMap({
             {(entities.emails || []).map((e) => (
               <Fact
                 key={e}
-                label="E-mail"
+                label="البريد الإلكتروني"
                 value={e}
-                action={{ label: 'Abrir', run: () => window.open(`mailto:${e}`) }}
+                action={{ label: 'فتح', run: () => window.open(`mailto:${e}`) }}
               />
             ))}
             {(entities.sites || []).map((s) => (
               <Fact
                 key={s}
-                label="Site"
+                label="الموقع"
                 value={s}
                 action={{
-                  label: 'Abrir',
+                  label: 'فتح',
                   run: () => window.open(s.startsWith('http') ? s : `https://${s}`, '_blank', 'noopener'),
                 }}
               />
             ))}
             {!entities.phones?.length && !entities.emails?.length && !entities.sites?.length && (
-              <p className="ops3-empty">Sem contato público.</p>
+              <p className="ops3-empty">لا توجد بيانات تواصل عامة.</p>
             )}
           </>
         )}
 
         {tab === 'local' && (
           <>
-            <Fact label="Endereço" value={entities.address} />
-            <Fact label="Cidade" value={[entities.city, entities.uf].filter(Boolean).join(' / ')} />
-            <Fact label="CEP" value={entities.cep} />
+            <Fact label="العنوان" value={entities.address} />
+            <Fact label="المدينة" value={[entities.city, entities.uf].filter(Boolean).join(' / ')} />
+            <Fact label="الرمز البريدي" value={entities.cep} />
             {!entities.address && !entities.city && !entities.cep && (
-              <p className="ops3-empty">Sem endereço público.</p>
+              <p className="ops3-empty">لا يوجد عنوان عام.</p>
             )}
           </>
         )}
 
         {tab === 'pessoas' && (
           <>
-            {x.socios.length === 0 && <p className="ops3-empty">Sem quadro societário.</p>}
+            {x.socios.length === 0 && <p className="ops3-empty">لا توجد بيانات شركاء.</p>}
             {x.socios.map((s: any) => (
-              <Fact key={s.nome} label={s.qual || 'Sócio'} value={s.nome} />
+              <Fact key={s.nome} label={s.qual || 'شريك'} value={s.nome} />
             ))}
             {matches.map((m) => (
               <Fact
                 key={m.id}
-                label={`Na base · ${m.stage || 'cliente'}`}
+                label={`في القاعدة · ${m.stage || 'cliente'}`}
                 value={m.name}
                 action={
                   link
                     ? {
-                        label: 'Vincular',
+                        label: 'ربط',
                         run: () =>
                           onAction({
                             ...link,
@@ -308,17 +308,17 @@ export function LeadOpsMap({
         <div className="ops3-actions">
           {lead && (
             <button type="button" className="ops3-primary" disabled={busy} onClick={() => onAction(lead)}>
-              <UserPlus size={14} /> Criar lead
+              <UserPlus size={14} /> إنشاء عميل محتمل
             </button>
           )}
           {pipe && (
             <button type="button" className="ops3-secondary" disabled={busy} onClick={() => onAction(pipe)}>
-              <Workflow size={14} /> Colocar na esteira
+              <Workflow size={14} /> إضافة إلى المسار
             </button>
           )}
           {link && matches.length > 0 && (
             <button type="button" className="ops3-secondary" disabled={busy} onClick={() => onAction(link)}>
-              <Link2 size={14} /> Vincular cliente
+              <Link2 size={14} /> ربط عميل
             </button>
           )}
           {(entities.phones || [])[0] && (
@@ -340,7 +340,7 @@ export function LeadOpsMap({
           )}
           {entities.address && (
             <button type="button" className="ops3-ghost" onClick={() => copy(entities.address!)}>
-              <MapPin size={14} /> Copiar endereço
+              <MapPin size={14} /> نسخ العنوان
             </button>
           )}
         </div>

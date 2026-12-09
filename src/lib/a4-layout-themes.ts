@@ -29,8 +29,8 @@ export type A4LayoutTheme = {
 export const A4_LAYOUT_THEMES: A4LayoutTheme[] = [
   {
     id: 'executivo',
-    name: 'Executivo',
-    tagline: 'Faixa carvão + acento teal',
+    name: 'تنفيذي',
+    tagline: 'شريط فحمي مع لمسة زرقاء',
     swatchBg: '#ffffff',
     swatchHeader: '#0f172a',
     swatchAccent: '#0d9488',
@@ -47,7 +47,7 @@ export const A4_LAYOUT_THEMES: A4LayoutTheme[] = [
   },
   {
     id: 'suico',
-    name: 'Suíço Minimal',
+    name: 'سويسري بسيط',
     tagline: 'Grid limpo 1px + tipografia forte',
     swatchBg: '#ffffff',
     swatchHeader: '#f8fafc',
@@ -65,7 +65,7 @@ export const A4_LAYOUT_THEMES: A4LayoutTheme[] = [
   },
   {
     id: 'pitch',
-    name: 'Pitch Lateral',
+    name: 'عرض جانبي',
     tagline: 'Faixa lateral estilo deck',
     swatchBg: '#ffffff',
     swatchHeader: '#1e293b',
@@ -84,7 +84,7 @@ export const A4_LAYOUT_THEMES: A4LayoutTheme[] = [
   },
   {
     id: 'juridico',
-    name: 'Jurídico Clássico',
+    name: 'قانوني كلاسيكي',
     tagline: 'Papel marfim + serifada formal',
     swatchBg: '#fcfbf8',
     swatchHeader: '#f4f1ea',
@@ -102,8 +102,8 @@ export const A4_LAYOUT_THEMES: A4LayoutTheme[] = [
   },
   {
     id: 'tech',
-    name: 'Moderno SaaS',
-    tagline: 'Cabeçalho azul + blocos limpos',
+    name: 'SaaS حديث',
+    tagline: 'ترويسة زرقاء وكتل أنيقة',
     swatchBg: '#ffffff',
     swatchHeader: '#1d4ed8',
     swatchAccent: '#0ea5e9',
@@ -120,7 +120,7 @@ export const A4_LAYOUT_THEMES: A4LayoutTheme[] = [
   },
   {
     id: 'luxo',
-    name: 'Noir & Ouro',
+    name: 'أسود وذهبي',
     tagline: 'Preto fosco + filete dourado',
     swatchBg: '#fffdfa',
     swatchHeader: '#111215',

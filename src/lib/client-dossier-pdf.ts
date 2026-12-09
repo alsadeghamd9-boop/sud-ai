@@ -28,31 +28,31 @@ export type Client360Payload = {
 };
 
 const STAGE_LABEL: Record<string, string> = {
-  novo: 'Novo',
-  qualificacao: 'Em análise',
-  proposta: 'Proposta',
-  reuniao: 'Reunião',
-  fechado: 'Fechado',
-  perdido: 'Perdido',
+  novo: 'جديد',
+  qualificacao: 'قيد المراجعة',
+  proposta: 'عرض سعر',
+  reuniao: 'اجتماع',
+  fechado: 'مغلق',
+  perdido: 'مفقود',
 };
 
 const DOC_TYPE_LABEL: Record<string, string> = {
-  proposta: 'Proposta',
-  contrato: 'Contrato',
-  aviso: 'Aviso',
+  proposta: 'عرض سعر',
+  contrato: 'العقد',
+  aviso: 'تنبيه',
 };
 
 const PROP_STATUS_LABEL: Record<string, string> = {
-  draft: 'Rascunho',
+  draft: 'مسودة',
   sent: 'Enviado',
-  accepted: 'Aceito',
-  rejected: 'Recusado',
+  accepted: 'مقبول',
+  rejected: 'مرفوض',
 };
 
 const TEMP_LABEL: Record<string, string> = {
-  frio: 'Frio',
-  morno: 'Morno',
-  quente: 'Quente',
+  frio: 'بارد',
+  morno: 'دافئ',
+  quente: 'ساخن',
   vip: 'VIP',
 };
 
@@ -85,8 +85,8 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
   const theme = getA4Theme(themeId);
   const c = payload.contact;
   const d = (c.dossier || {}) as Record<string, any>;
-  const sysName = payload.systemConfig?.systemName || 'ZapFlow OS';
-  const opName = payload.systemConfig?.operatorName || 'Equipe Comercial';
+  const sysName = payload.systemConfig?.systemName || 'sud-ai';
+  const opName = payload.systemConfig?.operatorName || 'Equipe مبيعات';
   const nowStr = new Date().toLocaleString('ar', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const pipelineVal = payload.proposals
     .filter((p) => ['draft', 'sent'].includes(p.status))
@@ -95,75 +95,75 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
   const tags: string[] = Array.isArray(d.tags) ? d.tags : [];
 
   const profileRows: [string, string][] = [
-    ['Nome / Razão Social', cleanClientText(c.name) || '—'],
-    ['Empresa / Fantasia', cleanClientText(d.company) || '—'],
+    ['الاسم / الاسم التجاري', cleanClientText(c.name) || '—'],
+    ['الشركة / الاسم التجاري', cleanClientText(d.company) || '—'],
     ['CPF / CNPJ', cleanClientText(c.doc) || '—'],
-    ['WhatsApp / Telefone', cleanClientText(c.phone) || '—'],
-    ['E-mail', cleanClientText(c.email) || '—'],
-    ['Cargo / Decisor', cleanClientText(d.decisionMaker || d.role) || '—'],
-    ['Cidade / UF', [cleanClientText(c.city), cleanClientText(d.state)].filter(Boolean).join(' / ') || '—'],
-    ['Endereço / CEP', [cleanClientText(d.address), cleanClientText(d.cep)].filter(Boolean).join(' · ') || '—'],
-    ['Nicho / Segmento', cleanClientText(d.segment || c.niche) || '—'],
-    ['CNAE / Atividade', cleanClientText(d.cnae) || '—'],
-    ['Site / Instagram', [cleanClientText(d.website), cleanClientText(d.instagram)].filter(Boolean).join(' · ') || '—'],
-    ['Origem / Campanha', [payload.channelLabel, cleanClientText(c.origin_source), cleanClientText(c.origin_campaign)].filter(Boolean).join(' · ') || 'Direto'],
-    ['Preferência Pagamento', cleanClientText(d.paymentPref) || '—'],
-    ['Orçamento Estimado', cleanClientText(d.budget) || (Number(c.deal_value) > 0 ? brl(Number(c.deal_value)) : '—')],
+    ['WhatsApp / الهاتف', cleanClientText(c.phone) || '—'],
+    ['البريد الإلكتروني', cleanClientText(c.email) || '—'],
+    ['المنصب / صاحب القرار', cleanClientText(d.decisionMaker || d.role) || '—'],
+    ['المدينة / الولاية', [cleanClientText(c.city), cleanClientText(d.state)].filter(Boolean).join(' / ') || '—'],
+    ['العنوان / الرمز البريدي', [cleanClientText(d.address), cleanClientText(d.cep)].filter(Boolean).join(' · ') || '—'],
+    ['المجال / القطاع', cleanClientText(d.segment || c.niche) || '—'],
+    ['النشاط الاقتصادي', cleanClientText(d.cnae) || '—'],
+    ['الموقع / Instagram', [cleanClientText(d.website), cleanClientText(d.instagram)].filter(Boolean).join(' · ') || '—'],
+    ['المصدر / حملة', [payload.channelLabel, cleanClientText(c.origin_source), cleanClientText(c.origin_campaign)].filter(Boolean).join(' · ') || 'مباشر'],
+    ['طريقة الدفع المفضلة', cleanClientText(d.paymentPref) || '—'],
+    ['الميزانية التقديرية', cleanClientText(d.budget) || (Number(c.deal_value) > 0 ? brl(Number(c.deal_value)) : '—')],
   ];
 
   const mindMapPillars = [
     {
-      title: '1. Perfil & Fiscal',
+      title: '1. الملف والبيانات الرسمية',
       items: [
-        c.doc ? `Doc: ${cleanClientText(c.doc)}` : 'CPF/CNPJ não informado',
-        c.city ? `Local: ${cleanClientText(c.city)}` : 'Cidade não informada',
-        c.email ? `E-mail: ${cleanClientText(c.email)}` : 'E-mail não informado',
-        d.cnae ? `CNAE: ${cleanClientText(d.cnae)}` : `Nicho: ${cleanClientText(c.niche) || 'Geral'}`,
+        c.doc ? `المستند: ${cleanClientText(c.doc)}` : 'السجل التجاري غير مذكور',
+        c.city ? `الموقع: ${cleanClientText(c.city)}` : 'المدينة غير مذكورة',
+        c.email ? `البريد الإلكتروني: ${cleanClientText(c.email)}` : 'البريد غير مذكور',
+        d.cnae ? `النشاط الاقتصادي: ${cleanClientText(d.cnae)}` : `المجال: ${cleanClientText(c.niche) || 'عام'}`,
       ],
     },
     {
-      title: '2. Origem & Rastreamento',
+      title: '2. المصدر والتتبع',
       items: [
-        `Canal: ${payload.channelLabel}`,
-        c.origin_source ? `utm_source: ${cleanClientText(c.origin_source)}` : 'Sem utm_source',
-        c.origin_medium ? `utm_medium: ${cleanClientText(c.origin_medium)}` : 'Sem utm_medium',
-        c.origin_campaign ? `Campanha: ${cleanClientText(c.origin_campaign)}` : `Entrada: ${fmtDate(c.created_at)}`,
+        `القناة: ${payload.channelLabel}`,
+        c.origin_source ? `utm_source: ${cleanClientText(c.origin_source)}` : 'بدون utm_source',
+        c.origin_medium ? `utm_medium: ${cleanClientText(c.origin_medium)}` : 'بدون utm_medium',
+        c.origin_campaign ? `الحملة: ${cleanClientText(c.origin_campaign)}` : `إدخال: ${fmtDate(c.created_at)}`,
       ],
     },
     {
-      title: '3. Dossiê IA & Dores',
+      title: '3. ملف الذكاء الاصطناعي والاحتياجات',
       items: [
-        d.pain ? `Dor: ${cleanClientText(d.pain)}` : 'Dor principal não registrada',
-        d.objections ? `Objeção: ${cleanClientText(d.objections)}` : 'Sem objeções mapeadas',
-        d.nextStep ? `Próximo passo: ${cleanClientText(d.nextStep)}` : 'Definir próximo passo',
-        payload.recommendedProduct ? `Produto sugerido: ${payload.recommendedProduct.name}` : `Temperatura: ${TEMP_LABEL[d.temperature] || 'Morno'}`,
+        d.pain ? `الاحتياج: ${cleanClientText(d.pain)}` : 'الاحتياج الرئيسي غير مسجّل',
+        d.objections ? `الاعتراض: ${cleanClientText(d.objections)}` : 'بدون اعتراضات مرصودة',
+        d.nextStep ? `الخطوة التالية: ${cleanClientText(d.nextStep)}` : 'تحديد الخطوة التالية',
+        payload.recommendedProduct ? `المنتج المقترح: ${payload.recommendedProduct.name}` : `الحرارة: ${TEMP_LABEL[d.temperature] || 'دافئ'}`,
       ],
     },
     {
-      title: '4. Financeiro & Pedidos',
+      title: '4. المالية والطلبات',
       items: [
-        `Total gasto (LTV): ${brl(payload.revenue)}`,
-        `Ticket médio: ${payload.ticket > 0 ? brl(payload.ticket) : '—'}`,
-        `Pedidos registrados: ${payload.orders.length}`,
-        `Negócio no funil: ${brl(Number(c.deal_value || 0))}`,
+        `إجمالي الإنفاق (LTV): ${brl(payload.revenue)}`,
+        `متوسط قيمة الطلب: ${payload.ticket > 0 ? brl(payload.ticket) : '—'}`,
+        `الطلبات المسجّلة: ${payload.orders.length}`,
+        `الصفقة في المسار: ${brl(Number(c.deal_value || 0))}`,
       ],
     },
     {
-      title: '5. Documentos A4',
+      title: '5. مستندات A4',
       items: [
-        `Total de documentos: ${payload.proposals.length}`,
-        `Em aberto: ${brl(pipelineVal)}`,
-        payload.proposals[0] ? `Último: ${cleanClientText(payload.proposals[0].title)}` : 'Nenhuma proposta/contrato gerado',
-        `Etapa atual: ${STAGE_LABEL[c.stage] || c.stage}`,
+        `إجمالي المستندات: ${payload.proposals.length}`,
+        `المفتوح: ${brl(pipelineVal)}`,
+        payload.proposals[0] ? `الأخير: ${cleanClientText(payload.proposals[0].title)}` : 'لم يُنشأ أي عرض أو عقد',
+        `المرحلة الحالية: ${STAGE_LABEL[c.stage] || c.stage}`,
       ],
     },
     {
-      title: '6. Relacionamento & Agenda',
+      title: '6. العلاقة والمواعيد',
       items: [
-        `Mensagens trocadas: ${payload.messages.length}`,
-        `Reuniões: ${payload.meetings.length}`,
-        `Última interação: ${fmtDate(c.last_message_at || c.created_at)}`,
-        tags.length ? `Tags: ${tags.map((t) => `#${t}`).join(' ')}` : 'Sem tags cadastradas',
+        `الرسائل المتبادلة: ${payload.messages.length}`,
+        `الاجتماعات: ${payload.meetings.length}`,
+        `آخر تفاعل: ${fmtDate(c.last_message_at || c.created_at)}`,
+        tags.length ? `الوسوم: ${tags.map((t) => `#${t}`).join(' ')}` : 'بدون وسوم مسجّلة',
       ],
     },
   ];
@@ -174,45 +174,45 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
           (o) => `<tr>
             <td><strong>${escapeHtml(cleanClientText(o.item_name))}</strong></td>
             <td style="text-align:center;">${Number(o.quantity || 1)}×</td>
-            <td>${escapeHtml(String(o.op_stage || 'registrado'))}</td>
+            <td>${escapeHtml(String(o.op_stage || 'مسجّل'))}</td>
             <td>${fmtDate(o.created_at)}</td>
             <td style="text-align:right;font-weight:700;">${brl(Number(o.total_amount || 0))}</td>
           </tr>`
         )
         .join('')
-    : `<tr><td colspan="5" style="text-align:center;opacity:0.65;padding:12px;">Nenhum pedido registrado para este cliente.</td></tr>`;
+    : `<tr><td colspan="5" style="text-align:center;opacity:0.65;padding:12px;">لا توجد طلبات مسجّلة لهذا العميل.</td></tr>`;
 
   const proposalsRows = payload.proposals.length
     ? payload.proposals
         .map(
           (p) => `<tr>
-            <td><strong>${escapeHtml(DOC_TYPE_LABEL[p.doc_type || 'proposta'] || 'Documento')}</strong></td>
+            <td><strong>${escapeHtml(DOC_TYPE_LABEL[p.doc_type || 'proposta'] || 'مستند')}</strong></td>
             <td>${escapeHtml(cleanClientText(p.title))}</td>
             <td>${escapeHtml(PROP_STATUS_LABEL[p.status] || p.status)}</td>
             <td>${fmtDate(p.created_at)}</td>
-            <td style="text-align:right;font-weight:700;">${p.doc_type === 'aviso' && !p.amount ? 'Comunicado' : brl(Number(p.amount || 0))}</td>
+            <td style="text-align:right;font-weight:700;">${p.doc_type === 'aviso' && !p.amount ? 'إشعار' : brl(Number(p.amount || 0))}</td>
           </tr>`
         )
         .join('')
-    : `<tr><td colspan="5" style="text-align:center;opacity:0.65;padding:12px;">Nenhuma proposta, contrato ou aviso gerado ainda.</td></tr>`;
+    : `<tr><td colspan="5" style="text-align:center;opacity:0.65;padding:12px;">لم يُنشأ أي عرض أو عقد أو تنبيه بعد.</td></tr>`;
 
   const meetingsHtml = payload.meetings.length
     ? `<table class="a4-tbl">
-        <thead><tr><th>Reunião</th><th>Data / Hora</th><th>Status</th><th>Link / Observação</th></tr></thead>
+        <thead><tr><th>اجتماع</th><th>التاريخ / الساعة</th><th>الحالة</th><th>الرابط / ملاحظة</th></tr></thead>
         <tbody>
           ${payload.meetings
             .map(
               (m) => `<tr>
                 <td><strong>${escapeHtml(cleanClientText(m.title))}</strong></td>
                 <td>${fmtDateTime(m.scheduled_at)}</td>
-                <td>${escapeHtml(m.status || 'agendada')}</td>
+                <td>${escapeHtml(m.status || 'مجدول')}</td>
                 <td>${escapeHtml(cleanClientText(m.meet_url || m.notes || '—'))}</td>
               </tr>`
             )
             .join('')}
         </tbody>
       </table>`
-    : `<p class="a4-empty">Nenhuma reunião agendada ou realizada.</p>`;
+    : `<p class="a4-empty">لا توجد اجتماعات مجدولة أو منفذة.</p>`;
 
   const recentMsgs = payload.messages.slice(-10);
   const msgsHtml = recentMsgs.length
@@ -229,7 +229,7 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
           )
           .join('')}
       </div>`
-    : `<p class="a4-empty">Nenhuma conversa registrada no histórico local.</p>`;
+    : `<p class="a4-empty">لا توجد محادثات مسجّلة في السجل المحلي.</p>`;
 
   const timelineHtml = payload.timeline.length
     ? `<ol class="a4-tl">
@@ -242,13 +242,13 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
           )
           .join('')}
       </ol>`
-    : `<p class="a4-empty">Sem eventos na linha do tempo.</p>`;
+    : `<p class="a4-empty">لا أحداث في الخط الزمني.</p>`;
 
   return `<!doctype html>
 <html lang="ar">
 <head>
   <meta charset="utf-8" />
-  <title>Dossiê 360° — ${escapeHtml(cleanClientText(c.name))}</title>
+  <title>ملف 360° — ${escapeHtml(cleanClientText(c.name))}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
   <style>
@@ -457,45 +457,45 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
 </head>
 <body>
   <div class="print-toolbar">
-    <span><strong>${escapeHtml(sysName)}</strong> · Dossiê 360° & Mapa Mental — ${escapeHtml(cleanClientText(c.name))} (Tema: ${escapeHtml(theme.name)})</span>
-    <button type="button" onclick="window.print()">Imprimir / Salvar PDF A4</button>
+    <span><strong>${escapeHtml(sysName)}</strong> · ملف 360° والخريطة الذهنية — ${escapeHtml(cleanClientText(c.name))} (المظهر: ${escapeHtml(theme.name)})</span>
+    <button type="button" onclick="window.print()">طباعة / حفظ PDF A4</button>
   </div>
 
   <main class="guia-themed-sheet">
     ${theme.sideBarColor ? '<div class="a4-sidebar-accent"></div>' : ''}
     <div class="a4-top-meta">
-      <strong>${escapeHtml(sysName)} · DOSSIÊ COMPLETO DO CLIENTE (360°)</strong>
-      <span>Emitido em ${escapeHtml(nowStr)} · Responsável: ${escapeHtml(opName)}</span>
+      <strong>${escapeHtml(sysName)} · ملف العميل الكامل (360°)</strong>
+      <span>صدر في ${escapeHtml(nowStr)} · المسؤول: ${escapeHtml(opName)}</span>
     </div>
 
     <div class="a4-banner">
       <div class="a4-banner-row">
         <div>
-          <div class="a4-banner-sub">FICHA EXECUTIVA & MAPA MENTAL · ID ${escapeHtml(c.id.toUpperCase())}</div>
+          <div class="a4-banner-sub">ملف تنفيذي وخريطة ذهنية · المعرف ${escapeHtml(c.id.toUpperCase())}</div>
           <div class="a4-banner-title">${escapeHtml(cleanClientText(c.name))}</div>
           <div class="a4-badges">
             <span class="a4-pill">${escapeHtml(payload.statusLabel)}</span>
-            <span class="a4-pill">Etapa: ${escapeHtml(STAGE_LABEL[c.stage] || c.stage)}</span>
-            <span class="a4-pill">Temperatura: ${escapeHtml(TEMP_LABEL[d.temperature] || 'Morno')}</span>
-            <span class="a4-pill">Origem: ${escapeHtml(payload.channelLabel)}</span>
+            <span class="a4-pill">المرحلة: ${escapeHtml(STAGE_LABEL[c.stage] || c.stage)}</span>
+            <span class="a4-pill">Temperatura: ${escapeHtml(TEMP_LABEL[d.temperature] || 'دافئ')}</span>
+            <span class="a4-pill">المصدر: ${escapeHtml(payload.channelLabel)}</span>
           </div>
         </div>
         <div style="text-align:right;font-size:8.5pt;opacity:0.9;">
           <div><strong>${escapeHtml(cleanClientText(c.phone))}</strong></div>
-          <div>${escapeHtml(cleanClientText(c.email) || 'Sem e-mail')}</div>
-          <div>${escapeHtml(cleanClientText(c.city) || 'Cidade não informada')}</div>
+          <div>${escapeHtml(cleanClientText(c.email) || 'بدون بريد')}</div>
+          <div>${escapeHtml(cleanClientText(c.city) || 'المدينة غير مذكورة')}</div>
         </div>
       </div>
     </div>
 
     <div class="a4-kpi-4">
-      <div class="a4-meta-card"><span>Total gasto (LTV)</span><strong>${brl(payload.revenue)}</strong></div>
-      <div class="a4-meta-card"><span>Em aberto / Pipeline</span><strong>${brl(pipelineVal || Number(c.deal_value || 0))}</strong></div>
-      <div class="a4-meta-card"><span>Pedidos / Ticket</span><strong>${payload.orders.length} · ${payload.ticket > 0 ? brl(payload.ticket) : '—'}</strong></div>
-      <div class="a4-meta-card"><span>Docs / Interações</span><strong>${payload.proposals.length} docs · ${payload.messages.length} msgs</strong></div>
+      <div class="a4-meta-card"><span>إجمالي الإنفاق (LTV)</span><strong>${brl(payload.revenue)}</strong></div>
+      <div class="a4-meta-card"><span>المفتوح / المسار</span><strong>${brl(pipelineVal || Number(c.deal_value || 0))}</strong></div>
+      <div class="a4-meta-card"><span>الطلبات / متوسط الطلب</span><strong>${payload.orders.length} · ${payload.ticket > 0 ? brl(payload.ticket) : '—'}</strong></div>
+      <div class="a4-meta-card"><span>المستندات / التفاعلات</span><strong>${payload.proposals.length} docs · ${payload.messages.length} msgs</strong></div>
     </div>
 
-    <h3>Mapa Mental do Cliente (6 Pilares)</h3>
+    <h3>الخريطة الذهنية للعميل (6 محاور)</h3>
     <div class="a4-mindmap">
       ${mindMapPillars
         .map(
@@ -508,7 +508,7 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
     </div>
 
     <div class="a4-section">
-      <h3>Dados Completos & Qualificação</h3>
+      <h3>البيانات الكاملة والتأهيل</h3>
       <div class="a4-profile-grid">
         ${profileRows
           .map(
@@ -519,13 +519,13 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
     </div>
 
     <div class="a4-section">
-      <h3>Diagnóstico Comercial, Dossiê IA & Anotações</h3>
+      <h3>التشخيص التجاري وملف الذكاء الاصطناعي والملاحظات</h3>
       <div class="a4-callout">
-        <p style="margin:0 0 6px;"><strong>Resumo:</strong> ${escapeHtml(cleanClientText(d.summary) || 'Sem resumo registrado.')}</p>
-        <p style="margin:0 0 6px;"><strong>Dor / Necessidade:</strong> ${escapeHtml(cleanClientText(d.pain) || 'Não mapeada.')}</p>
-        <p style="margin:0 0 6px;"><strong>Objeções:</strong> ${escapeHtml(cleanClientText(d.objections) || 'Nenhuma objeção registrada.')}</p>
-        <p style="margin:0 0 6px;"><strong>Próximo Passo:</strong> ${escapeHtml(cleanClientText(d.nextStep) || 'Definir próximo contato.')}</p>
-        ${c.notes ? `<p style="margin:6px 0 0;padding-top:6px;border-top:1px solid ${theme.cardBorder};"><strong>Anotações Internas:</strong> ${escapeHtml(cleanClientText(c.notes))}</p>` : ''}
+        <p style="margin:0 0 6px;"><strong>الملخص:</strong> ${escapeHtml(cleanClientText(d.summary) || 'لا ملخص مسجّل.')}</p>
+        <p style="margin:0 0 6px;"><strong>الاحتياج / الحاجة:</strong> ${escapeHtml(cleanClientText(d.pain) || 'غير مرصودة.')}</p>
+        <p style="margin:0 0 6px;"><strong>الاعتراضات:</strong> ${escapeHtml(cleanClientText(d.objections) || 'لا اعتراضات مسجّلة.')}</p>
+        <p style="margin:0 0 6px;"><strong>الخطوة التالية:</strong> ${escapeHtml(cleanClientText(d.nextStep) || 'تحديد التواصل التالي.')}</p>
+        ${c.notes ? `<p style="margin:6px 0 0;padding-top:6px;border-top:1px solid ${theme.cardBorder};"><strong>ملاحظات داخلية:</strong> ${escapeHtml(cleanClientText(c.notes))}</p>` : ''}
       </div>
       ${
         checklist.length
@@ -537,39 +537,39 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
     </div>
 
     <div class="a4-section">
-      <h3>Pedidos & Histórico Financeiro (${payload.orders.length})</h3>
+      <h3>الطلبات والسجل المالي (${payload.orders.length})</h3>
       <table class="a4-tbl">
-        <thead><tr><th>Item / Serviço</th><th style="text-align:center;">Qtd</th><th>Etapa</th><th>Data</th><th style="text-align:right;">Total</th></tr></thead>
+        <thead><tr><th>العنصر / الخدمة</th><th style="text-align:center;">الكمية</th><th>المرحلة</th><th>التاريخ</th><th style="text-align:right;">الإجمالي</th></tr></thead>
         <tbody>${ordersRows}</tbody>
       </table>
     </div>
 
     <div class="a4-section">
-      <h3>Propostas, Contratos e Avisos (${payload.proposals.length})</h3>
+      <h3>العروض والعقود والتنبيهات (${payload.proposals.length})</h3>
       <table class="a4-tbl">
-        <thead><tr><th>Tipo</th><th>Título</th><th>Status</th><th>Data</th><th style="text-align:right;">Valor</th></tr></thead>
+        <thead><tr><th>النوع</th><th>العنوان</th><th>الحالة</th><th>التاريخ</th><th style="text-align:right;">المبلغ</th></tr></thead>
         <tbody>${proposalsRows}</tbody>
       </table>
     </div>
 
     <div class="a4-section">
-      <h3>Reuniões Agendadas & Realizadas (${payload.meetings.length})</h3>
+      <h3>الاجتماعات المجدولة والمنفذة (${payload.meetings.length})</h3>
       ${meetingsHtml}
     </div>
 
     <div class="a4-section">
-      <h3>Últimas Conversas no WhatsApp (${recentMsgs.length} de ${payload.messages.length})</h3>
+      <h3>أحدث محادثات WhatsApp (${recentMsgs.length} من ${payload.messages.length})</h3>
       ${msgsHtml}
     </div>
 
     <div class="a4-section">
-      <h3>Linha do Tempo do Relacionamento</h3>
+      <h3>الخط الزمني للعلاقة</h3>
       ${timelineHtml}
     </div>
 
     <div class="a4-footer">
-      <span>${escapeHtml(sysName)} · Documento Confidencial de CRM</span>
-      <span>Cliente: ${escapeHtml(cleanClientText(c.name))} · Emitido em ${escapeHtml(nowStr)}</span>
+      <span>${escapeHtml(sysName)} · مستند CRM سري</span>
+      <span>العميل: ${escapeHtml(cleanClientText(c.name))} · صدر في ${escapeHtml(nowStr)}</span>
     </div>
   </main>
   <script>window.addEventListener('load', () => { setTimeout(() => window.print(), 260); });</script>

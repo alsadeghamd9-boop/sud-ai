@@ -392,7 +392,7 @@ async function getValidAccessToken() {
 export async function listGoogleCalendars() {
   const cfg = loadRawConfig();
   if (!cfg.connected) {
-    return { ok: false, error: 'Google Calendar não conectado.', calendars: [] };
+    return { ok: false, error: 'تقويم جوجل غير متصل.', calendars: [] };
   }
   const token = await getValidAccessToken();
   const res = await googleFetch('https://www.googleapis.com/calendar/v3/users/me/calendarList', {
@@ -431,10 +431,10 @@ export function selectGoogleCalendar(calendarId) {
 export async function testGoogleCalendarConnection() {
   const cfg = loadRawConfig();
   if (!cfg.clientId || !cfg.clientSecret) {
-    return { ok: false, error: 'Client ID e Client Secret não configurados.' };
+    return { ok: false, error: 'معرّف العميل وسره غير مضبوطين.' };
   }
   if (!cfg.connected) {
-    return { ok: false, error: 'Conta Google ainda não autorizada via OAuth2.' };
+    return { ok: false, error: 'حساب Google لم يُصرّح به عبر OAuth2 بعد.' };
   }
   const started = Date.now();
   try {
@@ -1233,7 +1233,7 @@ export async function cancelMeeting(meetingId, { reason = '', actor = 'owner', s
 export async function syncFromGoogleCalendar({ fullResync = false } = {}) {
   const cfg = loadRawConfig();
   if (!cfg.connected) {
-    return { ok: false, error: 'Google Calendar não conectado.' };
+    return { ok: false, error: 'تقويم جوجل غير متصل.' };
   }
 
   const token = await getValidAccessToken();

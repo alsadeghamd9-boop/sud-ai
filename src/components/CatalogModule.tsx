@@ -41,41 +41,41 @@ type DrawerMode =
   | 'daily_report';
 
 const TYPE_LABELS: Record<string, string> = {
-  physical: 'Produto físico',
-  service: 'Serviço',
-  digital: 'Digital',
+  physical: 'منتج مادي',
+  service: 'الخدمة',
+  digital: 'الرقمي',
   raw_material: 'Insumo / Matéria-prima',
   composite: 'Produto composto',
   kit: 'Kit / Combo',
 };
 
 const UNIT_OPTIONS = [
-  { value: 'un', label: 'un (Unidade)' },
-  { value: 'kg', label: 'kg (Quilograma)' },
-  { value: 'g', label: 'g (Grama)' },
-  { value: 'mg', label: 'mg (Miligrama)' },
-  { value: 't', label: 't (Tonelada)' },
-  { value: 'l', label: 'l (Litro)' },
-  { value: 'ml', label: 'ml (Mililitro)' },
-  { value: 'm', label: 'm (Metro)' },
-  { value: 'cm', label: 'cm (Centímetro)' },
-  { value: 'm2', label: 'm² (Metro quadrado)' },
-  { value: 'sc', label: 'sc (Saco)' },
-  { value: 'cx', label: 'cx (Caixa)' },
-  { value: 'pct', label: 'pct (Pacote)' },
-  { value: 'hr', label: 'hr (Hora)' },
-  { value: 'srv', label: 'srv (Serviço)' },
+  { value: 'un', label: 'un (وحدة)' },
+  { value: 'kg', label: 'kg (كيلوغرام)' },
+  { value: 'g', label: 'g (غرام)' },
+  { value: 'mg', label: 'mg (ملّيغرام)' },
+  { value: 't', label: 't (طن)' },
+  { value: 'l', label: 'l (لتر)' },
+  { value: 'ml', label: 'ml (ملّيلتر)' },
+  { value: 'm', label: 'm (متر)' },
+  { value: 'cm', label: 'cm (سنتيمتر)' },
+  { value: 'm2', label: 'm² (متر مربع)' },
+  { value: 'sc', label: 'sc (كيس)' },
+  { value: 'cx', label: 'cx (صندوق)' },
+  { value: 'pct', label: 'pct (عبوة)' },
+  { value: 'hr', label: 'hr (ساعة)' },
+  { value: 'srv', label: 'srv (خدمة)' },
 ];
 
 const MOV_LABELS: Record<string, { label: string; tone: 'ok' | 'alerta' | 'warn' | 'muted' }> = {
-  in: { label: 'Entrada', tone: 'ok' },
-  out: { label: 'Saída', tone: 'warn' },
-  reserve: { label: 'Reserva', tone: 'warn' },
-  release: { label: 'Liberação', tone: 'muted' },
-  consume: { label: 'Consumo', tone: 'warn' },
-  adjust: { label: 'Ajuste', tone: 'muted' },
-  loss: { label: 'Perda', tone: 'alerta' },
-  return: { label: 'Devolução', tone: 'ok' },
+  in: { label: 'إدخال', tone: 'ok' },
+  out: { label: 'إخراج', tone: 'warn' },
+  reserve: { label: 'حجز', tone: 'warn' },
+  release: { label: 'تحرير', tone: 'muted' },
+  consume: { label: 'استهلاك', tone: 'warn' },
+  adjust: { label: 'تسوية', tone: 'muted' },
+  loss: { label: 'تلف', tone: 'alerta' },
+  return: { label: 'مرتجع', tone: 'ok' },
 };
 
 const fmtMoney = (v: number) =>
@@ -198,7 +198,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
         emitZapFlowSync(['catalog', 'finance', 'kanban', 'dashboard']);
       }
     } catch {
-      toast('Falha ao carregar o Catálogo.');
+      toast('تعذّر تحميل الكتالوج.');
     } finally {
       setLoading(false);
     }
@@ -268,7 +268,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
       setProdForm({
         name: prod.name || '',
         item_type: prod.item_type || 'physical',
-        category: prod.category || categories[0]?.name || 'Geral',
+        category: prod.category || categories[0]?.name || 'عام',
         newCategoryInline: '',
         price: String(prod.price ?? ''),
         cost: String(prod.cost ?? ''),
@@ -304,7 +304,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
       setProdForm({
         name: '',
         item_type: 'physical',
-        category: categories[0]?.name || 'Geral',
+        category: categories[0]?.name || 'عام',
         newCategoryInline: '',
         price: '',
         cost: '',
@@ -364,7 +364,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
     if (!prodForm.name.trim()) return;
     setBusy(true);
     try {
-      const chosenCategory = prodForm.newCategoryInline.trim() || prodForm.category || 'Geral';
+      const chosenCategory = prodForm.newCategoryInline.trim() || prodForm.category || 'عام';
       const payload = {
         name: prodForm.name.trim(),
         item_type: prodForm.item_type,
@@ -419,13 +419,13 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
       }
       setDrawer(null);
       await loadAll(true);
-      toast(editingProductId ? 'Item atualizado no catálogo.' : 'Item criado no catálogo.');
+      toast(editingProductId ? 'تم تحديث العنصر في الكتالوج.' : 'تم إنشاء العنصر في الكتالوج.');
     } finally {
       setBusy(false);
     }
   };
 
-  const handleSaveSettings = async (patch: Record<string, any>, msg = 'Política atualizada.') => {
+  const handleSaveSettings = async (patch: Record<string, any>, msg = 'تم تحديث السياسة.') => {
     const r = await fetch('/api/catalog/v3/settings', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -448,10 +448,10 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
         <article className="bento-card">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Itens no catálogo</div>
-              <div className="bento-sub">Produtos e serviços</div>
+              <div className="bento-title">عناصر الكتالوج</div>
+              <div className="bento-sub">المنتجات والخدمات</div>
             </div>
-            <button className="bento-arrow" type="button" onClick={() => openProductDrawer()} aria-label="Novo item">
+            <button className="bento-arrow" type="button" onClick={() => openProductDrawer()} aria-label="عنصر جديد">
               <Plus size={15} />
             </button>
           </div>
@@ -464,17 +464,17 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
           <LiquidWave color={lowStockCount > 0 ? 'var(--alerta)' : 'var(--azul-eletrico)'} />
           <div className="bento-head">
             <div>
-              <div className="bento-title">Estoque monitorado</div>
-              <div className="bento-sub">{lowStockCount} item(ns) em alerta</div>
+              <div className="bento-title">المخزون قيد المراقبة</div>
+              <div className="bento-sub">{lowStockCount} عنصر في حالة تنبيه</div>
             </div>
             <span className={`selo ${lowStockCount > 0 ? 'selo-alerta' : 'selo-ok'}`}>
-              {lowStockCount > 0 ? 'Repor' : 'OK'}
+              {lowStockCount > 0 ? 'إعادة التوريد' : 'OK'}
             </span>
           </div>
           <div className="bento-big">{controlledProducts.length}</div>
           <div className="bento-meta-row">
-            <div><span className="bento-meta-k">Ilimitados</span><span className="bento-meta-v">{unlimitedProducts.length}</span></div>
-            <div><span className="bento-meta-k">Controlados</span><span className="bento-meta-v">{controlledProducts.length}</span></div>
+            <div><span className="bento-meta-k">غير محدود</span><span className="bento-meta-v">{unlimitedProducts.length}</span></div>
+            <div><span className="bento-meta-k">مراقب</span><span className="bento-meta-v">{controlledProducts.length}</span></div>
           </div>
         </article>
 
@@ -482,19 +482,19 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
         <article className="bento-card bento-dark-accent">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Propostas geradas</div>
+              <div className="bento-title">العروض المنشأة</div>
               <div className="bento-sub">
-                {bootstrapData.unifiedMetrics?.proposals.sent ?? 0} enviada(s) · {bootstrapData.unifiedMetrics?.proposals.accepted ?? 0} aceita(s)
+                {bootstrapData.unifiedMetrics?.proposals.sent ?? 0} مُرسل · {bootstrapData.unifiedMetrics?.proposals.accepted ?? 0} مقبول
               </div>
             </div>
-            <button className="bento-arrow" type="button" onClick={openProposals} aria-label="Abrir Propostas">
+            <button className="bento-arrow" type="button" onClick={openProposals} aria-label="فتح العروض">
               <FileText size={14} />
             </button>
           </div>
           <div className="bento-big">{bootstrapData.proposals.length}</div>
           <div className="bento-meta-row">
-            <div><span className="bento-meta-k">Rascunhos</span><span className="bento-meta-v mono">{bootstrapData.unifiedMetrics?.proposals.draft ?? 0}</span></div>
-            <div><span className="bento-meta-k">Em aberto</span><span className="bento-meta-v mono">{fmtMoney(bootstrapData.unifiedMetrics?.proposals.openValueBrl ?? 0)}</span></div>
+            <div><span className="bento-meta-k">المسودات</span><span className="bento-meta-v mono">{bootstrapData.unifiedMetrics?.proposals.draft ?? 0}</span></div>
+            <div><span className="bento-meta-k">مفتوح</span><span className="bento-meta-v mono">{fmtMoney(bootstrapData.unifiedMetrics?.proposals.openValueBrl ?? 0)}</span></div>
           </div>
         </article>
       </div>
@@ -503,14 +503,14 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
       {/* SUB-ABAS LIMPAS DO CATÁLOGO 3.0                                  */}
       {/* ================================================================ */}
       <div className="trk-toolbar">
-        <div className="segmentado" role="tablist" aria-label="Seções do Catálogo">
+        <div className="segmentado" role="tablist" aria-label="أقسام الكتالوج">
           {(
             [
-              ['itens', `Produtos & Serviços (${products.length})`],
+              ['itens', `المنتجات والخدمات (${products.length})`],
               ['estoque', `Estoque${lowStockCount ? ` (${lowStockCount})` : ''}`],
               ['fornecedores', `Fornecedores (${suppliers.length})`],
-              ['reposicao', `Compras & Reposição${restock.totalItemsToRestock ? ` (${restock.totalItemsToRestock})` : ''}`],
-              ['movimentacoes', 'Movimentações'],
+              ['reposicao', `المشتريات وإعادة التوريد${restock.totalItemsToRestock ? ` (${restock.totalItemsToRestock})` : ''}`],
+              ['movimentacoes', 'الحركات'],
             ] as [CatSubTab, string][]
           ).map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={sub === id} className={sub === id ? 'active' : ''} onClick={() => setSub(id)}>
@@ -521,13 +521,13 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
 
         <div className="trk-toolbar-right">
           <button type="button" className="btn" onClick={() => setDrawer('categories')}>
-            <Tag size={14} /> Categorias ({categories.length})
+            <Tag size={14} /> الفئات ({categories.length})
           </button>
           <button type="button" className="btn" onClick={() => setDrawer('daily_report')}>
-            <ClipboardList size={14} /> Relatório do dia
+            <ClipboardList size={14} /> تقرير اليوم
           </button>
           <button type="button" className="btn btn-acao" onClick={() => openProductDrawer()}>
-            <Plus size={15} /> Novo item
+            <Plus size={15} /> عنصر جديد
           </button>
         </div>
       </div>
@@ -543,9 +543,9 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
             <div className="cli-chips">
               {(
                 [
-                  ['all', 'Todos'],
-                  ['physical', 'Físicos'],
-                  ['service', 'Serviços'],
+                  ['all', 'الكل'],
+                  ['physical', 'المادية'],
+                  ['service', 'الخدمات'],
                   ['digital', 'Digitais'],
                   ['raw_material', 'Insumos'],
                   ['composite', 'Compostos'],
@@ -563,13 +563,13 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                 <Search size={14} />
                 <input
                   type="search"
-                  placeholder="Buscar nome, SKU ou código..."
+                  placeholder="ابحث بالاسم أو SKU أو الرمز..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
               </label>
-              <select className="trk-assign-select" aria-label="Filtrar categoria" value={catFilter} onChange={(e) => setCatFilter(e.target.value)}>
-                <option value="all">Todas categorias</option>
+              <select className="trk-assign-select" aria-label="تصفية الفئة" value={catFilter} onChange={(e) => setCatFilter(e.target.value)}>
+                <option value="all">جميع الفئات</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.name}>{c.name} ({c.itemsCount})</option>
                 ))}
@@ -577,9 +577,9 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
               <button
                 type="button"
                 className="btn btn-quieto"
-                onClick={() => openConsult('Quais produtos do catálogo possuem maior margem e quais vendem muito com baixa rentabilidade?')}
+                onClick={() => openConsult('أي منتجات الكتالوج لها أعلى هامش، وأيها يُباع كثيراً بربحية منخفضة؟')}
               >
-                <Bot size={13} /> Analisar margens
+                <Bot size={13} /> تحليل الهوامش
               </button>
             </div>
           </div>
@@ -587,10 +587,10 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
           {filteredProducts.length === 0 ? (
             <div className="fin-empty-rich">
               <span className="fin-empty-ico"><Package size={20} /></span>
-              <h4>Nenhum item encontrado neste filtro</h4>
-              <p>Cadastre produtos físicos, serviços, insumos, produtos compostos ou kits com as categorias do seu próprio negócio.</p>
+              <h4>لا يوجد عنصر في هذه التصفية</h4>
+              <p>سجّل منتجات مادية أو خدمات أو مواد أولية أو منتجات مركّبة أو حِزم بفئات نشاطك.</p>
               <button type="button" className="btn btn-acao" onClick={() => openProductDrawer()}>
-                <Plus size={14} /> Cadastrar item
+                <Plus size={14} /> تسجيل عنصر
               </button>
             </div>
           ) : (
@@ -599,13 +599,13 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                 const cap = p.production_capacity;
                 const stockText =
                   p.availability === 'paused'
-                    ? 'Pausado'
+                    ? 'متوقف مؤقتاً'
                     : cap
                       ? cap.unlimited
                         ? 'Sob demanda'
-                        : `Produzível: ${cap.producibleUnits}`
+                        : `القابل للإنتاج: ${cap.producibleUnits}`
                       : !p.track_stock
-                        ? TYPE_LABELS[p.item_type] || 'Serviço'
+                        ? TYPE_LABELS[p.item_type] || 'الخدمة'
                         : `Livre: ${p.available_stock} ${p.unit}`;
                 const toneClass =
                   p.availability === 'paused'
@@ -635,14 +635,14 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                     <strong style={{ fontSize: 15.5, lineHeight: 1.25 }}>{p.name}</strong>
                     {p.sku && <span className="mono" style={{ fontSize: 11, color: 'var(--tinta-3)' }}>SKU: {p.sku}</span>}
                     <p style={{ fontSize: 13, color: 'var(--tinta-2)', flex: 1, margin: 0 }}>
-                      {p.description || 'Sem descrição cadastrada.'}
+                      {p.description || 'لا يوجد وصف مسجّل.'}
                     </p>
 
                     <div className="cat-cost-row">
-                      <span>Custo: <b className="mono">{fmtMoney(p.cost)}</b></span>
-                      <span>Margem: <b className="mono">{p.marginPct !== null ? `${p.marginPct}%` : '—'}</b></span>
-                      {p.components?.length > 0 && <span>{p.components.length} insumo(s)</span>}
-                      {p.variants?.length > 0 && <span>{p.variants.length} variação(ões)</span>}
+                      <span>التكلفة: <b className="mono">{fmtMoney(p.cost)}</b></span>
+                      <span>الهامش: <b className="mono">{p.marginPct !== null ? `${p.marginPct}%` : '—'}</b></span>
+                      {p.components?.length > 0 && <span>{p.components.length} مادة أولية</span>}
+                      {p.variants?.length > 0 && <span>{p.variants.length} تنويعات</span>}
                     </div>
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, paddingTop: 10, borderTop: '1px solid var(--linha)' }}>
@@ -659,7 +659,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                             setDrawer('product_detail');
                           }}
                         >
-                          Detalhes
+                          التفاصيل
                         </button>
                         <button
                           className="btn btn-quieto"
@@ -688,25 +688,25 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
           <section className="trk-panel">
             <div className="trk-panel-head trk-jr-toolbar">
               <div>
-                <h3>Posição de estoque</h3>
-                <p>Saldo total, reservas em pedidos pendentes e disponível líquido para venda ou produção.</p>
+                <h3>حالة المخزون</h3>
+                <p>الرصيد الكلي والحجوزات في الطلبات المعلقة والمتاح الصافي للبيع أو الإنتاج.</p>
               </div>
               <div className="trk-inline-actions">
                 <label className="trk-check-row" style={{ fontSize: 12 }}>
                   <input
                     type="checkbox"
                     checked={Boolean(settings.reserveOnPendingOrder)}
-                    onChange={(e) => handleSaveSettings({ reserveOnPendingOrder: e.target.checked }, 'Política de reserva atualizada.')}
+                    onChange={(e) => handleSaveSettings({ reserveOnPendingOrder: e.target.checked }, 'تم تحديث سياسة الحجز.')}
                   />
-                  Reservar em pedidos pendentes
+                  حجز في الطلبات المعلقة
                 </label>
                 <label className="trk-check-row" style={{ fontSize: 12 }}>
                   <input
                     type="checkbox"
                     checked={Boolean(settings.allowNegativeStock)}
-                    onChange={(e) => handleSaveSettings({ allowNegativeStock: e.target.checked }, 'Política de estoque negativo atualizada.')}
+                    onChange={(e) => handleSaveSettings({ allowNegativeStock: e.target.checked }, 'تم تحديث سياسة المخزون السالب.')}
                   />
-                  Permitir estoque negativo
+                  السماح بمخزون سالب
                 </label>
                 <button
                   type="button"
@@ -716,29 +716,29 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                     setDrawer('movement');
                   }}
                 >
-                  <ArrowDownUp size={14} /> Movimentar
+                  <ArrowDownUp size={14} /> تحريك
                 </button>
               </div>
             </div>
 
             {controlledProducts.length === 0 ? (
               <div className="fin-empty-rich">
-                <h4>Nenhum item com controle de estoque</h4>
-                <p>Cadastre produtos físicos ou matérias-primas para controlar entradas, reservas, baixas e alertas de mínimo.</p>
+                <h4>لا يوجد عنصر بمراقبة مخزون</h4>
+                <p>سجّل منتجات مادية أو مواد أولية لمراقبة الإدخال والحجز والصرف وتنبيهات الحد الأدنى.</p>
               </div>
             ) : (
               <div className="trk-table-wrap">
                 <table className="trk-tbl">
                   <thead>
                     <tr>
-                      <th>Item</th>
-                      <th>Tipo</th>
-                      <th className="r">Total</th>
-                      <th className="r">Reservado</th>
-                      <th className="r">Disponível</th>
-                      <th className="r">Mínimo</th>
-                      <th>Status</th>
-                      <th className="r">Ação</th>
+                      <th>العنصر</th>
+                      <th>النوع</th>
+                      <th className="r">الإجمالي</th>
+                      <th className="r">محجوز</th>
+                      <th className="r">متاح</th>
+                      <th className="r">الحد الأدنى</th>
+                      <th>الحالة</th>
+                      <th className="r">الإجراء</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -755,7 +755,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                         <td className="r mono">{p.min_stock} {p.unit}</td>
                         <td>
                           <span className={`fin-status-dot tone-${(p.available_stock ?? 0) <= 0 ? 'alerta' : p.is_low_stock ? 'warn' : 'ok'}`}>
-                            {(p.available_stock ?? 0) <= 0 ? 'Sem estoque' : p.is_low_stock ? 'Abaixo do mínimo' : 'Normal'}
+                            {(p.available_stock ?? 0) <= 0 ? 'بدون مخزون' : p.is_low_stock ? 'تحت الحد الأدنى' : 'Normal'}
                           </span>
                         </td>
                         <td className="r">
@@ -768,7 +768,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                               setDrawer('movement');
                             }}
                           >
-                            Ajustar
+                            تعديل
                           </button>
                         </td>
                       </tr>
@@ -782,12 +782,12 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
           <section className="trk-panel">
             <div className="trk-panel-head">
               <div>
-                <h3><Factory size={14} /> Produção possível (Compostos & Kits)</h3>
-                <p>Calculado em tempo real sobre os insumos livres</p>
+                <h3><Factory size={14} /> الإنتاج الممكن (المركّبات والحِزم)</h3>
+                <p>يُحسب مباشرة على المواد المتاحة</p>
               </div>
             </div>
             {compositeProducts.length === 0 ? (
-              <p className="cli-d-muted">Nenhum produto composto ou kit com ficha técnica cadastrado ainda.</p>
+              <p className="cli-d-muted">لا يوجد منتج مركّب أو حزمة بوصفة مسجّلة بعد.</p>
             ) : (
               <div className="trk-flat-list">
                 {compositeProducts.map((p) => {
@@ -810,7 +810,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                             : `${p.components?.length || 0} componente(s) · custo ${fmtMoney(p.cost)}`}
                         </span>
                       </div>
-                      <b className="mono">{cap ? (cap.unlimited ? 'Ilimitado' : `${cap.producibleUnits} un.`) : 'Sem ficha'}</b>
+                      <b className="mono">{cap ? (cap.unlimited ? 'Ilimitado' : `${cap.producibleUnits} un.`) : 'بدون وصفة'}</b>
                     </button>
                   );
                 })}
@@ -827,16 +827,16 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
         <section className="trk-panel">
           <div className="trk-panel-head trk-jr-toolbar">
             <div>
-              <h3>Fornecedores integrados ao Financeiro</h3>
-              <p>Base única compartilhada com o Financeiro — relacione múltiplos fornecedores ao mesmo produto ou insumo.</p>
+              <h3>موردون مرتبطون بالمالية</h3>
+              <p>قاعدة واحدة مشتركة مع المالية — اربط عدة موردين بالمنتج نفسه.</p>
             </div>
             <div className="trk-inline-actions">
               <button
                 type="button"
                 className="btn btn-quieto"
-                onClick={() => openConsult('Quais fornecedores possuem melhores condições comerciais registradas no catálogo?')}
+                onClick={() => openConsult('أي الموردين لديهم أفضل شروط تجارية مسجّلة في الكتالوج؟')}
               >
-                <Bot size={13} /> Comparar condições
+                <Bot size={13} /> مقارنة الشروط
               </button>
               <button
                 type="button"
@@ -859,7 +859,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                   setDrawer('supplier_form');
                 }}
               >
-                <Plus size={14} /> Novo fornecedor
+                <Plus size={14} /> مورد جديد
               </button>
             </div>
           </div>
@@ -867,21 +867,21 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
           {suppliers.length === 0 ? (
             <div className="fin-empty-rich">
               <span className="fin-empty-ico"><Truck size={20} /></span>
-              <h4>Nenhum fornecedor cadastrado</h4>
-              <p>Cadastre seus fornecedores com preço de compra, prazo e condições para ativar a reposição inteligente.</p>
+              <h4>لا يوجد مورد مسجّل</h4>
+              <p>سجّل مورديك بسعر الشراء والمدة والشروط لتفعيل إعادة التوريد الذكية.</p>
             </div>
           ) : (
             <div className="trk-table-wrap">
               <table className="trk-tbl">
                 <thead>
                   <tr>
-                    <th>Fornecedor</th>
-                    <th>Contato</th>
-                    <th>Condições & Prazo</th>
-                    <th className="r">Itens</th>
-                    <th className="r">Comprado</th>
-                    <th>Compra auto</th>
-                    <th className="r">Ação</th>
+                    <th>المورد</th>
+                    <th>جهة الاتصال</th>
+                    <th>الشروط والمدة</th>
+                    <th className="r">العناصر</th>
+                    <th className="r">المشترى</th>
+                    <th>شراء تلقائي</th>
+                    <th className="r">الإجراء</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -896,7 +896,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                         {s.email && <div className="trk-tbl-sub">{s.email}</div>}
                       </td>
                       <td className="trk-tbl-sub">
-                        Prazo {s.default_lead_time_days}d · Mín. {fmtMoney(s.min_order_value || 0)}
+                        المدة {s.default_lead_time_days}يوم · أدنى {fmtMoney(s.min_order_value || 0)}
                         {s.payment_terms && <div>{s.payment_terms}</div>}
                       </td>
                       <td className="r mono">{s.productsCount}</td>
@@ -948,21 +948,21 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
           <section className="trk-panel">
             <div className="trk-panel-head trk-jr-toolbar">
               <div>
-                <h3>Sugestões de reposição inteligente</h3>
+                <h3>اقتراحات إعادة التوريد الذكية</h3>
                 <p>
-                  Considera saldo livre, mínimo, reservas pendentes, consumo dos últimos 14 dias, prazo de entrega e compras em andamento.
+                  يراعي الرصيد المتاح والحد الأدنى والحجوزات المعلقة واستهلاك آخر 14 يوماً ومدة التوريد والمشتريات الجارية.
                 </p>
               </div>
               <div className="trk-inline-actions">
                 <button type="button" className="btn" onClick={() => setDrawer('automation')}>
-                  <Settings size={14} /> Rotinas & Limites
+                  <Settings size={14} /> الروتين والحدود
                 </button>
                 <button
                   type="button"
                   className="btn btn-quieto"
-                  onClick={() => openConsult('O que preciso comprar amanhã e quais insumos vão acabar primeiro?')}
+                  onClick={() => openConsult('ماذا أحتاج أن أشتري غداً، وأي المواد ستنتهي أولاً؟')}
                 >
-                  <Bot size={13} /> Perguntar à Consulta
+                  <Bot size={13} /> اسأل الاستعلام
                 </button>
               </div>
             </div>
@@ -970,8 +970,8 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
             {restock.bySupplier.length === 0 ? (
               <div className="fin-empty-rich">
                 <span className="fin-empty-ico"><CheckCircle2 size={20} /></span>
-                <h4>Estoque abastecido</h4>
-                <p>Nenhum item ou insumo precisa de reposição neste momento com base nos mínimos e no consumo recente.</p>
+                <h4>المخزون كافٍ</h4>
+                <p>لا يحتاج أي عنصر أو مادة إلى إعادة توريد الآن حسب الحد الأدنى والاستهلاك الأخير.</p>
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -981,7 +981,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                       <div>
                         <strong>{grp.supplierName}</strong>
                         <span className="trk-tbl-sub">
-                          {grp.items.length} item(ns) · estimativa {fmtMoney(grp.estimatedTotalBrl)}
+                          {grp.items.length} عنصر · تقدير {fmtMoney(grp.estimatedTotalBrl)}
                         </span>
                       </div>
                       {grp.supplierId ? (
@@ -1003,25 +1003,25 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                                     unit: it.unit,
                                     unit_cost: it.unitCost,
                                   })),
-                                  notes: 'Pedido agrupado pela reposição inteligente',
+                                  notes: 'طلب مجمّع من إعادة التوريد الذكية',
                                 }),
                               });
                               const out = await r.json();
                               if (out.ok) {
                                 await loadAll(true);
-                                toast(`Pedido de compra criado para ${grp.supplierName}.`);
+                                toast(`أُنشئ طلب شراء لـ ${grp.supplierName}.`);
                               } else {
-                                toast(out.error || 'Erro ao gerar pedido de compra.');
+                                toast(out.error || 'خطأ في إنشاء طلب الشراء.');
                               }
                             } finally {
                               setBusy(false);
                             }
                           }}
                         >
-                          <ShoppingCart size={13} /> Gerar pedido de compra
+                          <ShoppingCart size={13} /> إنشاء طلب شراء
                         </button>
                       ) : (
-                        <span className="trk-tbl-sub">Vincule um fornecedor ao item para gerar OC</span>
+                        <span className="trk-tbl-sub">اربط مورداً بالعنصر لإنشاء طلب شراء</span>
                       )}
                     </div>
 
@@ -1029,11 +1029,11 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                       <table className="trk-tbl">
                         <thead>
                           <tr>
-                            <th>Item</th>
-                            <th className="r">Livre / Mín.</th>
-                            <th className="r">Cobertura</th>
-                            <th className="r">Sugerido</th>
-                            <th className="r">Estimativa</th>
+                            <th>العنصر</th>
+                            <th className="r">متاح / أدنى</th>
+                            <th className="r">التغطية</th>
+                            <th className="r">المقترح</th>
+                            <th className="r">التقدير</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -1044,7 +1044,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                                 <div className="trk-tbl-sub">{it.reason}</div>
                               </td>
                               <td className="r mono">{it.available} / {it.minStock} {it.unit}</td>
-                              <td className="r mono">{it.daysOfCover !== null ? `${it.daysOfCover}d` : 'Sem histórico'}</td>
+                              <td className="r mono">{it.daysOfCover !== null ? `${it.daysOfCover}d` : 'بدون سجل'}</td>
                               <td className="r mono"><strong>{it.suggestedQty} {it.unit}</strong></td>
                               <td className="r mono">{fmtMoney(it.estimatedTotalBrl)}</td>
                             </tr>
@@ -1061,12 +1061,12 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
           <section className="trk-panel">
             <div className="trk-panel-head">
               <div>
-                <h3>Pedidos de compra ({purchaseOrders.length})</h3>
-                <p>Envie ao fornecedor e dê entrada no estoque + Financeiro sem duplicar despesa.</p>
+                <h3>طلبات الشراء ({purchaseOrders.length})</h3>
+                <p>أرسل إلى المورد وأدخل المخزون والمالية دون تكرار المصروف.</p>
               </div>
             </div>
             {purchaseOrders.length === 0 ? (
-              <p className="cli-d-muted">Nenhum pedido de compra gerado ainda.</p>
+              <p className="cli-d-muted">لم يُنشأ طلب شراء بعد.</p>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {purchaseOrders.map((po) => (
@@ -1075,7 +1075,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                       <div>
                         <strong>{po.supplier_name}</strong>
                         <span className="trk-tbl-sub">
-                          #{po.id.slice(-6)} · {po.items.length} item(ns) · {fmtDate(po.created_at)}
+                          #{po.id.slice(-6)} · {po.items.length} عنصر · {fmtDate(po.created_at)}
                         </span>
                       </div>
                       <span
@@ -1083,7 +1083,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                           po.status === 'received' ? 'ok' : po.status === 'canceled' ? 'alerta' : 'warn'
                         }`}
                       >
-                        {po.status === 'draft' ? 'Rascunho' : po.status === 'sent' ? 'Enviado' : po.status === 'received' ? 'Recebido' : 'Cancelado'}
+                        {po.status === 'draft' ? 'مسودة' : po.status === 'sent' ? 'Enviado' : po.status === 'received' ? 'مُستلم' : 'ملغى'}
                       </span>
                     </div>
                     <div className="trk-tbl-sub">
@@ -1101,7 +1101,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                               const r = await fetch(`/api/catalog/v3/purchase-orders/${po.id}/send`, { method: 'POST' });
                               const out = await r.json();
                               await loadAll(false);
-                              toast(out.sentViaWhatsApp ? 'Pedido enviado ao fornecedor no WhatsApp!' : 'Pedido marcado como enviado (WhatsApp desconectado).');
+                              toast(out.sentViaWhatsApp ? 'أُرسل الطلب إلى المورد في WhatsApp!' : 'عُلّم الطلب كمرسل (WhatsApp غير متصل).');
                             }}
                           >
                             <Send size={12} /> Enviar
@@ -1121,13 +1121,13 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                               const out = await r.json();
                               if (out.ok) {
                                 await loadAll(true);
-                                toast('Mercadoria recebida: estoque atualizado e obrigação lançada no Financeiro.');
+                                toast('تم استلام البضاعة: حُدّث المخزون وسُجّل الالتزام في المالية.');
                               } else {
-                                toast(out.error || 'Erro ao receber pedido.');
+                                toast(out.error || 'خطأ في استلام الطلب.');
                               }
                             }}
                           >
-                            <CheckCircle2 size={12} /> Receber
+                            <CheckCircle2 size={12} /> استلام
                           </button>
                         )}
                       </div>
@@ -1149,13 +1149,13 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
             <div className="cli-chips">
               {(
                 [
-                  ['all', 'Todas'],
+                  ['all', 'الكل'],
                   ['in', 'Entradas'],
-                  ['out', 'Saídas'],
+                  ['out', 'المصروفات'],
                   ['reserve', 'Reservas'],
                   ['consume', 'Consumo insumos'],
                   ['loss', 'Perdas'],
-                  ['return', 'Devoluções'],
+                  ['return', 'المرتجعات'],
                 ] as [string, string][]
               ).map(([k, lbl]) => (
                 <button key={k} type="button" className={`cli-chip ${movFilter === k ? 'on' : ''}`} onClick={() => setMovFilter(k)}>
@@ -1171,23 +1171,23 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                 setDrawer('movement');
               }}
             >
-              <Plus size={14} /> Nova movimentação
+              <Plus size={14} /> حركة جديدة
             </button>
           </div>
 
           {filteredMovements.length === 0 ? (
-            <p className="cli-d-muted">Nenhuma movimentação registrada neste recorte.</p>
+            <p className="cli-d-muted">لا توجد حركات مسجّلة في هذه الفترة.</p>
           ) : (
             <div className="trk-table-wrap">
               <table className="trk-tbl">
                 <thead>
                   <tr>
-                    <th>Data</th>
-                    <th>Item</th>
-                    <th>Tipo</th>
-                    <th className="r">Qtd.</th>
-                    <th className="r">Saldo antes → depois</th>
-                    <th>Observação</th>
+                    <th>التاريخ</th>
+                    <th>العنصر</th>
+                    <th>النوع</th>
+                    <th className="r">الكمية</th>
+                    <th className="r">الرصيد قبل → بعد</th>
+                    <th>ملاحظة</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1217,14 +1217,14 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
 
       {/* Drawer 1: Cadastro / Edição Progressiva de Produto ou Serviço */}
       {drawer === 'product_form' && (
-        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Cadastro de item" onClick={() => setDrawer(null)}>
+        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="تسجيل عنصر" onClick={() => setDrawer(null)}>
           <section className="proposal-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="proposal-drawer-head">
               <div>
-                <span className="proposal-kicker">CATÁLOGO UNIVERSAL</span>
-                <h3>{editingProductId ? 'Editar item' : 'Novo produto ou serviço'}</h3>
+                <span className="proposal-kicker">الكتالوج الشامل</span>
+                <h3>{editingProductId ? 'تعديل العنصر' : 'منتج أو خدمة جديدة'}</h3>
               </div>
-              <button type="button" className="btn btn-quieto" aria-label="Fechar" onClick={() => setDrawer(null)}>
+              <button type="button" className="btn btn-quieto" aria-label="إغلاق" onClick={() => setDrawer(null)}>
                 <X size={16} />
               </button>
             </div>
@@ -1232,7 +1232,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
             <form className="proposal-fields" onSubmit={handleSaveProduct}>
               <div className="sys-form-grid">
                 <label>
-                  Tipo do item
+                  نوع العنصر
                   <select
                     value={prodForm.item_type}
                     onChange={(e) => {
@@ -1245,17 +1245,17 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                       }));
                     }}
                   >
-                    <option value="physical">Produto físico</option>
-                    <option value="service">Serviço (sem estoque)</option>
-                    <option value="digital">Produto digital (sem estoque)</option>
-                    <option value="raw_material">Matéria-prima / Insumo</option>
-                    <option value="composite">Produto composto (com receita/ficha)</option>
-                    <option value="kit">Kit / Combo</option>
+                    <option value="physical">منتج مادي</option>
+                    <option value="service">خدمة (بدون مخزون)</option>
+                    <option value="الرقمي">منتج رقمي (بدون مخزون)</option>
+                    <option value="raw_material">مادة أولية / مستلزم</option>
+                    <option value="composite">منتج مركّب (بوصفة)</option>
+                    <option value="kit">حزمة / مجموعة</option>
                   </select>
                 </label>
 
                 <label>
-                  Unidade de medida
+                  وحدة القياس
                   <select value={prodForm.unit} onChange={(e) => setProdForm({ ...prodForm, unit: e.target.value })}>
                     {UNIT_OPTIONS.map((u) => (
                       <option key={u.value} value={u.value}>{u.label}</option>
@@ -1265,37 +1265,37 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
               </div>
 
               <label>
-                Nome do item
-                <input required value={prodForm.name} onChange={(e) => setProdForm({ ...prodForm, name: e.target.value })} placeholder="Ex.: Saco de Esterco 20kg, Consultoria, Hambúrguer Artesanal..." />
+                اسم العنصر
+                <input required value={prodForm.name} onChange={(e) => setProdForm({ ...prodForm, name: e.target.value })} placeholder="مثال: كيس سماد 20 كغ، استشارة، برغر يدوي..." />
               </label>
 
               <div className="sys-form-grid">
                 <label>
-                  Categoria
+                  الفئة
                   <select value={prodForm.category} onChange={(e) => setProdForm({ ...prodForm, category: e.target.value })}>
                     {categories.map((c) => (
                       <option key={c.id} value={c.name}>{c.name}</option>
                     ))}
-                    <option value="Geral">Geral</option>
+                    <option value="عام">عام</option>
                   </select>
                 </label>
                 <label>
-                  Ou criar nova categoria agora
+                  أو أنشئ فئة جديدة الآن
                   <input
                     value={prodForm.newCategoryInline}
                     onChange={(e) => setProdForm({ ...prodForm, newCategoryInline: e.target.value })}
-                    placeholder="Ex.: Adubos, Combos, Planos..."
+                    placeholder="مثال: أسمدة، مجموعات، باقات..."
                   />
                 </label>
               </div>
 
               <div className="sys-form-grid">
                 <label>
-                  Preço de venda (ج.س)
+                  سعر البيع (ج.س)
                   <input required type="number" min="0" step="0.01" className="mono" value={prodForm.price} onChange={(e) => setProdForm({ ...prodForm, price: e.target.value })} />
                 </label>
                 <label>
-                  Custo unitário (ج.س) {isCompositeOrKit && prodForm.components.length > 0 ? '(calculado)' : ''}
+                  تكلفة الوحدة (ج.س) {isCompositeOrKit && prodForm.components.length > 0 ? '(calculado)' : ''}
                   <input
                     type="number"
                     min="0"
@@ -1309,11 +1309,11 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
               </div>
 
               <div className="cat-margin-preview">
-                <span>Margem estimada:</span>
+                <span>الهامش التقديري:</span>
                 <strong className="mono">
                   {estimatedMarginPct !== null
                     ? `${estimatedMarginPct}% (${fmtMoney(estimatedFormPrice - estimatedFormCost)})`
-                    : 'Informe o preço de venda'}
+                    : 'أدخل سعر البيع'}
                 </strong>
               </div>
 
@@ -1322,26 +1322,26 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                 <>
                   <div className="sys-form-grid">
                     <label>
-                      Estoque atual ({prodForm.unit})
+                      المخزون الحالي ({prodForm.unit})
                       <input type="number" step="0.01" className="mono" value={prodForm.stock} onChange={(e) => setProdForm({ ...prodForm, stock: e.target.value })} />
                     </label>
                     <label>
-                      Estoque mínimo para alerta
+                      الحد الأدنى لتنبيه المخزون
                       <input type="number" min="0" step="0.01" className="mono" value={prodForm.min_stock} onChange={(e) => setProdForm({ ...prodForm, min_stock: e.target.value })} />
                     </label>
                   </div>
                   <div className="sys-form-grid">
                     <label>
-                      Fornecedor principal
+                      المورد الرئيسي
                       <select value={prodForm.supplier_id} onChange={(e) => setProdForm({ ...prodForm, supplier_id: e.target.value })}>
-                        <option value="">Opcional</option>
+                        <option value="">اختياري</option>
                         {suppliers.map((s) => (
                           <option key={s.id} value={s.id}>{s.name}</option>
                         ))}
                       </select>
                     </label>
                     <label>
-                      Prazo de reposição (dias)
+                      مدة إعادة التوريد (أيام)
                       <input type="number" min="0" className="mono" value={prodForm.lead_time_days} onChange={(e) => setProdForm({ ...prodForm, lead_time_days: e.target.value })} />
                     </label>
                   </div>
@@ -1352,7 +1352,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
               {isCompositeOrKit && (
                 <div className="cat-comp-box">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <h4 className="fin-subhead" style={{ margin: 0 }}><Layers size={12} /> Composição / Ficha técnica</h4>
+                    <h4 className="fin-subhead" style={{ margin: 0 }}><Layers size={12} /> التركيب / الوصفة</h4>
                     <button
                       type="button"
                       className="btn btn-quieto"
@@ -1366,12 +1366,12 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                         }))
                       }
                     >
-                      <Plus size={12} /> Insumo
+                      <Plus size={12} /> المادة الأولية
                     </button>
                   </div>
                   {prodForm.components.length === 0 ? (
                     <p className="cli-d-muted" style={{ margin: 0 }}>
-                      Adicione os insumos ou itens que formam este produto (suporta conversão kg↔g, l↔ml, m↔cm).
+                      أضف المواد أو العناصر التي يتكوّن منها المنتج (يدعم تحويل kg↔g وl↔ml وm↔cm).
                     </p>
                   ) : (
                     prodForm.components.map((line, idx) => (
@@ -1387,7 +1387,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                             }));
                           }}
                         >
-                          <option value="">Insumo...</option>
+                          <option value="">مادة أولية...</option>
                           {products
                             .filter((p) => p.id !== editingProductId)
                             .map((p) => (
@@ -1399,7 +1399,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                           step="0.001"
                           min="0.001"
                           className="mono"
-                          placeholder="Qtd"
+                          placeholder="الكمية"
                           value={line.quantity}
                           onChange={(e) =>
                             setProdForm((f) => ({
@@ -1422,7 +1422,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                         <button
                           type="button"
                           className="lead-btn"
-                          aria-label="Remover componente"
+                          aria-label="إزالة المكوّن"
                           onClick={() => setProdForm((f) => ({ ...f, components: f.components.filter((_, i) => i !== idx) }))}
                         >
                           <Trash2 size={13} />
@@ -1434,13 +1434,13 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
               )}
 
               <label>
-                Descrição comercial (usada pelos agentes no WhatsApp)
-                <textarea rows={2} value={prodForm.description} onChange={(e) => setProdForm({ ...prodForm, description: e.target.value })} placeholder="Para qual perfil de cliente este item encaixa..." />
+                الوصف التجاري (يستخدمه الوكلاء في WhatsApp)
+                <textarea rows={2} value={prodForm.description} onChange={(e) => setProdForm({ ...prodForm, description: e.target.value })} placeholder="لأي شريحة عملاء يناسب هذا العنصر..." />
               </label>
 
               <button type="button" className="btn btn-quieto" onClick={() => setShowAdvancedForm((v) => !v)}>
                 {showAdvancedForm ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                {showAdvancedForm ? 'Ocultar opções avançadas' : 'Opções avançadas (SKU, código de barras, imagem, variações)'}
+                {showAdvancedForm ? 'إخفاء الخيارات المتقدمة' : 'خيارات متقدمة (SKU، الباركود، الصورة، التنويعات)'}
               </button>
 
               {showAdvancedForm && (
@@ -1451,28 +1451,28 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                       <input className="mono" value={prodForm.sku} onChange={(e) => setProdForm({ ...prodForm, sku: e.target.value })} placeholder="Ex.: EST-20KG" />
                     </label>
                     <label>
-                      Código de barras (EAN)
+                      الباركود (EAN)
                       <input className="mono" value={prodForm.barcode} onChange={(e) => setProdForm({ ...prodForm, barcode: e.target.value })} placeholder="789..." />
                     </label>
                   </div>
                   <div className="sys-form-grid">
                     <label>
-                      URL da imagem (opcional)
+                      رابط الصورة (اختياري)
                       <input value={prodForm.image_url} onChange={(e) => setProdForm({ ...prodForm, image_url: e.target.value })} placeholder="https://..." />
                     </label>
                     <label>
-                      Disponibilidade
+                      التوفر
                       <select value={prodForm.availability} onChange={(e) => setProdForm({ ...prodForm, availability: e.target.value })}>
-                        <option value="available">Disponível</option>
-                        <option value="on_demand">Sob encomenda</option>
-                        <option value="out_of_stock">Esgotado</option>
-                        <option value="paused">Pausado</option>
+                        <option value="available">متاح</option>
+                        <option value="on_demand">بالطلب</option>
+                        <option value="out_of_stock">نفد</option>
+                        <option value="paused">متوقف مؤقتاً</option>
                       </select>
                     </label>
                   </div>
                   <div className="cat-comp-box">
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <h4 className="fin-subhead" style={{ margin: 0 }}>Variações (tamanho, sabor, plano, volume...)</h4>
+                      <h4 className="fin-subhead" style={{ margin: 0 }}>التنويعات (الحجم، الطعم، الباقة، السعة...)</h4>
                       <button
                         type="button"
                         className="btn btn-quieto"
@@ -1483,13 +1483,13 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                           }))
                         }
                       >
-                        <Plus size={12} /> Variação
+                        <Plus size={12} /> تنويع
                       </button>
                     </div>
                     {prodForm.variants.map((v, idx) => (
                       <div key={idx} className="cat-comp-row">
                         <input
-                          placeholder="Nome (ex: 50kg / G)"
+                          placeholder="الاسم (مثال: 50kg / G)"
                           value={v.name}
                           onChange={(e) => setProdForm((f) => ({ ...f, variants: f.variants.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x)) }))}
                         />
@@ -1497,7 +1497,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                           type="number"
                           step="0.01"
                           className="mono"
-                          placeholder="Preço"
+                          placeholder="السعر"
                           value={v.price}
                           onChange={(e) => setProdForm((f) => ({ ...f, variants: f.variants.map((x, i) => (i === idx ? { ...x, price: e.target.value } : x)) }))}
                         />
@@ -1523,7 +1523,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
               <div className="proposal-drawer-actions">
                 <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
                 <button type="submit" className="btn btn-acao" disabled={busy}>
-                  {busy ? 'Salvando...' : editingProductId ? 'Salvar alterações' : 'Criar item'}
+                  {busy ? 'Salvando...' : editingProductId ? 'حفظ التغييرات' : 'Criar item'}
                 </button>
               </div>
             </form>
@@ -1533,32 +1533,32 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
 
       {/* Drawer 2: Detalhes do Produto (Composição, Capacidade, Múltiplos Fornecedores) */}
       {drawer === 'product_detail' && selectedProduct && (
-        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Detalhes do item" onClick={() => setDrawer(null)}>
+        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="تفاصيل العنصر" onClick={() => setDrawer(null)}>
           <section className="proposal-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="proposal-drawer-head">
               <div>
                 <span className="proposal-kicker">{TYPE_LABELS[selectedProduct.item_type]} · {selectedProduct.category}</span>
                 <h3>{selectedProduct.name}</h3>
               </div>
-              <button type="button" className="btn btn-quieto" aria-label="Fechar" onClick={() => setDrawer(null)}>
+              <button type="button" className="btn btn-quieto" aria-label="إغلاق" onClick={() => setDrawer(null)}>
                 <X size={16} />
               </button>
             </div>
 
             <div className="proposal-fields">
               <ul className="trk-cov-list">
-                <li><span>Preço de venda</span><strong className="mono">{fmtMoney(selectedProduct.price)} / {selectedProduct.unit}</strong></li>
-                <li><span>Custo unitário</span><strong className="mono">{fmtMoney(selectedProduct.cost)}</strong></li>
-                <li><span>Margem estimada</span><strong className="mono">{selectedProduct.marginPct !== null ? `${selectedProduct.marginPct}% (${fmtMoney(selectedProduct.marginBrl)})` : '—'}</strong></li>
+                <li><span>سعر البيع</span><strong className="mono">{fmtMoney(selectedProduct.price)} / {selectedProduct.unit}</strong></li>
+                <li><span>تكلفة الوحدة</span><strong className="mono">{fmtMoney(selectedProduct.cost)}</strong></li>
+                <li><span>الهامش التقديري</span><strong className="mono">{selectedProduct.marginPct !== null ? `${selectedProduct.marginPct}% (${fmtMoney(selectedProduct.marginBrl)})` : '—'}</strong></li>
                 {selectedProduct.track_stock === 1 && (
                   <>
-                    <li><span>Saldo em estoque</span><strong className="mono">{selectedProduct.stock} {selectedProduct.unit} (reservado {selectedProduct.reserved_stock})</strong></li>
-                    <li><span>Disponível líquido</span><strong className="mono">{selectedProduct.available_stock} {selectedProduct.unit} · mín. {selectedProduct.min_stock}</strong></li>
+                    <li><span>رصيد المخزون</span><strong className="mono">{selectedProduct.stock} {selectedProduct.unit} (محجوز {selectedProduct.reserved_stock})</strong></li>
+                    <li><span>المتاح الصافي</span><strong className="mono">{selectedProduct.available_stock} {selectedProduct.unit} · الحد الأدنى {selectedProduct.min_stock}</strong></li>
                   </>
                 )}
                 {selectedProduct.production_capacity && (
                   <li>
-                    <span>Capacidade de produção agora</span>
+                    <span>طاقة الإنتاج الآن</span>
                     <strong className="mono">
                       {selectedProduct.production_capacity.unlimited
                         ? 'Ilimitada'
@@ -1570,12 +1570,12 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
 
               {selectedProduct.components?.length > 0 && (
                 <>
-                  <h4 className="fin-subhead">Ficha técnica / Composição</h4>
+                  <h4 className="fin-subhead">الوصفة / التركيب</h4>
                   <ul className="trk-cov-list">
                     {selectedProduct.components.map((c: any) => (
                       <li key={c.id}>
                         <span>{c.component_name} ({c.quantity} {c.unit})</span>
-                        <strong className="mono">{fmtMoney(c.line_cost)} · livre {c.component_available} {c.component_unit}</strong>
+                        <strong className="mono">{fmtMoney(c.line_cost)} · متاح {c.component_available} {c.component_unit}</strong>
                       </li>
                     ))}
                   </ul>
@@ -1583,7 +1583,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
               )}
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h4 className="fin-subhead" style={{ margin: 0 }}>Fornecedores vinculados ({selectedProduct.suppliers?.length || 0})</h4>
+                <h4 className="fin-subhead" style={{ margin: 0 }}>الموردون المرتبطون ({selectedProduct.suppliers?.length || 0})</h4>
                 <button
                   type="button"
                   className="btn btn-quieto"
@@ -1600,17 +1600,17 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                     setDrawer('link_supplier');
                   }}
                 >
-                  <Plus size={12} /> Vincular fornecedor
+                  <Plus size={12} /> ربط مورد
                 </button>
               </div>
               {(selectedProduct.suppliers || []).length === 0 ? (
-                <p className="cli-d-muted">Nenhum fornecedor vinculado com tabela de compra.</p>
+                <p className="cli-d-muted">لا يوجد مورد مرتبط بجدول شراء.</p>
               ) : (
                 <ul className="trk-cov-list">
                   {selectedProduct.suppliers.map((ps: any) => (
                     <li key={ps.id}>
                       <span>
-                        {ps.supplier_name} {ps.is_preferred ? '(Preferido)' : ''} · prazo {ps.lead_time_days}d · mín. {ps.min_order_qty}
+                        {ps.supplier_name} {ps.is_preferred ? '(Preferido)' : ''} · المدة {ps.lead_time_days}يوم · أدنى {ps.min_order_qty}
                       </span>
                       <strong className="mono">{fmtMoney(ps.purchase_price)}</strong>
                     </li>
@@ -1620,7 +1620,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
 
               <div className="proposal-drawer-actions">
                 <button type="button" className="btn btn-acao" onClick={() => openProductDrawer(selectedProduct)}>
-                  <Pencil size={13} /> Editar item
+                  <Pencil size={13} /> تعديل العنصر
                 </button>
                 <button
                   type="button"
@@ -1630,10 +1630,10 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                     setDrawer(null);
                     setSelectedProduct(null);
                     await loadAll(true);
-                    toast('Item removido do catálogo.');
+                    toast('تمت إزالة العنصر من الكتالوج.');
                   }}
                 >
-                  <Trash2 size={13} /> Remover
+                  <Trash2 size={13} /> إزالة
                 </button>
               </div>
             </div>
@@ -1643,14 +1643,14 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
 
       {/* Drawer 3: Categorias Livres do Usuário */}
       {drawer === 'categories' && (
-        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Gerenciar categorias" onClick={() => setDrawer(null)}>
+        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="إدارة الفئات" onClick={() => setDrawer(null)}>
           <section className="proposal-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="proposal-drawer-head">
               <div>
-                <span className="proposal-kicker">CATÁLOGO PERSONALIZÁVEL</span>
-                <h3>Suas categorias</h3>
+                <span className="proposal-kicker">كتالوج قابل للتخصيص</span>
+                <h3>فئاتك</h3>
               </div>
-              <button type="button" className="btn btn-quieto" aria-label="Fechar" onClick={() => setDrawer(null)}>
+              <button type="button" className="btn btn-quieto" aria-label="إغلاق" onClick={() => setDrawer(null)}>
                 <X size={16} />
               </button>
             </div>
@@ -1670,7 +1670,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                     setNewCatName('');
                     setNewCatDesc('');
                     await loadAll(false);
-                    toast('Categoria criada.');
+                    toast('تم إنشاء الفئة.');
                   } else {
                     toast(out.error || 'Erro ao criar categoria.');
                   }
@@ -1679,11 +1679,11 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                 <input
                   className="input"
                   style={{ flex: 1 }}
-                  placeholder="Nova categoria (qualquer segmento...)"
+                  placeholder="فئة جديدة (أي قطاع...)"
                   value={newCatName}
                   onChange={(e) => setNewCatName(e.target.value)}
                 />
-                <button type="submit" className="btn btn-acao"><Plus size={14} /> Criar</button>
+                <button type="submit" className="btn btn-acao"><Plus size={14} /> إنشاء</button>
               </form>
 
               <div className="trk-flat-list">
@@ -1691,20 +1691,20 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                   <div key={c.id} className="trk-flat-item">
                     <div className="trk-flat-main">
                       <strong>{c.name}</strong>
-                      <span>{c.itemsCount} item(ns)</span>
+                      <span>{c.itemsCount} عنصر</span>
                     </div>
                     <button
                       type="button"
                       className="lead-btn"
-                      title="Remover categoria vazia"
+                      title="إزالة فئة فارغة"
                       onClick={async () => {
                         const r = await fetch(`/api/catalog/v3/categories/${c.id}`, { method: 'DELETE' });
                         const out = await r.json();
                         if (!r.ok) {
-                          toast(out.error || 'Não foi possível remover.');
+                          toast(out.error || 'تعذّرت الإزالة.');
                         } else {
                           await loadAll(false);
-                          toast('Categoria removida.');
+                          toast('تمت إزالة الفئة.');
                         }
                       }}
                     >
@@ -1720,14 +1720,14 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
 
       {/* Drawer 4: Movimentação Manual de Estoque */}
       {drawer === 'movement' && (
-        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Movimentar estoque" onClick={() => setDrawer(null)}>
+        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="تحريك المخزون" onClick={() => setDrawer(null)}>
           <section className="proposal-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="proposal-drawer-head">
               <div>
-                <span className="proposal-kicker">ESTOQUE</span>
-                <h3>Registrar movimentação</h3>
+                <span className="proposal-kicker">المخزون</span>
+                <h3>تسجيل حركة</h3>
               </div>
-              <button type="button" className="btn btn-quieto" aria-label="Fechar" onClick={() => setDrawer(null)}>
+              <button type="button" className="btn btn-quieto" aria-label="إغلاق" onClick={() => setDrawer(null)}>
                 <X size={16} />
               </button>
             </div>
@@ -1754,41 +1754,41 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                 }
                 setDrawer(null);
                 await loadAll(true);
-                toast('Movimentação de estoque registrada.');
+                toast('تم تسجيل حركة المخزون.');
               }}
             >
               <label>
-                Item
+                العنصر
                 <select required value={movForm.product_id} onChange={(e) => setMovForm({ ...movForm, product_id: e.target.value })}>
-                  <option value="">Selecione...</option>
+                  <option value="">اختر...</option>
                   {controlledProducts.map((p) => (
-                    <option key={p.id} value={p.id}>{p.name} (livre {p.available_stock} {p.unit})</option>
+                    <option key={p.id} value={p.id}>{p.name} (متاح {p.available_stock} {p.unit})</option>
                   ))}
                 </select>
               </label>
               <div className="sys-form-grid">
                 <label>
-                  Operação
+                  العملية
                   <select value={movForm.movement_type} onChange={(e) => setMovForm({ ...movForm, movement_type: e.target.value })}>
-                    <option value="in">Entrada (compra / reposição)</option>
-                    <option value="out">Saída manual</option>
-                    <option value="adjust">Ajuste (definir saldo exato)</option>
-                    <option value="loss">Perda / Avaria / Vencimento</option>
-                    <option value="return">Devolução ao estoque</option>
+                    <option value="in">إدخال (شراء / توريد)</option>
+                    <option value="out">إخراج يدوي</option>
+                    <option value="adjust">تسوية (تحديد الرصيد الفعلي)</option>
+                    <option value="loss">تلف / عيب / انتهاء صلاحية</option>
+                    <option value="return">مرتجع إلى المخزون</option>
                   </select>
                 </label>
                 <label>
-                  {movForm.movement_type === 'adjust' ? 'Novo saldo absoluto' : 'Quantidade'}
+                  {movForm.movement_type === 'adjust' ? 'رصيد فعلي جديد' : 'Quantidade'}
                   <input required type="number" step="0.01" min={movForm.movement_type === 'adjust' ? '0' : '0.01'} className="mono" value={movForm.quantity} onChange={(e) => setMovForm({ ...movForm, quantity: e.target.value })} />
                 </label>
               </div>
               <label>
-                Observação
-                <input value={movForm.notes} onChange={(e) => setMovForm({ ...movForm, notes: e.target.value })} placeholder="Motivo, nota fiscal ou conferência..." />
+                ملاحظة
+                <input value={movForm.notes} onChange={(e) => setMovForm({ ...movForm, notes: e.target.value })} placeholder="السبب أو رقم الفاتورة أو المستند..." />
               </label>
               <div className="proposal-drawer-actions">
                 <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
-                <button type="submit" className="btn btn-acao">Confirmar movimentação</button>
+                <button type="submit" className="btn btn-acao">تأكيد الحركة</button>
               </div>
             </form>
           </section>
@@ -1797,14 +1797,14 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
 
       {/* Drawer 5: Fornecedor (Criar / Editar) */}
       {drawer === 'supplier_form' && (
-        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Fornecedor" onClick={() => setDrawer(null)}>
+        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="المورد" onClick={() => setDrawer(null)}>
           <section className="proposal-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="proposal-drawer-head">
               <div>
-                <span className="proposal-kicker">FORNECEDORES UNIFICADOS</span>
-                <h3>{editingSupId ? 'Editar fornecedor' : 'Novo fornecedor'}</h3>
+                <span className="proposal-kicker">موردون موحّدون</span>
+                <h3>{editingSupId ? 'Editar fornecedor' : 'مورد جديد'}</h3>
               </div>
-              <button type="button" className="btn btn-quieto" aria-label="Fechar" onClick={() => setDrawer(null)}>
+              <button type="button" className="btn btn-quieto" aria-label="إغلاق" onClick={() => setDrawer(null)}>
                 <X size={16} />
               </button>
             </div>
@@ -1830,44 +1830,44 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                 }
                 setDrawer(null);
                 await loadAll(true);
-                toast('Fornecedor salvo.');
+                toast('تم حفظ المورد.');
               }}
             >
               <label>
-                Nome / Razão social
+                الاسم / الاسم التجاري
                 <input required value={supForm.name} onChange={(e) => setSupForm({ ...supForm, name: e.target.value })} />
               </label>
               <div className="sys-form-grid">
                 <label>
-                  WhatsApp / Telefone
+                  WhatsApp / الهاتف
                   <input required className="mono" value={supForm.phone} onChange={(e) => setSupForm({ ...supForm, phone: e.target.value })} placeholder="5511999990000" />
                 </label>
                 <label>
-                  E-mail
+                  البريد الإلكتروني
                   <input type="email" value={supForm.email} onChange={(e) => setSupForm({ ...supForm, email: e.target.value })} />
                 </label>
               </div>
               <div className="sys-form-grid">
                 <label>
-                  Prazo de entrega padrão (dias)
+                  مدة التوريد الافتراضية (أيام)
                   <input type="number" min="0" className="mono" value={supForm.default_lead_time_days} onChange={(e) => setSupForm({ ...supForm, default_lead_time_days: e.target.value })} />
                 </label>
                 <label>
-                  Pedido mínimo (ج.س)
+                  الحد الأدنى للطلب (ج.س)
                   <input type="number" min="0" step="0.01" className="mono" value={supForm.min_order_value} onChange={(e) => setSupForm({ ...supForm, min_order_value: e.target.value })} />
                 </label>
               </div>
               <label>
-                Condições comerciais
-                <input value={supForm.payment_terms} onChange={(e) => setSupForm({ ...supForm, payment_terms: e.target.value })} placeholder="Ex.: Pix à vista 5% desc. ou 28 dias boleto" />
+                الشروط التجارية
+                <input value={supForm.payment_terms} onChange={(e) => setSupForm({ ...supForm, payment_terms: e.target.value })} placeholder="مثال: Pix فوري بخصم 5% أو 28 يوماً بالأجل" />
               </label>
               <label className="trk-check-row">
                 <input type="checkbox" checked={supForm.authorized_auto_buy} onChange={(e) => setSupForm({ ...supForm, authorized_auto_buy: e.target.checked })} />
-                Autorizado para envio automático de reposição (dentro do limite configurado)
+                مسموح بإرسال إعادة التوريد تلقائياً (داخل الحد المضبوط)
               </label>
               <div className="proposal-drawer-actions">
                 <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
-                <button type="submit" className="btn btn-acao">Salvar fornecedor</button>
+                <button type="submit" className="btn btn-acao">حفظ المورد</button>
               </div>
             </form>
           </section>
@@ -1876,14 +1876,14 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
 
       {/* Drawer 6: Vincular Fornecedor ao Produto */}
       {drawer === 'link_supplier' && selectedProduct && (
-        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Vincular fornecedor" onClick={() => setDrawer('product_detail')}>
+        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="ربط مورد" onClick={() => setDrawer('product_detail')}>
           <section className="proposal-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="proposal-drawer-head">
               <div>
                 <span className="proposal-kicker">{selectedProduct.name}</span>
-                <h3>Vincular fornecedor e preço de compra</h3>
+                <h3>ربط المورد وسعر الشراء</h3>
               </div>
-              <button type="button" className="btn btn-quieto" aria-label="Fechar" onClick={() => setDrawer('product_detail')}>
+              <button type="button" className="btn btn-quieto" aria-label="إغلاق" onClick={() => setDrawer('product_detail')}>
                 <X size={16} />
               </button>
             </div>
@@ -1906,52 +1906,52 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                   setSelectedProduct(out.product);
                   setDrawer('product_detail');
                   await loadAll(false);
-                  toast('Fornecedor vinculado ao item.');
+                  toast('تم ربط المورد بالعنصر.');
                 }
               }}
             >
               <label>
-                Fornecedor
+                المورد
                 <select required value={linkSupForm.supplier_id} onChange={(e) => setLinkSupForm({ ...linkSupForm, supplier_id: e.target.value })}>
-                  <option value="">Selecione...</option>
+                  <option value="">اختر...</option>
                   {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                 </select>
               </label>
               <div className="sys-form-grid">
                 <label>
-                  Preço de compra (ج.س/{selectedProduct.unit})
+                  سعر الشراء (ج.س/{selectedProduct.unit})
                   <input required type="number" min="0" step="0.01" className="mono" value={linkSupForm.purchase_price} onChange={(e) => setLinkSupForm({ ...linkSupForm, purchase_price: e.target.value })} />
                 </label>
                 <label>
-                  Qtd. mínima de compra
+                  أقل كمية للشراء
                   <input type="number" min="0.01" step="0.01" className="mono" value={linkSupForm.min_order_qty} onChange={(e) => setLinkSupForm({ ...linkSupForm, min_order_qty: e.target.value })} />
                 </label>
               </div>
               <div className="sys-form-grid">
                 <label>
-                  Prazo de entrega (dias)
+                  مدة التوريد (أيام)
                   <input type="number" min="0" className="mono" value={linkSupForm.lead_time_days} onChange={(e) => setLinkSupForm({ ...linkSupForm, lead_time_days: e.target.value })} />
                 </label>
                 <label>
-                  Disponibilidade informada
+                  التوفر المعلن
                   <select value={linkSupForm.availability_status} onChange={(e) => setLinkSupForm({ ...linkSupForm, availability_status: e.target.value })}>
-                    <option value="available">Disponível</option>
-                    <option value="limited">Limitado</option>
-                    <option value="unavailable">Indisponível</option>
+                    <option value="available">متاح</option>
+                    <option value="limited">محدود</option>
+                    <option value="unavailable">غير متاح</option>
                   </select>
                 </label>
               </div>
               <label>
-                Condição comercial
-                <input value={linkSupForm.commercial_terms} onChange={(e) => setLinkSupForm({ ...linkSupForm, commercial_terms: e.target.value })} placeholder="Ex.: Frete grátis acima de ج.س 500" />
+                الشرط التجاري
+                <input value={linkSupForm.commercial_terms} onChange={(e) => setLinkSupForm({ ...linkSupForm, commercial_terms: e.target.value })} placeholder="مثال: شحن مجاني فوق 500 ج.س" />
               </label>
               <label className="trk-check-row">
                 <input type="checkbox" checked={linkSupForm.is_preferred} onChange={(e) => setLinkSupForm({ ...linkSupForm, is_preferred: e.target.checked })} />
-                Definir como fornecedor preferido deste item
+                اجعل هذا المورد المفضل للعنصر
               </label>
               <div className="proposal-drawer-actions">
-                <button type="button" className="btn" onClick={() => setDrawer('product_detail')}>Voltar</button>
-                <button type="submit" className="btn btn-acao">Salvar vínculo</button>
+                <button type="button" className="btn" onClick={() => setDrawer('product_detail')}>رجوع</button>
+                <button type="submit" className="btn btn-acao">حفظ الربط</button>
               </div>
             </form>
           </section>
@@ -1960,49 +1960,49 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
 
       {/* Drawer 7: Rotinas Automáticas & Limites Operacionais */}
       {drawer === 'automation' && autoForm && (
-        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Rotinas de reposição" onClick={() => setDrawer(null)}>
+        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="روتين إعادة التوريد" onClick={() => setDrawer(null)}>
           <section className="proposal-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="proposal-drawer-head">
               <div>
-                <span className="proposal-kicker">AUTOMAÇÃO OPERACIONAL</span>
-                <h3>Rotinas diárias e limites de compra</h3>
+                <span className="proposal-kicker">أتمتة العمليات</span>
+                <h3>الروتين اليومي وحدود الشراء</h3>
               </div>
-              <button type="button" className="btn btn-quieto" aria-label="Fechar" onClick={() => setDrawer(null)}>
+              <button type="button" className="btn btn-quieto" aria-label="إغلاق" onClick={() => setDrawer(null)}>
                 <X size={16} />
               </button>
             </div>
             <div className="proposal-fields">
               <label className="trk-check-row">
                 <input type="checkbox" checked={Boolean(autoForm.dailyReportEnabled)} onChange={(e) => setAutoForm({ ...autoForm, dailyReportEnabled: e.target.checked })} />
-                Enviar relatório diário de vendas e insumos consumidos
+                إرسال تقرير يومي بالمبيعات والمواد المستهلكة
               </label>
               <div className="sys-form-grid">
                 <label>
-                  Horário do relatório
+                  وقت التقرير
                   <input type="time" className="mono" value={autoForm.dailyReportTime} onChange={(e) => setAutoForm({ ...autoForm, dailyReportTime: e.target.value })} />
                 </label>
                 <label>
-                  WhatsApp de destino
+                  WhatsApp المستقبل
                   <input className="mono" value={autoForm.reportPhone} onChange={(e) => setAutoForm({ ...autoForm, reportPhone: e.target.value })} placeholder="5511999990000" />
                 </label>
               </div>
 
-              <h4 className="fin-subhead">Reposição automática com travas</h4>
+              <h4 className="fin-subhead">إعادة توريد تلقائية بقيود</h4>
               <label className="trk-check-row">
                 <input type="checkbox" checked={Boolean(autoForm.autoRestockEnabled)} onChange={(e) => setAutoForm({ ...autoForm, autoRestockEnabled: e.target.checked })} />
-                Ativar rotina automática de reposição
+                تفعيل روتين إعادة التوريد التلقائي
               </label>
               <div className="sys-form-grid">
                 <label>
-                  Modo de operação
+                  وضع التشغيل
                   <select value={autoForm.autoRestockMode} onChange={(e) => setAutoForm({ ...autoForm, autoRestockMode: e.target.value })}>
-                    <option value="suggest_only">Apenas sugerir</option>
-                    <option value="draft_po">Gerar pedidos de compra em rascunho</option>
-                    <option value="auto_send">Enviar a fornecedores autorizados</option>
+                    <option value="suggest_only">الاقتراح فقط</option>
+                    <option value="draft_po">إنشاء طلبات شراء كمسودات</option>
+                    <option value="auto_send">الإرسال إلى الموردين المعتمدين</option>
                   </select>
                 </label>
                 <label>
-                  Limite financeiro por pedido (ج.س)
+                  الحد المالي لكل طلب (ج.س)
                   <input type="number" min="0" step="10" className="mono" value={autoForm.autoRestockMaxValueBrl} onChange={(e) => setAutoForm({ ...autoForm, autoRestockMaxValueBrl: Number(e.target.value) })} />
                 </label>
               </div>
@@ -2015,7 +2015,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                     await handleSaveSettings(autoForm, 'Rotinas operacionais salvas.');
                   }}
                 >
-                  Salvar regras
+                  حفظ القواعد
                 </button>
                 <button
                   type="button"
@@ -2033,13 +2033,13 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                     }
                   }}
                 >
-                  <RefreshCw size={13} /> Executar agora
+                  <RefreshCw size={13} /> التنفيذ الآن
                 </button>
               </div>
 
               {automationRuns.length > 0 && (
                 <>
-                  <h4 className="fin-subhead">Execuções recentes</h4>
+                  <h4 className="fin-subhead">أحدث التنفيذات</h4>
                   <div className="trk-flat-list">
                     {automationRuns.slice(0, 6).map((r) => (
                       <div key={r.id} className="trk-flat-item">
@@ -2060,41 +2060,41 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
 
       {/* Drawer 8: Relatório Operacional do Dia */}
       {drawer === 'daily_report' && dailyReport && (
-        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Relatório do dia" onClick={() => setDrawer(null)}>
+        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="تقرير اليوم" onClick={() => setDrawer(null)}>
           <section className="proposal-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="proposal-drawer-head">
               <div>
-                <span className="proposal-kicker">CONSOLIDAÇÃO DIÁRIA · {dailyReport.date}</span>
-                <h3>Vendas & consumo de insumos hoje</h3>
+                <span className="proposal-kicker">المحصلة اليومية · {dailyReport.date}</span>
+                <h3>المبيعات واستهلاك المواد اليوم</h3>
               </div>
-              <button type="button" className="btn btn-quieto" aria-label="Fechar" onClick={() => setDrawer(null)}>
+              <button type="button" className="btn btn-quieto" aria-label="إغلاق" onClick={() => setDrawer(null)}>
                 <X size={16} />
               </button>
             </div>
             <div className="proposal-fields">
               <ul className="trk-cov-list">
-                <li><span>Vendido hoje</span><strong className="mono">{fmtMoney(dailyReport.totalRevenueBrl)}</strong></li>
-                <li><span>Custo dos pedidos hoje</span><strong className="mono">{fmtMoney(dailyReport.totalOrdersCostBrl)}</strong></li>
-                <li><span>Itens críticos p/ reposição</span><strong className="mono">{dailyReport.criticalRestockCount}</strong></li>
+                <li><span>المبيع اليوم</span><strong className="mono">{fmtMoney(dailyReport.totalRevenueBrl)}</strong></li>
+                <li><span>تكلفة الطلبات اليوم</span><strong className="mono">{fmtMoney(dailyReport.totalOrdersCostBrl)}</strong></li>
+                <li><span>عناصر حرجة تحتاج توريداً</span><strong className="mono">{dailyReport.criticalRestockCount}</strong></li>
               </ul>
 
-              <h4 className="fin-subhead">Produtos vendidos hoje</h4>
+              <h4 className="fin-subhead">المنتجات المبيعة اليوم</h4>
               {dailyReport.soldProducts.length === 0 ? (
-                <p className="cli-d-muted">Nenhum pedido registrado hoje.</p>
+                <p className="cli-d-muted">لا توجد طلبات مسجّلة اليوم.</p>
               ) : (
                 <ul className="trk-cov-list">
                   {dailyReport.soldProducts.map((p: any, i: number) => (
                     <li key={i}>
-                      <span>{p.item_name} ({p.qty} un.)</span>
+                      <span>{p.item_name} ({p.qty} وحدة)</span>
                       <strong className="mono">{fmtMoney(p.revenue)}</strong>
                     </li>
                   ))}
                 </ul>
               )}
 
-              <h4 className="fin-subhead">Insumos / estoque consumidos hoje</h4>
+              <h4 className="fin-subhead">المواد والمخزون المستهلك اليوم</h4>
               {dailyReport.consumedItems.length === 0 ? (
-                <p className="cli-d-muted">Nenhum consumo registrado hoje.</p>
+                <p className="cli-d-muted">لا يوجد استهلاك مسجّل اليوم.</p>
               ) : (
                 <ul className="trk-cov-list">
                   {dailyReport.consumedItems.map((c: any, i: number) => (

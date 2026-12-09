@@ -57,7 +57,7 @@ export function normalizePixKey(raw) {
 export async function generatePixCharge({ key, merchantName, city, amount, txid = `ZF${crypto.randomBytes(10).toString('hex').toUpperCase()}`, description = '' }) {
   const cleanKey = normalizePixKey(key);
   if (!cleanKey) {
-    return { ok: false, error: 'Configure sua chave Pix em Conexões antes de gerar cobranças.' };
+    return { ok: false, error: 'اضبط مفتاح Pix في التوصيلات قبل إنشاء الفواتير.' };
   }
 
   const name = stripAccents(merchantName || 'ZAPFLOW').slice(0, 25) || 'ZAPFLOW';
@@ -98,6 +98,6 @@ export async function generatePixCharge({ key, merchantName, city, amount, txid 
     merchantName: name,
     city: cityClean,
     txid: cleanTxid,
-    description: description || 'Cobrança Pix',
+    description: description || 'فاتورة Pix',
   };
 }

@@ -50,24 +50,24 @@ export type ProposalA4Sections = {
 export type ProposalVariable = {
   token: string;
   label: string;
-  group: 'Cliente' | 'Proposta' | 'Empresa';
+  group: 'العميل' | 'عرض سعر' | 'Empresa';
 };
 
 export const PROPOSAL_VARIABLES: ProposalVariable[] = [
-  { token: '{{cliente.nome}}', label: 'Nome do cliente', group: 'Cliente' },
-  { token: '{{cliente.telefone}}', label: 'WhatsApp do cliente', group: 'Cliente' },
-  { token: '{{cliente.etapa}}', label: 'Etapa no funil', group: 'Cliente' },
-  { token: '{{cliente.dor}}', label: 'Dor / necessidade (CRM)', group: 'Cliente' },
-  { token: '{{produto.nome}}', label: 'Produto / serviço', group: 'Proposta' },
-  { token: '{{proposta.titulo}}', label: 'Título do documento', group: 'Proposta' },
-  { token: '{{proposta.valor}}', label: 'Valor formatado (ج.س)', group: 'Proposta' },
-  { token: '{{proposta.data}}', label: 'Data de emissão', group: 'Proposta' },
-  { token: '{{proposta.validade}}', label: 'Validade', group: 'Proposta' },
-  { token: '{{proposta.codigo}}', label: 'Código', group: 'Proposta' },
-  { token: '{{ia.escopo}}', label: 'Miolo gerado pela IA', group: 'Proposta' },
-  { token: '{{empresa.nome}}', label: 'Nome do workspace', group: 'Empresa' },
-  { token: '{{operador.nome}}', label: 'Responsável', group: 'Empresa' },
-  { token: '{{pix.chave}}', label: 'Chave Pix', group: 'Empresa' },
+  { token: '{{cliente.nome}}', label: 'اسم العميل', group: 'العميل' },
+  { token: '{{cliente.telefone}}', label: 'WhatsApp العميل', group: 'العميل' },
+  { token: '{{cliente.etapa}}', label: 'المرحلة في المسار', group: 'العميل' },
+  { token: '{{cliente.dor}}', label: 'الاحتياج (CRM)', group: 'العميل' },
+  { token: '{{produto.nome}}', label: 'المنتج / الخدمة', group: 'عرض سعر' },
+  { token: '{{proposta.titulo}}', label: 'عنوان المستند', group: 'عرض سعر' },
+  { token: '{{proposta.valor}}', label: 'المبلغ المنسّق (ج.س)', group: 'عرض سعر' },
+  { token: '{{proposta.data}}', label: 'تاريخ الإصدار', group: 'عرض سعر' },
+  { token: '{{proposta.validade}}', label: 'الصلاحية', group: 'عرض سعر' },
+  { token: '{{proposta.codigo}}', label: 'الرمز', group: 'عرض سعر' },
+  { token: '{{ia.escopo}}', label: 'المحتوى المنشأ بالذكاء الاصطناعي', group: 'عرض سعر' },
+  { token: '{{empresa.nome}}', label: 'اسم مساحة العمل', group: 'Empresa' },
+  { token: '{{operador.nome}}', label: 'المسؤول', group: 'Empresa' },
+  { token: '{{pix.chave}}', label: 'مفتاح Pix', group: 'Empresa' },
 ];
 
 export function escapeHtml(str: string): string {
@@ -80,7 +80,7 @@ export function escapeHtml(str: string): string {
 
 export function textToProposalBodyHtml(text: string): string {
   const trimmed = String(text || '').trim();
-  if (!trimmed) return '<p>Descreva o escopo, entregáveis, investimento e próximos passos.</p>';
+  if (!trimmed) return '<p>اشرح النطاق والتسليمات والاستثمار والخطوات التالية.</p>';
   if (trimmed.startsWith('<') && (trimmed.includes('</p>') || trimmed.includes('</div>') || trimmed.includes('</table>'))) {
     return trimmed;
   }
@@ -97,23 +97,23 @@ export function textToProposalBodyHtml(text: string): string {
     .join('');
 }
 
-export function defaultHeaderHtml(systemName = 'ZapFlow OS'): string {
+export function defaultHeaderHtml(systemName = 'sud-ai'): string {
   return `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f172a;padding-bottom:8px;">
     <div>
       <div style="font-size:13pt;font-weight:700;letter-spacing:-0.02em;color:#0f172a;">${escapeHtml(systemName)}</div>
-      <div style="font-size:8.5pt;color:#475569;">PROPOSTA COMERCIAL · {{proposta.codigo}}</div>
+      <div style="font-size:8.5pt;color:#475569;">عرض سعر تجاري · {{proposta.codigo}}</div>
     </div>
     <div style="text-align:right;font-size:8.5pt;color:#475569;">
-      <div>Emissão: {{proposta.data}}</div>
-      <div>Validade: {{proposta.validade}}</div>
+      <div>الإصدار: {{proposta.data}}</div>
+      <div>الصلاحية: {{proposta.validade}}</div>
     </div>
   </div>`;
 }
 
-export function defaultFooterHtml(systemName = 'ZapFlow OS'): string {
+export function defaultFooterHtml(systemName = 'sud-ai'): string {
   return `<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #cbd5e1;padding-top:6px;font-size:8pt;color:#64748b;">
-    <span>${escapeHtml(systemName)} · Proposta Comercial</span>
-    <span>Cliente: {{cliente.nome}} · Investimento: {{proposta.valor}}</span>
+    <span>${escapeHtml(systemName)} · عرض سعر مبيعات</span>
+    <span>العميل: {{cliente.nome}} · الاستثمار: {{proposta.valor}}</span>
   </div>`;
 }
 
@@ -121,11 +121,11 @@ export function signatureBlockHtml(): string {
   return `<div style="margin-top:28px;padding-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:32px;page-break-inside:avoid;">
     <div style="text-align:center;">
       <div style="border-top:1px solid #334155;padding-top:6px;font-size:9.5pt;font-weight:700;color:#0f172a;">{{empresa.nome}}</div>
-      <div style="font-size:8.5pt;color:#64748b;">Responsável Comercial</div>
+      <div style="font-size:8.5pt;color:#64748b;">المسؤول مبيعات</div>
     </div>
     <div style="text-align:center;">
       <div style="border-top:1px solid #334155;padding-top:6px;font-size:9.5pt;font-weight:700;color:#0f172a;">{{cliente.nome}}</div>
-      <div style="font-size:8.5pt;color:#64748b;">De acordo · Data: ____/____/______</div>
+      <div style="font-size:8.5pt;color:#64748b;">بالموافقة · التاريخ: ____/____/______</div>
     </div>
   </div>`;
 }

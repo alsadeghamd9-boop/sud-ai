@@ -203,7 +203,7 @@ export function registerWhatsAppWebhookRoutes(app, { onIncomingMessage }) {
     if (mode === 'subscribe' && cfg.verifyToken && token === cfg.verifyToken) {
       return res.status(200).send(String(challenge || ''));
     }
-    return res.status(403).json({ error: 'Verify token inválido para o webhook da Meta.' });
+    return res.status(403).json({ error: 'رمز التحقق غير صالح لـ Webhook من Meta.' });
   });
 
   // URL do webhook com o token, para o painel (rota autenticada: só a /api/whatsapp/webhook é pública).
@@ -222,12 +222,12 @@ export function registerWhatsAppWebhookRoutes(app, { onIncomingMessage }) {
       if (cfg.appSecret && sig && req.body) {
         const expected = 'sha256=' + crypto.createHmac('sha256', cfg.appSecret).update(req.rawBody || Buffer.from(JSON.stringify(req.body))).digest('hex');
         if (String(sig).length !== expected.length || !crypto.timingSafeEqual(Buffer.from(String(sig)), Buffer.from(expected))) {
-          return res.status(401).json({ error: 'Assinatura X-Hub-Signature-256 inválida.' });
+          return res.status(401).json({ error: 'توقيع X-Hub-Signature-256 غير صالح.' });
         }
         signedByMeta = true;
       }
       if (!signedByMeta && !hasValidWebhookToken(req)) {
-        return res.status(401).json({ error: 'Webhook sem assinatura da Meta e sem token válido. Use a URL mostrada em Conexões → WhatsApp.' });
+        return res.status(401).json({ error: 'Webhook بلا توقيع من Meta وبلا رمز صالح. استخدم الرابط الظاهر في التوصيلات → WhatsApp.' });
       }
 
       const body = req.body || {};

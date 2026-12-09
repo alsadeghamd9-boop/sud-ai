@@ -78,13 +78,13 @@ export function VoiceMessagePlayer({
           className="vp-play"
           type="button"
           onClick={togglePlay}
-          aria-label={playing ? 'Pausar áudio' : 'Reproduzir áudio'}
+          aria-label={playing ? 'إيقاف الصوت' : 'تشغيل الصوت'}
         >
           {playing ? <Pause size={15} /> : <Play size={15} style={{ marginLeft: 2 }} />}
         </button>
 
         <div className="vp-wave-col">
-          <div className="vp-wave" role="slider" aria-label="Progresso do áudio" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
+          <div className="vp-wave" role="slider" aria-label="تقدم الصوت" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
             {WAVE_BARS.map((h, i) => {
               const frac = (i + 1) / WAVE_BARS.length;
               const active = frac <= progress;
@@ -100,7 +100,7 @@ export function VoiceMessagePlayer({
                     el.currentTime = (i / WAVE_BARS.length) * duration;
                     setCurrent(el.currentTime);
                   }}
-                  aria-label={`Ir para ${Math.round(frac * 100)}%`}
+                  aria-label={`الانتقال إلى ${Math.round(frac * 100)}%`}
                 />
               );
             })}
@@ -111,7 +111,7 @@ export function VoiceMessagePlayer({
           </div>
         </div>
 
-        <button className="vp-rate mono" type="button" onClick={cycleRate} title="Velocidade de reprodução">
+        <button className="vp-rate mono" type="button" onClick={cycleRate} title="سرعة التشغيل">
           {rate}×
         </button>
       </div>
@@ -124,7 +124,7 @@ export function VoiceMessagePlayer({
             onClick={() => setShowTranscript((v) => !v)}
           >
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-              <FileText size={12} /> {showTranscript ? 'Ocultar transcrição' : 'Ver transcrição'}
+              <FileText size={12} /> {showTranscript ? 'إخفاء النص' : 'عرض النص'}
             </span>
             {showTranscript ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
           </button>

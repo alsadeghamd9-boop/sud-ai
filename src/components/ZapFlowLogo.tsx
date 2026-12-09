@@ -2,16 +2,16 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 const OPEN_LINES = [
-  'Tira que vou cagar',
-  'Aí tá gostoso',
-  'Para de me cutucar',
-  'Sai pra lá, chefe',
+  'أبعد، سأغادر',
+  'هذا ممتاز',
+  'كفّ عن مضايقتي',
+  'ابتعد يا رئيس',
   'Eita porra',
-  'Me respeita, irmão',
-  'Olha o dedo!',
-  'Quase derrubei o CRM',
-  'Isso aí é assédio kkkk',
-  'Vou chamar o Matheus',
+  'احترمني يا أخي',
+  'انتبه لإصبعك!',
+  'كدت أُسقط CRM',
+  'هذا تحرش هاها',
+  'سأنادي المطوّر',
 ];
 
 /** Se o mouse ficar em cima: só essa escada, sem repetir o cardápio inteiro */
@@ -19,21 +19,21 @@ const HOLD_LINES = [
   'Tira…',
   'Tira tira…',
   'Tira tira tira',
-  'Tira tira tira por favor',
+  'أبعد أبعد من فضلك',
   'CHEFE TIRA KKKK',
 ];
 
 const RAGE_LINES = [
-  'TÁ ME TESTANDO?!',
-  'VOU DESTRUIR SEU CRM OTÁRIO',
+  'هل تختبرني؟!',
+  'سأدمّر CRM أيها الأحمق',
   'Apagando leads…',
-  'Formatando o banco…',
+  'جارٍ تهيئة القاعدة…',
   '3… 2… 1… BOOM',
 ];
 
-const JOKE_LINE = 'Foi só brincadeira, lindão 😌';
+const JOKE_LINE = 'كانت مزحة فقط يا وسيم 😌';
 
-const LEAVE_LINES = ['LÁ ELEEEE', 'LÁ ELE', 'FOI EMBORA', 'SUMIU KKKK', 'FLW CHEFE'];
+const LEAVE_LINES = ['ها هووو', 'ها هو', 'FOI EMBORA', 'SUMIU KKKK', 'FLW CHEFE'];
 
 type Mood = 'idle' | 'hover' | 'rage' | 'nuke' | 'boom' | 'joke';
 type BubbleKind = 'hover' | 'leave' | 'rage' | 'joke' | null;
@@ -42,7 +42,7 @@ type BubbleKind = 'hover' | 'leave' | 'rage' | 'joke' | null;
 export function ZapFlowLogo({
   size = 42,
   onClick,
-  title = 'ZapFlow OS',
+  title = 'sud-ai',
   className = '',
   hero = false,
 }: {
@@ -358,7 +358,7 @@ export function ZapFlowLogo({
           <>
             <div className={`zf-rage-veil ${boom ? 'boom' : mood === 'nuke' ? 'nuke' : ''}`} aria-hidden="true">
               <div className="zf-rage-scan" />
-              {mood === 'nuke' && <div className="zf-rage-banner">DESTRUINDO CRM…</div>}
+              {mood === 'nuke' && <div className="zf-rage-banner">جارٍ تدمير CRM…</div>}
               {boom && <div className="zf-rage-banner boom">💥</div>}
             </div>
             <div className="zf-meltdown-stage">{logoInner}</div>

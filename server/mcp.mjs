@@ -10,17 +10,17 @@ import { checkProductAvailability, listCatalogProducts } from './catalog-v3.mjs'
 export const MCP_TOOLS = [
   {
     name: 'list_contacts',
-    description: 'Lista contatos e leads do CRM com estágio no funil e valor do negócio.',
+    description: 'يعرض جهات الاتصال والعملاء المحتملين في CRM مع المرحلة وقيمة الصفقة.',
     inputSchema: { type: 'object', properties: { stage: { type: 'string' } } },
   },
   {
     name: 'get_contact_dossier',
-    description: 'Lê o dossiê vivo completo e as últimas mensagens de um contato.',
+    description: 'يقرأ الملف الكامل وآخر رسائل جهة الاتصال.',
     inputSchema: { type: 'object', properties: { contact_id: { type: 'string' } }, required: ['contact_id'] },
   },
   {
     name: 'send_whatsapp_message',
-    description: 'Envia uma mensagem no WhatsApp (via Baileys se conectado) e registra na Inbox.',
+    description: 'يرسل رسالة WhatsApp (عبر Baileys إن كان متصلاً) ويسجلها في صندوق الوارد.',
     inputSchema: {
       type: 'object',
       properties: { contact_id: { type: 'string' }, text: { type: 'string' } },
@@ -29,7 +29,7 @@ export const MCP_TOOLS = [
   },
   {
     name: 'move_pipeline_stage',
-    description: 'Move um contato no funil Kanban (novo, qualificacao, proposta, reuniao, fechado).',
+    description: 'ينقل جهة اتصال في مسار كانبان (جديد، تأهيل، عرض، اجتماع، مغلق).',
     inputSchema: {
       type: 'object',
       properties: { contact_id: { type: 'string' }, stage: { type: 'string' } },
@@ -38,12 +38,12 @@ export const MCP_TOOLS = [
   },
   {
     name: 'list_products',
-    description: 'Lista produtos, serviços, preços e estoque vivo cadastrados no CRM.',
+    description: 'يعرض المنتجات والخدمات والأسعار والمخزون المسجّل في CRM.',
     inputSchema: { type: 'object', properties: {} },
   },
   {
     name: 'create_proposal',
-    description: 'Gera uma proposta comercial personalizada para o contato com base no dossiê e catálogo.',
+    description: 'ينشئ عرض سعر مخصصاً لجهة الاتصال من ملفها والكتالوج.',
     inputSchema: {
       type: 'object',
       properties: { contact_id: { type: 'string' }, product_id: { type: 'string' } },
@@ -52,7 +52,7 @@ export const MCP_TOOLS = [
   },
   {
     name: 'check_calendar_availability',
-    description: 'Consulta disponibilidade de horários na Agenda e Google Calendar (dentro das permissões de agentes).',
+    description: 'يتحقق من الأوقات المتاحة في المواعيد وتقويم جوجل (حسب صلاحيات الوكلاء).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -64,7 +64,7 @@ export const MCP_TOOLS = [
   },
   {
     name: 'schedule_meeting',
-    description: 'Agenda uma reunião na Agenda e gera link real do Google Meet no Google Calendar conectado (respeita permissões de agentes).',
+    description: 'يجدول اجتماعاً في المواعيد وينشئ رابط Google Meet فعلياً في تقويم جوجل المتصل (حسب صلاحيات الوكلاء).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -80,12 +80,12 @@ export const MCP_TOOLS = [
   },
   {
     name: 'query_datajud_process',
-    description: 'Consulta processo real na API Pública DataJud (CNJ) e traduz movimentações.',
+    description: 'يستعلم عن قضية فعلية في API العامة DataJud (CNJ) ويبسّط التحركات.',
     inputSchema: { type: 'object', properties: { cnj_number: { type: 'string' } }, required: ['cnj_number'] },
   },
   {
     name: 'audit_lead_website',
-    description: 'Faz auditoria técnica rápida do site de um lead para abordagem comercial.',
+    description: 'يجري تدقيقاً تقنياً سريعاً لموقع عميل محتمل قبل التواصل.',
     inputSchema: { type: 'object', properties: { url: { type: 'string' } }, required: ['url'] },
   },
 ];
@@ -102,7 +102,7 @@ export async function handleMcpRequest(req, res) {
     return res.status(401).json({
       jsonrpc: '2.0',
       id: req.body?.id ?? null,
-      error: { code: -32001, message: 'Token MCP inválido. Copie o token na aba Conexões -> MCP.' },
+      error: { code: -32001, message: 'رمز MCP غير صالح. انسخ الرمز من تبويب التوصيلات -> MCP.' },
     });
   }
 
@@ -139,11 +139,11 @@ export async function handleMcpRequest(req, res) {
         result = { contact, dossier: contact ? JSON.parse(contact.dossier_json || '{}') : null, messages };
       } else if (toolName === 'send_whatsapp_message') {
         const contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(args.contact_id);
-        if (!contact) throw new Error('Contato não encontrado');
+        if (!contact) throw new Error('جهة الاتصال غير موجودة');
         const wa = await sendWhatsAppText(contact.phone, args.text);
         const now = new Date().toISOString();
         db.prepare('INSERT INTO messages (id, contact_id, sender, agent_name, body, meta_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(
-          uid('msg'), contact.id, 'ai', 'Bot Externo (MCP)', args.text, JSON.stringify(wa), now
+          uid('msg'), contact.id, 'ai', 'بوت خارجي (MCP)', args.text, JSON.stringify(wa), now
         );
         db.prepare('UPDATE contacts SET last_message_at = ? WHERE id = ?').run(now, contact.id);
         result = { ok: true, ...wa };
@@ -174,7 +174,7 @@ export async function handleMcpRequest(req, res) {
             scheduled_at: args.scheduled_at,
             duration_minutes: args.duration_minutes || 30,
             meet_url: args.meet_url || '',
-            notes: args.notes || 'Agendado via MCP',
+            notes: args.notes || 'مجدول عبر MCP',
             attendees: args.attendees || [],
           },
           { actor: 'agent' }
@@ -184,7 +184,7 @@ export async function handleMcpRequest(req, res) {
       } else if (toolName === 'audit_lead_website') {
         result = await auditLeadWebsite(args.url);
       } else {
-        throw new Error(`Ferramenta MCP desconhecida: ${toolName}`);
+        throw new Error(`أداة MCP غير معروفة: ${toolName}`);
       }
 
       return res.json({
@@ -201,5 +201,5 @@ export async function handleMcpRequest(req, res) {
     }
   }
 
-  return res.json({ jsonrpc: '2.0', id, error: { code: -32601, message: `Método não suportado: ${method}` } });
+  return res.json({ jsonrpc: '2.0', id, error: { code: -32601, message: `طريقة غير مدعومة: ${method}` } });
 }

@@ -247,7 +247,7 @@ export default function App() {
   const [editingAgentId, setEditingAgentId] = useState<string | null>(null);
   const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null);
   const [skillSearch, setSkillSearch] = useState('');
-  const [skillCategoryFilter, setSkillCategoryFilter] = useState('Todas');
+  const [skillCategoryFilter, setSkillCategoryFilter] = useState('الكل');
   const [skillsAgentFilter, setSkillsAgentFilter] = useState('todos');
   const [savingSkillAgents, setSavingSkillAgents] = useState<string[]>([]);
   const skillSavesInFlight = useRef(new Set<string>());
@@ -259,12 +259,12 @@ export default function App() {
   const [showGithubImport, setShowGithubImport] = useState(false);
 
   const [newProdName, setNewProdName] = useState('');
-  const [newProdCat, setNewProdCat] = useState('Serviço');
+  const [newProdCat, setNewProdCat] = useState('الخدمة');
   const [newProdPrice, setNewProdPrice] = useState('990');
   const [newProdStock, setNewProdStock] = useState('-1');
   const [newProdDesc, setNewProdDesc] = useState('');
 
-  const [meetTitle, setMeetTitle] = useState('Reunião de alinhamento');
+  const [meetTitle, setMeetTitle] = useState('اجتماع تنسيقي');
   const [meetDate, setMeetDate] = useState(() => new Date(Date.now() + 86400000).toISOString().slice(0, 16));
   const [meetContactId, setMeetContactId] = useState('');
 
@@ -287,7 +287,7 @@ export default function App() {
   const [vsUrl, setVsUrl] = useState('http://127.0.0.1:3900');
 
   const [pixKey, setPixKey] = useState('');
-  const [pixMerchant, setPixMerchant] = useState('ZAPFLOW');
+  const [pixMerchant, setPixMerchant] = useState('sud-ai');
   const [pixCity, setPixCity] = useState('SAO PAULO');
 
   // Bloco 2: Funil Operacional, Estoque, Fornecedores & Caixa
@@ -307,7 +307,7 @@ export default function App() {
 
   const [supName, setSupName] = useState('');
   const [supPhone, setSupPhone] = useState('');
-  const [supCat, setSupCat] = useState('Fornecedor');
+  const [supCat, setSupCat] = useState('المورد');
   const [ownerWhatsApp, setOwnerWhatsApp] = useState('');
 
   // Universal: Etapas editáveis, APIs Customizadas & Calendário Mensal
@@ -324,7 +324,7 @@ export default function App() {
   const [agentsSubTab, setAgentsSubTab] = useState<AgentsSubTab>(initialNav.agentsSubTab);
   const [apiNicheFilter, setApiNicheFilter] = useState<string>('todos');
   const [apiSearch, setApiSearch] = useState('');
-  const [apiCategory, setApiCategory] = useState('Todas');
+  const [apiCategory, setApiCategory] = useState('الكل');
   const [testingApiId, setTestingApiId] = useState<string | null>(null);
   const [apiTestOutput, setApiTestOutput] = useState<{
     id: string;
@@ -420,27 +420,27 @@ export default function App() {
       try {
         const t = JSON.parse(rSelic?.preview || '[]');
         const s = Array.isArray(t) ? t.find((x: any) => String(x.nome).toUpperCase() === 'SELIC') : null;
-        if (s?.valor) selic = `${s.valor}% a.a.`;
+        if (s?.valor) selic = `${s.valor}% سنوياً`;
       } catch {}
       setMarketPulse({ usd, selic, loading: false });
-      showToast('Indicadores financeiros atualizados ao vivo');
+      showToast('مؤشرات مالية محدّثة مباشرة');
     } catch {
       setMarketPulse({ loading: false });
     }
   };
 
   const apiTargetLabel = (cat: string) => {
-    if (cat.includes('Financeiro')) return 'Atua no Financeiro';
-    if (cat.includes('Jurídico')) return 'Atua nas Conversas';
-    if (cat.includes('Endereços') || cat.includes('Agenda')) return 'Atua na Agenda & Pedidos';
-    if (cat.includes('Produtos') || cat.includes('Veículos')) return 'Atua no Catálogo';
-    return 'Atua nos Agentes IA';
+    if (cat.includes('Financeiro')) return 'يعمل في المالية';
+    if (cat.includes('القانوني')) return 'يعمل في المحادثات';
+    if (cat.includes('العناوين') || cat.includes('Agenda')) return 'يعمل في المواعيد والطلبات';
+    if (cat.includes('المنتجات') || cat.includes('المركبات')) return 'يعمل في الكتالوج';
+    return 'يعمل في وكلاء الذكاء الاصطناعي';
   };
 
   const startMicRecording = async () => {
     if (!selectedContactId) return;
     if (!navigator.mediaDevices?.getUserMedia) {
-      showToast('O microfone só funciona com HTTPS. Acesse o ZapFlow por um domínio com HTTPS (ou pelo próprio computador em 127.0.0.1).');
+      showToast('الميكروفون يعمل فقط مع HTTPS. افتح sud-ai عبر نطاق HTTPS (أو من الكمبيوتر نفسه على 127.0.0.1).');
       return;
     }
     try {
@@ -456,7 +456,7 @@ export default function App() {
       setRecSeconds(0);
       recTimerRef.current = window.setInterval(() => setRecSeconds((s) => s + 1), 1000);
     } catch {
-      showToast('Permita o uso do microfone no navegador para gravar sua voz');
+      showToast('اسمح باستخدام الميكروفون في المتصفح لتسجيل صوتك');
     }
   };
 
@@ -487,7 +487,7 @@ export default function App() {
         const out = await r.json();
         if (out.ok) {
           await loadMessages(selectedContactId);
-          showToast('Seu áudio foi enviado na conversa!');
+          showToast('تم إرسال صوتك في المحادثة!');
         }
       } finally {
         setUploadingMedia(false);
@@ -514,7 +514,7 @@ export default function App() {
       if (out.ok) {
         setComposerText('');
         await loadMessages(selectedContactId);
-        showToast(out.vision?.ok ? 'Foto analisada pela Visão IA!' : 'Foto enviada na conversa');
+        showToast(out.vision?.ok ? 'تم تحليل الصورة بالذكاء الاصطناعي!' : 'تم إرسال الصورة في المحادثة');
       }
     } finally {
       setUploadingMedia(false);
@@ -617,15 +617,15 @@ export default function App() {
         method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ skills }),
       });
       if (!response.headers.get('content-type')?.includes('application/json')) {
-        throw new Error(`O servidor respondeu fora do formato da API (HTTP ${response.status}). Reinicie o servidor do ZapFlow com npm start e atualize a página.`);
+        throw new Error(`استجاب الخادم بصيغة غير متوقعة من API (HTTP ${response.status}). أعد تشغيل خادم sud-ai بـ npm start ثم حدّث الصفحة.`);
       }
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || `Erro HTTP ${response.status}`);
-      if (!result.ok || !Array.isArray(result.skills)) throw new Error('O servidor não confirmou as skills salvas. Reinicie o servidor do ZapFlow e tente novamente.');
+      if (!result.ok || !Array.isArray(result.skills)) throw new Error('لم يؤكد الخادم حفظ المهارات. أعد تشغيل خادم sud-ai وحاول مرة أخرى.');
       setData(previous => previous ? { ...previous, agents: previous.agents.map(item => item.id === agentId ? { ...item, skills: result.skills } : item) } : previous);
-      showToast(`Skill ${enabled ? 'vinculada a' : 'removida de'} ${agent.name}`);
+      showToast(`Skill ${enabled ? 'مرتبطة بـ' : 'أُزيلت من'} ${agent.name}`);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Não foi possível conectar ao servidor.';
+      const message = error instanceof Error ? error.message : 'تعذّر الاتصال بالخادم.';
       setSkillSaveError(message);
       showToast(`Falha ao salvar: ${message}`);
     } finally {
@@ -644,11 +644,11 @@ export default function App() {
         setData(null);
         return;
       }
-      if (!res.ok) throw new Error(`o servidor respondeu ${res.status}`);
+      if (!res.ok) throw new Error(`استجاب الخادم ${res.status}`);
       json = await res.json();
     } catch (err) {
       // Sem isso, a primeira carga que falha deixa a tela presa em "Abrindo o caderno de operações..."
-      setLoadError(err instanceof Error ? err.message : 'erro de rede');
+      setLoadError(err instanceof Error ? err.message : 'خطأ في الشبكة');
       return;
     }
     setLoadError('');
@@ -666,7 +666,7 @@ export default function App() {
     }
     if (json.pixConfig) {
       setPixKey(json.pixConfig.key || '');
-      setPixMerchant(json.pixConfig.merchantName || 'ZAPFLOW');
+      setPixMerchant(json.pixConfig.merchantName || 'sud-ai');
       setPixCity(json.pixConfig.city || 'SAO PAULO');
     }
     if (!selectedContactId && json.contacts.length > 0) {
@@ -814,7 +814,7 @@ export default function App() {
 
   const handleSendAudio = async () => {
     if (!selectedContact || !composerText.trim()) {
-      showToast('Digite o texto da mensagem para transformar em áudio');
+      showToast('اكتب نص الرسالة لتحويله إلى صوت');
       return;
     }
     setSendingAudio(true);
@@ -826,12 +826,12 @@ export default function App() {
       });
       const out = await res.json();
       if (!res.ok || !out.ok) {
-        showToast(out.error || 'Falha ao gerar áudio');
+        showToast(out.error || 'تعذّر إنشاء الصوت');
         return;
       }
       setComposerText('');
       await Promise.all([loadMessages(selectedContact.id), loadBootstrap()]);
-      showToast(`Áudio gerado (${out.provider}) e adicionado na conversa`);
+      showToast(`تم إنشاء الصوت (${out.provider}) وأُضيف إلى المحادثة`);
     } finally {
       setSendingAudio(false);
     }
@@ -840,7 +840,7 @@ export default function App() {
   const handleSendPix = async () => {
     if (!selectedContact) return;
     if (!pixKey.trim()) {
-      showToast('Cadastre sua chave Pix primeiro na aba Conexões');
+      showToast('سجّل مفتاح Pix أولاً في تبويب التوصيلات');
       setTab('connections');
       return;
     }
@@ -849,7 +849,7 @@ export default function App() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         amount: Number(pixAmount || selectedContact.deal_value || 0),
-        description: pixDesc || `Cobrança ${selectedContact.name}`,
+        description: pixDesc || `الفاتورة ${selectedContact.name}`,
       }),
     });
     const out = await res.json();
@@ -861,7 +861,7 @@ export default function App() {
     setPixAmount('');
     setPixDesc('');
     await Promise.all([loadMessages(selectedContact.id), loadBootstrap()]);
-    showToast('Cobrança Pix gerada com QR Code');
+    showToast('تم إنشاء فاتورة Pix برمز QR');
   };
 
   const handleSendMessage = async () => {
@@ -875,14 +875,14 @@ export default function App() {
         body: JSON.stringify({ text, mode: sendMode }),
       });
       const out = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(out.error || `o servidor respondeu ${res.status}`);
+      if (!res.ok) throw new Error(out.error || `استجاب الخادم ${res.status}`);
       // Só limpa depois de salvo, e só se a pessoa não começou a digitar outra coisa.
       setComposerText((cur) => (cur === text ? '' : cur));
       await Promise.all([loadMessages(selectedContact.id), loadBootstrap()]);
-      if (out.simulated) showToast(`Respondido por ${out.aiReply?.agentName || 'Agente IA'}`);
-      else showToast(out.sentViaWhatsApp ? 'Mensagem enviada no WhatsApp' : 'Salvo na conversa (ligue o QR para envio real)');
+      if (out.simulated) showToast(`ردّ بواسطة ${out.aiReply?.agentName || 'وكيل الذكاء الاصطناعي'}`);
+      else showToast(out.sentViaWhatsApp ? 'تم إرسال الرسالة في WhatsApp' : 'حُفظت في المحادثة (اربط رمز QR للإرسال الفعلي)');
     } catch (err) {
-      showToast(`Não foi possível enviar (${err instanceof Error ? err.message : 'erro de rede'}). O texto continua no campo.`);
+      showToast(`تعذّر الإرسال (${err instanceof Error ? err.message : 'خطأ في الشبكة'}). النص باقٍ في الحقل.`);
     } finally {
       setSending(false);
     }
@@ -897,7 +897,7 @@ export default function App() {
     const prop = await res.json();
     if (prop.id) {
       await loadBootstrap();
-      showToast('Proposta montada e salva em Catálogo');
+      showToast('تم إنشاء العرض وحفظه في الكتالوج');
     }
   };
 
@@ -908,14 +908,14 @@ export default function App() {
     try {
       const res = await fetch(`/api/contacts/${contactId}/followup/draft`, { method: 'POST' });
       const out = await res.json().catch(() => ({}));
-      if (!res.ok || !out.text) throw new Error(out.error || `o servidor respondeu ${res.status}`);
+      if (!res.ok || !out.text) throw new Error(out.error || `استجاب الخادم ${res.status}`);
       if (contactId !== openContactRef.current) return;
       setSendMode('human');
       setComposerText(String(out.text).replace(/\s*\n+\s*/g, ' '));
       requestAnimationFrame(() => composerRef.current?.focus());
-      showToast(out.source === 'ia' ? 'A IA escreveu o follow-up. Ajuste e envie.' : 'Follow-up do modelo no campo. Ajuste e envie.');
+      showToast(out.source === 'ia' ? 'كتب الذكاء الاصطناعي رسالة المتابعة. عدّلها وأرسلها.' : 'رسالة المتابعة من القالب في الحقل. عدّلها وأرسلها.');
     } catch (err) {
-      showToast(`Não deu para montar o follow-up: ${err instanceof Error ? err.message : 'erro'}`);
+      showToast(`تعذّر إعداد رسالة المتابعة: ${err instanceof Error ? err.message : 'erro'}`);
     } finally {
       setDraftingFollowup(false);
     }
@@ -945,11 +945,11 @@ export default function App() {
         showToast(out.paymentNotice);
       } else {
         const label = (data?.commercialStages || STAGES).find((s) => s.id === stage)?.label || stage;
-        showToast(`Lead movido para ${label}`);
+        showToast(`تم نقل العميل المحتمل إلى ${label}`);
       }
     } catch (err: any) {
       setData((prev) => (prev ? { ...prev, contacts: prevContacts } : prev));
-      showToast(`Erro ao mover etapa: ${err?.message || 'posição restaurada'}`);
+      showToast(`Erro ao mover etapa: ${err?.message || 'أُعيد الموضع'}`);
     }
   };
 
@@ -969,12 +969,12 @@ export default function App() {
     });
     await loadBootstrap();
     const label = data?.operationalStages.find((s) => s.id === op_stage)?.label || op_stage;
-    showToast(`Pedido movido para ${label}`);
+    showToast(`تم نقل الطلب إلى ${label}`);
   };
 
   const copyText = async (txt: string, label: string) => {
     const ok = await copyToClipboard(txt);
-    showToast(ok ? `${label} copiado` : 'Não foi possível copiar');
+    showToast(ok ? `${label} copiado` : 'تعذّر النسخ');
   };
 
   if (!authChecked) {
@@ -1012,13 +1012,13 @@ export default function App() {
       <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', color: 'var(--tinta-2)' }}>
         {loadError ? (
           <div role="alert" style={{ display: 'grid', gap: 12, justifyItems: 'center', textAlign: 'center' }}>
-            <span>Não foi possível carregar os dados ({loadError}).</span>
+            <span>تعذّر تحميل البيانات ({loadError}).</span>
             <button className="btn btn-acao" type="button" onClick={() => { setLoadError(''); loadBootstrap(); }}>
-              Tentar de novo
+              المحاولة مرة أخرى
             </button>
           </div>
         ) : (
-          'Abrindo o caderno de operações...'
+          'جارٍ فتح سجل العمليات...'
         )}
       </div>
     );
@@ -1037,7 +1037,7 @@ export default function App() {
     const ageMs = Date.now() - new Date(skill.importedAt).getTime();
     return Number.isFinite(ageMs) && ageMs < 7 * 24 * 60 * 60 * 1000;
   };
-  const skillCategories = ['Todas', ...Array.from(new Set(allAgentSkills.map((skill) => skill.category)))];
+  const skillCategories = ['الكل', ...Array.from(new Set(allAgentSkills.map((skill) => skill.category)))];
   const visibleAgentSkills = allAgentSkills.filter((skill) => {
     const matchesCategory = skillCategoryFilter === 'Todas' || skill.category === skillCategoryFilter;
     const query = skillSearch.trim().toLowerCase();
@@ -1076,26 +1076,26 @@ export default function App() {
           {sidebarMini ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
         </button>
 
-        <aside className={`sidebar ${sidebarMini ? 'mini' : ''}`} aria-label="Navegação principal">
+        <aside className={`sidebar ${sidebarMini ? 'mini' : ''}`} aria-label="التنقل الرئيسي">
           <div className="brand-bar">
             <div className="brand-left">
               <ZapFlowLogo
                 size={42}
-                title={sidebarMini ? 'Expandir menu' : 'ZapFlow OS'}
+                title={sidebarMini ? 'توسيع القائمة' : 'sud-ai'}
                 onClick={() => sidebarMini && setSidebarMini(false)}
               />
               {!sidebarMini && (
                 <div style={{ minWidth: 0 }}>
-                  <div className="brand-sub">{data.companyProfile?.companyName || 'Operação local'}</div>
+                  <div className="brand-sub">{data.companyProfile?.companyName || 'التشغيل المحلي'}</div>
                   <div className="brand-word">
-                    ZapFlow <span className="brand-badge">PRO</span>
+                    sud-ai <span className="brand-badge">PRO</span>
                   </div>
                 </div>
               )}
             </div>
           </div>
 
-          <nav className="nav-list" aria-label="Menu principal">
+          <nav className="nav-list" aria-label="القائمة الرئيسية">
             <button
               className={`nav-item ${tab === 'dashboard' ? 'active' : ''}`}
               type="button"
@@ -1120,11 +1120,11 @@ export default function App() {
               </span>
               {!sidebarMini &&
                 ((data.unifiedMetrics?.sidebar.inboxAwaiting ?? 0) > 0 ? (
-                  <span className="nav-badge-red" title="Conversas aguardando resposta">
+                  <span className="nav-badge-red" title="محادثات تنتظر الرد">
                     {data.unifiedMetrics?.sidebar.inboxAwaiting}
                   </span>
                 ) : (
-                  <span className="nav-count" title="Total de conversas">
+                  <span className="nav-count" title="إجمالي المحادثات">
                     {data.unifiedMetrics?.sidebar.inboxTotal ?? data.contacts.length}
                   </span>
                 ))}
@@ -1136,15 +1136,15 @@ export default function App() {
             <button
               className={`nav-item ${tab === 'kanban' ? 'active' : ''}`}
               type="button"
-              title="Funil & Pedidos"
+              title="المسار والطلبات"
               onClick={() => setTab('kanban')}
             >
               <span className="nav-item-left">
                 <Layers size={17} />
-                {!sidebarMini && 'Funil & Pedidos'}
+                {!sidebarMini && 'المسار والطلبات'}
               </span>
               {!sidebarMini && (
-                <span className="nav-count" title="Negociações e pedidos ativos">
+                <span className="nav-count" title="تفاوضات وطلبات نشطة">
                   {data.unifiedMetrics?.sidebar.kanbanActive ?? (data.contacts.length + data.orders.length)}
                 </span>
               )}
@@ -1166,12 +1166,12 @@ export default function App() {
             <button
               className={`nav-item ${tab === 'customers' ? 'active' : ''}`}
               type="button"
-              title="Clientes"
+              title="العملاء"
               onClick={() => setTab('customers')}
             >
               <span className="nav-item-left">
                 <UsersRound size={17} />
-                {!sidebarMini && 'Clientes'}
+                {!sidebarMini && 'العملاء'}
               </span>
               {!sidebarMini && <span className="nav-count">{data.unifiedMetrics?.sidebar.customers ?? data.contacts.length}</span>}
             </button>
@@ -1201,7 +1201,7 @@ export default function App() {
               {!sidebarMini && (
                 <span
                   className="nav-count"
-                  title="Reuniões agendadas (clique para nova)"
+                  title="اجتماعات مجدولة (انقر لإضافة جديد)"
                   onClick={(e) => {
                     e.stopPropagation();
                     setTab('meetings');
@@ -1224,7 +1224,7 @@ export default function App() {
                 {!sidebarMini && 'Financeiro'}
               </span>
               {!sidebarMini && (data.unifiedMetrics?.sidebar.financeAlerts ?? data.dailyClose.lowStock.length) > 0 && (
-                <span className="nav-badge-red" title="Títulos vencidos e alertas de estoque">
+                <span className="nav-badge-red" title="مستحقات متأخرة وتنبيهات مخزون">
                   {data.unifiedMetrics?.sidebar.financeAlerts ?? data.dailyClose.lowStock.length}
                 </span>
               )}
@@ -1236,12 +1236,12 @@ export default function App() {
             <button
               className={`nav-item ${tab === 'catalog' ? 'active' : ''}`}
               type="button"
-              title="Catálogo"
+              title="الكتالوج"
               onClick={() => setTab('catalog')}
             >
               <span className="nav-item-left">
                 <Package size={17} />
-                {!sidebarMini && 'Catálogo'}
+                {!sidebarMini && 'الكتالوج'}
               </span>
               {!sidebarMini && <span className="nav-count">{data.unifiedMetrics?.sidebar.catalog ?? data.products.length}</span>}
             </button>
@@ -1249,7 +1249,7 @@ export default function App() {
 
           <div className="sb-divider" aria-hidden />
 
-          <div className="sb-rail" aria-label="Serviços">
+          <div className="sb-rail" aria-label="الخدمات">
             <button
               className={`sb-rail-item ${tab === 'agents' && agentsSubTab === 'consulta' ? 'active' : ''}`}
               type="button"
@@ -1282,19 +1282,19 @@ export default function App() {
             <button
               className={`sb-rail-item ${tab === 'operations' ? 'active' : ''}`}
               type="button"
-              title="Sua Operação (Sala Espacial ao Vivo)"
+              title="مساحة عملك (المقر الافتراضي المباشر)"
               onClick={() => {
                 setTab('operations');
               }}
             >
               <span className="sb-rail-ico"><Layers size={16} strokeWidth={1.75} /></span>
-              {!sidebarMini && <span className="sb-rail-label">Sua Operação</span>}
+              {!sidebarMini && <span className="sb-rail-label">مساحة عملك</span>}
             </button>
 
             <button
               className={`sb-rail-item ${tab === 'connections' ? 'active' : ''}`}
               type="button"
-              title="Configurações (Conexões, API, Travas e Tema)"
+              title="الإعدادات (التوصيلات وAPI والقيود والمظهر)"
               onClick={() => {
                 setTab('connections');
               }}
@@ -1302,13 +1302,13 @@ export default function App() {
               <span className="sb-rail-ico">
                 <Wrench size={16} strokeWidth={1.75} />
               </span>
-              {!sidebarMini && <span className="sb-rail-label">Configurações</span>}
+              {!sidebarMini && <span className="sb-rail-label">الإعدادات</span>}
             </button>
 
             <button
               className={`sb-rail-item ${tab === 'pedagio' ? 'active' : ''}`}
               type="button"
-              title="Desenvolvedor do aplicativo"
+              title="مطوّر التطبيق"
               onClick={() => {
                 setTab('pedagio');
               }}
@@ -1329,7 +1329,7 @@ export default function App() {
 
           <div className="sb-divider" aria-hidden />
 
-          <div className={`sb-tools ${sidebarMini ? 'mini' : ''}`} aria-label="Ferramentas">
+          <div className={`sb-tools ${sidebarMini ? 'mini' : ''}`} aria-label="الأدوات">
             <button
               className={`sb-tool ${tab === 'workflow' ? 'active' : ''}`}
               type="button"
@@ -1342,8 +1342,8 @@ export default function App() {
             <button
               className={`sb-tool ${tab === 'agents' ? 'active' : ''}`}
               type="button"
-              title="Capacidades"
-              aria-label="Capacidades"
+              title="القدرات"
+              aria-label="القدرات"
               onClick={() => {
                 setTab('agents');
                 setAgentsSubTab('consulta');
@@ -1355,7 +1355,7 @@ export default function App() {
               className="sb-tool"
               type="button"
               onClick={loadBootstrap}
-              title="Atualizar"
+              title="تحديث"
               aria-label="Atualizar dados"
             >
               <RefreshCw size={15} strokeWidth={1.75} />
@@ -1366,7 +1366,7 @@ export default function App() {
           {!sidebarMini ? (
             <div className="sb-footer">
               <div className="sb-footer-head">
-                <span>Atalhos</span>
+                <span>الاختصارات</span>
                 <button
                   className="sb-footer-edit"
                   type="button"
@@ -1404,8 +1404,8 @@ export default function App() {
             <button
               className="sb-mini-cta"
               type="button"
-              title="Novo pedido"
-              aria-label="Novo pedido"
+              title="طلب جديد"
+              aria-label="طلب جديد"
               onClick={() => runQuickAction(quickActionIds[0] || 'order')}
             >
               <Plus size={18} strokeWidth={1.75} />
@@ -1424,13 +1424,13 @@ export default function App() {
             </span>
           </div>
 
-          <div className="topbar-theme-pill" role="group" aria-label="Alternar tema">
+          <div className="topbar-theme-pill" role="group" aria-label="تبديل المظهر">
             <button
               className={`topbar-theme-btn ${theme === 'dark' ? 'on' : ''}`}
               type="button"
               onClick={() => theme !== 'dark' && toggleTheme()}
-              title="Tema escuro"
-              aria-label="Tema escuro"
+              title="المظهر الداكن"
+              aria-label="المظهر الداكن"
             >
               <Moon size={14} />
             </button>
@@ -1438,8 +1438,8 @@ export default function App() {
               className={`topbar-theme-btn ${theme === 'light' ? 'on' : ''}`}
               type="button"
               onClick={() => theme !== 'light' && toggleTheme()}
-              title="Tema claro"
-              aria-label="Tema claro"
+              title="المظهر الفاتح"
+              aria-label="المظهر الفاتح"
             >
               <Sun size={14} />
             </button>
@@ -1454,18 +1454,18 @@ export default function App() {
                 else if (tab === 'proposals') openProposalsExecutiveReport(data);
                 else openDashboardExecutiveReport(data);
               }}
-              title="Relatório Executivo PDF (A4)"
-              aria-label="Relatório Executivo PDF"
+              title="التقرير التنفيذي PDF (A4)"
+              aria-label="التقرير التنفيذي PDF"
             >
               <Printer size={15} />
             </button>
             <button className="topbar-circle-btn" type="button" onClick={() => setTab('agents')} title={`${data.customTools.length} APIs conectadas`} aria-label="APIs">
               <Globe size={16} />
             </button>
-            <button className="topbar-circle-btn" type="button" onClick={loadBootstrap} title="Atualizar" aria-label="Atualizar">
+            <button className="topbar-circle-btn" type="button" onClick={loadBootstrap} title="تحديث" aria-label="تحديث">
               <RefreshCw size={15} />
             </button>
-            <button className="topbar-circle-btn" type="button" onClick={handleLogout} title={`Sair (${authUser.email})`} aria-label="Sair da conta">
+            <button className="topbar-circle-btn" type="button" onClick={handleLogout} title={`Sair (${authUser.email})`} aria-label="تسجيل الخروج">
               <LogOut size={15} />
             </button>
             <button
@@ -1475,13 +1475,13 @@ export default function App() {
                 setSystemSubTab('configuracoes');
                 setTab('connections');
               }}
-              title={`${profileName || 'Perfil'} — Conta e preferências`}
-              aria-label="Abrir perfil e configurações da conta"
+              title={`${profileName || 'الملف الشخصي'} — الحساب والتفضيلات`}
+              aria-label="فتح الملف الشخصي وإعدادات الحساب"
             >
               {data.systemConfig?.operatorAvatar ? (
                 <img
                   src={data.systemConfig.operatorAvatar}
-                  alt={profileName || 'Perfil'}
+                  alt={profileName || 'الملف الشخصي'}
                   width={30}
                   height={30}
                   className="topbar-profile-img"
@@ -1507,12 +1507,12 @@ export default function App() {
                 setShowNewOrder(true);
               }}
             >
-              <Plus size={15} /> Novo pedido
+              <Plus size={15} /> طلب جديد
             </button>
           </div>
         </header>
 
-        <React.Suspense fallback={<div className="tela-carregando" role="status">Carregando…</div>}>
+        <React.Suspense fallback={<div className="tela-carregando" role="الحالة">جارٍ التحميل…</div>}>
         {/* TELA 0: DASHBOARD — Fonte única unificada com o Financeiro 3.0 */}
         {tab === 'dashboard' && (() => {
           const um = data.unifiedMetrics;
@@ -1546,9 +1546,9 @@ export default function App() {
             <div className="miolo" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                 <span style={{ fontSize: 12.5, color: 'var(--tinta-3)' }}>
-                  Indicadores consolidados com o Financeiro 3.0 · janela de {dashDays} dias
+                  مؤشرات موحّدة مع المالية 3.0 · نافذة {dashDays} أيام
                 </span>
-                <div className="trk-period" role="group" aria-label="Período do Dashboard">
+                <div className="trk-period" role="group" aria-label="فترة لوحة التحكم">
                   {[7, 30, 90].map((d) => (
                     <button key={d} type="button" className={dashDays === d ? 'on' : ''} onClick={() => setDashDays(d)}>
                       {d}d
@@ -1561,12 +1561,12 @@ export default function App() {
                 <article className="bento-card bento-dark-accent">
                   <div className="bento-head">
                     <div>
-                      <div className="bento-title">Saldo disponível</div>
+                      <div className="bento-title">الرصيد المتاح</div>
                       <div className="bento-sub">
-                        Resultado ({dashDays}d): {fmtBrl(operatingResultBrl)} · {marginPct !== null ? `Margem ${marginPct}%` : 'Sem base de margem'}
+                        النتيجة ({dashDays} يوم): {fmtBrl(operatingResultBrl)} · {marginPct !== null ? `Margem ${marginPct}%` : 'بدون أساس للهامش'}
                       </div>
                     </div>
-                    <button className="bento-arrow" type="button" onClick={() => setTab('cash')} aria-label="Abrir Financeiro">
+                    <button className="bento-arrow" type="button" onClick={() => setTab('cash')} aria-label="فتح المالية">
                       <ArrowUpRight size={15} />
                     </button>
                   </div>
@@ -1577,12 +1577,12 @@ export default function App() {
                 <article className="bento-card">
                   <div className="bento-head">
                     <div>
-                      <div className="bento-title">Receita recebida ({dashDays}d)</div>
+                      <div className="bento-title">الإيرادات المحصّلة ({dashDays}d)</div>
                       <div className="bento-sub">
-                        Faturado: {fmtBrl(billedBrl)} · A receber: {fmtBrl(arOpenBrl)}
+                        المفوتر: {fmtBrl(billedBrl)} · مستحق للتحصيل: {fmtBrl(arOpenBrl)}
                       </div>
                     </div>
-                    <button className="bento-arrow" type="button" onClick={() => setTab('cash')} aria-label="Abrir Financeiro">
+                    <button className="bento-arrow" type="button" onClick={() => setTab('cash')} aria-label="فتح المالية">
                       <ArrowUpRight size={15} />
                     </button>
                   </div>
@@ -1593,12 +1593,12 @@ export default function App() {
                 <article className="bento-card">
                   <div className="bento-head">
                     <div>
-                      <div className="bento-title">Pipeline em negociação</div>
+                      <div className="bento-title">مسار قيد التفاوض</div>
                       <div className="bento-sub">
-                        {negotiationCount} aberto(s) · {comm?.closedDealsCount ?? 0} fechado(s)
+                        {negotiationCount} مفتوح · {comm?.closedDealsCount ?? 0} مغلق
                       </div>
                     </div>
-                    <button className="bento-arrow" type="button" onClick={() => setTab('kanban')} aria-label="Ver pipeline">
+                    <button className="bento-arrow" type="button" onClick={() => setTab('kanban')} aria-label="عرض المسار">
                       <ArrowUpRight size={15} />
                     </button>
                   </div>
@@ -1609,26 +1609,26 @@ export default function App() {
                 <article className="bento-card bento-dark-accent">
                   <div className="bento-head">
                     <div>
-                      <div className="bento-title">Atendimento & IA</div>
+                      <div className="bento-title">الدعم والذكاء الاصطناعي</div>
                       <div className="bento-sub">
-                        {sys?.activeAgentsCount ?? data.agents.length} agentes · {totalApis} APIs
+                        {sys?.activeAgentsCount ?? data.agents.length} وكلاء · {totalApis} APIs
                       </div>
                     </div>
-                    <button className="bento-arrow" type="button" onClick={() => setTab('agents')} aria-label="Abrir Agentes">
+                    <button className="bento-arrow" type="button" onClick={() => setTab('agents')} aria-label="فتح الوكلاء">
                       <ArrowUpRight size={15} />
                     </button>
                   </div>
                   <div className="bento-big">
                     {um?.conversations.awaitingReplyCount ?? 0}{' '}
-                    <span style={{ fontSize: 15, fontWeight: 600, opacity: 0.7 }}>aguardando</span>
+                    <span style={{ fontSize: 15, fontWeight: 600, opacity: 0.7 }}>بانتظار الرد</span>
                   </div>
                   <div className="bento-meta-row">
                     <div>
-                      <span className="bento-meta-k">Conversão</span>
+                      <span className="bento-meta-k">معدل التحويل</span>
                       <span className="bento-meta-v mono">{comm?.conversionRatePct !== null && comm?.conversionRatePct !== undefined ? `${comm.conversionRatePct}%` : '—'}</span>
                     </div>
                     <div>
-                      <span className="bento-meta-k">Pedidos ativos</span>
+                      <span className="bento-meta-k">الطلبات النشطة</span>
                       <span className="bento-meta-v mono">{um?.orders.activeCount ?? 0}</span>
                     </div>
                   </div>
@@ -1639,9 +1639,9 @@ export default function App() {
                 {/* Esquerda: Fila prioritária de Leads + Barra Resumo IA */}
                 <section className="dash-queue">
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-                    <strong style={{ fontSize: 16, letterSpacing: '-0.02em' }}>Fila prioritária de atendimento</strong>
+                    <strong style={{ fontSize: 16, letterSpacing: '-0.02em' }}>قائمة الانتظار ذات الأولوية</strong>
                     <button className="btn btn-quieto" type="button" style={{ minHeight: 32, fontSize: 12.5 }} onClick={() => setTab('inbox')}>
-                      Ver todos ›
+                      عرض الكل ›
                     </button>
                   </div>
 
@@ -1682,11 +1682,11 @@ export default function App() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                       <Sparkles size={18} />
                       <div style={{ fontSize: 13 }}>
-                        <strong>Resumo operacional:</strong> {um?.conversations.awaitingReplyCount ?? 0} conversa(s) aguardando resposta, {fin?.arOverdueCount ?? 0} título(s) vencido(s), {um?.catalog.lowStockCount ?? 0} alerta(s) de estoque.
+                        <strong>الملخص التشغيلي:</strong> {um?.conversations.awaitingReplyCount ?? 0} محادثة تنتظر الرد، {fin?.arOverdueCount ?? 0} مستحق متأخر، {um?.catalog.lowStockCount ?? 0} تنبيه مخزون.
                       </div>
                     </div>
                     <button className="dash-ai-strip-btn" type="button" onClick={() => setTab('inbox')}>
-                      Abrir Conversas <ArrowUpRight size={14} />
+                      فتح المحادثات <ArrowUpRight size={14} />
                     </button>
                   </div>
                 </section>
@@ -1697,9 +1697,9 @@ export default function App() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
                       <span className="gaveta-icone"><MessageSquare size={16} /></span>
                       <div>
-                        <strong style={{ fontSize: 13.5, display: 'block' }}>Conversas ativas</strong>
+                        <strong style={{ fontSize: 13.5, display: 'block' }}>المحادثات النشطة</strong>
                         <span style={{ fontSize: 12, color: 'var(--tinta-3)' }}>
-                          {um?.conversations.awaitingReplyCount ?? 0} aguardando · {data.contacts.length} contatos
+                          {um?.conversations.awaitingReplyCount ?? 0} بانتظار الرد · {data.contacts.length} contatos
                         </span>
                       </div>
                     </div>
@@ -1710,9 +1710,9 @@ export default function App() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
                       <span className="gaveta-icone"><AlertTriangle size={16} /></span>
                       <div>
-                        <strong style={{ fontSize: 13.5, display: 'block' }}>Pendências financeiras & estoque</strong>
+                        <strong style={{ fontSize: 13.5, display: 'block' }}>المتأخرات المالية والمخزون</strong>
                         <span style={{ fontSize: 12, color: 'var(--tinta-3)' }}>
-                          {fin?.arOverdueCount ?? 0} vencido(s) · {um?.catalog.lowStockCount ?? 0} estoque baixo
+                          {fin?.arOverdueCount ?? 0} متأخر · {um?.catalog.lowStockCount ?? 0} مخزون منخفض
                         </span>
                       </div>
                     </div>
@@ -1723,9 +1723,9 @@ export default function App() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
                       <span className="gaveta-icone"><Calendar size={16} /></span>
                       <div>
-                        <strong style={{ fontSize: 13.5, display: 'block' }}>Agenda & Meet</strong>
+                        <strong style={{ fontSize: 13.5, display: 'block' }}>المواعيد وMeet</strong>
                         <span style={{ fontSize: 12, color: 'var(--tinta-3)' }}>
-                          {um?.agenda.upcomingCount ?? 0} próxima(s) · {um?.agenda.googleConnected ? 'Google conectado' : 'Modo local'}
+                          {um?.agenda.upcomingCount ?? 0} قادمة · {um?.agenda.googleConnected ? 'Google conectado' : 'Modo local'}
                         </span>
                       </div>
                     </div>
@@ -1735,8 +1735,8 @@ export default function App() {
                   <article className="bento-card" style={{ minHeight: 140 }}>
                     <div className="bento-head">
                       <div>
-                        <div className="bento-title">Saúde do sistema</div>
-                        <div className="bento-sub">WhatsApp · IA · Voz · Calendar</div>
+                        <div className="bento-title">حالة النظام</div>
+                        <div className="bento-sub">WhatsApp · الذكاء الاصطناعي · الصوت · التقويم</div>
                       </div>
                       <RingGauge
                         percent={sys?.systemHealthPct ?? 0}
@@ -1745,10 +1745,10 @@ export default function App() {
                       />
                     </div>
                     <div className="bento-meta-row">
-                      <div><span className="bento-meta-k">WhatsApp</span><span className="bento-meta-v">{sys?.whatsappConnected ? 'Online' : 'Offline'}</span></div>
-                      <div><span className="bento-meta-k">IA</span><span className="bento-meta-v">{sys?.aiConfigured ? 'Ativa' : 'Sem chave'}</span></div>
-                      <div><span className="bento-meta-k">Voz</span><span className="bento-meta-v">{sys?.voiceReady ? 'Pronta' : 'Indisponível'}</span></div>
-                      <div><span className="bento-meta-k">Calendar</span><span className="bento-meta-v">{sys?.googleCalendarConnected ? 'Google' : 'Local'}</span></div>
+                      <div><span className="bento-meta-k">WhatsApp</span><span className="bento-meta-v">{sys?.whatsappConnected ? 'متصل' : 'Offline'}</span></div>
+                      <div><span className="bento-meta-k">الذكاء الاصطناعي</span><span className="bento-meta-v">{sys?.aiConfigured ? 'Ativa' : 'بدون مفتاح'}</span></div>
+                      <div><span className="bento-meta-k">الصوت</span><span className="bento-meta-v">{sys?.voiceReady ? 'Pronta' : 'غير متاح'}</span></div>
+                      <div><span className="bento-meta-k">التقويم</span><span className="bento-meta-v">{sys?.googleCalendarConnected ? 'Google' : 'Local'}</span></div>
                     </div>
                   </article>
                 </div>
@@ -1762,16 +1762,16 @@ export default function App() {
           <div className="miolo-flush">
             <div className={`prontuario-grid ${showContactPanel ? '' : 'sem-ficha'} ${mobileConversationOpen ? 'mostra-conversa' : ''}`}>
               {/* COLUNA 1: Lista de conversas */}
-              <section className="prontuario-lista" aria-label="Lista de conversas">
+              <section className="prontuario-lista" aria-label="قائمة المحادثات">
                 <div className="inbox-list-head">
                   <div className="inbox-list-top">
-                    <strong style={{ fontSize: 15 }}>Todas ({filteredContacts.length})</strong>
+                    <strong style={{ fontSize: 15 }}>الكل ({filteredContacts.length})</strong>
                     <button
                       className="bento-arrow ar-trigger"
                       type="button"
                       onClick={() => setShowAutoReply(true)}
-                      title="Respostas automáticas"
-                      aria-label="Respostas automáticas"
+                      title="الردود التلقائية"
+                      aria-label="الردود التلقائية"
                       style={{ marginLeft: 'auto' }}
                     >
                       <Bot size={15} />
@@ -1780,8 +1780,8 @@ export default function App() {
                       className="bento-arrow"
                       type="button"
                       onClick={() => setShowNewContact((v) => !v)}
-                      title="Adicionar contato"
-                      aria-label="Adicionar contato"
+                      title="إضافة جهة اتصال"
+                      aria-label="إضافة جهة اتصال"
                     >
                       <Plus size={15} />
                     </button>
@@ -1789,7 +1789,7 @@ export default function App() {
                   <div style={{ position: 'relative' }}>
                     <input
                       className="input"
-                      placeholder="Buscar por nome ou telefone..."
+                      placeholder="ابحث بالاسم أو الهاتف..."
                       value={contactSearch}
                       onChange={(e) => setContactSearch(e.target.value)}
                       style={{ paddingLeft: 34, minHeight: 38, fontSize: 13 }}
@@ -1800,7 +1800,7 @@ export default function App() {
 
                 {showNewContact && (
                   <div style={{ padding: 12, borderBottom: '1px solid var(--linha)', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    <input className="input" placeholder="Nome do cliente" value={newContactName} onChange={(e) => setNewContactName(e.target.value)} />
+                    <input className="input" placeholder="اسم العميل" value={newContactName} onChange={(e) => setNewContactName(e.target.value)} />
                     <input className="input mono" placeholder="5511999990000" value={newContactPhone} onChange={(e) => setNewContactPhone(e.target.value)} />
                     <button
                       className="btn btn-acao"
@@ -1818,11 +1818,11 @@ export default function App() {
                           setShowNewContact(false);
                           await loadBootstrap();
                           setSelectedContactId(created.id);
-                          showToast('Contato salvo');
+                          showToast('تم حفظ جهة الاتصال');
                         }
                       }}
                     >
-                      Salvar contato
+                      حفظ جهة الاتصال
                     </button>
                   </div>
                 )}
@@ -1860,13 +1860,13 @@ export default function App() {
               </section>
 
               {/* COLUNA 2: Mensagens */}
-              <section className="conversa-coluna" aria-label="Mensagens">
+              <section className="conversa-coluna" aria-label="الرسائل">
                 {selectedContact ? (
                   <>
                     <div className="conversa-cabecalho">
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                         <button className="btn btn-quieto so-celular" type="button" onClick={() => setMobileConversationOpen(false)}>
-                          ← Conversas
+                          → المحادثات
                         </button>
                         <button
                           className="btn btn-quieto"
@@ -1874,7 +1874,7 @@ export default function App() {
                           style={{ minHeight: 34, padding: '4px 10px', fontSize: 12.5 }}
                           onClick={() => handleMoveStage(selectedContact.id, 'fechado')}
                         >
-                          <Check size={14} /> Mover p/ Fechado
+                          <Check size={14} /> نقل إلى مغلق
                         </button>
                         <span className="selo selo-ok" style={{ fontSize: 11.5 }}>
                           {commercialStages.find((s) => s.id === selectedContact.stage)?.label || selectedContact.stage}
@@ -1888,9 +1888,9 @@ export default function App() {
                               headers: { 'Content-Type': 'application/json' },
                               body: JSON.stringify({ paused: !paused }),
                             });
-                            if (!r.ok) return showToast('Não foi possível mudar a automação desta conversa.');
+                            if (!r.ok) return showToast('تعذّر تغيير الأتمتة لهذه المحادثة.');
                             await loadBootstrap();
-                            showToast(paused ? 'Conversa devolvida para a IA.' : 'IA e respostas automáticas pausadas nesta conversa.');
+                            showToast(paused ? 'أُعيدت المحادثة إلى الذكاء الاصطناعي.' : 'تم إيقاف الذكاء الاصطناعي والردود التلقائية في هذه المحادثة.');
                           };
                           return (
                             <button
@@ -1898,10 +1898,10 @@ export default function App() {
                               type="button"
                               style={{ minHeight: 34, padding: '4px 10px', fontSize: 12.5 }}
                               onClick={toggle}
-                              title={paused ? 'Atendente na conversa: a IA não responde até esse horário.' : 'Parar a IA e as respostas automáticas nesta conversa.'}
+                              title={paused ? 'موظف في المحادثة: لا يرد الذكاء الاصطناعي حتى ذلك الوقت.' : 'إيقاف الذكاء الاصطناعي والردود التلقائية في هذه المحادثة.'}
                             >
                               {paused
-                                ? `IA pausada até ${new Date(until!).toLocaleString('ar', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · Devolver para IA`
+                                ? `الذكاء الاصطناعي متوقف حتى ${new Date(until!).toLocaleString('ar', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · إعادة إلى الذكاء الاصطناعي`
                                 : 'Pausar IA'}
                             </button>
                           );
@@ -1911,19 +1911,19 @@ export default function App() {
                         <button className="btn" type="button" style={{ minHeight: 34, padding: '4px 11px', fontSize: 12.5 }} onClick={() => setShowPixBar((v) => !v)}>
                           <CreditCard size={14} /> Pix
                         </button>
-                        <button className="btn" type="button" style={{ minHeight: 34, padding: '4px 11px', fontSize: 12.5 }} onClick={() => handleFollowup(selectedContact.id)} disabled={draftingFollowup} title="Monta uma mensagem de follow-up no campo abaixo para você revisar antes de enviar">
-                          <Sparkles size={14} /> {draftingFollowup ? 'Escrevendo…' : 'Follow-up'}
+                        <button className="btn" type="button" style={{ minHeight: 34, padding: '4px 11px', fontSize: 12.5 }} onClick={() => handleFollowup(selectedContact.id)} disabled={draftingFollowup} title="يُعدّ رسالة متابعة في الحقل أدناه لتراجعها قبل الإرسال">
+                          <Sparkles size={14} /> {draftingFollowup ? 'Escrevendo…' : 'متابعة'}
                         </button>
                         <button className="btn btn-acao" type="button" style={{ minHeight: 34, padding: '4px 13px', fontSize: 12.5 }} onClick={() => handleGenerateProposal(selectedContact.id, selectedContact.recommended_product_id)}>
-                          <FileText size={14} /> Proposta
+                          <FileText size={14} /> عرض سعر
                         </button>
                         <button
                           className="topbar-circle-btn"
                           type="button"
                           style={{ width: 34, height: 34 }}
                           onClick={() => setShowContactPanel((v) => !v)}
-                          title={showContactPanel ? 'Esconder dados do cliente' : 'Mostrar dados do cliente'}
-                          aria-label={showContactPanel ? 'Esconder dados do cliente' : 'Mostrar dados do cliente'}
+                          title={showContactPanel ? 'إخفاء بيانات العميل' : 'إظهار بيانات العميل'}
+                          aria-label={showContactPanel ? 'إخفاء بيانات العميل' : 'إظهار بيانات العميل'}
                         >
                           {showContactPanel ? <PanelRightClose size={15} /> : <PanelRightOpen size={15} />}
                         </button>
@@ -1943,16 +1943,16 @@ export default function App() {
                           />
                         </div>
                         <div style={{ flex: '2 1 200px' }}>
-                          <label className="rotulo">Descrição</label>
+                          <label className="rotulo">الوصف</label>
                           <input
                             className="input"
-                            placeholder={`Cobrança ${selectedContact.name}`}
+                            placeholder={`الفاتورة ${selectedContact.name}`}
                             value={pixDesc}
                             onChange={(e) => setPixDesc(e.target.value)}
                           />
                         </div>
                         <button className="btn btn-acao" type="button" onClick={handleSendPix}>
-                          <QrCode size={15} /> Gerar Pix
+                          <QrCode size={15} /> إنشاء Pix
                         </button>
                       </div>
                     )}
@@ -2001,15 +2001,15 @@ export default function App() {
                                   />
                                 ) : m.meta?.pix ? (
                                   <div>
-                                    <strong>Cobrança Pix · ج.س {Number(m.meta.pix.amount || 0).toLocaleString('ar', { minimumFractionDigits: 2 })}</strong>
+                                    <strong>فاتورة Pix · ج.س {Number(m.meta.pix.amount || 0).toLocaleString('ar', { minimumFractionDigits: 2 })}</strong>
                                     <div style={{ fontSize: 12.5, color: 'var(--tinta-2)' }}>{m.meta.pix.description}</div>
                                     <div className="pix-card">
-                                      <img src={m.meta.pix.qrDataUrl} alt="QR Code Pix" width={96} height={96} style={{ display: 'block', borderRadius: 8 }} />
+                                      <img src={m.meta.pix.qrDataUrl} alt="رمز QR لـ Pix" width={96} height={96} style={{ display: 'block', borderRadius: 8 }} />
                                       <div style={{ flex: 1, minWidth: 150, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                                        <span className="rotulo" style={{ marginBottom: 0 }}>Pix Copia e Cola</span>
+                                        <span className="rotulo" style={{ marginBottom: 0 }}>نسخ ولصق Pix</span>
                                         <div className="codigo-bloco" style={{ maxHeight: 54, fontSize: 11 }}>{m.meta.pix.brCode}</div>
-                                        <button className="btn" type="button" style={{ minHeight: 32, fontSize: 12 }} onClick={() => copyText(m.meta!.pix!.brCode, 'Código Pix')}>
-                                          <Copy size={13} /> Copiar código Pix
+                                        <button className="btn" type="button" style={{ minHeight: 32, fontSize: 12 }} onClick={() => copyText(m.meta!.pix!.brCode, 'رمز Pix')}>
+                                          <Copy size={13} /> نسخ رمز Pix
                                         </button>
                                       </div>
                                     </div>
@@ -2021,11 +2021,11 @@ export default function App() {
                                   {hhmm}
                                   {!isClient &&
                                     ((m.meta as any)?.sent ?? (m.meta as any)?.sentViaWhatsApp) === false ? (
-                                    <span className="msg-nao-enviada" title={(m.meta as any)?.reason || 'Não enviada pelo WhatsApp.'}>
-                                      <AlertTriangle size={13} aria-hidden="true" /> não enviada
+                                    <span className="msg-nao-enviada" title={(m.meta as any)?.reason || 'لم تُرسل عبر WhatsApp.'}>
+                                      <AlertTriangle size={13} aria-hidden="true" /> لم تُرسل
                                     </span>
                                   ) : (
-                                    !isClient && (auto ? <Check size={14} aria-label="enviada" /> : <CheckCheck size={14} className="wa-check" aria-label="enviada" />)
+                                    !isClient && (auto ? <Check size={14} aria-label="مرسلة" /> : <CheckCheck size={14} className="wa-check" aria-label="مرسلة" />)
                                   )}
                                 </span>
                               </div>
@@ -2053,7 +2053,7 @@ export default function App() {
                         <div className="rec-bar">
                           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                             <span className="rec-dot" />
-                            <strong style={{ fontSize: 13.5 }}>Gravando sua voz</strong>
+                            <strong style={{ fontSize: 13.5 }}>جارٍ تسجيل صوتك</strong>
                             <span className="mono" style={{ fontSize: 13, color: '#ef4444', fontWeight: 700 }}>
                               {Math.floor(recSeconds / 60)}:{String(recSeconds % 60).padStart(2, '0')}
                             </span>
@@ -2063,7 +2063,7 @@ export default function App() {
                               <X size={14} /> Cancelar
                             </button>
                             <button className="btn btn-acao" type="button" style={{ minHeight: 34, padding: '4px 14px' }} onClick={() => stopMicRecording(true)}>
-                              <Square size={13} /> Enviar áudio
+                              <Square size={13} /> إرسال صوت
                             </button>
                           </div>
                         </div>
@@ -2074,8 +2074,8 @@ export default function App() {
                             type="button"
                             disabled={uploadingMedia}
                             onClick={() => imageInputRef.current?.click()}
-                            title="Enviar foto (ou cole print com Ctrl+V) para a IA reconhecer"
-                            aria-label="Enviar foto"
+                            title="أرسل صورة (أو الصق لقطة شاشة بـ Ctrl+V) ليتعرف عليها الذكاء الاصطناعي"
+                            aria-label="إرسال صورة"
                           >
                             <ImagePlus size={18} />
                           </button>
@@ -2083,10 +2083,10 @@ export default function App() {
                             ref={composerRef}
                             placeholder={
                               uploadingMedia
-                                ? 'Processando mídia...'
+                                ? 'جارٍ معالجة الوسائط...'
                                 : sendMode === 'simulate_client'
-                                  ? 'Digite, cole uma foto (Ctrl+V) ou grave sua voz...'
-                                  : 'Escreva no WhatsApp, envie foto ou grave sua voz...'
+                                  ? 'اكتب أو الصق صورة (Ctrl+V) أو سجّل صوتك...'
+                                  : 'اكتب في WhatsApp أو أرسل صورة أو سجّل صوتك...'
                             }
                             value={composerText}
                             onChange={(e) => setComposerText(e.target.value)}
@@ -2107,8 +2107,8 @@ export default function App() {
                             type="button"
                             disabled={uploadingMedia}
                             onClick={startMicRecording}
-                            title="Gravar com o seu próprio microfone"
-                            aria-label="Gravar sua voz"
+                            title="التسجيل بميكروفونك"
+                            aria-label="تسجيل صوتك"
                           >
                             <Mic size={17} />
                           </button>
@@ -2117,17 +2117,17 @@ export default function App() {
                             type="button"
                             disabled={sendingAudio}
                             onClick={handleSendAudio}
-                            title="Gerar nota de voz com a voz IA selecionada"
+                            title="إنشاء رسالة صوتية بالصوت المختار"
                           >
-                            <Sparkles size={13} /> <span className="composer-ai-audio-label">{sendingAudio ? 'Gerando...' : 'Áudio IA'}</span>
+                            <Sparkles size={13} /> <span className="composer-ai-audio-label">{sendingAudio ? 'Gerando...' : 'صوت الذكاء الاصطناعي'}</span>
                           </button>
                           <button
                             className="composer-send-btn"
                             type="button"
                             disabled={sending}
                             onClick={handleSendMessage}
-                            title="Enviar mensagem"
-                            aria-label="Enviar mensagem"
+                            title="إرسال الرسالة"
+                            aria-label="إرسال الرسالة"
                           >
                             <Send size={16} />
                           </button>
@@ -2141,19 +2141,19 @@ export default function App() {
                             className={`composer-mode-pill ${sendMode === 'simulate_client' ? 'on' : ''}`}
                             onClick={() => setSendMode('simulate_client')}
                           >
-                            Simular cliente
+                            محاكاة العميل
                           </button>
                           <button
                             type="button"
                             className={`composer-mode-pill ${sendMode === 'human' ? 'on' : ''}`}
                             onClick={() => setSendMode('human')}
                           >
-                            WhatsApp real
+                            WhatsApp حقيقي
                           </button>
                         </div>
                         <select
                           className="composer-voice-sel"
-                          aria-label="Escolher voz IA"
+                          aria-label="اختيار الصوت"
                           value={voiceDefault}
                           onChange={async (e) => {
                             const nextVoice = e.target.value;
@@ -2163,7 +2163,7 @@ export default function App() {
                               headers: { 'Content-Type': 'application/json' },
                               body: JSON.stringify({ engine: voiceEngine, defaultVoice: nextVoice }),
                             });
-                            showToast('Voz IA atualizada');
+                            showToast('تم تحديث الصوت');
                           }}
                         >
                           {(data.voiceStatus?.voices || []).map((v) => (
@@ -2175,14 +2175,14 @@ export default function App() {
                   </>
                 ) : (
                   <div style={{ margin: 'auto', padding: 24, color: 'var(--tinta-2)' }}>
-                    Escolha uma conversa à esquerda para abrir.
+                    اختر محادثة من القائمة لفتحها.
                   </div>
                 )}
               </section>
 
               {/* COLUNA 3: Perfil do Contato (recolhível via botão no cabeçalho do chat) */}
               {showContactPanel && (
-              <aside className="ficha-coluna" aria-label="Perfil do contato">
+              <aside className="ficha-coluna" aria-label="ملف جهة الاتصال">
                 {selectedContact && (
                   <>
                     <div className="ficha-perfil-head">
@@ -2198,14 +2198,14 @@ export default function App() {
                     </div>
 
                     <div className="ficha-acoes-row">
-                      <button className="btn" type="button" style={{ padding: 0, minHeight: 36 }} title="Cobrar Pix" onClick={() => setShowPixBar((v) => !v)}>
+                      <button className="btn" type="button" style={{ padding: 0, minHeight: 36 }} title="طلب دفع Pix" onClick={() => setShowPixBar((v) => !v)}>
                         <QrCode size={15} />
                       </button>
-                      <button className="btn" type="button" style={{ padding: 0, minHeight: 36 }} title="Agendar Meet" onClick={() => { setTab('meetings'); setMeetContactId(selectedContact.id); setShowNewMeetForm(true); }}>
+                      <button className="btn" type="button" style={{ padding: 0, minHeight: 36 }} title="جدولة Meet" onClick={() => { setTab('meetings'); setMeetContactId(selectedContact.id); setShowNewMeetForm(true); }}>
                         <Video size={15} />
                       </button>
                       <button className="btn btn-acao" type="button" style={{ minHeight: 36, fontSize: 12.5, padding: '4px 10px' }} onClick={() => handleGenerateProposal(selectedContact.id, selectedContact.recommended_product_id)}>
-                        Gerar proposta
+                        إنشاء عرض
                       </button>
                     </div>
 
@@ -2213,7 +2213,7 @@ export default function App() {
                       <div className="ficha-stat-row">
                         <span className="ficha-stat-left">
                           <span className="ficha-stat-ico" style={{ background: 'var(--pastel-menta-soft)', color: 'var(--pastel-menta-ink)' }}><Activity size={13} /></span>
-                          Status
+                          الحالة
                         </span>
                         <span className="selo selo-ok" style={{ fontSize: 11 }}>
                           {commercialStages.find((s) => s.id === selectedContact.stage)?.label || selectedContact.stage}
@@ -2222,14 +2222,14 @@ export default function App() {
                       <div className="ficha-stat-row">
                         <span className="ficha-stat-left">
                           <span className="ficha-stat-ico" style={{ background: 'var(--pastel-azul-soft)', color: 'var(--pastel-azul-ink)' }}><Wallet size={13} /></span>
-                          Negócio
+                          الصفقة
                         </span>
                         <strong className="mono">ج.س {(selectedContact.deal_value || 0).toLocaleString('ar')}</strong>
                       </div>
                       <div className="ficha-stat-row">
                         <span className="ficha-stat-left">
                           <span className="ficha-stat-ico" style={{ background: 'var(--pastel-coral-soft)', color: 'var(--pastel-coral-ink)' }}><AlertTriangle size={13} /></span>
-                          Urgência
+                          الأولوية
                         </span>
                         <span style={{ fontSize: 12, fontWeight: 700, textAlign: 'right', maxWidth: 130, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {selectedContact.dossier?.urgency || 'Normal'}
@@ -2242,7 +2242,7 @@ export default function App() {
                         <button className="gaveta-cabeca" type="button" style={{ padding: '12px 14px' }} onClick={() => togglePanel('ficha-etapa')}>
                           <span className="gaveta-esquerda">
                             <Layers size={15} />
-                            <strong style={{ fontSize: 13 }}>Alterar etapa</strong>
+                            <strong style={{ fontSize: 13 }}>تغيير المرحلة</strong>
                           </span>
                           <ChevronRight size={15} className="gaveta-seta" />
                         </button>
@@ -2265,21 +2265,21 @@ export default function App() {
                         <button className="gaveta-cabeca" type="button" style={{ padding: '12px 14px' }} onClick={() => togglePanel('ficha-leitura')}>
                           <span className="gaveta-esquerda">
                             <Sparkles size={15} />
-                            <strong style={{ fontSize: 13 }}>Leitura da IA</strong>
+                            <strong style={{ fontSize: 13 }}>قراءة الذكاء الاصطناعي</strong>
                           </span>
                           <ChevronRight size={15} className="gaveta-seta" />
                         </button>
                         {isOpen('ficha-leitura') && (
                           <div className="gaveta-corpo">
                             <div style={{ fontSize: 12.5, color: 'var(--tinta-2)' }}>
-                              <strong style={{ color: 'var(--tinta-1)' }}>Dor:</strong> {selectedContact.dossier?.pain || 'Em levantamento.'}
+                              <strong style={{ color: 'var(--tinta-1)' }}>الاحتياج:</strong> {selectedContact.dossier?.pain || 'قيد البحث.'}
                             </div>
                             <div style={{ fontSize: 12.5, color: 'var(--tinta-2)' }}>
-                              <strong style={{ color: 'var(--tinta-1)' }}>Orçamento:</strong> {selectedContact.dossier?.budget || 'A confirmar.'}
+                              <strong style={{ color: 'var(--tinta-1)' }}>الميزانية:</strong> {selectedContact.dossier?.budget || 'قيد التأكيد.'}
                             </div>
                             {selectedContact.dossier?.nextStep && (
                               <div className="selo selo-ok" style={{ borderRadius: 10, padding: '7px 10px', lineHeight: 1.4 }}>
-                                <span><strong>Próximo:</strong> {selectedContact.dossier.nextStep}</span>
+                                <span><strong>التالي:</strong> {selectedContact.dossier.nextStep}</span>
                               </div>
                             )}
                           </div>
@@ -2290,7 +2290,7 @@ export default function App() {
                         <button className="gaveta-cabeca" type="button" style={{ padding: '12px 14px' }} onClick={() => togglePanel('ficha-oferta')}>
                           <span className="gaveta-esquerda">
                             <Package size={15} />
-                            <strong style={{ fontSize: 13 }}>Oferta sugerida</strong>
+                            <strong style={{ fontSize: 13 }}>العرض المقترح</strong>
                           </span>
                           <ChevronRight size={15} className="gaveta-seta" />
                         </button>
@@ -2306,11 +2306,11 @@ export default function App() {
                                   </span>
                                   <p style={{ fontSize: 12.5, color: 'var(--tinta-2)' }}>{prod.description}</p>
                                   <button className="btn btn-acao" type="button" onClick={() => handleGenerateProposal(selectedContact.id, prod.id)}>
-                                    <FileText size={14} /> Montar proposta
+                                    <FileText size={14} /> إنشاء عرض سعر
                                   </button>
                                 </div>
                               ) : (
-                                <p style={{ color: 'var(--tinta-2)', fontSize: 12.5 }}>Cadastre um item em Catálogo.</p>
+                                <p style={{ color: 'var(--tinta-2)', fontSize: 12.5 }}>أضف عنصراً في الكتالوج.</p>
                               );
                             })()}
                           </div>
@@ -2387,7 +2387,7 @@ export default function App() {
                   body: JSON.stringify({ nodes, edges }),
                 });
                 await loadBootstrap();
-                showToast('Fluxograma salvo');
+                showToast('تم حفظ مخطط سير العمل');
               }}
             />
           </div>
@@ -2398,10 +2398,10 @@ export default function App() {
           const catalog = data.apiCatalog || [];
           const playbooks = data.nichePlaybooks || [];
           const nicheOptions = [
-            { id: 'todos', label: 'Todos os nichos' },
+            { id: 'todos', label: 'جميع المجالات' },
             ...playbooks.map((p) => ({ id: p.id, label: p.name })),
           ];
-          const categories = ['Todas', ...Array.from(new Set(catalog.map((item) => item.category)))];
+          const categories = ['الكل', ...Array.from(new Set(catalog.map((item) => item.category)))];
           const filteredCatalog = catalog.filter((item) => {
             const matchCat = apiCategory === 'Todas' || item.category === apiCategory;
             const matchNiche =
@@ -2432,14 +2432,14 @@ export default function App() {
               style={{ display: 'flex', flexDirection: 'column', gap: agentsSubTab === 'consulta' ? 10 : 14 }}
             >
               <div className="toolbar-linha" style={agentsSubTab === 'consulta' ? { padding: '0 4px' } : undefined}>
-                <div className="segmentado" role="tablist" aria-label={agentsSubTab === 'agentes' || agentsSubTab === 'skills' ? 'Agentes e skills' : 'Consulta e capacidades'}>
+                <div className="segmentado" role="tablist" aria-label={agentsSubTab === 'agentes' || agentsSubTab === 'skills' ? 'الوكلاء والمهارات' : 'الاستعلام والقدرات'}>
                   {agentsSubTab === 'agentes' || agentsSubTab === 'skills' ? (
                     <>
                       <button type="button" className={agentsSubTab === 'agentes' ? 'active' : ''} onClick={() => setAgentsSubTab('agentes')}>
-                        Agentes ({data.agents.length})
+                        الوكلاء ({data.agents.length})
                       </button>
                       <button type="button" className={agentsSubTab === 'skills' ? 'active' : ''} onClick={() => setAgentsSubTab('skills')}>
-                        Skills ({allAgentSkills.length})
+                        المهارات ({allAgentSkills.length})
                       </button>
                     </>
                   ) : (
@@ -2456,21 +2456,21 @@ export default function App() {
                     className={agentsSubTab === 'biblioteca' ? 'active' : ''}
                     onClick={() => setAgentsSubTab('biblioteca')}
                   >
-                    Biblioteca ({catalog.length})
+                    المكتبة ({catalog.length})
                   </button>
                   <button
                     type="button"
                     className={agentsSubTab === 'conectadas' ? 'active' : ''}
                     onClick={() => setAgentsSubTab('conectadas')}
                   >
-                    Conectadas ({catalogConnectedCount})
+                    المتصلة ({catalogConnectedCount})
                   </button>
                   <button
                     type="button"
                     className={agentsSubTab === 'mapa' ? 'active' : ''}
                     onClick={() => setAgentsSubTab('mapa')}
                   >
-                    Nichos
+                    مجالات
                   </button>
                     </>
                   )}
@@ -2478,17 +2478,17 @@ export default function App() {
 
                 {agentsSubTab === 'conectadas' && (
                   <button className="btn btn-acao" type="button" onClick={() => setShowNewToolForm((v) => !v)}>
-                    <Plus size={15} /> {showNewToolForm ? 'Fechar' : 'Conectar API custom'}
+                    <Plus size={15} /> {showNewToolForm ? 'إغلاق' : 'Conectar API custom'}
                   </button>
                 )}
                 {agentsSubTab === 'agentes' && (
                   <button className="btn btn-acao" type="button" onClick={() => { setEditingAgentId(null); setNewAgentName(''); setNewAgentRole('sdr'); setNewAgentNiche('geral'); setNewAgentPrompt(''); setShowNewAgentForm((v) => !v); }}>
-                    <Plus size={15} /> {showNewAgentForm ? 'Fechar' : 'Novo agente'}
+                    <Plus size={15} /> {showNewAgentForm ? 'إغلاق' : 'وكيل جديد'}
                   </button>
                 )}
                 {agentsSubTab === 'skills' && (
                   <button className="btn btn-acao" type="button" onClick={() => { setGithubSkillError(''); setGithubSkillPreview(null); setShowGithubImport((v) => !v); }}>
-                    <Github size={15} /> {showGithubImport ? 'Fechar importação' : 'Importar do GitHub'}
+                    <Github size={15} /> {showGithubImport ? 'إغلاق الاستيراد' : 'استيراد من GitHub'}
                   </button>
                 )}
               </div>
@@ -2520,27 +2520,27 @@ export default function App() {
                   {skillSaveError && <div className="skill-save-error" role="alert">{skillSaveError}</div>}
                   <section className="skills-hero">
                     <div className="skills-hero-copy">
-                      <h2>Skills</h2>
+                      <h2>المهارات</h2>
                       <p>
-                      Biblioteca da equipe
+                      مكتبة الفريق
                       </p>
                     </div>
-                    <div className="skills-hero-count"><strong>{allAgentSkills.length}</strong><span>skills disponíveis</span></div>
+                    <div className="skills-hero-count"><strong>{allAgentSkills.length}</strong><span>مهارات متاحة</span></div>
                   </section>
                   <div className="skill-tools">
-                    <input className="input" style={{ flex: '1 1 240px' }} value={skillSearch} onChange={(e) => setSkillSearch(e.target.value)} placeholder="Buscar por nome, categoria ou descrição" aria-label="Buscar skills" />
-                    <select className="select" style={{ flex: '0 1 220px' }} value={skillCategoryFilter} onChange={(e) => setSkillCategoryFilter(e.target.value)} aria-label="Filtrar por categoria">
+                    <input className="input" style={{ flex: '1 1 240px' }} value={skillSearch} onChange={(e) => setSkillSearch(e.target.value)} placeholder="ابحث بالاسم أو الفئة أو الوصف" aria-label="بحث في المهارات" />
+                    <select className="select" style={{ flex: '0 1 220px' }} value={skillCategoryFilter} onChange={(e) => setSkillCategoryFilter(e.target.value)} aria-label="تصفية حسب الفئة">
                       {skillCategories.map((category) => <option key={category}>{category}</option>)}
                     </select>
-                    <select className="select" style={{ flex: '0 1 230px' }} value={skillsAgentFilter} onChange={(e) => setSkillsAgentFilter(e.target.value)} aria-label="Filtrar agente">
-                      <option value="todos">Atribuições de todos os agentes</option>
+                    <select className="select" style={{ flex: '0 1 230px' }} value={skillsAgentFilter} onChange={(e) => setSkillsAgentFilter(e.target.value)} aria-label="تصفية حسب الوكيل">
+                      <option value="الكل">صلاحيات جميع الوكلاء</option>
                       {data.agents.map((agent) => <option key={agent.id} value={agent.id}>{agent.name}</option>)}
                     </select>
                   </div>
                   {showGithubImport && (
                     <section className="folha" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                      <div className="folha-titulo"><Github size={17} /> Importar uma Skill do GitHub</div>
-                      <p style={{ margin: 0, color: 'var(--tinta-2)', fontSize: 13 }}>Cole o link GitHub de um arquivo `SKILL.md` (formato `/blob/branch/.../SKILL.md`). A skill será pré-visualizada antes de entrar na biblioteca.</p>
+                      <div className="folha-titulo"><Github size={17} /> استيراد مهارة من GitHub</div>
+                      <p style={{ margin: 0, color: 'var(--tinta-2)', fontSize: 13 }}>الصق رابط GitHub لملف `SKILL.md` (بصيغة `/blob/branch/.../SKILL.md`). تُعرض المهارة قبل إضافتها إلى المكتبة.</p>
                       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                         <input className="input mono" style={{ flex: '1 1 360px' }} value={githubSkillUrl} onChange={(e) => { setGithubSkillUrl(e.target.value); setGithubSkillPreview(null); setGithubSkillError(''); }} placeholder="https://github.com/owner/repo/blob/main/skills/.../SKILL.md" />
                         <button className="btn" type="button" disabled={githubSkillBusy || !githubSkillUrl.trim()} onClick={async () => {
@@ -2548,34 +2548,34 @@ export default function App() {
                           try {
                             const response = await fetch('/api/agent-skills/preview-github', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: githubSkillUrl }) });
                             const result = await response.json();
-                            if (!response.ok) throw new Error(result.error || 'Não foi possível ler o arquivo.');
+                            if (!response.ok) throw new Error(result.error || 'تعذّر قراءة الملف.');
                             setGithubSkillPreview(result);
                           } catch (error) { setGithubSkillError(error instanceof Error ? error.message : 'Falha ao consultar GitHub.'); }
                           finally { setGithubSkillBusy(false); }
-                        }}>{githubSkillBusy ? 'Lendo…' : 'Pré-visualizar'}</button>
+                        }}>{githubSkillBusy ? 'Lendo…' : 'معاينة'}</button>
                       </div>
                       {githubSkillError && <p role="alert" style={{ margin: 0, color: 'var(--perigo, #b42318)' }}>{githubSkillError}</p>}
                       {githubSkillPreview && (
                         <div className="codigo-bloco" style={{ display: 'grid', gap: 8, maxHeight: 280, overflow: 'auto' }}>
                           <strong>{githubSkillPreview.name}</strong>
-                          <span>{githubSkillPreview.description || 'Sem descrição no frontmatter.'}</span>
+                          <span>{githubSkillPreview.description || 'لا يوجد وصف في الملف.'}</span>
                           <span className="mono">{githubSkillPreview.sourceUrl}</span>
-                          <pre style={{ margin: 0, whiteSpace: 'pre-wrap', font: 'inherit' }}>{githubSkillPreview.instructions.slice(0, 5000)}{githubSkillPreview.instructions.length > 5000 ? '\n… prévia limitada a 5.000 caracteres' : ''}</pre>
+                          <pre style={{ margin: 0, whiteSpace: 'pre-wrap', font: 'inherit' }}>{githubSkillPreview.instructions.slice(0, 5000)}{githubSkillPreview.instructions.length > 5000 ? '… المعاينة محدودة بـ 5000 حرفs' : ''}</pre>
                           <button className="btn btn-acao" type="button" disabled={githubSkillBusy} onClick={async () => {
                             setGithubSkillBusy(true); setGithubSkillError('');
                             try {
                               const response = await fetch('/api/agent-skills/import-github', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: githubSkillUrl }) });
                               const result = await response.json();
-                              if (!response.ok) throw new Error(result.error || 'Não foi possível importar.');
-                              await loadBootstrap(); setGithubSkillPreview(null); setGithubSkillUrl(''); setShowGithubImport(false); showToast('Skill importada do GitHub');
+                              if (!response.ok) throw new Error(result.error || 'تعذّر الاستيراد.');
+                              await loadBootstrap(); setGithubSkillPreview(null); setGithubSkillUrl(''); setShowGithubImport(false); showToast('تم استيراد المهارة من GitHub');
                             } catch (error) { setGithubSkillError(error instanceof Error ? error.message : 'Falha ao importar skill.'); }
                             finally { setGithubSkillBusy(false); }
-                          }}>Adicionar à biblioteca</button>
+                          }}>إضافة إلى المكتبة</button>
                         </div>
                       )}
                     </section>
                   )}
-                  {!data.agents.length && <div className="folha">Crie um agente para associar skills.</div>}
+                  {!data.agents.length && <div className="folha">أنشئ وكيلاً لربط المهارات.</div>}
                   <div className="skill-card-grid">
                     {visibleAgentSkills.map((skill) => (
                       <section className="skill-card" key={skill.id}>
@@ -2584,8 +2584,8 @@ export default function App() {
                             <div className="skill-card-badges">
                               <span className="skill-category">{skill.category}</span>
                               {isNewSkill(skill) && (
-                                <span className="skill-new-badge" title="Skill recém-adicionada">
-                                  <Sparkles size={11} /> Novo
+                                <span className="skill-new-badge" title="تمت إضافة المهارة">
+                                  <Sparkles size={11} /> جديد
                                 </span>
                               )}
                             </div>
@@ -2593,10 +2593,10 @@ export default function App() {
                             <p className="skill-card-description">{skill.description}</p>
                           </div>
                           {skill.sourceUrl && (
-                            <button className="btn btn-perigo" type="button" title="Remover skill importada" aria-label={`Remover ${skill.name}`} onClick={async () => {
-                              if (!window.confirm(`Remover a skill “${skill.name}” da biblioteca e dos agentes associados?`)) return;
+                            <button className="btn btn-perigo" type="button" title="إزالة المهارة المستوردة" aria-label={`Remover ${skill.name}`} onClick={async () => {
+                              if (!window.confirm(`إزالة المهارة "${skill.name}" من المكتبة والوكلاء المرتبطين؟`)) return;
                               const response = await fetch(`/api/agent-skills/imported/${encodeURIComponent(skill.id)}`, { method: 'DELETE' });
-                              if (response.ok) { await loadBootstrap(); showToast('Skill removida da biblioteca'); }
+                              if (response.ok) { await loadBootstrap(); showToast('تمت إزالة المهارة من المكتبة'); }
                             }}><Trash2 size={14} /></button>
                           )}
                         </div>
@@ -2617,7 +2617,7 @@ export default function App() {
                         })}
                       </section>
                     ))}
-                    {!visibleAgentSkills.length && <section className="folha" style={{ gridColumn: '1 / -1' }}>Nenhuma skill corresponde aos filtros.</section>}
+                    {!visibleAgentSkills.length && <section className="folha" style={{ gridColumn: '1 / -1' }}>لا توجد مهارة تطابق التصفية.</section>}
                   </div>
                 </>
               )}
@@ -2641,14 +2641,14 @@ export default function App() {
                     <div style={{ position: 'relative', flex: '1 1 280px', maxWidth: 420 }}>
                       <input
                         className="input"
-                        placeholder="Buscar por uso no CRM (frete, CNPJ, funil, ROAS...)"
+                        placeholder="ابحث بالاستخدام في CRM (الشحن، السجل التجاري، المسار، ROAS...)"
                         value={apiSearch}
                         onChange={(e) => setApiSearch(e.target.value)}
                         style={{ paddingLeft: 36 }}
                       />
                       <Search size={15} style={{ position: 'absolute', left: 12, top: 14, color: 'var(--tinta-3)', pointerEvents: 'none' }} />
                     </div>
-                    <span className="selo selo-ok">{filteredCatalog.length} capacidades neste filtro</span>
+                    <span className="selo selo-ok">{filteredCatalog.length} قدرات في هذه التصفية</span>
                     <button
                       className="btn btn-acao"
                       type="button"
@@ -2658,16 +2658,16 @@ export default function App() {
                         await loadBootstrap();
                         showToast(
                           out.ok
-                            ? `Biblioteca ligada: +${out.added} · ${out.connected}/${out.catalog} no ar`
-                            : out.error || 'Falha ao conectar catálogo'
+                            ? `Biblioteca ligada: +${out.added} · ${out.connected}/${out.catalog} يعمل`
+                            : out.error || 'تعذّر ربط الكتالوج'
                         );
                       }}
                     >
-                      <Plus size={14} /> Conectar todas
+                      <Plus size={14} /> ربط الكل
                     </button>
                   </div>
 
-                  <div className="chip-bar" role="group" aria-label="Filtrar por nicho">
+                  <div className="chip-bar" role="group" aria-label="تصفية حسب المجال">
                     {nicheOptions.map((n) => (
                       <button
                         key={n.id}
@@ -2685,18 +2685,18 @@ export default function App() {
                       <span className="gaveta-esquerda">
                         <span className="gaveta-icone"><Layers size={15} /></span>
                         <div>
-                          <strong style={{ fontSize: 14, display: 'block' }}>Filtrar por categoria</strong>
-                          <span style={{ fontSize: 12, color: 'var(--tinta-3)' }}>Ativa: {apiCategory}</span>
+                          <strong style={{ fontSize: 14, display: 'block' }}>تصفية حسب الفئة</strong>
+                          <span style={{ fontSize: 12, color: 'var(--tinta-3)' }}>مفعّلة: {apiCategory}</span>
                         </div>
                       </span>
                       <span className="gaveta-direita">
-                        <span className="selo">{categories.length - 1} categorias</span>
+                        <span className="selo">{categories.length - 1} فئات</span>
                         <ChevronRight size={16} className="gaveta-seta" />
                       </span>
                     </button>
                     {isOpen('api-cats') && (
                       <div className="gaveta-corpo">
-                        <div className="chip-bar" role="group" aria-label="Filtrar categoria de API">
+                        <div className="chip-bar" role="group" aria-label="تصفية فئة API">
                           {categories.map((cat) => (
                             <button
                               key={cat}
@@ -2716,13 +2716,13 @@ export default function App() {
                     <section className="folha" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                       <div className="folha-titulo">
                         <span>
-                          Teste ao vivo: {apiTestOutput.name}{' '}
+                          اختبار مباشر: {apiTestOutput.name}{' '}
                           <span className={`selo ${apiTestOutput.ok ? 'selo-ok' : 'selo-alerta'} mono`}>
                             {apiTestOutput.ok ? `HTTP ${apiTestOutput.status} · ${apiTestOutput.ms}ms` : 'Falha'}
                           </span>
                         </span>
                         <button className="btn btn-quieto" type="button" onClick={() => setApiTestOutput(null)}>
-                          Fechar
+                          إغلاق
                         </button>
                       </div>
                       <div className="codigo-bloco" style={{ maxHeight: 200 }}>{apiTestOutput.preview}</div>
@@ -2745,12 +2745,12 @@ export default function App() {
                                 <span className="selo selo-info mono">{item.method}</span>
                                 <span className={`selo ${seloCat}`}>{item.category}</span>
                                 {item.healthStatus === 'verified' ? (
-                                  <span className="selo selo-ok" title={item.lastCheckedMs ? `Verificada em ${item.lastCheckedMs}ms` : 'Verificada com dados reais'}>
-                                    verificada
+                                  <span className="selo selo-ok" title={item.lastCheckedMs ? `تم التحقق في ${item.lastCheckedMs}ms` : 'تم التحقق ببيانات فعلية'}>
+                                    تم التحقق
                                   </span>
                                 ) : item.stable === false || (item.healthStatus && item.healthStatus !== 'unverified') ? (
                                   <span className="selo selo-alerta" title={item.validationNote || 'Instabilidade externa'}>
-                                    {item.healthStatus === 'rate_limited' ? 'limite externo' : 'atenção externa'}
+                                    {item.healthStatus === 'rate_limited' ? 'limite externo' : 'مراقبة خارجية'}
                                   </span>
                                 ) : null}
                               </div>
@@ -2759,7 +2759,7 @@ export default function App() {
                             <span className="mono" style={{ fontSize: 11, color: 'var(--tinta-3)' }}>#{idx + 1}</span>
                           </div>
                           <span style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ok)' }}>
-                            ↳ Usa em: {(item.moduleLabels || [apiTargetLabel(item.category)]).join(' · ')}
+                            ↳ تُستخدم في: {(item.moduleLabels || [apiTargetLabel(item.category)]).join(' · ')}
                           </span>
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4 }}>
                             {(item.nicheLabels || []).map((n) => (
@@ -2792,7 +2792,7 @@ export default function App() {
                                     ok: Boolean(out.ok),
                                     status: out.status,
                                     ms: out.ms,
-                                    preview: out.preview || out.error || 'Sem retorno',
+                                    preview: out.preview || out.error || 'بدون عائد',
                                   });
                                   showToast(
                                     out.ok
@@ -2831,7 +2831,7 @@ export default function App() {
                             >
                               {alreadyConnected ? (
                                 <>
-                                  <Check size={14} /> Conectada
+                                  <Check size={14} /> متصلة
                                 </>
                               ) : (
                                 <>
@@ -2852,14 +2852,14 @@ export default function App() {
                 <>
                   {showNewToolForm && (
                     <section className="folha" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                      <div className="folha-titulo">Conectar API ou Webhook próprio</div>
+                      <div className="folha-titulo">ربط API أو Webhook خاص</div>
                       <div className="grade-3">
                         <div>
-                          <label className="rotulo">Nome da ferramenta</label>
-                          <input className="input" placeholder="Ex: Consultar ERP / Frete / Agenda" value={toolName} onChange={(e) => setToolName(e.target.value)} />
+                          <label className="rotulo">اسم الأداة</label>
+                          <input className="input" placeholder="مثال: استعلام ERP / الشحن / المواعيد" value={toolName} onChange={(e) => setToolName(e.target.value)} />
                         </div>
                         <div>
-                          <label className="rotulo">Método</label>
+                          <label className="rotulo">الطريقة</label>
                           <select className="select mono" value={toolMethod} onChange={(e) => setToolMethod(e.target.value)}>
                             <option value="GET">GET</option>
                             <option value="POST">POST</option>
@@ -2867,14 +2867,14 @@ export default function App() {
                           </select>
                         </div>
                         <div>
-                          <label className="rotulo">Endpoint (use {'{{input}}'})</label>
+                          <label className="rotulo">نقطة النهاية (استخدم {'{{input}}'})</label>
                           <input className="input mono" placeholder="https://api.seusistema.com/{{input}}" value={toolUrl} onChange={(e) => setToolUrl(e.target.value)} />
                         </div>
                       </div>
                       <div style={{ display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap' }}>
                         <div style={{ flex: '1 1 280px' }}>
-                          <label className="rotulo">Quando o agente deve usar</label>
-                          <input className="input" placeholder="Ex: Quando o cliente informar CEP, CNPJ ou número do pedido" value={toolDesc} onChange={(e) => setToolDesc(e.target.value)} />
+                          <label className="rotulo">متى يستخدم الوكيل هذه الأداة</label>
+                          <input className="input" placeholder="مثال: عندما يذكر العميل الرمز البريدي أو السجل التجاري أو رقم الطلب" value={toolDesc} onChange={(e) => setToolDesc(e.target.value)} />
                         </div>
                         <button
                           className="btn btn-acao"
@@ -2891,10 +2891,10 @@ export default function App() {
                             setToolDesc('');
                             setShowNewToolForm(false);
                             await loadBootstrap();
-                            showToast('API conectada aos agentes');
+                            showToast('تم ربط API بالوكلاء');
                           }}
                         >
-                          <Plus size={15} /> Salvar API
+                          <Plus size={15} /> حفظ API
                         </button>
                       </div>
                     </section>
@@ -2904,7 +2904,7 @@ export default function App() {
                     {data.customTools.length === 0 ? (
                       <section className="folha" style={{ gridColumn: '1 / -1' }}>
                         <p style={{ color: 'var(--tinta-2)' }}>
-                          Nenhuma API conectada ainda. Vá em "Biblioteca de APIs" para conectar com 1 clique ou clique em "Conectar API custom".
+                          لا توجد API متصلة بعد. اذهب إلى "مكتبة API" للربط بنقرة واحدة أو انقر على "ربط API مخصص".
                         </p>
                       </section>
                     ) : (
@@ -2927,7 +2927,7 @@ export default function App() {
                                   <input
                                     className="input mono"
                                     style={{ flex: '1 1 160px' }}
-                                    placeholder={t.sample_input ? `Ex: ${t.sample_input}` : 'Parâmetro ({{input}})'}
+                                    placeholder={t.sample_input ? `Ex: ${t.sample_input}` : 'المعامل ({{input}})'}
                                     value={toolTestInput}
                                     onChange={(e) => setToolTestInput(e.target.value)}
                                   />
@@ -2950,7 +2950,7 @@ export default function App() {
                                       );
                                     }}
                                   >
-                                    <Globe size={14} /> Testar
+                                    <Globe size={14} /> اختبار
                                   </button>
                                   <button
                                     className="btn btn-perigo"
@@ -2980,30 +2980,30 @@ export default function App() {
                 <>
                   {showNewAgentForm && (
                     <section className="folha" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                      <div className="folha-titulo">{editingAgentId ? 'Editar agente' : 'Criar agente'}</div>
+                      <div className="folha-titulo">{editingAgentId ? 'Editar agente' : 'إنشاء وكيل'}</div>
                       <div className="grade-2">
                         <div>
-                          <label className="rotulo">Nome</label>
-                          <input className="input" placeholder="Ex: Sofia · Atendimento e Orçamentos" value={newAgentName} onChange={(e) => setNewAgentName(e.target.value)} />
+                          <label className="rotulo">الاسم</label>
+                          <input className="input" placeholder="مثال: سارة · الدعم والاشتراكات" value={newAgentName} onChange={(e) => setNewAgentName(e.target.value)} />
                         </div>
                         <div>
-                          <label className="rotulo">Papel</label>
+                          <label className="rotulo">الدور</label>
                           <select className="select" value={newAgentRole} onChange={(e) => setNewAgentRole(e.target.value)}>
-                            <option value="sdr">Atendimento / Triagem</option>
-                            <option value="closer">Oferta & Proposta</option>
-                            <option value="marketing">Marketing & Campanhas</option>
-                            <option value="followup">Follow-up</option>
-                            <option value="support">Suporte / Pós-venda</option>
+                            <option value="sdr">الدعم / الفرز</option>
+                            <option value="closer">العرض وعروض السعر</option>
+                            <option value="marketing">التسويق والحملات</option>
+                            <option value="followup">متابعة</option>
+                            <option value="support">الدعم / ما بعد البيع</option>
                           </select>
                         </div>
                         <div>
-                          <label className="rotulo">Nicho</label>
-                          <input className="input" placeholder="geral, saúde, jurídico…" value={newAgentNiche} onChange={(e) => setNewAgentNiche(e.target.value)} />
+                          <label className="rotulo">المجال</label>
+                          <input className="input" placeholder="عام، الصحة، القانون…" value={newAgentNiche} onChange={(e) => setNewAgentNiche(e.target.value)} />
                         </div>
                       </div>
                       <div>
-                        <label className="rotulo">Instruções do agente</label>
-                        <textarea className="textarea" placeholder="Como este agente conversa, qualifica, consulta APIs e fecha..." value={newAgentPrompt} onChange={(e) => setNewAgentPrompt(e.target.value)} />
+                        <label className="rotulo">تعليمات الوكيل</label>
+                        <textarea className="textarea" placeholder="كيف يتحدث هذا الوكيل ويؤهّل العملاء ويستعلم من API ويُتمم الصفقة..." value={newAgentPrompt} onChange={(e) => setNewAgentPrompt(e.target.value)} />
                       </div>
                       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                         <button className="btn btn-acao" type="button" disabled={!newAgentName.trim() || !newAgentPrompt.trim()} onClick={async () => {
@@ -3014,11 +3014,11 @@ export default function App() {
                             body: JSON.stringify({ name: newAgentName, role: newAgentRole, niche: newAgentNiche, system_prompt: newAgentPrompt, ...(!editing ? { skills: recommendedSkills } : {}) }),
                           });
                           const result = await response.json();
-                          if (!response.ok) return showToast(result.error || 'Não foi possível salvar o agente');
+                          if (!response.ok) return showToast(result.error || 'تعذّر حفظ الوكيل');
                           setNewAgentName(''); setNewAgentPrompt(''); setNewAgentNiche('geral'); setEditingAgentId(null); setShowNewAgentForm(false);
-                          await loadBootstrap(); showToast(editing ? 'Agente atualizado' : `Agente criado com ${recommendedSkills.length} skills recomendadas`);
+                          await loadBootstrap(); showToast(editing ? 'Agente atualizado' : `أُنشئ الوكيل مع ${recommendedSkills.length} skills recomendadas`);
                         }}>
-                          <Check size={15} /> {editingAgentId ? 'Salvar alterações' : 'Criar agente'}
+                          <Check size={15} /> {editingAgentId ? 'حفظ التغييرات' : 'إنشاء وكيل'}
                         </button>
                         <button className="btn" type="button" onClick={() => { setShowNewAgentForm(false); setEditingAgentId(null); }}>Cancelar</button>
                       </div>
@@ -3026,40 +3026,40 @@ export default function App() {
                   )}
 
                   <section className="agent-board-heading">
-                    <div><span className="agent-board-kicker">SUA OPERAÇÃO · WHATSAPP</span><h2>Workspace<span className="agent-title-dot">.</span></h2></div>
+                    <div><span className="agent-board-kicker">مساحة عملك · WhatsApp</span><h2>مساحة العمل<span className="agent-title-dot">.</span></h2></div>
                     <div className="agent-overview-strip">
                     <div className="agent-overview-primary"><strong>{data.agents.length}</strong><span>Agentes</span></div>
-                    <div className="agent-overview-tile"><strong>{data.agents.filter(agent => agent.active).length}</strong><span>Ativos</span></div>
-                    <div className="agent-overview-tile"><strong>{allAgentSkills.length}</strong><span>Skills</span></div>
+                    <div className="agent-overview-tile"><strong>{data.agents.filter(agent => agent.active).length}</strong><span>نشطة</span></div>
+                    <div className="agent-overview-tile"><strong>{allAgentSkills.length}</strong><span>المهارات</span></div>
                     </div>
                   </section>
                   <div className="agent-workbench">
                   <div className="agent-workbench-main">
-                  <div className="agent-reference-section-title"><h3>Fichas da equipe</h3><span>{data.agents.length.toString().padStart(2, '0')} agentes</span><span className="agent-reference-pill">WhatsApp</span></div>
+                  <div className="agent-reference-section-title"><h3>ملفات الفريق</h3><span>{data.agents.length.toString().padStart(2, '0')} agentes</span><span className="agent-reference-pill">WhatsApp</span></div>
                   <div className="agent-folder-grid">
                     {data.agents.map((agent, idx) => (
                       <article className="agent-folder" key={agent.id}>
-                        <button className="agent-folder-open" type="button" onClick={() => setSelectedAgentId(agent.id)} aria-label={`Abrir ficha de ${agent.name}`}>
-                          <span className="agent-folder-top"><span className="agent-folder-avatar">{renderAgentAvatar(agent.name, idx)}</span><span className={`agent-card-status ${agent.active ? 'is-active' : ''}`}>{agent.active ? 'Ativo' : 'Pausado'}</span><ArrowUpRight size={17} /></span>
+                        <button className="agent-folder-open" type="button" onClick={() => setSelectedAgentId(agent.id)} aria-label={`فتح ملف ${agent.name}`}>
+                          <span className="agent-folder-top"><span className="agent-folder-avatar">{renderAgentAvatar(agent.name, idx)}</span><span className={`agent-card-status ${agent.active ? 'is-active' : ''}`}>{agent.active ? 'Ativo' : 'متوقف مؤقتاً'}</span><ArrowUpRight size={17} /></span>
                           <span className="agent-folder-name">{agent.name.split(' · ')[0]}</span>
                           <span className="agent-folder-role">{agent.role} <i /> {agent.niche || 'geral'}</span>
                           <span className="agent-folder-prompt">{agent.system_prompt}</span>
-                          <span className="agent-folder-footer"><span>{(agent.skills || []).length} skills vinculadas</span><span>Abrir ficha <ArrowUpRight size={14} /></span></span>
+                          <span className="agent-folder-footer"><span>{(agent.skills || []).length} مهارات مرتبطة</span><span>فتح الملف <ArrowUpRight size={14} /></span></span>
                         </button>
                         <div className="agent-folder-actions">
                           <button className="btn" type="button" onClick={() => { setEditingAgentId(agent.id); setNewAgentName(agent.name); setNewAgentRole(agent.role); setNewAgentNiche(agent.niche); setNewAgentPrompt(agent.system_prompt); setShowNewAgentForm(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><Pencil size={14} /> Editar</button>
                           <button className="btn btn-perigo" type="button" onClick={async () => {
-                            if (!window.confirm(`Excluir o agente “${agent.name}”? Essa ação não pode ser desfeita.`)) return;
+                            if (!window.confirm(`حذف الوكيل "${agent.name}"؟ لا يمكن التراجع عن هذا الإجراء.`)) return;
                             await fetch(`/api/agents/${agent.id}`, { method: 'DELETE' });
                             if (selectedAgentId === agent.id) setSelectedAgentId(null);
-                            await loadBootstrap(); showToast('Agente removido');
+                            await loadBootstrap(); showToast('تمت إزالة الوكيل');
                           }}><Trash2 size={14} /> Excluir</button>
                         </div>
                       </article>
                     ))}
-                    {!data.agents.length && <section className="agent-empty-state"><Bot size={25} /><h3>Sua equipe começa aqui</h3><p>Crie o primeiro agente e configure as Skills que orientam as conversas.</p><button className="btn btn-acao" type="button" onClick={() => setShowNewAgentForm(true)}><Plus size={15} /> Criar agente</button></section>}
+                    {!data.agents.length && <section className="agent-empty-state"><Bot size={25} /><h3>فريقك يبدأ من هنا</h3><p>أنشئ أول وكيل واضبط المهارات التي توجه المحادثات.</p><button className="btn btn-acao" type="button" onClick={() => setShowNewAgentForm(true)}><Plus size={15} /> إنشاء وكيل</button></section>}
                   </div>
-                  <div className="agent-reference-section-title"><h3>Da sua biblioteca</h3><button className="agent-text-link" type="button" onClick={() => setAgentsSubTab('skills')}>Ver todas as skills <ArrowUpRight size={14} /></button></div>
+                  <div className="agent-reference-section-title"><h3>من مكتبتك</h3><button className="agent-text-link" type="button" onClick={() => setAgentsSubTab('skills')}>عرض جميع المهارات <ArrowUpRight size={14} /></button></div>
                   <div className="agent-library-preview">
                     {allAgentSkills.slice(0, 3).map((skill, index) => (
                       <button
@@ -3081,11 +3081,11 @@ export default function App() {
                   </div>
                   </div>
                   <aside className="agent-team-summary">
-                    <div className="agent-summary-heading"><span>Resumo da equipe</span><Bot size={19} /></div>
-                    <div className="agent-summary-number"><strong>{data.agents.filter(agent => agent.active).length.toString().padStart(2, '0')}</strong><span>agentes ativos<br />na sua operação</span></div>
-                    <div className="agent-summary-section"><span>Distribuição de skills</span>{data.agents.map((agent, index) => <button key={agent.id} type="button" onClick={() => setSelectedAgentId(agent.id)}>{renderAgentAvatar(agent.name, index)}<span>{agent.name.split(' · ')[0]}<small>{(agent.skills || []).length ? `${(agent.skills || []).length} habilidades vinculadas` : 'Sem skills vinculadas'}</small></span><ArrowUpRight size={14} /></button>)}</div>
-                    <div className="agent-summary-note"><span>Biblioteca</span><strong>{allAgentSkills.length} habilidades disponíveis</strong><p>Abra uma ficha para definir as instruções que cada agente usa no atendimento.</p></div>
-                    <button className="agent-summary-library" type="button" onClick={() => { setSkillSearch(''); setAgentsSubTab('skills'); }}>Explorar skills <ArrowUpRight size={17} /></button>
+                    <div className="agent-summary-heading"><span>ملخص الفريق</span><Bot size={19} /></div>
+                    <div className="agent-summary-number"><strong>{data.agents.filter(agent => agent.active).length.toString().padStart(2, '0')}</strong><span>وكلاء نشطون<br />في عملياتك</span></div>
+                    <div className="agent-summary-section"><span>توزيع المهارات</span>{data.agents.map((agent, index) => <button key={agent.id} type="button" onClick={() => setSelectedAgentId(agent.id)}>{renderAgentAvatar(agent.name, index)}<span>{agent.name.split(' · ')[0]}<small>{(agent.skills || []).length ? `${(agent.skills || []).length} habilidades vinculadas` : 'بدون مهارات مرتبطة'}</small></span><ArrowUpRight size={14} /></button>)}</div>
+                    <div className="agent-summary-note"><span>المكتبة</span><strong>{allAgentSkills.length} قدرات متاحة</strong><p>افتح ملفاً لتحديد التعليمات التي يستخدمها كل وكيل في خدمة العملاء.</p></div>
+                    <button className="agent-summary-library" type="button" onClick={() => { setSkillSearch(''); setAgentsSubTab('skills'); }}>استكشاف المهارات <ArrowUpRight size={17} /></button>
                   </aside>
                   </div>
                   {selectedAgentId && (() => {
@@ -3094,23 +3094,23 @@ export default function App() {
                     const assignedSkills = agent.skills || [];
                     return (
                       <div className="agent-detail-backdrop" onClick={() => setSelectedAgentId(null)}>
-                        <aside className="agent-detail-panel" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-label={`Ficha do agente ${agent.name}`} onKeyDown={(event) => { if (event.key === 'Escape') setSelectedAgentId(null); }}>
+                        <aside className="agent-detail-panel" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-label={`ملف الوكيل ${agent.name}`} onKeyDown={(event) => { if (event.key === 'Escape') setSelectedAgentId(null); }}>
                           <header className="agent-detail-head">
-                            <button className="agent-detail-close" type="button" autoFocus onClick={() => setSelectedAgentId(null)} aria-label="Fechar ficha"><X size={19} /></button>
+                            <button className="agent-detail-close" type="button" autoFocus onClick={() => setSelectedAgentId(null)} aria-label="إغلاق الملف"><X size={19} /></button>
                             <div className="agent-detail-avatar">{renderAgentAvatar(agent.name, data.agents.findIndex((item) => item.id === agent.id))}</div>
-                            <span className="agent-detail-overline">Perfil</span>
+                            <span className="agent-detail-overline">الملف الشخصي</span>
                             <h2>{agent.name}</h2>
-                            <div className="agent-detail-badges"><span>{agent.role}</span><span>{agent.niche || 'geral'}</span><span className="agent-active-badge">{agent.active ? 'Ativo' : 'Pausado'}</span></div>
+                            <div className="agent-detail-badges"><span>{agent.role}</span><span>{agent.niche || 'geral'}</span><span className="agent-active-badge">{agent.active ? 'Ativo' : 'متوقف مؤقتاً'}</span></div>
                           </header>
                           <div className="agent-detail-scroll">
                             {skillSaveError && <div className="skill-save-error" role="alert">{skillSaveError}</div>}
-                            <div className="agent-profile-metrics"><div><span>Skills</span><strong>{assignedSkills.length}</strong><small>Vinculadas ao perfil</small></div><div><span>Especialidade</span><strong>{agent.niche || 'Geral'}</strong><small>Contexto de atendimento</small></div><div><span>Status</span><strong>{agent.active ? 'Ativo' : 'Pausado'}</strong><small>Configuração atual</small></div></div>
-                            <section className="agent-detail-section"><div className="agent-detail-section-title"><span>Resumo</span><button className="btn" type="button" onClick={() => { setEditingAgentId(agent.id); setNewAgentName(agent.name); setNewAgentRole(agent.role); setNewAgentNiche(agent.niche); setNewAgentPrompt(agent.system_prompt); setShowNewAgentForm(true); setSelectedAgentId(null); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><Pencil size={14} /> Editar perfil</button></div><p className="agent-detail-prompt">{agent.system_prompt}</p></section>
-                            <section className="agent-detail-section"><div className="agent-detail-section-title"><span>Skills da ficha</span><span className="agent-detail-count">{assignedSkills.length} selecionadas</span></div><p className="agent-detail-hint">Ligue uma Skill para incluí-la nas instruções deste agente no WhatsApp.</p><div className="agent-detail-skills">{allAgentSkills.map((skill) => {
+                            <div className="agent-profile-metrics"><div><span>المهارات</span><strong>{assignedSkills.length}</strong><small>مرتبطة بالملف</small></div><div><span>التخصص</span><strong>{agent.niche || 'عام'}</strong><small>سياق خدمة العملاء</small></div><div><span>الحالة</span><strong>{agent.active ? 'Ativo' : 'متوقف مؤقتاً'}</strong><small>الإعداد الحالي</small></div></div>
+                            <section className="agent-detail-section"><div className="agent-detail-section-title"><span>الملخص</span><button className="btn" type="button" onClick={() => { setEditingAgentId(agent.id); setNewAgentName(agent.name); setNewAgentRole(agent.role); setNewAgentNiche(agent.niche); setNewAgentPrompt(agent.system_prompt); setShowNewAgentForm(true); setSelectedAgentId(null); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><Pencil size={14} /> Editar perfil</button></div><p className="agent-detail-prompt">{agent.system_prompt}</p></section>
+                            <section className="agent-detail-section"><div className="agent-detail-section-title"><span>مهارات الملف</span><span className="agent-detail-count">{assignedSkills.length} مختارة</span></div><p className="agent-detail-hint">فعّل مهارة لإضافتها إلى تعليمات هذا الوكيل في WhatsApp.</p><div className="agent-detail-skills">{allAgentSkills.map((skill) => {
                               const assigned = assignedSkills.includes(skill.id);
                               return <label className={`agent-detail-skill ${assigned ? 'on' : ''}`} key={skill.id}><input type="checkbox" checked={assigned} disabled={savingSkillAgents.includes(agent.id)} onChange={() => saveAgentSkill(agent.id, skill.id, !assigned)} /><span className="agent-detail-skill-mark">{savingSkillAgents.includes(agent.id) ? '…' : assigned ? '✓' : '+'}</span><span><strong>{skill.name}</strong><small>{skill.category}</small></span></label>;
                             })}</div></section>
-                            <div className="agent-detail-actions"><button className="btn btn-acao" type="button" onClick={() => { setSkillsAgentFilter(agent.id); setAgentsSubTab('skills'); setSelectedAgentId(null); }}>Abrir biblioteca de Skills</button><button className="btn btn-perigo" type="button" onClick={async () => { if (!window.confirm(`Excluir o agente “${agent.name}”? Essa ação não pode ser desfeita.`)) return; await fetch(`/api/agents/${agent.id}`, { method: 'DELETE' }); setSelectedAgentId(null); await loadBootstrap(); showToast('Agente removido'); }}><Trash2 size={15} /> Excluir agente</button></div>
+                            <div className="agent-detail-actions"><button className="btn btn-acao" type="button" onClick={() => { setSkillsAgentFilter(agent.id); setAgentsSubTab('skills'); setSelectedAgentId(null); }}>فتح مكتبة المهارات</button><button className="btn btn-perigo" type="button" onClick={async () => { if (!window.confirm(`حذف الوكيل "${agent.name}"؟ لا يمكن التراجع عن هذا الإجراء.`)) return; await fetch(`/api/agents/${agent.id}`, { method: 'DELETE' }); setSelectedAgentId(null); await loadBootstrap(); showToast('تمت إزالة الوكيل'); }}><Trash2 size={15} /> حذف الوكيل</button></div>
                           </div>
                         </aside>
                       </div>

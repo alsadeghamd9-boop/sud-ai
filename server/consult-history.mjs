@@ -162,7 +162,7 @@ export function upsertConsultChat({ id, turns, focus, saved }) {
 
 export function pinConsultChat(id) {
   const row = db.prepare('SELECT id FROM consult_chats WHERE id = ?').get(id);
-  if (!row) return { ok: false, error: 'Consulta não encontrada.' };
+  if (!row) return { ok: false, error: 'الاستعلام غير موجود.' };
   db.prepare('UPDATE consult_chats SET saved = 1, updated_at = ? WHERE id = ?').run(
     new Date().toISOString(),
     id
@@ -172,7 +172,7 @@ export function pinConsultChat(id) {
 
 export function archiveConsultChat(id, archived = true) {
   const row = db.prepare('SELECT id FROM consult_chats WHERE id = ?').get(id);
-  if (!row) return { ok: false, error: 'Consulta não encontrada.' };
+  if (!row) return { ok: false, error: 'الاستعلام غير موجود.' };
   const flag = archived ? 1 : 0;
   db.prepare('UPDATE consult_chats SET archived = ?, updated_at = ? WHERE id = ?').run(
     flag,

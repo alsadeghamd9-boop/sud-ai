@@ -57,8 +57,8 @@ const ROOMS: RoomDef[] = [
   {
     id: 'inbox',
     code: 'S01',
-    title: 'Atendimento',
-    subtitle: 'Conversas WhatsApp',
+    title: 'خدمة العملاء',
+    subtitle: 'محادثات WhatsApp',
     dotColor: '#3b82f6',
     targetTab: 'inbox',
     bounds: { u1: 0, u2: 4.5, v1: 0, v2: 4.1 },
@@ -70,8 +70,8 @@ const ROOMS: RoomDef[] = [
   {
     id: 'kanban',
     code: 'S02',
-    title: 'Comercial & Funil',
-    subtitle: 'Kanban, Leads & Pedidos',
+    title: 'المبيعات والمسار',
+    subtitle: 'كانبان والعملاء والطلبات',
     dotColor: '#f59e0b',
     targetTab: 'kanban',
     bounds: { u1: 4.5, u2: 9.5, v1: 0, v2: 4.1 },
@@ -83,8 +83,8 @@ const ROOMS: RoomDef[] = [
   {
     id: 'finance',
     code: 'S03',
-    title: 'Cofre Financeiro',
-    subtitle: 'Caixa, Receita & Títulos',
+    title: 'الخزينة المالية',
+    subtitle: 'الصندوق والإيرادات والمستحقات',
     dotColor: '#22c55e',
     targetTab: 'cash',
     bounds: { u1: 9.5, u2: 14, v1: 0, v2: 4.1 },
@@ -96,8 +96,8 @@ const ROOMS: RoomDef[] = [
   {
     id: 'catalog',
     code: 'S04',
-    title: 'Catálogo & Estoque',
-    subtitle: 'Produtos, Insumos & Propostas',
+    title: 'الكتالوج والمخزون',
+    subtitle: 'المنتجات والمواد والعروض',
     dotColor: '#8b5cf6',
     targetTab: 'catalog',
     bounds: { u1: 0, u2: 4.5, v1: 5.9, v2: 10 },
@@ -109,8 +109,8 @@ const ROOMS: RoomDef[] = [
   {
     id: 'skills',
     code: 'S05',
-    title: 'Lab de IA & Skills',
-    subtitle: 'Fluxos, Skills & 116 APIs',
+    title: 'مختبر الذكاء الاصطناعي والمهارات',
+    subtitle: 'سير العمل والمهارات و116 API',
     dotColor: '#06b6d4',
     targetTab: 'agents',
     targetSubTab: 'skills',
@@ -123,8 +123,8 @@ const ROOMS: RoomDef[] = [
   {
     id: 'gate',
     code: 'S06',
-    title: 'Conexões & Rastreio',
-    subtitle: 'Integrações & Entregas',
+    title: 'التوصيلات والتتبع',
+    subtitle: 'التكاملات والتسليمات',
     dotColor: '#ef4444',
     targetTab: 'tracking',
     bounds: { u1: 9.5, u2: 14, v1: 5.9, v2: 10 },
@@ -329,11 +329,11 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
         body: JSON.stringify(profile),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Falha ao salvar ficha da empresa.');
+      if (!res.ok) throw new Error(json.error || 'فشل حفظ ملف الشركة.');
       await onRefreshBootstrap();
-      showToast('Ficha da empresa salva e aplicada aos agentes');
+      showToast('تم حفظ ملف الشركة وتطبيقه على الوكلاء');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Erro ao salvar ficha da empresa');
+      showToast(err instanceof Error ? err.message : 'خطأ في حفظ ملف الشركة');
     } finally {
       setSavingProfile(false);
     }
@@ -378,33 +378,33 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
 
   const roomMetrics = useMemo<Record<RoomId, { metric: string; detail: string; alert?: boolean; alertText?: string }>>(() => ({
     inbox: {
-      metric: metrics.awaitingReply > 0 ? `${metrics.awaitingReply} aguardando` : 'Inbox em dia',
-      detail: metrics.waConnected ? 'WhatsApp conectado' : 'WhatsApp em modo local',
+      metric: metrics.awaitingReply > 0 ? `${metrics.awaitingReply} aguardando` : 'صندوق الوارد محدّث',
+      detail: metrics.waConnected ? 'WhatsApp conectado' : 'WhatsApp في الوضع المحلي',
       alert: metrics.awaitingReply > 0,
       alertText: `${metrics.awaitingReply} conversa(s) aguardando resposta`,
     },
     kanban: {
-      metric: `${metrics.openDeals + metrics.activeOrders} em andamento`,
-      detail: `${metrics.openDeals} leads · ${metrics.activeOrders} pedidos`,
+      metric: `${metrics.openDeals + metrics.activeOrders} قيد التنفيذ`,
+      detail: `${metrics.openDeals} leads · ${metrics.activeOrders} الطلبات`,
     },
     finance: {
       metric: formatBRL(metrics.balance),
-      detail: metrics.financeAlerts > 0 ? `${metrics.financeAlerts} alertas financeiros` : 'Saldo disponível',
+      detail: metrics.financeAlerts > 0 ? `${metrics.financeAlerts} alertas financeiros` : 'الرصيد المتاح',
       alert: metrics.financeAlerts > 0,
-      alertText: `${metrics.financeAlerts} pendência(s) no financeiro`,
+      alertText: `${metrics.financeAlerts} متأخر مالي`,
     },
     catalog: {
       metric: `${metrics.productsCount} itens · ${metrics.proposalsCount} prop.`,
-      detail: metrics.lowStock > 0 ? `${metrics.lowStock} com estoque baixo` : 'Estoque monitorado',
+      detail: metrics.lowStock > 0 ? `${metrics.lowStock} بمخزون منخفض` : 'المخزون قيد المراقبة',
       alert: metrics.lowStock > 0,
-      alertText: `${metrics.lowStock} item(ns) com estoque baixo`,
+      alertText: `${metrics.lowStock} عنصر بمخزون منخفض`,
     },
     skills: {
       metric: `${metrics.skillsCount} skills · ${metrics.apisCount} APIs`,
       detail: `${metrics.workflowsCount} fluxo(s) ativo(s)`,
     },
     gate: {
-      metric: metrics.waConnected ? 'Operação online' : 'Modo local',
+      metric: metrics.waConnected ? 'مساحة التشغيل متصلة' : 'Modo local',
       detail: `${metrics.trackingCount} origens rastreadas`,
     },
   }), [metrics]);
@@ -609,7 +609,7 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
   };
 
   const activityTextFor = (agent: AgentItem, roomId: RoomId): string => {
-    if (!agent.active) return 'Pausado';
+    if (!agent.active) return 'متوقف مؤقتاً';
     const skillsCount = (agent.skills || []).length;
     switch (roomId) {
       case 'inbox':
@@ -619,13 +619,13 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
       case 'finance':
         return `Caixa ${formatBRL(metrics.balance)}`;
       case 'catalog':
-        return `${metrics.productsCount} itens no catálogo`;
+        return `${metrics.productsCount} عناصر في الكتالوج`;
       case 'skills':
         return skillsCount > 0 ? `${skillsCount} skill(s) ativas` : `${metrics.apisCount} APIs conectadas`;
       case 'gate':
-        return metrics.waConnected ? 'Conexões online' : 'Checando integrações';
+        return metrics.waConnected ? 'التوصيلات متصلة' : 'جارٍ فحص التكاملات';
       default:
-        return 'Em operação';
+        return 'قيد التشغيل';
     }
   };
 
@@ -748,16 +748,16 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
       <header className="ops-room-topbar">
         <div className="ops-room-brand">
           <span className="ops-room-acronym">
-            {displayCompany ? `${displayCompany.toUpperCase()} · HQ 1F` : 'Z A P F L O W   H Q  ·  1 F'}
+            {displayCompany ? `${displayCompany.toUpperCase()} · HQ 1F` : 'S U D - A I   H Q  ·  1 F'}
           </span>
           <span className="ops-room-sub">
             {profile.segment
               ? `${profile.segment.toUpperCase()} · 6 SALAS CONECTADAS`
-              : '6 SALAS CONECTADAS · OPERAÇÃO ESPACIAL AO VIVO'}
+              : '٦ غرف متصلة · مساحة تشغيل افتراضية مباشرة'}
           </span>
         </div>
 
-        <div className="segmentado ops-subtabs" role="tablist" aria-label="Visões de Sua Operação">
+        <div className="segmentado ops-subtabs" role="tablist" aria-label="طرق عرض مساحة عملك">
           <button
             type="button"
             role="tab"
@@ -765,7 +765,7 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
             className={subTab === 'planta' ? 'active' : ''}
             onClick={() => setSubTab('planta')}
           >
-            Planta ao vivo
+            المخطط الحي
           </button>
           <button
             type="button"
@@ -774,7 +774,7 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
             className={subTab === 'ficha' ? 'active' : ''}
             onClick={() => setSubTab('ficha')}
           >
-            <Building2 size={13} /> Ficha da Empresa
+            <Building2 size={13} /> ملف الشركة
           </button>
         </div>
 
@@ -786,7 +786,7 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
           {totalAlerts > 0 && (
             <div className="ops-pillar-pill ops-pillar-alert">
               <AlertTriangle size={12} />
-              <strong>{totalAlerts}</strong> em atenção
+              <strong>{totalAlerts}</strong> تحت المراقبة
             </div>
           )}
         </div>
@@ -799,26 +799,26 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
               <div className="ops-company-head">
                 <Building2 size={18} />
                 <div>
-                  <h3>Identidade da Empresa</h3>
-                  <p>O nome aparece na fachada da sua operação, na barra lateral e guia todos os agentes no WhatsApp.</p>
+                  <h3>هوية الشركة</h3>
+                  <p>يظهر الاسم على واجهة مساحة عملك وفي الشريط الجانبي، ويوجّه جميع الوكلاء في WhatsApp.</p>
                 </div>
               </div>
 
               <div className="ops-company-row">
                 <label className="ops-field">
-                  <span>Nome da empresa</span>
+                  <span>اسم الشركة</span>
                   <input
                     className="input"
-                    placeholder="Ex.: Studio Aurora, Clínica Prime, Barbearia Central…"
+                    placeholder="مثال: استوديو الفجر، عيادة نور، حلاقة المركز…"
                     value={profile.companyName}
                     onChange={(e) => setProfile((p) => ({ ...p, companyName: e.target.value }))}
                   />
                 </label>
                 <label className="ops-field">
-                  <span>Segmento / Nicho</span>
+                  <span>القطاع / المجال</span>
                   <input
                     className="input"
-                    placeholder="Ex.: Odontologia, E-commerce, Advocacia, SaaS…"
+                    placeholder="مثال: أسنان، تجارة إلكترونية، محاماة، SaaS…"
                     value={profile.segment}
                     onChange={(e) => setProfile((p) => ({ ...p, segment: e.target.value }))}
                   />
@@ -826,22 +826,22 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
               </div>
 
               <label className="ops-field">
-                <span>O que a empresa faz</span>
+                <span>ما تقدمه الشركة</span>
                 <textarea
                   className="textarea"
                   rows={3}
-                  placeholder="Explique em poucas linhas o que sua empresa vende, entrega ou presta de serviço…"
+                  placeholder="اشرح في سطور قليلة ما تبيعه شركتك أو تسلّمه أو تقدمه من خدمات…"
                   value={profile.whatWeDo}
                   onChange={(e) => setProfile((p) => ({ ...p, whatWeDo: e.target.value }))}
                 />
               </label>
 
               <label className="ops-field">
-                <span>Para quem resolve (público-alvo / ICP)</span>
+                <span>لمن تخدم (الجمهور المستهدف / ICP)</span>
                 <textarea
                   className="textarea"
                   rows={2}
-                  placeholder="Quem é seu cliente ideal e qual dor real você resolve para ele…"
+                  placeholder="من هو عميلك المثالي وما الحاجة الحقيقية التي تلبيها له…"
                   value={profile.whoWeServe}
                   onChange={(e) => setProfile((p) => ({ ...p, whoWeServe: e.target.value }))}
                 />
@@ -849,19 +849,19 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
 
               <div className="ops-company-row">
                 <label className="ops-field">
-                  <span>Tom de voz</span>
+                  <span>أسلوب التواصل</span>
                   <input
                     className="input"
-                    placeholder="Ex.: Consultivo, direto, sem formalidade exagerada"
+                    placeholder="مثال: استشاري، مباشر، دون رسمية مبالغ فيها"
                     value={profile.toneOfVoice}
                     onChange={(e) => setProfile((p) => ({ ...p, toneOfVoice: e.target.value }))}
                   />
                 </label>
                 <label className="ops-field">
-                  <span>Horário comercial</span>
+                  <span>ساعات العمل</span>
                   <input
                     className="input"
-                    placeholder="Ex.: Seg a Sex, 9h às 18h · Sáb 9h às 13h"
+                    placeholder="مثال: الاثنين إلى الجمعة، 9 صباحاً إلى 6 مساءً · السبت 9 إلى 1"
                     value={profile.businessHours}
                     onChange={(e) => setProfile((p) => ({ ...p, businessHours: e.target.value }))}
                   />
@@ -869,11 +869,11 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
               </div>
 
               <label className="ops-field">
-                <span>Diferenciais & garantias reais</span>
+                <span>المزايا والضمانات الفعلية</span>
                 <textarea
                   className="textarea"
                   rows={2}
-                  placeholder="O que diferencia sua empresa sem promessas exageradas…"
+                  placeholder="ما يميز شركتك دون وعود مبالغ فيها…"
                   value={profile.differentials}
                   onChange={(e) => setProfile((p) => ({ ...p, differentials: e.target.value }))}
                 />
@@ -884,17 +884,17 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
               <div className="ops-company-head">
                 <ShieldAlert size={18} />
                 <div>
-                  <h3>Lista Negra, Jargões & Regras</h3>
-                  <p>Tudo que os agentes são proibidos de falar, abordar ou prometer durante o atendimento.</p>
+                  <h3>قائمة المحظورات والمصطلحات والقواعد</h3>
+                  <p>كل ما يُمنع على الوكلاء قوله أو مناقشته أو الوعد به أثناء خدمة العملاء.</p>
                 </div>
               </div>
 
               <div className="ops-field">
-                <span>Lista negra (temas, concorrentes, práticas ou contatos bloqueados)</span>
+                <span>قائمة المحظورات (المواضيع والمنافسون والممارسات وجهات الاتصال المحظورة)</span>
                 <div className="ops-tag-input-row">
                   <input
                     className="input"
-                    placeholder="Digite um item e pressione Enter (ex.: política, desconto sem aprovação…)"
+                    placeholder="اكتب عنصراً واضغط Enter (مثال: السياسة، خصم دون اعتماد…)"
                     value={blacklistDraft}
                     onChange={(e) => setBlacklistDraft(e.target.value)}
                     onKeyDown={(e) => {
@@ -909,11 +909,11 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
                     className="btn"
                     onClick={() => addListTag('blacklist', blacklistDraft, () => setBlacklistDraft(''))}
                   >
-                    <Plus size={14} /> Adicionar
+                    <Plus size={14} /> إضافة
                   </button>
                 </div>
                 <div className="ops-tag-list">
-                  {profile.blacklist.length === 0 && <small className="ops-inspector-muted">Nenhum item na lista negra.</small>}
+                  {profile.blacklist.length === 0 && <small className="ops-inspector-muted">لا توجد عناصر في قائمة المحظورات.</small>}
                   {profile.blacklist.map((item) => (
                     <span key={item} className="ops-rule-chip is-danger">
                       <Ban size={11} /> {item}
@@ -926,11 +926,11 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
               </div>
 
               <div className="ops-field">
-                <span>Jargões e palavras que a empresa NÃO gosta de usar</span>
+                <span>المصطلحات والكلمات التي لا تفضّل الشركة استخدامها</span>
                 <div className="ops-tag-input-row">
                   <input
                     className="input"
-                    placeholder="Ex.: oi sumiu, promoção imperdível, querido, top demais…"
+                    placeholder="مثال: يا غالي، عرض لا يُفوّت، حبيبي، الأفضل…"
                     value={jargonDraft}
                     onChange={(e) => setJargonDraft(e.target.value)}
                     onKeyDown={(e) => {
@@ -945,11 +945,11 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
                     className="btn"
                     onClick={() => addListTag('forbiddenJargon', jargonDraft, () => setJargonDraft(''))}
                   >
-                    <Plus size={14} /> Adicionar
+                    <Plus size={14} /> إضافة
                   </button>
                 </div>
                 <div className="ops-tag-list">
-                  {profile.forbiddenJargon.length === 0 && <small className="ops-inspector-muted">Nenhum jargão proibido cadastrado.</small>}
+                  {profile.forbiddenJargon.length === 0 && <small className="ops-inspector-muted">لم تُسجّل أي مصطلحات محظورة.</small>}
                   {profile.forbiddenJargon.map((item) => (
                     <span key={item} className="ops-rule-chip is-warn">
                       {item}
@@ -962,11 +962,11 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
               </div>
 
               <label className="ops-field">
-                <span>Regras gerais de atendimento</span>
+                <span>القواعد العامة لخدمة العملاء</span>
                 <textarea
                   className="textarea"
                   rows={4}
-                  placeholder="Ex.: Nunca prometer prazo sem consultar agenda; transferir reclamações para humano; confirmar endereço antes de gerar Pix…"
+                  placeholder="مثال: لا تُوعد بمدة دون مراجعة المواعيد؛ حوّل الشكاوى إلى موظف؛ أكّد العنوان قبل إنشاء Pix…"
                   value={profile.serviceRules}
                   onChange={(e) => setProfile((p) => ({ ...p, serviceRules: e.target.value }))}
                 />
@@ -979,10 +979,10 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
                   disabled={savingProfile}
                   onClick={saveCompanyProfile}
                 >
-                  <Check size={15} /> {savingProfile ? 'Salvando…' : 'Salvar Ficha da Empresa'}
+                  <Check size={15} /> {savingProfile ? 'Salvando…' : 'حفظ ملف الشركة'}
                 </button>
                 <button type="button" className="btn" onClick={() => setSubTab('planta')}>
-                  Ver na planta ao vivo
+                  عرض في المخطط الحي
                 </button>
               </div>
             </section>
@@ -1024,7 +1024,7 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
             className="ops-iso-svg"
             viewBox="0 0 1240 690"
             role="img"
-            aria-label="Planta baixa isométrica de 6 salas da operação ZapFlow"
+            aria-label="مخطط إيزومتري بست غرف لمساحة تشغيل sud-ai"
           >
             <defs>
               <linearGradient id="opsFloorTop" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -1138,9 +1138,9 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
             {showLabels && (
               <g className="ops-wall-signs">
                 {[
-                  { u: 0.7, text: 'S01 · ATENDIMENTO', color: '#3b82f6' },
-                  { u: 5.1, text: 'S02 · COMERCIAL & FUNIL', color: '#f59e0b' },
-                  { u: 10.1, text: 'S03 · COFRE FINANCEIRO', color: '#22c55e' },
+                  { u: 0.7, text: 'S01 · خدمة العملاء', color: '#3b82f6' },
+                  { u: 5.1, text: 'S02 · المبيعات والمسار', color: '#f59e0b' },
+                  { u: 10.1, text: 'S03 · الخزينة المالية', color: '#22c55e' },
                 ].map((s, si) => {
                   const p = iso(s.u, 0.14, 58);
                   return (
@@ -1388,9 +1388,9 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
             {showLabels && (
               <g className="ops-wall-signs">
                 {[
-                  { u: 0.55, text: 'S04 · CATÁLOGO', color: '#8b5cf6' },
-                  { u: 5.05, text: 'S05 · LAB IA & SKILLS', color: '#06b6d4' },
-                  { u: 10.05, text: 'S06 · CONEXÕES', color: '#ef4444' },
+                  { u: 0.55, text: 'S04 · الكتالوج', color: '#8b5cf6' },
+                  { u: 5.05, text: 'S05 · مختبر الذكاء الاصطناعي والمهارات', color: '#06b6d4' },
+                  { u: 10.05, text: 'S06 · التوصيلات', color: '#ef4444' },
                 ].map((s, si) => {
                   const p = iso(s.u, 10.14, 5);
                   return (
@@ -1457,10 +1457,10 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
                       <rect x="-112" y="-24" width="224" height="42" rx="12" className="ops-builder-bubble" />
                       <polygon points="-22,18 -12,18 -17,26" className="ops-builder-bubble-tail" />
                       <text x="0" y="-7" textAnchor="middle" className="ops-builder-text">
-                        Estamos construindo para você!
+                        نعمل على التطوير من أجلك!
                       </text>
                       <text x="0" y="9" textAnchor="middle" className="ops-builder-sub">
-                        Fique de olho no X do Matheus...
+                        ترقّب جديدنا على منصة X...
                       </text>
                     </g>
                   </g>
@@ -1488,10 +1488,10 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
                       <rect x="-118" y="-20" width="236" height="42" rx="12" className="ops-builder-bubble is-highlight" />
                       <polygon points="8,-20 18,-20 13,-28" className="ops-builder-bubble-tail" />
                       <text x="0" y="-3" textAnchor="middle" className="ops-builder-handle">
-                        Siga-nos no Facebook
+                        تابعنا على فيسبوك
                       </text>
                       <text x="0" y="13" textAnchor="middle" className="ops-builder-sub">
-                        Acompanhe as novidades do sud-ai por lá!
+                        تابع آخر أخبار sud-ai من هناك!
                       </text>
                     </g>
                   </g>
@@ -1503,18 +1503,18 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
 
         {/* Floating Contextual Inspector */}
         {(selectedAgent || selectedRoom) && (
-          <aside className="ops-inspector" role="complementary" aria-label="Inspetor da operação">
+          <aside className="ops-inspector" role="complementary" aria-label="مستكشف مساحة التشغيل">
             <div className="ops-inspector-head">
               <div>
                 <span className="ops-inspector-kicker">
-                  {selectedAgent ? 'AGENTE EM OPERAÇÃO' : `${selectedRoom?.code} · SALA DO SISTEMA`}
+                  {selectedAgent ? 'وكيل قيد التشغيل' : `${selectedRoom?.code} · غرفة النظام`}
                 </span>
                 <h3>{selectedAgent ? selectedAgent.name : selectedRoom?.title}</h3>
               </div>
               <button
                 type="button"
                 className="ops-inspector-close"
-                aria-label="Fechar inspetor"
+                aria-label="إغلاق المستكشف"
                 onClick={() => { setSelectedAgentId(null); setSelectedRoomId(null); }}
               >
                 <X size={16} />
@@ -1529,20 +1529,20 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
                 <div className="ops-inspector-body">
                   <div className="ops-inspector-tags">
                     <span className={`ops-badge ${selectedAgent.active ? 'ok' : ''}`}>
-                      {selectedAgent.active ? 'Ativo' : 'Pausado'}
+                      {selectedAgent.active ? 'Ativo' : 'متوقف مؤقتاً'}
                     </span>
                     <span className="ops-badge">{selectedAgent.role}</span>
                     <span className="ops-badge">{selectedAgent.niche || 'geral'}</span>
                   </div>
 
                   <div className="ops-inspector-box">
-                    <span>Sala atual</span>
-                    <strong>{currentRm ? `${currentRm.code} · ${currentRm.title}` : 'S01 · Atendimento'}</strong>
-                    <small>{sim ? activityTextFor(selectedAgent, sim.room) : 'Em operação'}</small>
+                    <span>الغرفة الحالية</span>
+                    <strong>{currentRm ? `${currentRm.code} · ${currentRm.title}` : 'S01 · خدمة العملاء'}</strong>
+                    <small>{sim ? activityTextFor(selectedAgent, sim.room) : 'قيد التشغيل'}</small>
                   </div>
 
                   <div className="ops-inspector-section">
-                    <span className="ops-inspector-label">Mandar agente para sala</span>
+                    <span className="ops-inspector-label">نقل الوكيل إلى غرفة</span>
                     <div className="ops-dispatch-grid">
                       {ROOMS.map((rm) => (
                         <button
@@ -1559,7 +1559,7 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
                   </div>
 
                   <div className="ops-inspector-section">
-                    <span className="ops-inspector-label">Skills vinculadas ({linkedSkills.length})</span>
+                    <span className="ops-inspector-label">المهارات المرتبطة ({linkedSkills.length})</span>
                     {linkedSkills.length ? (
                       <div className="ops-skill-chips">
                         {linkedSkills.map((sk) => (
@@ -1569,7 +1569,7 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
                         ))}
                       </div>
                     ) : (
-                      <p className="ops-inspector-muted">Nenhuma skill vinculada ainda.</p>
+                      <p className="ops-inspector-muted">لا توجد مهارات مرتبطة بعد.</p>
                     )}
                   </div>
 
@@ -1578,7 +1578,7 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
                     className="btn btn-acao ops-inspector-cta"
                     onClick={() => onOpenAgent(selectedAgent.id)}
                   >
-                    Abrir ficha em Agentes <ArrowUpRight size={15} />
+                    فتح الملف في الوكلاء <ArrowUpRight size={15} />
                   </button>
                 </div>
               );
@@ -1591,13 +1591,13 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
                 <div className="ops-inspector-body">
                   <p className="ops-inspector-muted">{selectedRoom.subtitle}</p>
                   <div className={`ops-inspector-box ${info.alert ? 'is-alert' : ''}`}>
-                    <span>Indicador em tempo real</span>
+                    <span>مؤشر مباشر</span>
                     <strong>{info.metric}</strong>
                     <small>{info.alertText || info.detail}</small>
                   </div>
 
                   <div className="ops-inspector-section">
-                    <span className="ops-inspector-label">Agentes nesta sala ({agentsHere.length})</span>
+                    <span className="ops-inspector-label">الوكلاء في هذه الغرفة ({agentsHere.length})</span>
                     {agentsHere.length ? (
                       <div className="ops-here-list">
                         {agentsHere.map((a) => (
@@ -1614,7 +1614,7 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
                         ))}
                       </div>
                     ) : (
-                      <p className="ops-inspector-muted">Sala vazia no momento. Clique em um agente para enviá-lo aqui.</p>
+                      <p className="ops-inspector-muted">الغرفة فارغة حالياً. انقر على وكيل لنقله إليها.</p>
                     )}
                   </div>
 
@@ -1623,7 +1623,7 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
                     className="btn btn-acao ops-inspector-cta"
                     onClick={() => onNavigateTab(selectedRoom.targetTab, selectedRoom.targetSubTab)}
                   >
-                    Abrir {selectedRoom.title} <ArrowUpRight size={15} />
+                    فتح {selectedRoom.title} <ArrowUpRight size={15} />
                   </button>
                 </div>
               );
@@ -1639,10 +1639,10 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
             type="button"
             className={`ops-hud-btn ${liveMotion ? 'active' : ''}`}
             onClick={() => setLiveMotion((v) => !v)}
-            title={liveMotion ? 'Pausar circulação dos agentes' : 'Retomar circulação dos agentes'}
+            title={liveMotion ? 'إيقاف حركة الوكلاء مؤقتاً' : 'استئناف حركة الوكلاء'}
           >
             {liveMotion ? <Pause size={14} /> : <Play size={14} />}
-            <span>{liveMotion ? 'Ao vivo' : 'Pausado'}</span>
+            <span>{liveMotion ? 'Ao vivo' : 'متوقف مؤقتاً'}</span>
           </button>
           <button
             type="button"
@@ -1650,7 +1650,7 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
             onClick={() => setShowLabels((v) => !v)}
           >
             {showLabels ? <Eye size={14} /> : <EyeOff size={14} />}
-            <span>Salas</span>
+            <span>الغرف</span>
           </button>
           <button
             type="button"
@@ -1658,7 +1658,7 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
             onClick={() => setShowBubbles((v) => !v)}
           >
             <Activity size={14} />
-            <span>Atividade</span>
+            <span>النشاط</span>
           </button>
         </div>
 
@@ -1684,17 +1684,17 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
         </div>
 
         <div className="ops-hud-group">
-          <button type="button" className="ops-hud-icon" aria-label="Diminuir zoom" onClick={() => setZoom((z) => Math.max(0.75, +(z - 0.1).toFixed(2)))}>
+          <button type="button" className="ops-hud-icon" aria-label="تصغير" onClick={() => setZoom((z) => Math.max(0.75, +(z - 0.1).toFixed(2)))}>
             <ZoomOut size={14} />
           </button>
           <span className="ops-hud-zoom">{Math.round(zoom * 100)}%</span>
-          <button type="button" className="ops-hud-icon" aria-label="Aumentar zoom" onClick={() => setZoom((z) => Math.min(1.4, +(z + 0.1).toFixed(2)))}>
+          <button type="button" className="ops-hud-icon" aria-label="تكبير" onClick={() => setZoom((z) => Math.min(1.4, +(z + 0.1).toFixed(2)))}>
             <ZoomIn size={14} />
           </button>
-          <button type="button" className="ops-hud-icon" aria-label="Resetar visão" title="Resetar posições e câmera" onClick={resetPositions}>
+          <button type="button" className="ops-hud-icon" aria-label="إعادة ضبط العرض" title="إعادة ضبط المواقع والكاميرا" onClick={resetPositions}>
             <RotateCcw size={14} />
           </button>
-          <button type="button" className="ops-hud-icon" aria-label="Centralizar câmera" title="Centralizar" onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); }}>
+          <button type="button" className="ops-hud-icon" aria-label="توسيط الكاميرا" title="توسيط" onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); }}>
             <Maximize2 size={14} />
           </button>
         </div>

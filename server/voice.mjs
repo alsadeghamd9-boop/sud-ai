@@ -105,7 +105,7 @@ async function synthesizeBuiltin(text, voiceId) {
 
 export async function synthesizeSpeech({ text, voiceId }) {
   const cleanText = String(text || '').trim();
-  if (!cleanText) return { ok: false, error: 'Texto vazio para gerar áudio.' };
+  if (!cleanText) return { ok: false, error: 'النص فارغ لإنشاء الصوت.' };
 
   const vCfg = getVoiceConfig();
   const aiCfg = getSetting('ai_config', {});
@@ -182,6 +182,6 @@ export async function synthesizeSpeech({ text, voiceId }) {
   try {
     return await synthesizeBuiltin(cleanText, chosenVoice);
   } catch (err) {
-    return { ok: false, error: `Falha ao gerar áudio: ${err.message}` };
+    return { ok: false, error: `تعذّر إنشاء الصوت: ${err.message}` };
   }
 }

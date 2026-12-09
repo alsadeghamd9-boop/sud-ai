@@ -39,8 +39,8 @@ export const PedagioModule: React.FC = () => (
         </div>
 
         <div className="pedagio-card">
-          <span className="pedagio-kicker">Sobre o aplicativo</span>
-          <h1 className="pedagio-title">Desenvolvedor do aplicativo</h1>
+          <span className="pedagio-kicker">عن التطبيق</span>
+          <h1 className="pedagio-title">مطوّر التطبيق</h1>
           <p className="pedagio-sub">
             Meu nome é الصادق حمد الصادق. Siga-me no Facebook.
           </p>
@@ -55,7 +55,7 @@ export const PedagioModule: React.FC = () => (
               <Facebook size={18} />
             </span>
             <span>
-              <strong>Seguir no Facebook</strong>
+              <strong>تابعني على فيسبوك</strong>
               <small>Facebook: alsadeg.hamd.2025</small>
             </span>
           </a>

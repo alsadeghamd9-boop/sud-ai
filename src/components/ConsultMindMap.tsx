@@ -47,16 +47,16 @@ type MindMapData = {
 };
 
 const TYPE_META: Record<string, { label: string; colorVar: string; softVar: string; routeLabel: string }> = {
-  contact: { label: 'Contatos', colorVar: 'var(--ok)', softVar: 'var(--pastel-menta-soft)', routeLabel: 'Abrir em Clientes' },
-  campaign: { label: 'Origens', colorVar: 'var(--alerta)', softVar: 'var(--pastel-sol-soft)', routeLabel: 'Abrir em Rastreamento' },
-  product: { label: 'Produtos', colorVar: 'var(--lilas)', softVar: 'var(--pastel-lilas-soft)', routeLabel: 'Abrir em Catálogo' },
-  proposal: { label: 'Propostas', colorVar: 'var(--azul-eletrico)', softVar: 'var(--pastel-azul-soft)', routeLabel: 'Abrir em Propostas' },
-  meeting: { label: 'Agenda', colorVar: 'var(--azul-eletrico)', softVar: 'var(--pastel-azul-soft)', routeLabel: 'Abrir em Agenda' },
-  agent: { label: 'Agentes', colorVar: 'var(--tinta-1)', softVar: 'var(--rebaixo)', routeLabel: 'Abrir em Agentes' },
-  result: { label: 'Vendas', colorVar: 'var(--ok)', softVar: 'var(--pastel-menta-soft)', routeLabel: 'Abrir no Financeiro' },
-  need: { label: 'Mensagens', colorVar: 'var(--tinta-2)', softVar: 'var(--rebaixo)', routeLabel: 'Abrir em Conversas' },
-  learning: { label: 'Aprendizados', colorVar: 'var(--alerta)', softVar: 'var(--pastel-sol-soft)', routeLabel: 'Investigar na Consulta' },
-  knowledge: { label: 'Marcas', colorVar: 'var(--tinta-2)', softVar: 'var(--rebaixo)', routeLabel: 'Investigar na Consulta' },
+  contact: { label: 'Contatos', colorVar: 'var(--ok)', softVar: 'var(--pastel-menta-soft)', routeLabel: 'فتح في العملاء' },
+  campaign: { label: 'المصادر', colorVar: 'var(--alerta)', softVar: 'var(--pastel-sol-soft)', routeLabel: 'فتح في التتبع' },
+  product: { label: 'المنتجات', colorVar: 'var(--lilas)', softVar: 'var(--pastel-lilas-soft)', routeLabel: 'فتح في الكتالوج' },
+  proposal: { label: 'Propostas', colorVar: 'var(--azul-eletrico)', softVar: 'var(--pastel-azul-soft)', routeLabel: 'فتح في العروض' },
+  meeting: { label: 'Agenda', colorVar: 'var(--azul-eletrico)', softVar: 'var(--pastel-azul-soft)', routeLabel: 'فتح في المواعيد' },
+  agent: { label: 'Agentes', colorVar: 'var(--tinta-1)', softVar: 'var(--rebaixo)', routeLabel: 'فتح في الوكلاء' },
+  result: { label: 'مبيعات', colorVar: 'var(--ok)', softVar: 'var(--pastel-menta-soft)', routeLabel: 'فتح في المالية' },
+  need: { label: 'الرسائل', colorVar: 'var(--tinta-2)', softVar: 'var(--rebaixo)', routeLabel: 'فتح في المحادثات' },
+  learning: { label: 'التعلّمات', colorVar: 'var(--alerta)', softVar: 'var(--pastel-sol-soft)', routeLabel: 'التحقيق في الاستعلام' },
+  knowledge: { label: 'العلامات', colorVar: 'var(--tinta-2)', softVar: 'var(--rebaixo)', routeLabel: 'التحقيق في الاستعلام' },
 };
 
 function cleanNodeLabel(raw?: string) {
@@ -75,7 +75,7 @@ function typeInfo(type?: string) {
       label: type || 'Registro',
       colorVar: 'var(--tinta-2)',
       softVar: 'var(--rebaixo)',
-      routeLabel: 'Abrir módulo',
+      routeLabel: 'فتح الوحدة',
     }
   );
 }
@@ -246,7 +246,7 @@ export function ConsultMindMap({
       src: e[0],
       dst: e[1],
       rel: e[2] || 'vinculo',
-      label: (e[2] || 'vínculo').replace(/_/g, ' '),
+      label: (e[2] || 'رابط').replace(/_/g, ' '),
     }));
   }, [map]);
 
@@ -334,17 +334,17 @@ export function ConsultMindMap({
     <section
       className={`zf-mindmap-panel ${expanded ? 'expanded' : ''}`}
       role="dialog"
-      aria-label="Mapa operacional ao vivo"
+      aria-label="الخريطة التشغيلية المباشرة"
     >
       <div className="zf-mindmap-head">
         <div className="zf-mindmap-title-wrap">
           <Compass size={16} />
           <div>
-            <strong>{map?.title || 'Mapa operacional ao vivo'}</strong>
+            <strong>{map?.title || 'الخريطة التشغيلية المباشرة'}</strong>
             <span className="zf-mindmap-sub">
               {busy
-                ? 'Sincronizando registros reais do CRM…'
-                : `${visibleNodes.length} entidade(s) · ${visibleEdges.length} vínculo(s) real(is)`}
+                ? 'جارٍ مزامنة سجلات CRM الفعلية…'
+                : `${visibleNodes.length} entidade(s) · ${visibleEdges.length} رابط فعلي`}
             </span>
           </div>
         </div>
@@ -354,29 +354,29 @@ export function ConsultMindMap({
             <Search size={13} />
             <input
               className="zf-mindmap-filter"
-              placeholder="Buscar entidade ou origem…"
+              placeholder="ابحث عن كيان أو مصدر…"
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
             />
           </label>
-          <div className="zf-mindmap-zoom-group" role="group" aria-label="Controles de zoom">
+          <div className="zf-mindmap-zoom-group" role="group" aria-label="أدوات التكبير">
             <button
               type="button"
               className="zf-mm-icon-btn"
-              title="Diminuir zoom"
-              aria-label="Diminuir zoom"
+              title="تصغير"
+              aria-label="تصغير"
               onClick={() => setZoom((z) => Math.max(0.55, Number((z - 0.15).toFixed(2))))}
             >
               <ZoomOut size={14} />
             </button>
-            <button type="button" className="zf-mm-zoom-readout mono" onClick={resetView} title="Ajustar visualização">
+            <button type="button" className="zf-mm-zoom-readout mono" onClick={resetView} title="ضبط العرض">
               {Math.round(zoom * 100)}%
             </button>
             <button
               type="button"
               className="zf-mm-icon-btn"
-              title="Aumentar zoom"
-              aria-label="Aumentar zoom"
+              title="تكبير"
+              aria-label="تكبير"
               onClick={() => setZoom((z) => Math.min(2.2, Number((z + 0.15).toFixed(2))))}
             >
               <ZoomIn size={14} />
@@ -385,8 +385,8 @@ export function ConsultMindMap({
           <button
             type="button"
             className="zf-mm-icon-btn"
-            title="Reconstruir a partir do CRM"
-            aria-label="Atualizar mapa"
+            title="إعادة البناء من CRM"
+            aria-label="تحديث الخريطة"
             onClick={() => load(true)}
             disabled={busy}
           >
@@ -401,13 +401,13 @@ export function ConsultMindMap({
           >
             {expanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
           </button>
-          <button type="button" className="zf-mm-icon-btn" title="Fechar mapa" aria-label="Fechar mapa" onClick={onClose}>
+          <button type="button" className="zf-mm-icon-btn" title="إغلاق الخريطة" aria-label="إغلاق الخريطة" onClick={onClose}>
             <X size={14} />
           </button>
         </div>
       </div>
 
-      <div className="zf-mindmap-types" role="tablist" aria-label="Filtrar por tipo de entidade">
+      <div className="zf-mindmap-types" role="tablist" aria-label="تصفية حسب نوع الكيان">
         <button
           type="button"
           className={`zf-mm-chip ${activeType === 'all' ? 'active' : ''}`}
@@ -416,7 +416,7 @@ export function ConsultMindMap({
             setFocusNeighborhood(false);
           }}
         >
-          Todos ({allNodes.length})
+          الكل ({allNodes.length})
         </button>
         {TYPE_ORDER.filter((t) => typeCounts[t] > 0).map((t) => (
           <button
@@ -438,7 +438,7 @@ export function ConsultMindMap({
             className={`zf-mm-chip ${focusNeighborhood ? 'active' : ''}`}
             onClick={() => setFocusNeighborhood((v) => !v)}
           >
-            {focusNeighborhood ? 'Mostrando vizinhança' : 'Focar conexões deste nó'}
+            {focusNeighborhood ? 'عرض الجوار' : 'إبراز روابط هذه العقدة'}
           </button>
         )}
       </div>
@@ -469,7 +469,7 @@ export function ConsultMindMap({
         >
           {visibleNodes.length === 0 ? (
             <div className="zf-mindmap-empty">
-              Nenhuma entidade corresponde ao filtro atual.
+              لا يوجد كيان يطابق التصفية الحالية.
             </div>
           ) : (
             <svg
@@ -530,10 +530,10 @@ export function ConsultMindMap({
               </g>
             </svg>
           )}
-          <div className="zf-mindmap-hint">Arraste para mover · Clique em um nó para destacar conexões reais</div>
+          <div className="zf-mindmap-hint">اسحب للتحريك · انقر على عقدة لإبراز الروابط الفعلية</div>
         </div>
 
-        <aside className="zf-mindmap-inspector" aria-label="Detalhes do registro selecionado">
+        <aside className="zf-mindmap-inspector" aria-label="تفاصيل السجل المحدد">
           {selectedNode ? (
             <>
               <div className="zf-mm-insp-head">
@@ -564,23 +564,23 @@ export function ConsultMindMap({
                         selectedNode.type === 'contact'
                           ? `investigue ${selectedNode.label}`
                           : selectedNode.type === 'campaign'
-                            ? `analise a origem ${selectedNode.label}`
+                            ? `حلّل المصدر ${selectedNode.label}`
                             : selectedNode.type === 'agent'
-                              ? `analise o agente ${selectedNode.label}`
+                              ? `حلّل الوكيل ${selectedNode.label}`
                               : selectedNode.label;
                       onAsk(prompt);
                       onClose();
                     }}
                   >
-                    <Sparkles size={13} /> Investigar na Consulta
+                    <Sparkles size={13} /> التحقيق في الاستعلام
                   </button>
                 )}
               </div>
 
               <div className="zf-mm-insp-links">
-                <span className="zf-mm-insp-k">Vínculos reais ({selectedLinks.length})</span>
+                <span className="zf-mm-insp-k">الروابط الفعلية ({selectedLinks.length})</span>
                 {selectedLinks.length === 0 ? (
-                  <p className="zf-mm-insp-empty">Sem outros vínculos diretos registrados no banco.</p>
+                  <p className="zf-mm-insp-empty">لا توجد روابط مباشرة أخرى في قاعدة البيانات.</p>
                 ) : (
                   <ul>
                     {selectedLinks.slice(0, 14).map((l) => (
@@ -602,9 +602,9 @@ export function ConsultMindMap({
             </>
           ) : (
             <div className="zf-mm-insp-idle">
-              <strong>Selecione um nó no mapa</strong>
+              <strong>اختر عقدة في الخريطة</strong>
               <p>
-                Clique em qualquer contato, origem, produto, proposta, reunião, agente ou aprendizado para inspecionar seus vínculos reais e abrir o registro correspondente no CRM.
+                انقر على أي جهة اتصال أو مصدر أو منتج أو عرض أو اجتماع أو وكيل أو تعلّم لفحص روابطه الفعلية وفتح سجله في CRM.
               </p>
               {map?.legend && (
                 <ul className="zf-mm-legend">

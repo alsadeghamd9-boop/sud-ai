@@ -435,7 +435,7 @@ app.post('/api/custom-tools', (req, res) => {
     sample_input = '',
     sampleInput = '',
   } = req.body || {};
-  if (!name || !url) return res.status(400).json({ error: 'Nome e URL da API são obrigatórios.' });
+  if (!name || !url) return res.status(400).json({ error: 'اسم API ورابطها مطلوبان.' });
   const id = uid('tool');
   const now = new Date().toISOString();
   const sample = String(sample_input || sampleInput || '').trim();
@@ -599,7 +599,7 @@ app.get('/api/consult/chats/:id', async (req, res) => {
   try {
     const { getConsultChat } = await import('./consult-history.mjs');
     const chat = getConsultChat(req.params.id);
-    if (!chat) return res.status(404).json({ ok: false, error: 'Não achei.' });
+    if (!chat) return res.status(404).json({ ok: false, error: 'لم أجد.' });
     res.json({ ok: true, chat });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
@@ -811,7 +811,7 @@ app.get('/api/consult/tools', async (req, res) => {
 
 app.post('/api/consult', async (req, res) => {
   const question = String(req.body?.question || req.body?.q || '').trim();
-  if (!question) return res.status(400).json({ ok: false, error: 'Digite uma pergunta.' });
+  if (!question) return res.status(400).json({ ok: false, error: 'اكتب سؤالاً.' });
   try {
     const out = await consultQuery(question, req.body?.context || null);
     res.json(out);
@@ -822,7 +822,7 @@ app.post('/api/consult', async (req, res) => {
 
 app.post('/api/consult/action', (req, res) => {
   try {
-    if (req.body?.confirmed !== true) return res.status(409).json({ok:false,error:'Confirme a ação na Consulta.'});
+    if (req.body?.confirmed !== true) return res.status(409).json({ok:false,error:'أكّد الإجراء في الاستعلام.'});
     const out = applyConsultAction(req.body || {});
     if (!out.ok) return res.status(400).json(out);
     res.json(out);
@@ -835,7 +835,7 @@ app.post('/api/custom-tools/:id/test', async (req, res) => {
   const tool =
     db.prepare('SELECT * FROM custom_tools WHERE id = ?').get(req.params.id) ||
     PUBLIC_API_CATALOG.find((c) => c.id === req.params.id);
-  if (!tool) return res.status(404).json({ ok: false, error: 'Ferramenta não encontrada.' });
+  if (!tool) return res.status(404).json({ ok: false, error: 'الأداة غير موجودة.' });
 
   const raw = req.body?.input;
   const hasTyped = raw !== undefined && raw !== null && String(raw).trim() !== '';
@@ -846,7 +846,7 @@ app.post('/api/custom-tools/:id/test', async (req, res) => {
   if (String(tool.url).includes('{{input}}') && !param) {
     return res.json({
       ok: false,
-      error: 'Informe o parâmetro {{input}} para testar esta API (ex: CNPJ, CEP, domínio).',
+      error: 'أدخل معامل {{input}} لاختبار API (مثال: السجل التجاري، الرمز البريدي، النطاق).',
     });
   }
 
@@ -920,7 +920,7 @@ app.get('/api/consult/contacts', (req, res) => {
 });
 app.post('/api/contacts', (req, res) => {
   const { name, phone, niche = 'geral', stage = 'novo', deal_value = 0 } = req.body || {};
-  if (!name || !phone) return res.status(400).json({ error: 'Nome e telefone são obrigatórios.' });
+  if (!name || !phone) return res.status(400).json({ error: 'الاسم والهاتف مطلوبان.' });
   const id = uid('cnt');
   const now = new Date().toISOString();
   const cleanPhone = String(phone).replace(/\D/g, '') || phone;
@@ -937,7 +937,7 @@ app.post('/api/contacts', (req, res) => {
 
 app.patch('/api/contacts/:id', (req, res) => {
   const cur = db.prepare('SELECT * FROM contacts WHERE id = ?').get(req.params.id);
-  if (!cur) return res.status(404).json({ ok: false, error: 'Contato não encontrado' });
+  if (!cur) return res.status(404).json({ ok: false, error: 'جهة الاتصال غير موجودة' });
   const { stage, deal_value, niche, dossier, recommended_product_id, note = '' } = req.body || {};
 
   if (stage !== undefined && stage !== cur.stage) {
@@ -978,10 +978,10 @@ app.get('/api/contacts/:id/messages', (req, res) => {
 
 app.post('/api/contacts/:id/send-audio', async (req, res) => {
   const contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(req.params.id);
-  if (!contact) return res.status(404).json({ error: 'Contato não encontrado' });
+  if (!contact) return res.status(404).json({ error: 'جهة الاتصال غير موجودة' });
   const text = String(req.body?.text || '').trim();
   const voiceId = req.body?.voiceId || undefined;
-  if (!text) return res.status(400).json({ error: 'Digite o texto para transformar em áudio.' });
+  if (!text) return res.status(400).json({ error: 'اكتب النص لتحويله إلى صوت.' });
 
   const synth = await synthesizeSpeech({ text, voiceId });
   if (!synth.ok) return res.status(400).json(synth);
@@ -1006,7 +1006,7 @@ app.post('/api/contacts/:id/send-audio', async (req, res) => {
 
 app.post('/api/contacts/:id/pix', async (req, res) => {
   const contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(req.params.id);
-  if (!contact) return res.status(404).json({ error: 'Contato não encontrado' });
+  if (!contact) return res.status(404).json({ error: 'جهة الاتصال غير موجودة' });
   const pixCfg = getSetting('pix_config', { key: '', merchantName: 'ZAPFLOW', city: 'SAO PAULO' });
   const key = String(req.body?.key || pixCfg.key || '').trim();
   const amount = Number(req.body?.amount ?? contact.deal_value ?? 0);
@@ -1036,7 +1036,7 @@ app.post('/api/contacts/:id/pix', async (req, res) => {
 
 app.post('/api/contacts/:id/send', async (req, res) => {
   const contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(req.params.id);
-  if (!contact) return res.status(404).json({ error: 'Contato não encontrado' });
+  if (!contact) return res.status(404).json({ error: 'جهة الاتصال غير موجودة' });
   const text = String(req.body?.text || '').trim();
   const mode = req.body?.mode || 'human'; // 'human' | 'simulate_client'
   if (!text) return res.status(400).json({ error: 'Mensagem vazia' });
@@ -1066,7 +1066,7 @@ app.post('/api/contacts/:id/send', async (req, res) => {
 // Pausar ou devolver a conversa para a automação (botão na conversa).
 app.post('/api/contacts/:id/automation', (req, res) => {
   const contact = db.prepare('SELECT id FROM contacts WHERE id = ?').get(req.params.id);
-  if (!contact) return res.status(404).json({ ok: false, error: 'Contato não encontrado' });
+  if (!contact) return res.status(404).json({ ok: false, error: 'جهة الاتصال غير موجودة' });
   if (req.body?.paused) {
     const until = pauseAutomation(contact.id, req.body?.hours ?? (getAutoReplyConfig().humanPauseHours || 12));
     return res.json({ ok: true, aiPausedUntil: until });
@@ -1078,11 +1078,11 @@ app.post('/api/contacts/:id/automation', (req, res) => {
 // --- Upload de áudio gravado pelo microfone do usuário ---
 app.post('/api/contacts/:id/audio-upload', async (req, res) => {
   const contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(req.params.id);
-  if (!contact) return res.status(404).json({ error: 'Contato não encontrado' });
+  if (!contact) return res.status(404).json({ error: 'جهة الاتصال غير موجودة' });
   const { dataUrl, mode = 'human' } = req.body || {};
-  if (!dataUrl || typeof dataUrl !== 'string') return res.status(400).json({ error: 'Áudio inválido.' });
+  if (!dataUrl || typeof dataUrl !== 'string') return res.status(400).json({ error: 'الصوت غير صالح.' });
   const m = dataUrl.match(/^data:([^;]+);base64,(.+)$/);
-  if (!m) return res.status(400).json({ error: 'Formato base64 inválido.' });
+  if (!m) return res.status(400).json({ error: 'صيغة base64 غير صالحة.' });
   const mime = m[1];
   const ext = mime.includes('ogg') ? 'ogg' : mime.includes('mp4') ? 'm4a' : 'webm';
   const buf = Buffer.from(m[2], 'base64');
@@ -1169,9 +1169,9 @@ async function analyzeImageWithVision(dataUrl, caption = '') {
 
 app.post('/api/contacts/:id/image-upload', async (req, res) => {
   const contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(req.params.id);
-  if (!contact) return res.status(404).json({ error: 'Contato não encontrado' });
+  if (!contact) return res.status(404).json({ error: 'جهة الاتصال غير موجودة' });
   const { dataUrl, caption = '', mode = 'simulate_client' } = req.body || {};
-  if (!dataUrl || typeof dataUrl !== 'string') return res.status(400).json({ error: 'Imagem inválida.' });
+  if (!dataUrl || typeof dataUrl !== 'string') return res.status(400).json({ error: 'الصورة غير صالحة.' });
   const m = dataUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
   if (!m) return res.status(400).json({ error: 'Envie PNG, JPG ou WEBP.' });
   const ext = m[1].includes('png') ? 'png' : m[1].includes('webp') ? 'webp' : 'jpg';
@@ -1228,14 +1228,14 @@ async function buildFollowupText(contact) {
 // Rascunho: não envia nada. A tela coloca o texto no campo para o atendente ajustar e enviar.
 app.post('/api/contacts/:id/followup/draft', async (req, res) => {
   const contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(req.params.id);
-  if (!contact) return res.status(404).json({ error: 'Contato não encontrado' });
+  if (!contact) return res.status(404).json({ error: 'جهة الاتصال غير موجودة' });
   res.json({ ok: true, ...(await buildFollowupText(contact)) });
 });
 
 // Envio direto (API/integrações). Aceita um texto pronto em body.text.
 app.post('/api/contacts/:id/followup', async (req, res) => {
   const contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(req.params.id);
-  if (!contact) return res.status(404).json({ error: 'Contato não encontrado' });
+  if (!contact) return res.status(404).json({ error: 'جهة الاتصال غير موجودة' });
   const text = String(req.body?.text || '').trim() || (await buildFollowupText(contact)).text;
   const wa = await sendWhatsAppText(contact.phone, text);
   const now = new Date().toISOString();
@@ -1259,7 +1259,7 @@ app.put('/api/workflows/:id', (req, res) => {
 // --- Agents ---
 app.post('/api/agents', (req, res) => {
   const { name, role = 'sdr', niche = 'geral', system_prompt, tools = [], skills = [] } = req.body || {};
-  if (!name || !system_prompt) return res.status(400).json({ error: 'Nome e prompt são obrigatórios.' });
+  if (!name || !system_prompt) return res.status(400).json({ error: 'الاسم والتوجيه مطلوبان.' });
   const id = uid('ag');
   const now = new Date().toISOString();
   db.prepare('INSERT INTO agents (id, name, role, niche, system_prompt, tools_json, skills_json, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)').run(
@@ -1361,7 +1361,7 @@ app.post('/api/products', (req, res) => {
 // --- Suppliers (Fornecedores & Reposição) ---
 app.post('/api/suppliers', (req, res) => {
   const { name, phone, category = 'Insumos', notes = '' } = req.body || {};
-  if (!name || !phone) return res.status(400).json({ error: 'Nome e WhatsApp do fornecedor são obrigatórios.' });
+  if (!name || !phone) return res.status(400).json({ error: 'اسم المورد ورقم WhatsApp مطلوبان.' });
   const id = uid('sup');
   const now = new Date().toISOString();
   db.prepare('INSERT INTO suppliers (id, name, phone, category, notes, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(
@@ -1377,7 +1377,7 @@ app.delete('/api/suppliers/:id', (req, res) => {
 
 app.post('/api/suppliers/:id/order-restock', async (req, res) => {
   const sup = db.prepare('SELECT * FROM suppliers WHERE id = ?').get(req.params.id);
-  if (!sup) return res.status(404).json({ error: 'Fornecedor não encontrado.' });
+  if (!sup) return res.status(404).json({ error: 'المورد غير موجود.' });
   const items = db
     .prepare('SELECT * FROM products WHERE supplier_id = ? AND stock >= 0 AND stock <= min_stock')
     .all(sup.id);
@@ -1399,7 +1399,7 @@ app.post('/api/orders', (req, res) => {
   const finalItem = item_name || prod?.name || 'Pedido';
   const finalAmount = total_amount !== undefined && total_amount !== '' ? Number(total_amount) : (prod ? Number(prod.price) * qty : 0);
   if (!Number.isFinite(finalAmount) || finalAmount < 0) {
-    return res.status(400).json({ ok: false, error: 'Valor do pedido inválido: informe um número maior ou igual a zero.' });
+    return res.status(400).json({ ok: false, error: 'قيمة الطلب غير صالحة: أدخل رقماً صفراً أو أكبر.' });
   }
   const finalCustomer = customer_name || (contact_id ? db.prepare('SELECT name FROM contacts WHERE id = ?').get(contact_id)?.name : '') || 'Cliente avulso';
 
@@ -1456,11 +1456,11 @@ app.post('/api/orders', (req, res) => {
 
 app.patch('/api/orders/:id', (req, res) => {
   const cur = db.prepare('SELECT * FROM orders WHERE id = ?').get(req.params.id);
-  if (!cur) return res.status(404).json({ ok: false, error: 'Pedido não encontrado' });
+  if (!cur) return res.status(404).json({ ok: false, error: 'الطلب غير موجود' });
   const { op_stage, notes, quantity, total_amount, toIndex } = req.body || {};
   // Valida antes de mexer em etapa/estoque, para não aplicar metade do PATCH.
   if (total_amount !== undefined && !(Number.isFinite(Number(total_amount)) && Number(total_amount) >= 0)) {
-    return res.status(400).json({ ok: false, error: 'Valor do pedido inválido: informe um número maior ou igual a zero.' });
+    return res.status(400).json({ ok: false, error: 'قيمة الطلب غير صالحة: أدخل رقماً صفراً أو أكبر.' });
   }
 
   let moveResult = null;
@@ -1527,7 +1527,7 @@ app.patch('/api/orders/:id', (req, res) => {
 // --- Expenses (Motoboys, Insumos, Custos do Dia) ---
 app.post('/api/expenses', (req, res) => {
   const { title, category = 'Motoboy', amount = 0 } = req.body || {};
-  if (!title) return res.status(400).json({ error: 'Descrição do custo é obrigatória.' });
+  if (!title) return res.status(400).json({ error: 'وصف التكلفة مطلوب.' });
   const id = uid('exp');
   const now = new Date().toISOString();
   db.prepare('INSERT INTO expenses (id, title, category, amount, created_at) VALUES (?, ?, ?, ?, ?)').run(
@@ -1547,7 +1547,7 @@ app.delete('/api/expenses/:id', (req, res) => {
 app.get('/api/daily-close', (_req, res) => res.json(computeDailyClose()));
 app.post('/api/daily-close/send', async (req, res) => {
   const phone = String(req.body?.phone || '').replace(/\D/g, '');
-  if (!phone) return res.status(400).json({ error: 'Informe o seu número de WhatsApp para receber o fechamento.' });
+  if (!phone) return res.status(400).json({ error: 'أدخل رقم WhatsApp لاستلام الإقفال.' });
   const close = computeDailyClose();
   const wa = await sendWhatsAppText(phone, close.summaryText);
   res.json({ ok: true, close, ...wa });
@@ -1570,14 +1570,14 @@ app.post('/api/proposals/generate', async (req, res) => {
 app.post('/api/proposals', (req, res) => {
   const body = req.body || {};
   const contact = db.prepare('SELECT id FROM contacts WHERE id = ?').get(String(body.contact_id || ''));
-  if (!contact) return res.status(400).json({ ok: false, error: 'Escolha um cliente válido.' });
+  if (!contact) return res.status(400).json({ ok: false, error: 'اختر عميلاً صالحاً.' });
   const productId = body.product_id ? String(body.product_id) : null;
-  if (productId && !db.prepare('SELECT id FROM products WHERE id = ?').get(productId)) return res.status(400).json({ ok: false, error: 'Produto não encontrado.' });
+  if (productId && !db.prepare('SELECT id FROM products WHERE id = ?').get(productId)) return res.status(400).json({ ok: false, error: 'المنتج غير موجود.' });
   const title = String(body.title || '').trim().slice(0, 200);
   const content = String(body.content_md || '').trim().slice(0, 20000);
   const docType = ['proposta', 'contrato', 'aviso'].includes(String(body.doc_type)) ? String(body.doc_type) : 'proposta';
   const amount = body.amount === undefined || body.amount === '' ? 0 : Number(body.amount);
-  if (!title || !content || !Number.isFinite(amount) || amount < 0) return res.status(400).json({ ok: false, error: 'Preencha título, texto e valor válido.' });
+  if (!title || !content || !Number.isFinite(amount) || amount < 0) return res.status(400).json({ ok: false, error: 'أدخل العنوان والنص وقيمة صالحة.' });
   const id = uid('prop');
   db.prepare('INSERT INTO proposals (id, contact_id, product_id, doc_type, title, amount, content_md, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
     .run(id, contact.id, productId, docType, title, amount, content, 'draft', new Date().toISOString());
@@ -1589,27 +1589,27 @@ app.post('/api/proposals', (req, res) => {
 
 app.patch('/api/proposals/:id', (req, res) => {
   const current = db.prepare('SELECT * FROM proposals WHERE id = ?').get(req.params.id);
-  if (!current) return res.status(404).json({ ok: false, error: 'Proposta não encontrada.' });
+  if (!current) return res.status(404).json({ ok: false, error: 'العرض غير موجود.' });
   const body = req.body || {};
   const title = body.title === undefined ? current.title : String(body.title).trim().slice(0, 200);
   const content = body.content_md === undefined ? current.content_md : String(body.content_md).trim().slice(0, 20000);
   const docType = body.doc_type === undefined ? (current.doc_type || 'proposta') : (['proposta', 'contrato', 'aviso'].includes(String(body.doc_type)) ? String(body.doc_type) : current.doc_type || 'proposta');
   const amount = body.amount === undefined ? current.amount : Number(body.amount);
   const status = body.status === undefined ? current.status : String(body.status);
-  if (!title || !content || !Number.isFinite(amount) || amount < 0) return res.status(400).json({ ok: false, error: 'Preencha título, texto e valor válido.' });
-  if (!['draft','sent','accepted','rejected'].includes(status) || (body.status !== undefined && status === 'sent')) return res.status(400).json({ ok: false, error: 'Estado inválido. O envio só pode ser registrado pelo WhatsApp.' });
-  if (body.status !== undefined && status !== current.status && !(current.status === 'sent' && ['accepted','rejected'].includes(status)) && !(current.status === 'rejected' && status === 'draft')) return res.status(400).json({ ok: false, error: 'Transição de estado inválida.' });
-  if (current.status !== 'draft' && (body.title !== undefined || body.content_md !== undefined || body.amount !== undefined)) return res.status(400).json({ ok: false, error: 'Só rascunhos podem ser editados.' });
+  if (!title || !content || !Number.isFinite(amount) || amount < 0) return res.status(400).json({ ok: false, error: 'أدخل العنوان والنص وقيمة صالحة.' });
+  if (!['draft','sent','accepted','rejected'].includes(status) || (body.status !== undefined && status === 'sent')) return res.status(400).json({ ok: false, error: 'الحالة غير صالحة. لا يمكن تسجيل الإرسال إلا عبر WhatsApp.' });
+  if (body.status !== undefined && status !== current.status && !(current.status === 'sent' && ['accepted','rejected'].includes(status)) && !(current.status === 'rejected' && status === 'draft')) return res.status(400).json({ ok: false, error: 'تغيير الحالة غير صالح.' });
+  if (current.status !== 'draft' && (body.title !== undefined || body.content_md !== undefined || body.amount !== undefined)) return res.status(400).json({ ok: false, error: 'لا يمكن تعديل المسودات فقط.' });
   db.prepare('UPDATE proposals SET doc_type = ?, title = ?, amount = ?, content_md = ?, status = ? WHERE id = ?').run(docType, title, amount, content, status, current.id);
   res.json({ ok: true, proposal: db.prepare('SELECT * FROM proposals WHERE id = ?').get(current.id) });
 });
 
 app.post('/api/proposals/:id/send', async (req, res) => {
   const prop = db.prepare('SELECT * FROM proposals WHERE id = ?').get(req.params.id);
-  if (!prop) return res.status(404).json({ error: 'Proposta não encontrada' });
-  if (prop.status !== 'draft') return res.status(409).json({ ok: false, error: 'Esta proposta já saiu do estado de rascunho.' });
+  if (!prop) return res.status(404).json({ error: 'العرض غير موجود' });
+  if (prop.status !== 'draft') return res.status(409).json({ ok: false, error: 'هذا العرض خرج من حالة المسودة.' });
   const contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(prop.contact_id);
-  if (!contact) return res.status(404).json({ error: 'Contato não encontrado' });
+  if (!contact) return res.status(404).json({ error: 'جهة الاتصال غير موجودة' });
   const wa = await sendWhatsAppText(contact.phone, prop.content_md);
   if (!wa.sentViaWhatsApp) return res.status(409).json({ ok: false, error: wa.reason || 'WhatsApp não conectado.', ...wa });
   const now = new Date().toISOString();
@@ -1622,7 +1622,7 @@ app.post('/api/proposals/:id/send', async (req, res) => {
 
 app.post('/api/proposals/:id/duplicate', (req, res) => {
   const current = db.prepare('SELECT * FROM proposals WHERE id = ?').get(req.params.id);
-  if (!current) return res.status(404).json({ ok: false, error: 'Proposta não encontrada.' });
+  if (!current) return res.status(404).json({ ok: false, error: 'العرض غير موجود.' });
   const id = uid('prop');
   const title = `${current.title} (cópia)`.slice(0, 200);
   db.prepare('INSERT INTO proposals (id, contact_id, product_id, title, amount, content_md, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
@@ -1632,9 +1632,9 @@ app.post('/api/proposals/:id/duplicate', (req, res) => {
 
 app.delete('/api/proposals/:id', (req, res) => {
   const current = db.prepare('SELECT * FROM proposals WHERE id = ?').get(req.params.id);
-  if (!current) return res.status(404).json({ ok: false, error: 'Proposta não encontrada.' });
+  if (!current) return res.status(404).json({ ok: false, error: 'العرض غير موجود.' });
   if (current.status === 'sent' || current.status === 'accepted') {
-    return res.status(409).json({ ok: false, error: 'Propostas enviadas ou aceitas não podem ser apagadas.' });
+    return res.status(409).json({ ok: false, error: 'لا يمكن حذف العروض المرسلة أو المقبولة.' });
   }
   db.prepare('DELETE FROM proposals WHERE id = ?').run(current.id);
   res.json({ ok: true });
@@ -1649,7 +1649,7 @@ app.post('/api/packs/nutri', (req, res) => res.json(runNutriAssessment(req.body 
 
 // --- Static frontend ---
 // Unknown API routes must never fall through to the SPA's HTML document.
-app.use('/api', (_req, res) => res.status(404).json({ error: 'Rota de API não encontrada. Reinicie o servidor do ZapFlow e atualize a página.' }));
+app.use('/api', (_req, res) => res.status(404).json({ error: 'مسار API غير موجود. أعد تشغيل خادم sud-ai وحدّث الصفحة.' }));
 app.use('/api', (error, _req, res, _next) => {
   console.error('[ZapFlow API]', error.message);
   res.status(error.status || 500).json({ error: error.status === 400 ? 'Dados inválidos na solicitação.' : 'Não foi possível salvar. Consulte o terminal do servidor.' });

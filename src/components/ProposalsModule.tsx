@@ -73,16 +73,16 @@ type GenerateDraft = {
 };
 
 const STATUS_LABELS: Record<string, string> = {
-  draft: 'Rascunho',
+  draft: 'مسودة',
   sent: 'Enviado',
-  accepted: 'Aceito',
-  rejected: 'Recusado',
+  accepted: 'مقبول',
+  rejected: 'مرفوض',
 };
 
 const DOC_TYPE_META: Record<DocType, { label: string; plural: string; icon: React.ReactNode }> = {
-  proposta: { label: 'Proposta', plural: 'Propostas', icon: <FileText size={14} /> },
-  contrato: { label: 'Contrato', plural: 'Contratos', icon: <FileCheck2 size={14} /> },
-  aviso: { label: 'Aviso', plural: 'Avisos', icon: <Bell size={14} /> },
+  proposta: { label: 'عرض سعر', plural: 'Propostas', icon: <FileText size={14} /> },
+  contrato: { label: 'العقد', plural: 'Contratos', icon: <FileCheck2 size={14} /> },
+  aviso: { label: 'تنبيه', plural: 'التنبيهات', icon: <Bell size={14} /> },
 };
 
 const money = (value: number) => Number(value || 0).toLocaleString('ar', { style: 'currency', currency: 'SDG' });
@@ -223,7 +223,7 @@ export function ProposalsModule({
           }),
         });
         const out = await response.json();
-        if (!response.ok || !out.ok) throw new Error(out.error || 'Não foi possível gerar o documento.');
+        if (!response.ok || !out.ok) throw new Error(out.error || 'تعذّر إنشاء المستند.');
         setOpenedId(out.proposal.id);
         setPreviewMode('a4');
         setSection('docs');
@@ -246,7 +246,7 @@ export function ProposalsModule({
         }),
       });
       const out = await response.json();
-      if (!response.ok) throw new Error(out.error || 'Não foi possível salvar.');
+      if (!response.ok) throw new Error(out.error || 'تعذّر الحفظ.');
       setOpenedId(out.proposal.id);
       setPreviewMode('a4');
       setSection('docs');
@@ -289,7 +289,7 @@ export function ProposalsModule({
       await loadTemplates();
       setEditingTemplate(out.template);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Não foi possível importar o modelo.');
+      setError(err instanceof Error ? err.message : 'تعذّر استيراد القالب.');
     } finally {
       setBusy(false);
     }
@@ -303,8 +303,8 @@ export function ProposalsModule({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           doc_type,
-          name: `Novo modelo · ${DOC_TYPE_META[doc_type].label}`,
-          description: 'Modelo personalizado no Editor A4.',
+          name: `قالب جديد · ${DOC_TYPE_META[doc_type].label}`,
+          description: 'قالب مخصص في محرر A4.',
           body_html: `<h2>{{proposta.titulo}}</h2><p>Destinatário: <strong>{{cliente.nome}}</strong></p><div>{{ia.escopo}}</div>`,
           is_default: false,
         }),
@@ -345,7 +345,7 @@ export function ProposalsModule({
         body: JSON.stringify({ status: next }),
       });
       const out = await response.json();
-      if (!response.ok) throw new Error(out.error || 'Não foi possível alterar o estado.');
+      if (!response.ok) throw new Error(out.error || 'تعذّر تغيير الحالة.');
       await refresh();
     } catch (err) { setError(err instanceof Error ? err.message : 'Falha ao atualizar.'); }
     finally { setBusy(false); }
@@ -357,10 +357,10 @@ export function ProposalsModule({
     try {
       const response = await fetch(`/api/proposals/${sendProposal.id}/send`, { method: 'POST' });
       const out = await response.json();
-      if (!response.ok) throw new Error(out.error || 'Não foi possível enviar.');
+      if (!response.ok) throw new Error(out.error || 'تعذّر الإرسال.');
       setSendId(null);
       await refresh();
-    } catch (err) { setError(err instanceof Error ? err.message : 'Falha no envio.'); }
+    } catch (err) { setError(err instanceof Error ? err.message : 'فشل الإرسال.'); }
     finally { setBusy(false); }
   };
 
@@ -386,7 +386,7 @@ export function ProposalsModule({
     try {
       const response = await fetch(`/api/proposals/${item.id}/duplicate`, { method: 'POST' });
       const out = await response.json();
-      if (!response.ok) throw new Error(out.error || 'Não foi possível duplicar.');
+      if (!response.ok) throw new Error(out.error || 'تعذّر التكرار.');
       setOpenedId(out.proposal.id);
       await refresh();
     } catch (err) { setError(err instanceof Error ? err.message : 'Falha ao duplicar.'); }
@@ -403,7 +403,7 @@ export function ProposalsModule({
     try {
       const response = await fetch(`/api/proposals/${item.id}`, { method: 'DELETE' });
       const out = await response.json();
-      if (!response.ok) throw new Error(out.error || 'Não foi possível excluir.');
+      if (!response.ok) throw new Error(out.error || 'تعذّر الحذف.');
       setConfirmDeleteId(null);
       if (openedId === item.id) setOpenedId(null);
       await refresh();
@@ -416,7 +416,7 @@ export function ProposalsModule({
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } else {
-      setError('Não foi possível copiar.');
+      setError('تعذّر النسخ.');
     }
   };
 
@@ -427,7 +427,7 @@ export function ProposalsModule({
     const fakeProp: ProposalItem = {
       id: editingTemplate.id,
       contact_id: contacts[0]?.id || '',
-      contact_name: contacts[0]?.name || 'Cliente Exemplo',
+      contact_name: contacts[0]?.name || 'عميل تجريبي',
       doc_type: editingTemplate.doc_type,
       title: editingTemplate.name,
       amount: 1990,
@@ -448,17 +448,17 @@ export function ProposalsModule({
         <div className="proposal-studio-bar">
           <div className="proposal-studio-left">
             <button type="button" className="btn" onClick={() => setEditingTemplate(null)}>
-              <ArrowLeft size={15} /> Voltar aos modelos
+              <ArrowLeft size={15} /> رجوع إلى القوالب
             </button>
             <div className="proposal-studio-title">
               <div className="proposal-detail-badges">
                 <span className={`doc-type-badge ${editingTemplate.doc_type}`}>
-                  {DOC_TYPE_META[editingTemplate.doc_type].icon} Modelo · {DOC_TYPE_META[editingTemplate.doc_type].label}
+                  {DOC_TYPE_META[editingTemplate.doc_type].icon} القالب · {DOC_TYPE_META[editingTemplate.doc_type].label}
                 </span>
-                {editingTemplate.is_default ? <span className="selo selo-ok"><Star size={11} /> Guia padrão da IA</span> : null}
+                {editingTemplate.is_default ? <span className="selo selo-ok"><Star size={11} /> دليل الذكاء الاصطناعي الافتراضي</span> : null}
               </div>
               <h2>{editingTemplate.name}</h2>
-              <p>Edite o cabeçalho, corpo, rodapé e variáveis. A IA usa esta estrutura para gerar documentos em segundos.</p>
+              <p>عدّل الترويسة والنص والتذييل والمتغيرات. يستخدم الذكاء الاصطناعي هذا الهيكل لإنشاء المستندات في ثوانٍ.</p>
             </div>
           </div>
           <div className="proposal-studio-right">
@@ -471,7 +471,7 @@ export function ProposalsModule({
                   setEditingTemplate((prev) => (prev ? { ...prev, is_default: 1 } : prev));
                 }}
               >
-                <Star size={14} /> Definir como padrão
+                <Star size={14} /> تعيين كافتراضي
               </button>
             )}
           </div>
@@ -511,7 +511,7 @@ export function ProposalsModule({
         <div className="proposal-studio-bar">
           <div className="proposal-studio-left">
             <button type="button" className="btn" onClick={() => setOpenedId(null)}>
-              <ArrowLeft size={15} /> Voltar
+              <ArrowLeft size={15} /> رجوع
             </button>
             <div className="proposal-studio-title">
               <div className="proposal-detail-badges">
@@ -521,9 +521,9 @@ export function ProposalsModule({
               </div>
               <h2>{opened.title}</h2>
               <p>
-                Para{' '}
+                إلى{' '}
                 <button type="button" className="proposal-inline-link" onClick={() => openContact(opened.contact_id)}>
-                  {contact?.name || opened.contact_name || 'Cliente'} <ArrowRight size={12} />
+                  {contact?.name || opened.contact_name || 'العميل'} <ArrowRight size={12} />
                 </button>
                 {contact?.phone && <span className="mono"> · {contact.phone}</span>}
                 <span> · {date(opened.created_at)}</span>
@@ -532,12 +532,12 @@ export function ProposalsModule({
           </div>
 
           <div className="proposal-studio-right">
-            <div className="proposal-view-toggle" role="tablist" aria-label="Modo de visualização">
+            <div className="proposal-view-toggle" role="tablist" aria-label="وضع العرض">
               <button type="button" role="tab" aria-selected={previewMode === 'a4'} className={previewMode === 'a4' ? 'active' : ''} onClick={() => setPreviewMode('a4')}>
-                <FileText size={14} /> Folha A4
+                <FileText size={14} /> ورقة A4
               </button>
               <button type="button" role="tab" aria-selected={previewMode === 'document'} className={previewMode === 'document' ? 'active' : ''} onClick={() => setPreviewMode('document')}>
-                <Eye size={14} /> Texto
+                <Eye size={14} /> النص
               </button>
               <button type="button" role="tab" aria-selected={previewMode === 'whatsapp'} className={previewMode === 'whatsapp' ? 'active' : ''} onClick={() => setPreviewMode('whatsapp')}>
                 <MessageSquare size={14} /> WhatsApp
@@ -545,29 +545,29 @@ export function ProposalsModule({
             </div>
 
             {opened.status === 'draft' && (
-              <button type="button" className="btn btn-acao" disabled={!whatsappConnected} title={whatsappConnected ? '' : 'Conecte o WhatsApp antes de enviar'} onClick={() => setSendId(opened.id)}>
+              <button type="button" className="btn btn-acao" disabled={!whatsappConnected} title={whatsappConnected ? '' : 'اربط WhatsApp قبل الإرسال'} onClick={() => setSendId(opened.id)}>
                 <Send size={15} /> Enviar
               </button>
             )}
             {opened.status === 'draft' && <button type="button" className="btn" onClick={() => startEdit(opened)}>Editar</button>}
             {opened.status === 'sent' && (
               <>
-                <button type="button" className="btn btn-acao" disabled={busy} onClick={() => changeStatus('accepted')}><Check size={15} /> Aceito</button>
-                <button type="button" className="btn" disabled={busy} onClick={() => changeStatus('rejected')}>Recusado</button>
+                <button type="button" className="btn btn-acao" disabled={busy} onClick={() => changeStatus('accepted')}><Check size={15} /> مقبول</button>
+                <button type="button" className="btn" disabled={busy} onClick={() => changeStatus('rejected')}>مرفوض</button>
               </>
             )}
             {opened.status === 'rejected' && (
-              <button type="button" className="btn" disabled={busy} onClick={() => changeStatus('draft')}>Reabrir</button>
+              <button type="button" className="btn" disabled={busy} onClick={() => changeStatus('draft')}>إعادة فتح</button>
             )}
             <button type="button" className="btn" onClick={() => copyContent(opened.content_md)}>
-              {copied ? <><Check size={14} /> Copiado</> : <><Copy size={14} /> Copiar</>}
+              {copied ? <><Check size={14} /> تم النسخ</> : <><Copy size={14} /> نسخ</>}
             </button>
-            <button type="button" className="btn" disabled={busy} onClick={() => duplicate(opened)} title="Duplicar">
+            <button type="button" className="btn" disabled={busy} onClick={() => duplicate(opened)} title="تكرار">
               <Files size={14} />
             </button>
             {(opened.status === 'draft' || opened.status === 'rejected') && (
               <button type="button" className={`btn ${confirmDeleteId === opened.id ? 'btn-perigo' : ''}`} disabled={busy} onClick={() => remove(opened)} title="Excluir">
-                <Trash2 size={14} /> {confirmDeleteId === opened.id ? 'Confirmar' : ''}
+                <Trash2 size={14} /> {confirmDeleteId === opened.id ? 'تأكيد' : ''}
               </button>
             )}
           </div>
@@ -577,18 +577,18 @@ export function ProposalsModule({
 
         {opened.status === 'draft' && !whatsappConnected && (
           <p className="proposal-connect-note">
-            WhatsApp desconectado. Você pode editar a folha A4 e baixar PDF normalmente; conecte para disparar direto na conversa.
+            WhatsApp غير متصل. يمكنك تعديل ورقة A4 وتنزيل PDF عادةً؛ اربطه للإرسال مباشرة في المحادثة.
             {openWhatsAppSetup && (
-              <> <button type="button" className="proposal-inline-link" onClick={openWhatsAppSetup}>Conectar agora →</button></>
+              <> <button type="button" className="proposal-inline-link" onClick={openWhatsAppSetup}>ربط الآن →</button></>
             )}
           </p>
         )}
 
-        <ol className="proposal-stepper" aria-label="Andamento">
-          <li className={stageStep >= 1 ? 'done' : ''}><span>1</span> Rascunho</li>
-          <li className={stageStep >= 2 ? 'done' : ''}><span>2</span> Enviado no WhatsApp</li>
+        <ol className="proposal-stepper" aria-label="قيد التنفيذ">
+          <li className={stageStep >= 1 ? 'done' : ''}><span>1</span> مسودة</li>
+          <li className={stageStep >= 2 ? 'done' : ''}><span>2</span> مُرسل في WhatsApp</li>
           <li className={opened.status === 'accepted' ? 'done ok' : opened.status === 'rejected' ? 'done err' : ''}>
-            <span>3</span> {opened.status === 'rejected' ? 'Recusado' : 'Concluído / Aceito'}
+            <span>3</span> {opened.status === 'rejected' ? 'مرفوض' : 'Concluído / Aceito'}
           </li>
         </ol>
 
@@ -604,7 +604,7 @@ export function ProposalsModule({
         ) : (
           <div className="proposal-wa-stage">
             <div className="proposal-wa-bubble">
-              <div className="proposal-wa-sender">Você → {contact?.name || opened.contact_name || 'Cliente'}</div>
+              <div className="proposal-wa-sender">أنت → {contact?.name || opened.contact_name || 'العميل'}</div>
               <pre>{opened.content_md}</pre>
               <div className="proposal-wa-foot">
                 <span>{dt === 'aviso' ? 'Comunicado' : money(opened.amount)}</span>
@@ -628,25 +628,25 @@ export function ProposalsModule({
         <form className="proposal-drawer" onSubmit={submitDraft}>
           <div className="proposal-drawer-head">
             <div>
-              <p className="proposal-kicker">GERADOR COM MODELO + CRM</p>
+              <p className="proposal-kicker">منشئ بالقالب + CRM</p>
               <h3>{draft.id ? 'Editar rascunho' : 'Gerar documento'}</h3>
             </div>
-            <button type="button" aria-label="Fechar" onClick={() => setDraft(null)}><X size={20} /></button>
+            <button type="button" aria-label="إغلاق" onClick={() => setDraft(null)}><X size={20} /></button>
           </div>
 
           {!draft.id && (
             <div className="doc-mode-toggle" role="tablist">
               <button type="button" className={draft.mode === 'ai' ? 'active' : ''} onClick={() => setDraft({ ...draft, mode: 'ai' })}>
-                <Sparkles size={14} /> Gerar com IA + Modelo
+                <Sparkles size={14} /> إنشاء بالذكاء الاصطناعي + القالب
               </button>
               <button type="button" className={draft.mode === 'manual' ? 'active' : ''} onClick={() => setDraft({ ...draft, mode: 'manual' })}>
-                <FileText size={14} /> Escrever manual
+                <FileText size={14} /> كتابة يدوية
               </button>
             </div>
           )}
 
           {/* Seletor de tipo: Proposta | Contrato | Aviso */}
-          <div className="doc-type-picker" role="radiogroup" aria-label="Tipo de documento">
+          <div className="doc-type-picker" role="radiogroup" aria-label="نوع المستند">
             {(['proposta', 'contrato', 'aviso'] as DocType[]).map((t) => (
               <button
                 key={t}
@@ -667,9 +667,9 @@ export function ProposalsModule({
 
           <div className="proposal-fields">
             <label>
-              Cliente do CRM (puxa dossiê, conversas, pedidos e WhatsApp)
+              عميل CRM (يجلب الملف والمحادثات والطلبات وWhatsApp)
               <select required disabled={Boolean(draft.id)} value={draft.contact_id} onChange={(e) => setDraft({ ...draft, contact_id: e.target.value })}>
-                <option value="">Selecione um cliente</option>
+                <option value="">اختر عميلاً</option>
                 {contacts.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name} · {c.stage} {c.deal_value ? `(${money(c.deal_value)})` : ''}
@@ -680,11 +680,11 @@ export function ProposalsModule({
 
             {draft.mode === 'ai' && !draft.id && (
               <label>
-                Modelo (Guia A4)
+                القالب (دليل A4)
                 <select value={draft.template_id} onChange={(e) => setDraft({ ...draft, template_id: e.target.value })}>
                   {typeTemplates.map((t) => (
                     <option key={t.id} value={t.id}>
-                      {t.name} {t.is_default ? '★ Padrão' : ''}
+                      {t.name} {t.is_default ? '★ افتراضي' : ''}
                     </option>
                   ))}
                 </select>
@@ -693,7 +693,7 @@ export function ProposalsModule({
 
             {draft.doc_type !== 'aviso' && (
               <label>
-                Produto ou serviço (opcional)
+                المنتج أو الخدمة (اختياري)
                 <select
                   value={draft.product_id}
                   onChange={(e) => {
@@ -706,7 +706,7 @@ export function ProposalsModule({
                     });
                   }}
                 >
-                  <option value="">Usar dados do cliente / sob medida</option>
+                  <option value="">استخدام بيانات العميل / مخصص</option>
                   {products.map((p) => <option key={p.id} value={p.id}>{p.name} · {money(p.price)}</option>)}
                 </select>
               </label>
@@ -714,13 +714,13 @@ export function ProposalsModule({
 
             <div className="sys-form-grid">
               <label className={draft.doc_type === 'aviso' ? 'span-2' : ''}>
-                Título {draft.mode === 'ai' ? '(opcional)' : ''}
+                العنوان {draft.mode === 'ai' ? '(opcional)' : ''}
                 <input
                   required={draft.mode === 'manual'}
                   maxLength={200}
                   value={draft.title}
                   onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-                  placeholder={draft.mode === 'ai' ? 'Automático pelo cliente e produto' : 'Ex.: Contrato de Prestação de Serviços'}
+                  placeholder={draft.mode === 'ai' ? 'تلقائي حسب العميل والمنتج' : 'مثال: عقد تقديم خدمات'}
                 />
               </label>
               {draft.doc_type !== 'aviso' && (
@@ -734,7 +734,7 @@ export function ProposalsModule({
                     className="mono"
                     value={draft.amount}
                     onChange={(e) => setDraft({ ...draft, amount: e.target.value })}
-                    placeholder="Auto do CRM"
+                    placeholder="تلقائي من CRM"
                   />
                 </label>
               )}
@@ -742,17 +742,17 @@ export function ProposalsModule({
 
             {draft.mode === 'ai' && !draft.id ? (
               <label>
-                Diretriz extra para a IA (opcional)
+                توجيه إضافي للذكاء الاصطناعي (اختياري)
                 <textarea
                   rows={4}
                   value={draft.instructions}
                   onChange={(e) => setDraft({ ...draft, instructions: e.target.value })}
-                  placeholder="Ex.: incluir 10% de desconto no Pix, prazo de entrega em 10 dias, ou foco no atendimento 24h."
+                  placeholder="مثال: إضافة خصم 10% عند الدفع بـ Pix، تسليم خلال 10 أيام، أو التركيز على الدعم 24 ساعة."
                 />
               </label>
             ) : (
               <label>
-                Conteúdo do documento
+                محتوى المستند
                 <textarea required rows={9} maxLength={20000} value={draft.content_md} onChange={(e) => setDraft({ ...draft, content_md: e.target.value })} />
               </label>
             )}
@@ -763,9 +763,9 @@ export function ProposalsModule({
             <button type="button" className="btn" onClick={() => setDraft(null)}>Cancelar</button>
             <button type="submit" className="btn btn-acao" disabled={busy}>
               {draft.mode === 'ai' && !draft.id ? (
-                <><Sparkles size={15} /> {busy ? 'Gerando com CRM…' : 'Gerar Folha A4 agora'}</>
+                <><Sparkles size={15} /> {busy ? 'جارٍ الإنشاء من CRM…' : 'Gerar Folha A4 agora'}</>
               ) : (
-                busy ? 'Salvando…' : 'Salvar e abrir Folha A4'
+                busy ? 'Salvando…' : 'حفظ وفتح ورقة A4'
               )}
             </button>
           </div>
@@ -781,13 +781,13 @@ export function ProposalsModule({
         <form className="proposal-drawer" onSubmit={handleImportFile}>
           <div className="proposal-drawer-head">
             <div>
-              <p className="proposal-kicker">IMPORTAR GUIA</p>
-              <h3>Importar modelo (.docx, .html, .txt)</h3>
+              <p className="proposal-kicker">استيراد دليل</p>
+              <h3>استيراد قالب (.docx أو .html أو .txt)</h3>
             </div>
-            <button type="button" aria-label="Fechar" onClick={() => setImportDrawer(false)}><X size={20} /></button>
+            <button type="button" aria-label="إغلاق" onClick={() => setImportDrawer(false)}><X size={20} /></button>
           </div>
 
-          <div className="doc-type-picker" role="radiogroup" aria-label="Tipo do modelo">
+          <div className="doc-type-picker" role="radiogroup" aria-label="نوع القالب">
             {(['proposta', 'contrato', 'aviso'] as DocType[]).map((t) => (
               <button key={t} type="button" className={importForm.doc_type === t ? 'active' : ''} onClick={() => setImportForm((p) => ({ ...p, doc_type: t }))}>
                 {DOC_TYPE_META[t].icon} {DOC_TYPE_META[t].label}
@@ -797,7 +797,7 @@ export function ProposalsModule({
 
           <div className="proposal-fields">
             <label>
-              Arquivo do modelo (.docx do Word, .html, .md ou .txt)
+              ملف القالب (Word .docx أو .html أو .md أو .txt)
               <input
                 type="file"
                 required
@@ -813,12 +813,12 @@ export function ProposalsModule({
               />
             </label>
             <label>
-              Nome do modelo
-              <input required value={importForm.name} onChange={(e) => setImportForm((p) => ({ ...p, name: e.target.value }))} placeholder="Ex.: Contrato Padrão da Agência" />
+              اسم النموذج
+              <input required value={importForm.name} onChange={(e) => setImportForm((p) => ({ ...p, name: e.target.value }))} placeholder="مثال: عقد الوكالة القياسي" />
             </label>
             <label className="sys-check-field">
               <input type="checkbox" checked={importForm.setDefault} onChange={(e) => setImportForm((p) => ({ ...p, setDefault: e.target.checked }))} />
-              <span>Definir como guia padrão da IA para {DOC_TYPE_META[importForm.doc_type].plural}</span>
+              <span>تعيين كدليل افتراضي للذكاء الاصطناعي لـ {DOC_TYPE_META[importForm.doc_type].plural}</span>
             </label>
           </div>
 
@@ -826,7 +826,7 @@ export function ProposalsModule({
           <div className="proposal-drawer-actions">
             <button type="button" className="btn" onClick={() => setImportDrawer(false)}>Cancelar</button>
             <button type="submit" className="btn btn-acao" disabled={!importForm.file || busy}>
-              <Upload size={15} /> {busy ? 'Importando…' : 'Importar e editar A4'}
+              <Upload size={15} /> {busy ? 'Importando…' : 'استيراد وتعديل A4'}
             </button>
           </div>
         </form>
@@ -839,12 +839,12 @@ export function ProposalsModule({
     return (
       <div className="proposal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setSendId(null); }}>
         <div className="proposal-send-confirm" role="dialog" aria-modal="true" aria-labelledby="proposal-send-title">
-          <h3 id="proposal-send-title">Enviar este documento no WhatsApp?</h3>
-          <p>Para {contacts.find((c) => c.id === sendProposal.contact_id)?.name || sendProposal.contact_name} · {money(sendProposal.amount)}</p>
+          <h3 id="proposal-send-title">إرسال هذا المستند في WhatsApp؟</h3>
+          <p>إلى {contacts.find((c) => c.id === sendProposal.contact_id)?.name || sendProposal.contact_name} · {money(sendProposal.amount)}</p>
           <pre>{sendProposal.content_md}</pre>
           {error && <p className="proposal-error" role="alert">{error}</p>}
           <div className="proposal-drawer-actions">
-            <button type="button" className="btn" onClick={() => setSendId(null)}>Voltar</button>
+            <button type="button" className="btn" onClick={() => setSendId(null)}>رجوع</button>
             <button type="button" className="btn btn-acao" disabled={busy} onClick={send}>
               <Send size={15} /> {busy ? 'Enviando…' : 'Confirmar envio'}
             </button>
@@ -863,14 +863,14 @@ export function ProposalsModule({
         <article className="bento-card bento-dark-accent">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Valor em aberto</div>
-              <div className="bento-sub">Propostas e contratos ativos</div>
+              <div className="bento-title">المبلغ المفتوح</div>
+              <div className="bento-sub">العروض والعقود النشطة</div>
             </div>
-            <span className="selo selo-ok">{totals.draft + totals.sent} ativos</span>
+            <span className="selo selo-ok">{totals.draft + totals.sent} نشطة</span>
           </div>
           <div className="bento-big">{money(totals.openAmount)}</div>
           <div className="bento-meta-row">
-            <span className="bento-meta-k">Ticket médio</span>
+            <span className="bento-meta-k">متوسط قيمة الطلب</span>
             <span className="bento-meta-v mono">{totals.all > 0 ? money(totals.avgTicket) : '—'}</span>
           </div>
         </article>
@@ -878,22 +878,22 @@ export function ProposalsModule({
         <article className="bento-card">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Taxa de aceite</div>
-              <div className="bento-sub">Fechamento comercial</div>
+              <div className="bento-title">معدل القبول</div>
+              <div className="bento-sub">الإقفال التجاري</div>
             </div>
-            <span className="bento-arrow" onClick={() => { setSection('docs'); setStatusFilter('accepted'); }} title="Filtrar aceitos">
+            <span className="bento-arrow" onClick={() => { setSection('docs'); setStatusFilter('accepted'); }} title="تصفية المقبولة">
               <ArrowUpRight size={15} />
             </span>
           </div>
           <div className="bento-main-row">
             <div>
               <div className="bento-big">{totals.accepted}</div>
-              <div className="bento-sub">{money(totals.acceptedAmount)} aceitos</div>
+              <div className="bento-sub">{money(totals.acceptedAmount)} مقبولة</div>
             </div>
             <RingGauge percent={totals.winRate ?? 0} label={totals.winRate !== null ? `${totals.winRate}%` : '—'} color="var(--ok)" />
           </div>
           <div className="bento-meta-row">
-            <span className="bento-meta-k">Recusados</span>
+            <span className="bento-meta-k">المرفوضة</span>
             <span className="bento-meta-v">{totals.rejected}</span>
           </div>
         </article>
@@ -901,31 +901,31 @@ export function ProposalsModule({
         <article className="bento-card sys-bento-click" onClick={() => setSection('templates')}>
           <div className="bento-head">
             <div>
-              <div className="bento-title">Modelos (Guias A4)</div>
-              <div className="bento-sub">Base da IA + importação .docx</div>
+              <div className="bento-title">القوالب (أدلة A4)</div>
+              <div className="bento-sub">قاعدة الذكاء الاصطناعي + استيراد .docx</div>
             </div>
             <span className="bento-arrow"><ArrowUpRight size={15} /></span>
           </div>
-          <div className="bento-big">{templates.length} <span className="proposal-big-unit">modelos</span></div>
+          <div className="bento-big">{templates.length} <span className="proposal-big-unit">قوالب</span></div>
           <SegmentBlocks filled={Math.min(5, templates.length)} total={5} color="var(--azul-eletrico)" />
           <div className="bento-meta-row">
-            <span className="bento-meta-k">Padrões ativos</span>
-            <span className="bento-meta-v">{templates.filter((t) => t.is_default).length}/3 tipos</span>
+            <span className="bento-meta-k">الافتراضية النشطة</span>
+            <span className="bento-meta-v">{templates.filter((t) => t.is_default).length}/3 أنواع</span>
           </div>
         </article>
 
         <article className="bento-card proposal-cta-card sys-bento-click" onClick={() => openNewDraft('proposta', 'ai')}>
           <div className="bento-head">
             <div>
-              <div className="bento-title">Gerar com IA</div>
-              <div className="bento-sub">Puxa tudo do CRM + seu modelo</div>
+              <div className="bento-title">إنشاء بالذكاء الاصطناعي</div>
+              <div className="bento-sub">يجلب كل شيء من CRM وقالبك</div>
             </div>
             <span className="bento-arrow"><Sparkles size={16} /></span>
           </div>
-          <div className="bento-big">Criar A4</div>
+          <div className="bento-big">إنشاء A4</div>
           <div className="bento-meta-row">
-            <span className="bento-meta-k">Proposta · Contrato · Aviso</span>
-            <span className="bento-meta-v">{contacts.length} clientes</span>
+            <span className="bento-meta-k">عرض · عقد · تنبيه</span>
+            <span className="bento-meta-v">{contacts.length} العملاء</span>
           </div>
         </article>
       </div>
@@ -933,53 +933,53 @@ export function ProposalsModule({
       {/* Sub-abas: Documentos vs Modelos (Guias) + filtro de tipo */}
       <div className="toolbar-linha proposal-toolbar">
         <div className="proposal-toolbar-left">
-          <div className="segmentado" role="tablist" aria-label="Área">
+          <div className="segmentado" role="tablist" aria-label="المنطقة">
             <button type="button" role="tab" aria-selected={section === 'docs'} className={section === 'docs' ? 'active' : ''} onClick={() => setSection('docs')}>
-              Documentos <span className="proposal-tab-n">{totals.all}</span>
+              المستندات <span className="proposal-tab-n">{totals.all}</span>
             </button>
             <button type="button" role="tab" aria-selected={section === 'templates'} className={section === 'templates' ? 'active' : ''} onClick={() => setSection('templates')}>
-              Modelos (Guias) <span className="proposal-tab-n">{templates.length}</span>
+              القوالب (الأدلة) <span className="proposal-tab-n">{templates.length}</span>
             </button>
           </div>
 
-          <div className="segmentado" role="tablist" aria-label="Tipo">
-            <button type="button" role="tab" aria-selected={typeFilter === 'all'} className={typeFilter === 'all' ? 'active' : ''} onClick={() => setTypeFilter('all')}>Todos</button>
+          <div className="segmentado" role="tablist" aria-label="النوع">
+            <button type="button" role="tab" aria-selected={typeFilter === 'all'} className={typeFilter === 'all' ? 'active' : ''} onClick={() => setTypeFilter('all')}>الكل</button>
             <button type="button" role="tab" aria-selected={typeFilter === 'proposta'} className={typeFilter === 'proposta' ? 'active' : ''} onClick={() => setTypeFilter('proposta')}>Propostas</button>
             <button type="button" role="tab" aria-selected={typeFilter === 'contrato'} className={typeFilter === 'contrato' ? 'active' : ''} onClick={() => setTypeFilter('contrato')}>Contratos</button>
-            <button type="button" role="tab" aria-selected={typeFilter === 'aviso'} className={typeFilter === 'aviso' ? 'active' : ''} onClick={() => setTypeFilter('aviso')}>Avisos</button>
+            <button type="button" role="tab" aria-selected={typeFilter === 'aviso'} className={typeFilter === 'aviso' ? 'active' : ''} onClick={() => setTypeFilter('aviso')}>التنبيهات</button>
           </div>
         </div>
 
         <div className="proposal-toolbar-right">
           {section === 'docs' ? (
             <>
-              <select className="proposal-status-select" aria-label="Filtrar por estado" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-                <option value="all">Todos os estados</option>
-                <option value="draft">Rascunho ({totals.draft})</option>
-                <option value="sent">Enviado ({totals.sent})</option>
-                <option value="accepted">Aceito ({totals.accepted})</option>
-                <option value="rejected">Recusado ({totals.rejected})</option>
+              <select className="proposal-status-select" aria-label="تصفية حسب الحالة" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                <option value="all">جميع الحالات</option>
+                <option value="draft">مسودة ({totals.draft})</option>
+                <option value="sent">مرسل ({totals.sent})</option>
+                <option value="accepted">مقبول ({totals.accepted})</option>
+                <option value="rejected">مرفوض ({totals.rejected})</option>
               </select>
               <label className="proposal-search">
                 <Search size={15} />
-                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar título ou cliente" />
+                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="ابحث بالعنوان أو العميل" />
               </label>
               {onExportReport && (
                 <button type="button" className="btn" onClick={onExportReport}>
-                  <Printer size={15} /> Relatório PDF
+                  <Printer size={15} /> تقرير PDF
                 </button>
               )}
               <button type="button" className="btn btn-acao" onClick={() => openNewDraft(typeFilter === 'all' ? 'proposta' : typeFilter, 'ai')}>
-                <Sparkles size={15} /> Gerar com IA
+                <Sparkles size={15} /> إنشاء بالذكاء الاصطناعي
               </button>
             </>
           ) : (
             <>
               <button type="button" className="btn" onClick={() => { setError(''); setImportDrawer(true); }}>
-                <Upload size={15} /> Importar .docx / HTML
+                <Upload size={15} /> استيراد .docx / HTML
               </button>
               <button type="button" className="btn btn-acao" onClick={() => createBlankTemplate(typeFilter === 'all' ? 'proposta' : typeFilter)}>
-                <Plus size={15} /> Novo modelo
+                <Plus size={15} /> قالب جديد
               </button>
             </>
           )}
@@ -1003,15 +1003,15 @@ export function ProposalsModule({
                         <span className={`doc-type-badge ${dt}`}>{DOC_TYPE_META[dt].icon} {DOC_TYPE_META[dt].label}</span>
                         <strong>{p.title}</strong>
                       </div>
-                      <span className="proposal-row-meta">{p.contact_name || 'Cliente'} · {date(p.created_at)}</span>
+                      <span className="proposal-row-meta">{p.contact_name || 'العميل'} · {date(p.created_at)}</span>
                     </div>
                     <span className={`proposal-status ${p.status}`}>{STATUS_LABELS[p.status] || p.status}</span>
                     <strong className="proposal-table-amount mono">{dt === 'aviso' && !p.amount ? 'Comunicado' : money(p.amount)}</strong>
                     <div className="proposal-table-actions" onClick={(e) => e.stopPropagation()}>
                       <button type="button" className="btn" onClick={() => { setOpenedId(p.id); setPreviewMode('a4'); }}>
-                        <FileText size={14} /> Abrir A4
+                        <FileText size={14} /> فتح A4
                       </button>
-                      <button type="button" className="btn" onClick={() => duplicate(p)} title="Duplicar"><Files size={14} /></button>
+                      <button type="button" className="btn" onClick={() => duplicate(p)} title="تكرار"><Files size={14} /></button>
                       {(p.status === 'draft' || p.status === 'rejected') && (
                         <button type="button" className={`btn ${confirmDeleteId === p.id ? 'btn-perigo' : ''}`} onClick={() => remove(p)} title="Excluir"><Trash2 size={14} /></button>
                       )}
@@ -1023,13 +1023,13 @@ export function ProposalsModule({
           ) : (
             <div className="proposal-empty-full">
               <span className="proposal-empty-ico lg"><Sparkles size={26} /></span>
-              <h3>Gere propostas, contratos e avisos em segundos</h3>
-              <p>A IA puxa os dados reais do cliente no CRM (dossiê, conversas, produto e Pix) e preenche automaticamente o seu modelo A4.</p>
+              <h3>أنشئ عروضاً وعقوداً وتنبيهات في ثوانٍ</h3>
+              <p>يجلب الذكاء الاصطناعي بيانات العميل الفعلية من CRM (الملف والمحادثات والمنتج وPix) ويملأ قالب A4 تلقائياً.</p>
               <div className="proposal-empty-ctas">
-                <button type="button" className="btn btn-acao" onClick={() => openNewDraft('proposta', 'ai')}><FileText size={15} /> Gerar Proposta</button>
-                <button type="button" className="btn" onClick={() => openNewDraft('contrato', 'ai')}><FileCheck2 size={15} /> Gerar Contrato</button>
-                <button type="button" className="btn" onClick={() => openNewDraft('aviso', 'ai')}><Bell size={15} /> Gerar Aviso</button>
-                <button type="button" className="btn" onClick={() => setSection('templates')}><BookTemplate size={15} /> Ver / Importar Modelos</button>
+                <button type="button" className="btn btn-acao" onClick={() => openNewDraft('proposta', 'ai')}><FileText size={15} /> إنشاء عرض</button>
+                <button type="button" className="btn" onClick={() => openNewDraft('contrato', 'ai')}><FileCheck2 size={15} /> إنشاء عقد</button>
+                <button type="button" className="btn" onClick={() => openNewDraft('aviso', 'ai')}><Bell size={15} /> إنشاء تنبيه</button>
+                <button type="button" className="btn" onClick={() => setSection('templates')}><BookTemplate size={15} /> عرض / استيراد القوالب</button>
               </div>
             </div>
           )}
@@ -1048,10 +1048,10 @@ export function ProposalsModule({
                     {DOC_TYPE_META[tpl.doc_type].icon} {DOC_TYPE_META[tpl.doc_type].label}
                   </span>
                   {tpl.is_default ? (
-                    <span className="selo selo-ok"><Star size={11} /> Padrão da IA</span>
+                    <span className="selo selo-ok"><Star size={11} /> افتراضي الذكاء الاصطناعي</span>
                   ) : (
                     <button type="button" className="sys-inline-btn" onClick={() => setDefaultTemplate(tpl.id)}>
-                      Definir padrão
+                      تعيين كافتراضي
                     </button>
                   )}
                 </div>
@@ -1061,7 +1061,7 @@ export function ProposalsModule({
                   type="button"
                   className="a4-mini-preview"
                   onClick={() => setEditingTemplate(tpl)}
-                  title="Clique para abrir no Editor A4 e trocar o tema"
+                  title="انقر للفتح في محرر A4 وتغيير المظهر"
                 >
                   <div className="a4-mini-sheet" style={{ background: tplTheme.swatchBg }}>
                     {tplTheme.sideBarColor && <span className="a4-thumb-side" style={{ background: tplTheme.sideBarColor }} />}
@@ -1080,17 +1080,17 @@ export function ProposalsModule({
                       <span style={{ background: tplTheme.swatchText, width: '78%', opacity: 0.24 }} />
                     </div>
                   </div>
-                  <span className="a4-mini-theme-pill">Tema: {tplTheme.name}</span>
+                  <span className="a4-mini-theme-pill">المظهر: {tplTheme.name}</span>
                 </button>
 
                 <div className="tpl-card-body">
                   <h3>{tpl.name}</h3>
-                  <p>{tpl.description || 'Modelo A4 pronto para geração automática com variáveis do CRM.'}</p>
-                  {tpl.source_filename && <span className="tpl-source mono">Arquivo: {tpl.source_filename}</span>}
+                  <p>{tpl.description || 'قالب A4 جاهز للإنشاء التلقائي بمتغيرات CRM.'}</p>
+                  {tpl.source_filename && <span className="tpl-source mono">الملف: {tpl.source_filename}</span>}
                 </div>
                 <div className="tpl-card-foot">
                   <button type="button" className="btn" onClick={() => setEditingTemplate(tpl)}>
-                    <FileText size={14} /> Editar Folha A4
+                    <FileText size={14} /> تعديل ورقة A4
                   </button>
                   <button
                     type="button"
@@ -1109,13 +1109,13 @@ export function ProposalsModule({
                       });
                     }}
                   >
-                    <Sparkles size={14} /> Usar agora
+                    <Sparkles size={14} /> استخدام الآن
                   </button>
                   <button
                     type="button"
                     className={`btn ${confirmDeleteId === tpl.id ? 'btn-perigo' : ''}`}
                     onClick={() => deleteTemplate(tpl.id)}
-                    title="Excluir modelo"
+                    title="حذف القالب"
                   >
                     <Trash2 size={14} />
                   </button>

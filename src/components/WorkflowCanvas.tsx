@@ -73,7 +73,7 @@ export function WorkflowCanvas({
       id,
       type: 'default',
       position: { x: 260 + Math.round(Math.random() * 220), y: 90 + Math.round(Math.random() * 200) },
-      data: { label, kind, config: 'Defina aqui a instrução deste bloco.' },
+      data: { label, kind, config: 'حدّد هنا تعليمات هذه الكتلة.' },
     });
     setNodes((nds) => [...nds, newNode]);
     setSelectedNodeId(id);
@@ -99,17 +99,17 @@ export function WorkflowCanvas({
     <div className={`fluxo-wrap ${selectedNode ? 'com-editor' : ''}`}>
       <div style={{ position: 'relative', height: '100%' }}>
         <div className="fluxo-barra">
-          <button className="btn" type="button" onClick={() => addNode('agent', 'Novo Agente IA')}>
-            <Plus size={15} /> Agente IA
+          <button className="btn" type="button" onClick={() => addNode('agent', 'وكيل ذكاء اصطناعي جديد')}>
+            <Plus size={15} /> وكيل الذكاء الاصطناعي
           </button>
-          <button className="btn" type="button" onClick={() => addNode('pack', 'Consulta de Nicho')}>
-            <Sparkles size={15} /> Superpoder
+          <button className="btn" type="button" onClick={() => addNode('pack', 'استعلام المجال')}>
+            <Sparkles size={15} /> قدرة خارقة
           </button>
-          <button className="btn" type="button" onClick={() => addNode('meeting', 'Agendar Meet')}>
+          <button className="btn" type="button" onClick={() => addNode('meeting', 'جدولة Meet')}>
             <Plus size={15} /> Meet
           </button>
-          <button className="btn" type="button" onClick={() => addNode('followup', 'Follow-up')}>
-            <Plus size={15} /> Follow-up
+          <button className="btn" type="button" onClick={() => addNode('followup', 'متابعة')}>
+            <Plus size={15} /> متابعة
           </button>
           <button className="btn btn-acao" type="button" disabled={saving} onClick={handleSave}>
             <Save size={15} /> {saving ? 'Salvando...' : 'Salvar fluxograma'}
@@ -136,13 +136,13 @@ export function WorkflowCanvas({
       {selectedNode && (
         <aside className="ficha-coluna">
           <div className="folha-titulo">
-            <span>Bloco selecionado</span>
+            <span>الكتلة المحددة</span>
             <button className="btn btn-quieto" type="button" onClick={() => setSelectedNodeId(null)}>
-              Fechar
+              إغلاق
             </button>
           </div>
           <div>
-            <label className="rotulo">Título do bloco</label>
+            <label className="rotulo">عنوان الكتلة</label>
             <input
               className="input"
               value={String((selectedNode.data as any)?.label || '')}
@@ -150,22 +150,22 @@ export function WorkflowCanvas({
             />
           </div>
           <div>
-            <label className="rotulo">Papel no fluxo</label>
+            <label className="rotulo">الدور في سير العمل</label>
             <select
               className="select"
               value={String((selectedNode.data as any)?.kind || 'agent')}
               onChange={(e) => updateSelected({ kind: e.target.value })}
             >
-              <option value="trigger">Gatilho WhatsApp</option>
-              <option value="dossier">Estudo / Dossiê</option>
-              <option value="agent">Agente IA</option>
-              <option value="pack">Superpoder de Nicho</option>
-              <option value="meeting">Agenda Google Meet</option>
-              <option value="followup">Follow-up / Marketing</option>
+              <option value="trigger">مُشغّل WhatsApp</option>
+              <option value="dossier">دراسة / ملف</option>
+              <option value="agent">وكيل الذكاء الاصطناعي</option>
+              <option value="pack">قدرة المجال</option>
+              <option value="meeting">مواعيد Google Meet</option>
+              <option value="followup">متابعة / تسويق</option>
             </select>
           </div>
           <div>
-            <label className="rotulo">Instrução</label>
+            <label className="rotulo">التعليمات</label>
             <textarea
               className="textarea"
               value={String((selectedNode.data as any)?.config || '')}
@@ -181,7 +181,7 @@ export function WorkflowCanvas({
               setSelectedNodeId(null);
             }}
           >
-            Remover bloco
+            إزالة الكتلة
           </button>
         </aside>
       )}

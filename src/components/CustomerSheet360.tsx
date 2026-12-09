@@ -58,40 +58,40 @@ type Props = {
 };
 
 const STAGE_OPTIONS = [
-  { id: 'novo', label: 'Novo' },
-  { id: 'qualificacao', label: 'Em análise' },
-  { id: 'proposta', label: 'Proposta' },
-  { id: 'reuniao', label: 'Reunião' },
-  { id: 'fechado', label: 'Fechado' },
-  { id: 'perdido', label: 'Perdido' },
+  { id: 'novo', label: 'جديد' },
+  { id: 'qualificacao', label: 'قيد المراجعة' },
+  { id: 'proposta', label: 'عرض سعر' },
+  { id: 'reuniao', label: 'اجتماع' },
+  { id: 'fechado', label: 'مغلق' },
+  { id: 'perdido', label: 'مفقود' },
 ];
 
 const TEMP_OPTIONS = [
-  { id: 'frio', label: 'Frio' },
-  { id: 'morno', label: 'Morno' },
-  { id: 'quente', label: 'Quente' },
+  { id: 'frio', label: 'بارد' },
+  { id: 'morno', label: 'دافئ' },
+  { id: 'quente', label: 'ساخن' },
   { id: 'vip', label: 'VIP' },
 ];
 
 const MANUAL_ORIGINS = [
-  { label: 'Indicação', source: 'indicacao', medium: 'referral' },
+  { label: 'ترشيح', source: 'indicacao', medium: 'referral' },
   { label: 'Instagram', source: 'instagram', medium: 'social' },
   { label: 'Google', source: 'google', medium: 'organic' },
-  { label: 'Site', source: 'site', medium: 'site' },
-  { label: 'Loja física', source: 'loja-fisica', medium: 'offline' },
+  { label: 'الموقع', source: 'site', medium: 'site' },
+  { label: 'متجر فعلي', source: 'loja-fisica', medium: 'offline' },
 ];
 
 const DOC_TYPE_LABEL: Record<string, string> = {
-  proposta: 'Proposta',
-  contrato: 'Contrato',
-  aviso: 'Aviso',
+  proposta: 'عرض سعر',
+  contrato: 'العقد',
+  aviso: 'تنبيه',
 };
 
 const PROP_STATUS_LABEL: Record<string, string> = {
-  draft: 'Rascunho',
+  draft: 'مسودة',
   sent: 'Enviado',
-  accepted: 'Aceito',
-  rejected: 'Recusado',
+  accepted: 'مقبول',
+  rejected: 'مرفوض',
 };
 
 export function CustomerSheet360({
@@ -238,7 +238,7 @@ export function CustomerSheet360({
       });
       const out = await r.json();
       if (!r.ok) {
-        toast(out.error || 'Não foi possível salvar.');
+        toast(out.error || 'تعذّر الحفظ.');
         return false;
       }
       setLiveContact(out);
@@ -260,9 +260,9 @@ export function CustomerSheet360({
     if (c.origin_at) {
       items.push({ at: c.origin_at, label: `Origem: ${CHANNELS[channel].label}`, sub: c.origin_campaign || c.origin_ref || '' });
     }
-    items.push({ at: c.created_at, label: 'Entrou na base do CRM', sub: c.niche ? `Nicho: ${c.niche}` : '' });
+    items.push({ at: c.created_at, label: 'دخل قاعدة CRM', sub: c.niche ? `Nicho: ${c.niche}` : '' });
     for (const o of liveOrders) {
-      items.push({ at: o.created_at, label: `Pedido · ${o.item_name}`, sub: `${o.quantity}× · ${brl(o.total_amount)}` });
+      items.push({ at: o.created_at, label: `الطلب · ${o.item_name}`, sub: `${o.quantity}× · ${brl(o.total_amount)}` });
     }
     for (const p of proposals) {
       items.push({
@@ -272,12 +272,12 @@ export function CustomerSheet360({
       });
     }
     for (const m of meetings) {
-      items.push({ at: m.scheduled_at, label: `Reunião · ${m.title}`, sub: m.status || 'agendada' });
+      items.push({ at: m.scheduled_at, label: `الاجتماع · ${m.title}`, sub: m.status || 'agendada' });
     }
     if (c.last_message_at) {
       items.push({
         at: c.last_message_at,
-        label: 'Última conversa no WhatsApp',
+        label: 'آخر محادثة في WhatsApp',
         sub: `Etapa atual: ${STAGE_OPTIONS.find((s) => s.id === c.stage)?.label || c.stage}`,
       });
     }
@@ -301,7 +301,7 @@ export function CustomerSheet360({
       timeline,
     };
     const ok = openClient360PrintWindow(payload, themeId);
-    if (!ok) toast('Permita pop-ups para abrir a impressão do Dossiê A4.');
+    if (!ok) toast('اسمح بالنوافذ المنبثقة لفتح طباعة الملف A4.');
   };
 
   const addChecklistItem = async (e: React.FormEvent) => {
@@ -310,7 +310,7 @@ export function CustomerSheet360({
     if (!text) return;
     const next = [...checklist, { text, done: false }];
     setNewTask('');
-    await patchCustomer({ checklist: next }, 'Ação adicionada ao cliente.');
+    await patchCustomer({ checklist: next }, 'تمت إضافة إجراء إلى العميل.');
   };
 
   const toggleChecklistItem = async (idx: number) => {
@@ -329,31 +329,31 @@ export function CustomerSheet360({
       <header className="cli360-header">
         <div className="cli360-header-top">
           <button type="button" className="cli360-back-btn" onClick={onBack}>
-            <ArrowLeft size={15} /> Voltar para Clientes
+            <ArrowLeft size={15} /> رجوع إلى العملاء
           </button>
 
           <div className="cli360-status-controls">
             <span className={`cli-status tom-${statusTone}`}><i />{statusLabel}</span>
             <select
               className="cli360-pill-select"
-              aria-label="Etapa no funil"
+              aria-label="المرحلة في المسار"
               value={c.stage || 'novo'}
               disabled={saving}
               onChange={(e) => patchCustomer({ stage: e.target.value }, 'Etapa atualizada.')}
             >
               {STAGE_OPTIONS.map((s) => (
-                <option key={s.id} value={s.id}>Etapa: {s.label}</option>
+                <option key={s.id} value={s.id}>المرحلة: {s.label}</option>
               ))}
             </select>
             <select
               className="cli360-pill-select"
-              aria-label="Temperatura do lead"
+              aria-label="حرارة العميل المحتمل"
               value={d.temperature || 'morno'}
               disabled={saving}
               onChange={(e) => patchCustomer({ temperature: e.target.value }, 'Temperatura atualizada.')}
             >
               {TEMP_OPTIONS.map((t) => (
-                <option key={t.id} value={t.id}>Temp: {t.label}</option>
+                <option key={t.id} value={t.id}>الحرارة: {t.label}</option>
               ))}
             </select>
           </div>
@@ -381,11 +381,11 @@ export function CustomerSheet360({
                 aria-expanded={printMenuOpen}
                 onClick={() => setPrintMenuOpen((v) => !v)}
               >
-                <Printer size={14} /> Imprimir PDF
+                <Printer size={14} /> طباعة PDF
               </button>
               {printMenuOpen && (
                 <div className="cli360-print-menu" role="menu">
-                  <div className="cli360-print-menu-head">Escolha o tema do Dossiê A4</div>
+                  <div className="cli360-print-menu-head">اختر مظهر الملف A4</div>
                   {A4_LAYOUT_THEMES.map((t) => (
                     <button
                       key={t.id}
@@ -409,15 +409,15 @@ export function CustomerSheet360({
             </div>
 
             <button type="button" className="btn" onClick={() => newOrderFor(c.name)}>
-              <ShoppingBag size={14} /> Novo pedido
+              <ShoppingBag size={14} /> طلب جديد
             </button>
             {openProposals && (
               <button type="button" className="btn" onClick={openProposals}>
-                <FileText size={14} /> Proposta A4
+                <FileText size={14} /> عرض A4
               </button>
             )}
             <button type="button" className="btn btn-acao" onClick={() => openChat(c.id)}>
-              <MessageSquare size={14} /> Conversa
+              <MessageSquare size={14} /> المحادثة
             </button>
           </div>
         </div>
@@ -425,18 +425,18 @@ export function CustomerSheet360({
 
       {/* Sub-abas limpas da folha 360° */}
       <div className="cli360-nav">
-        <div className="segmentado" role="tablist" aria-label="Visões do cliente">
+        <div className="segmentado" role="tablist" aria-label="عروض العميل">
           <button type="button" role="tab" aria-selected={tab === 'mapa'} className={tab === 'mapa' ? 'active' : ''} onClick={() => setTab('mapa')}>
-            <Brain size={14} /> Mapa Mental 360°
+            <Brain size={14} /> الخريطة الذهنية 360°
           </button>
           <button type="button" role="tab" aria-selected={tab === 'dados'} className={tab === 'dados' ? 'active' : ''} onClick={() => setTab('dados')}>
-            <UserRound size={14} /> Ficha Completa
+            <UserRound size={14} /> الملف الكامل
           </button>
           <button type="button" role="tab" aria-selected={tab === 'negocios'} className={tab === 'negocios' ? 'active' : ''} onClick={() => setTab('negocios')}>
-            <FileText size={14} /> Pedidos & Documentos ({liveOrders.length + proposals.length})
+            <FileText size={14} /> الطلبات والمستندات ({liveOrders.length + proposals.length})
           </button>
           <button type="button" role="tab" aria-selected={tab === 'interacoes'} className={tab === 'interacoes' ? 'active' : ''} onClick={() => setTab('interacoes')}>
-            <MessageSquare size={14} /> Conversas & Agenda ({messages.length + meetings.length})
+            <MessageSquare size={14} /> المحادثات والمواعيد ({messages.length + meetings.length})
           </button>
         </div>
         <div className="cli360-tags-inline">
@@ -456,14 +456,14 @@ export function CustomerSheet360({
             <div className="bento-card trk-kpi">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Total gasto (LTV)</div>
-                  <div className="bento-sub">Receita realizada</div>
+                  <div className="bento-title">إجمالي الإنفاق (LTV)</div>
+                  <div className="bento-sub">الإيرادات المحققة</div>
                 </div>
                 <span className="trk-kpi-ico"><Wallet size={16} /></span>
               </div>
               <div className="bento-big">{revenue > 0 ? brl(revenue) : 'ج.س 0,00'}</div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Ticket médio</span>
+                <span className="bento-meta-k">متوسط قيمة الطلب</span>
                 <span className="bento-meta-v mono">{ticket > 0 ? brl(ticket) : '—'}</span>
               </div>
             </div>
@@ -471,29 +471,29 @@ export function CustomerSheet360({
             <div className="bento-card trk-kpi">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Pipeline / Negócio</div>
-                  <div className="bento-sub">Propostas e valor potencial</div>
+                  <div className="bento-title">المسار / الصفقة</div>
+                  <div className="bento-sub">العروض والقيمة المحتملة</div>
                 </div>
                 <span className="trk-kpi-ico"><Flame size={16} /></span>
               </div>
               <div className="bento-big">{brl(pipelineVal || Number(c.deal_value || 0))}</div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Propostas / Contratos</span>
-                <span className="bento-meta-v mono">{proposals.length} docs</span>
+                <span className="bento-meta-k">العروض / العقود</span>
+                <span className="bento-meta-v mono">{proposals.length} مستندات</span>
               </div>
             </div>
 
             <div className="bento-card trk-kpi">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Pedidos & Reuniões</div>
-                  <div className="bento-sub">Histórico operacional</div>
+                  <div className="bento-title">الطلبات والاجتماعات</div>
+                  <div className="bento-sub">السجل التشغيلي</div>
                 </div>
                 <span className="trk-kpi-ico"><ShoppingBag size={16} /></span>
               </div>
-              <div className="bento-big">{liveOrders.length} <span className="proposal-big-unit">pedidos</span></div>
+              <div className="bento-big">{liveOrders.length} <span className="proposal-big-unit">طلبات</span></div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Reuniões agendadas</span>
+                <span className="bento-meta-k">الاجتماعات المجدولة</span>
                 <span className="bento-meta-v mono">{meetings.length}</span>
               </div>
             </div>
@@ -501,14 +501,14 @@ export function CustomerSheet360({
             <div className="bento-card trk-kpi">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Relacionamento</div>
-                  <div className="bento-sub">Na base há {relTime(c.created_at)}</div>
+                  <div className="bento-title">العلاقة</div>
+                  <div className="bento-sub">في القاعدة {relTime(c.created_at)}</div>
                 </div>
                 <span className="trk-kpi-ico"><MessageSquare size={16} /></span>
               </div>
-              <div className="bento-big">{messages.length} <span className="proposal-big-unit">msgs</span></div>
+              <div className="bento-big">{messages.length} <span className="proposal-big-unit">رسائل</span></div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Última interação</span>
+                <span className="bento-meta-k">آخر تفاعل</span>
                 <span className="bento-meta-v">{relTime(c.last_message_at || c.created_at)}</span>
               </div>
             </div>
@@ -518,11 +518,11 @@ export function CustomerSheet360({
           <section className="cli360-mindmap-card">
             <div className="cli360-section-head">
               <div>
-                <h3>Mapa Mental do Cliente</h3>
-                <p>Visão completa de todos os pilares do lead em uma folha só. Clique em qualquer ramo para aprofundar ou editar.</p>
+                <h3>الخريطة الذهنية للعميل</h3>
+                <p>رؤية كاملة لكل محاور العميل في صفحة واحدة. انقر على أي فرع للتعمق أو التعديل.</p>
               </div>
               <button type="button" className="btn" onClick={() => { setTab('dados'); setEditing(true); }}>
-                <Pencil size={13} /> Editar ficha
+                <Pencil size={13} /> تعديل الملف
               </button>
             </div>
 
@@ -530,32 +530,32 @@ export function CustomerSheet360({
               {/* Coluna esquerda: 3 ramos */}
               <div className="mm-col">
                 <button type="button" className="mm-node" onClick={() => setTab('dados')}>
-                  <div className="mm-node-head"><Building2 size={15} /> <strong>1. Perfil & Dados Fiscais</strong></div>
+                  <div className="mm-node-head"><Building2 size={15} /> <strong>1. الملف والبيانات الرسمية</strong></div>
                   <ul>
-                    <li><span>Doc:</span> <b className="mono">{c.doc || 'Não informado'}</b></li>
-                    <li><span>Local:</span> <b>{c.city ? `${c.city}${d.state ? `/${d.state}` : ''}` : 'Não informado'}</b></li>
-                    <li><span>E-mail:</span> <b>{c.email || 'Não informado'}</b></li>
-                    <li><span>Nicho / CNAE:</span> <b>{cleanClientText(d.cnae || d.segment || c.niche) || 'Geral'}</b></li>
+                    <li><span>المستند:</span> <b className="mono">{c.doc || 'غير مذكور'}</b></li>
+                    <li><span>الموقع:</span> <b>{c.city ? `${c.city}${d.state ? `/${d.state}` : ''}` : 'غير مذكور'}</b></li>
+                    <li><span>البريد الإلكتروني:</span> <b>{c.email || 'غير مذكور'}</b></li>
+                    <li><span>المجال / النشاط:</span> <b>{cleanClientText(d.cnae || d.segment || c.niche) || 'عام'}</b></li>
                   </ul>
                 </button>
 
                 <button type="button" className="mm-node" onClick={() => setTab('dados')}>
-                  <div className="mm-node-head"><Compass size={15} /> <strong>2. Origem & Rastreamento</strong></div>
+                  <div className="mm-node-head"><Compass size={15} /> <strong>2. المصدر والتتبع</strong></div>
                   <ul>
-                    <li><span>Canal:</span> <b>{CHANNELS[channel].label}</b></li>
-                    <li><span>Fonte:</span> <b className="mono">{c.origin_source || 'direto'}</b></li>
-                    <li><span>Mídia:</span> <b className="mono">{c.origin_medium || '—'}</b></li>
-                    <li><span>Campanha:</span> <b>{c.origin_campaign || c.origin_ref || 'Sem campanha'}</b></li>
+                    <li><span>القناة:</span> <b>{CHANNELS[channel].label}</b></li>
+                    <li><span>المصدر:</span> <b className="mono">{c.origin_source || 'direto'}</b></li>
+                    <li><span>الوسيط:</span> <b className="mono">{c.origin_medium || '—'}</b></li>
+                    <li><span>الحملة:</span> <b>{c.origin_campaign || c.origin_ref || 'بدون حملة'}</b></li>
                   </ul>
                 </button>
 
                 <button type="button" className="mm-node" onClick={() => { setTab('dados'); setEditing(true); }}>
-                  <div className="mm-node-head"><Sparkles size={15} /> <strong>3. Dossiê IA & Dores</strong></div>
+                  <div className="mm-node-head"><Sparkles size={15} /> <strong>3. ملف الذكاء الاصطناعي والاحتياجات</strong></div>
                   <ul>
-                    <li><span>Dor:</span> <b>{cleanClientText(d.pain) || 'Mapear dor principal'}</b></li>
-                    <li><span>Objeção:</span> <b>{cleanClientText(d.objections) || 'Nenhuma registrada'}</b></li>
-                    <li><span>Próximo passo:</span> <b>{cleanClientText(d.nextStep) || 'Definir próximo contato'}</b></li>
-                    <li><span>Produto ideal:</span> <b>{recommendedProduct?.name || 'Sob medida'}</b></li>
+                    <li><span>الاحتياج:</span> <b>{cleanClientText(d.pain) || 'Mapear dor principal'}</b></li>
+                    <li><span>الاعتراض:</span> <b>{cleanClientText(d.objections) || 'Nenhuma registrada'}</b></li>
+                    <li><span>الخطوة التالية:</span> <b>{cleanClientText(d.nextStep) || 'تحديد التواصل التالي'}</b></li>
+                    <li><span>المنتج الأنسب:</span> <b>{recommendedProduct?.name || 'Sob medida'}</b></li>
                   </ul>
                 </button>
               </div>
@@ -571,7 +571,7 @@ export function CustomerSheet360({
                     <span>{STAGE_OPTIONS.find((s) => s.id === c.stage)?.label || c.stage}</span>
                   </div>
                   <div className="mm-hub-ltv">
-                    <small>{revenue > 0 ? 'Faturado (pedidos)' : 'Em negociação'}</small>
+                    <small>{revenue > 0 ? 'المفوتر (الطلبات)' : 'قيد التفاوض'}</small>
                     <b className="mono">{revenue > 0 ? brl(revenue) : brl(Number(c.deal_value || 0))}</b>
                   </div>
                 </div>
@@ -580,32 +580,32 @@ export function CustomerSheet360({
               {/* Coluna direita: 3 ramos */}
               <div className="mm-col">
                 <button type="button" className="mm-node" onClick={() => setTab('negocios')}>
-                  <div className="mm-node-head"><Wallet size={15} /> <strong>4. Financeiro & Pedidos</strong></div>
+                  <div className="mm-node-head"><Wallet size={15} /> <strong>4. المالية والطلبات</strong></div>
                   <ul>
-                    <li><span>Total gasto:</span> <b className="mono">{brl(revenue)}</b></li>
-                    <li><span>Pedidos:</span> <b className="mono">{liveOrders.length}</b></li>
-                    <li><span>Ticket médio:</span> <b className="mono">{ticket > 0 ? brl(ticket) : '—'}</b></li>
-                    <li><span>Pagamento:</span> <b>{d.paymentPref || 'Pix / padrão'}</b></li>
+                    <li><span>إجمالي الإنفاق:</span> <b className="mono">{brl(revenue)}</b></li>
+                    <li><span>الطلبات:</span> <b className="mono">{liveOrders.length}</b></li>
+                    <li><span>متوسط قيمة الطلب:</span> <b className="mono">{ticket > 0 ? brl(ticket) : '—'}</b></li>
+                    <li><span>الدفع:</span> <b>{d.paymentPref || 'Pix / padrão'}</b></li>
                   </ul>
                 </button>
 
                 <button type="button" className="mm-node" onClick={() => setTab('negocios')}>
-                  <div className="mm-node-head"><FileText size={15} /> <strong>5. Propostas, Contratos & Avisos</strong></div>
+                  <div className="mm-node-head"><FileText size={15} /> <strong>5. العروض والعقود والتنبيهات</strong></div>
                   <ul>
-                    <li><span>Documentos A4:</span> <b className="mono">{proposals.length}</b></li>
-                    <li><span>Em aberto:</span> <b className="mono">{brl(pipelineVal)}</b></li>
-                    <li><span>Último doc:</span> <b>{proposals[0]?.title || 'Nenhum gerado'}</b></li>
-                    <li><span>Orçamento:</span> <b>{d.budget || (Number(c.deal_value) > 0 ? brl(Number(c.deal_value)) : '—')}</b></li>
+                    <li><span>مستندات A4:</span> <b className="mono">{proposals.length}</b></li>
+                    <li><span>المفتوح:</span> <b className="mono">{brl(pipelineVal)}</b></li>
+                    <li><span>آخر مستند:</span> <b>{proposals[0]?.title || 'Nenhum gerado'}</b></li>
+                    <li><span>الميزانية:</span> <b>{d.budget || (Number(c.deal_value) > 0 ? brl(Number(c.deal_value)) : '—')}</b></li>
                   </ul>
                 </button>
 
                 <button type="button" className="mm-node" onClick={() => setTab('interacoes')}>
-                  <div className="mm-node-head"><Calendar size={15} /> <strong>6. Conversas & Agenda</strong></div>
+                  <div className="mm-node-head"><Calendar size={15} /> <strong>6. المحادثات والمواعيد</strong></div>
                   <ul>
-                    <li><span>Mensagens:</span> <b className="mono">{messages.length}</b></li>
-                    <li><span>Reuniões:</span> <b className="mono">{meetings.length}</b></li>
-                    <li><span>Última msg:</span> <b>{relTime(c.last_message_at || c.created_at)}</b></li>
-                    <li><span>Tags:</span> <b>{tags.length ? tags.slice(0, 3).map((t) => `#${t}`).join(' ') : 'Sem tags'}</b></li>
+                    <li><span>الرسائل:</span> <b className="mono">{messages.length}</b></li>
+                    <li><span>الاجتماعات:</span> <b className="mono">{meetings.length}</b></li>
+                    <li><span>آخر رسالة:</span> <b>{relTime(c.last_message_at || c.created_at)}</b></li>
+                    <li><span>الوسوم:</span> <b>{tags.length ? tags.slice(0, 3).map((t) => `#${t}`).join(' ') : 'بدون وسوم'}</b></li>
                   </ul>
                 </button>
               </div>
@@ -617,8 +617,8 @@ export function CustomerSheet360({
             <section className="trk-panel">
               <div className="cli360-section-head">
                 <div>
-                  <h3>Linha do Tempo Unificada</h3>
-                  <p>Origem, pedidos, propostas, reuniões e interações em ordem cronológica.</p>
+                  <h3>الخط الزمني الموحّد</h3>
+                  <p>المصدر والطلبات والعروض والاجتماعات والتفاعلات بالترتيب الزمني.</p>
                 </div>
               </div>
               <ol className="cli-d-timeline">
@@ -640,14 +640,14 @@ export function CustomerSheet360({
             <section className="trk-panel">
               <div className="cli360-section-head">
                 <div>
-                  <h3>Checklist & Notas do Cliente</h3>
-                  <p>Ações pendentes e resumo comercial rápido.</p>
+                  <h3>قائمة المهام وملاحظات العميل</h3>
+                  <p>الإجراءات المعلقة وملخص تجاري سريع.</p>
                 </div>
               </div>
 
               {c.notes && (
                 <div className="cli360-note-box">
-                  <strong>Resumo / Anotações</strong>
+                  <strong>ملخص / ملاحظات</strong>
                   <p>{cleanClientText(c.notes)}</p>
                 </div>
               )}
@@ -657,15 +657,15 @@ export function CustomerSheet360({
                   className="input"
                   value={newTask}
                   onChange={(e) => setNewTask(e.target.value)}
-                  placeholder="Adicionar próxima ação (ex.: enviar contrato, ligar quinta)…"
+                  placeholder="إضافة الإجراء التالي (مثال: إرسال العقد، اتصال الخميس)…"
                 />
                 <button type="submit" className="btn" disabled={saving || !newTask.trim()}>
-                  <Plus size={14} /> Adicionar
+                  <Plus size={14} /> إضافة
                 </button>
               </form>
 
               {checklist.length === 0 ? (
-                <p className="cli-d-muted">Nenhuma ação pendente registrada para este cliente.</p>
+                <p className="cli-d-muted">لا توجد إجراءات معلقة مسجّلة لهذا العميل.</p>
               ) : (
                 <ul className="cli360-checklist">
                   {checklist.map((it, idx) => (
@@ -674,7 +674,7 @@ export function CustomerSheet360({
                         {it.done ? <CheckCircle2 size={16} /> : <Circle size={16} />}
                         <span>{it.text}</span>
                       </button>
-                      <button type="button" className="trk-icon-btn danger" onClick={() => removeChecklistItem(idx)} title="Remover">
+                      <button type="button" className="trk-icon-btn danger" onClick={() => removeChecklistItem(idx)} title="إزالة">
                         <Trash2 size={13} />
                       </button>
                     </li>
@@ -691,12 +691,12 @@ export function CustomerSheet360({
         <section className="trk-panel">
           <div className="cli360-section-head">
             <div>
-              <h3>Ficha Completa & Qualificação</h3>
-              <p>Todos os dados cadastrais, fiscais, endereço, redes, UTMs e dossiê comercial.</p>
+              <h3>الملف الكامل والتأهيل</h3>
+              <p>كل البيانات الأساسية والرسمية والعنوان والحسابات وUTM وملف العمل التجاري.</p>
             </div>
             {!editing ? (
               <button type="button" className="btn btn-acao" onClick={() => setEditing(true)}>
-                <Pencil size={14} /> Editar ficha completa
+                <Pencil size={14} /> تعديل الملف الكامل
               </button>
             ) : (
               <div style={{ display: 'flex', gap: 8 }}>
@@ -717,7 +717,7 @@ export function CustomerSheet360({
                     if (ok) setEditing(false);
                   }}
                 >
-                  {saving ? 'Salvando…' : 'Salvar alterações'}
+                  {saving ? 'Salvando…' : 'حفظ التغييرات'}
                 </button>
               </div>
             )}
@@ -726,51 +726,51 @@ export function CustomerSheet360({
           {!editing ? (
             <div className="cli360-info-grid">
               <div className="cli360-info-card">
-                <h4><UserRound size={14} /> Identificação & Fiscal</h4>
+                <h4><UserRound size={14} /> التعريف والبيانات الرسمية</h4>
                 <dl>
-                  <dt>Nome / Razão Social</dt><dd>{cleanName(c.name)}</dd>
-                  <dt>Empresa / Fantasia</dt><dd>{d.company || '—'}</dd>
+                  <dt>الاسم / الاسم التجاري</dt><dd>{cleanName(c.name)}</dd>
+                  <dt>الشركة / الاسم التجاري</dt><dd>{d.company || '—'}</dd>
                   <dt>CPF / CNPJ</dt><dd className="mono">{c.doc || '—'}</dd>
-                  <dt>WhatsApp / Telefone</dt><dd className="mono">{fmtPhone(c.phone)}</dd>
-                  <dt>E-mail</dt><dd>{c.email || '—'}</dd>
-                  <dt>Cargo / Decisor</dt><dd>{d.decisionMaker || d.role || '—'}</dd>
-                  <dt>Nicho / Segmento</dt><dd>{d.segment || c.niche || '—'}</dd>
-                  <dt>CNAE / Atividade</dt><dd>{cleanClientText(d.cnae) || '—'}</dd>
+                  <dt>WhatsApp / الهاتف</dt><dd className="mono">{fmtPhone(c.phone)}</dd>
+                  <dt>البريد الإلكتروني</dt><dd>{c.email || '—'}</dd>
+                  <dt>المنصب / صاحب القرار</dt><dd>{d.decisionMaker || d.role || '—'}</dd>
+                  <dt>المجال / القطاع</dt><dd>{d.segment || c.niche || '—'}</dd>
+                  <dt>النشاط الاقتصادي</dt><dd>{cleanClientText(d.cnae) || '—'}</dd>
                 </dl>
               </div>
 
               <div className="cli360-info-card">
-                <h4><MapPin size={14} /> Endereço & Presença Digital</h4>
+                <h4><MapPin size={14} /> العنوان والحضور الرقمي</h4>
                 <dl>
-                  <dt>Cidade / UF</dt><dd>{[c.city, d.state].filter(Boolean).join(' / ') || '—'}</dd>
-                  <dt>Endereço</dt><dd>{d.address || '—'}</dd>
-                  <dt>CEP</dt><dd className="mono">{d.cep || '—'}</dd>
-                  <dt>Website</dt><dd>{d.website || '—'}</dd>
-                  <dt>Instagram / Social</dt><dd>{d.instagram || '—'}</dd>
+                  <dt>المدينة / الولاية</dt><dd>{[c.city, d.state].filter(Boolean).join(' / ') || '—'}</dd>
+                  <dt>العنوان</dt><dd>{d.address || '—'}</dd>
+                  <dt>الرمز البريدي</dt><dd className="mono">{d.cep || '—'}</dd>
+                  <dt>الموقع الإلكتروني</dt><dd>{d.website || '—'}</dd>
+                  <dt>Instagram / التواصل</dt><dd>{d.instagram || '—'}</dd>
                   <dt>Tags</dt><dd>{tags.length ? tags.map((t) => `#${t}`).join(' ') : '—'}</dd>
                 </dl>
               </div>
 
               <div className="cli360-info-card">
-                <h4><Sparkles size={14} /> Qualificação & Dossiê IA</h4>
+                <h4><Sparkles size={14} /> التأهيل وملف الذكاء الاصطناعي</h4>
                 <dl>
-                  <dt>Dor / Necessidade</dt><dd>{cleanClientText(d.pain) || '—'}</dd>
-                  <dt>Resumo Comercial</dt><dd>{cleanClientText(d.summary) || '—'}</dd>
-                  <dt>Objeções</dt><dd>{cleanClientText(d.objections) || '—'}</dd>
-                  <dt>Próximo Passo</dt><dd>{cleanClientText(d.nextStep) || '—'}</dd>
-                  <dt>Orçamento / Deal</dt><dd className="mono">{d.budget || brl(Number(c.deal_value || 0))}</dd>
-                  <dt>Preferência Pagamento</dt><dd>{d.paymentPref || '—'}</dd>
+                  <dt>الاحتياج / الحاجة</dt><dd>{cleanClientText(d.pain) || '—'}</dd>
+                  <dt>الملخص التجاري</dt><dd>{cleanClientText(d.summary) || '—'}</dd>
+                  <dt>الاعتراضات</dt><dd>{cleanClientText(d.objections) || '—'}</dd>
+                  <dt>الخطوة التالية</dt><dd>{cleanClientText(d.nextStep) || '—'}</dd>
+                  <dt>الميزانية / الصفقة</dt><dd className="mono">{d.budget || brl(Number(c.deal_value || 0))}</dd>
+                  <dt>طريقة الدفع المفضلة</dt><dd>{d.paymentPref || '—'}</dd>
                 </dl>
               </div>
 
               <div className="cli360-info-card">
-                <h4><Globe size={14} /> Origem & Rastreamento</h4>
+                <h4><Globe size={14} /> المصدر والتتبع</h4>
                 {channel !== 'direct' ? (
                   <div className="cli-d-origin" style={{ marginBottom: 10 }}>
                     <ChannelMark channel={channel} size={36} />
                     <div>
                       <strong>{CHANNELS[channel].label}</strong>
-                      <span>{c.origin_campaign || 'sem campanha'}</span>
+                      <span>{c.origin_campaign || 'بدون حملة'}</span>
                     </div>
                   </div>
                 ) : (
@@ -791,38 +791,38 @@ export function CustomerSheet360({
                   <dt>utm_source</dt><dd className="mono">{c.origin_source || '—'}</dd>
                   <dt>utm_medium</dt><dd className="mono">{c.origin_medium || '—'}</dd>
                   <dt>utm_campaign</dt><dd className="mono">{c.origin_campaign || '—'}</dd>
-                  <dt>Anotações</dt><dd>{cleanClientText(c.notes) || '—'}</dd>
+                  <dt>ملاحظات</dt><dd>{cleanClientText(c.notes) || '—'}</dd>
                 </dl>
               </div>
             </div>
           ) : (
             <div className="cli360-edit-grid">
-              <label className="trk-field"><span>Nome / Razão Social</span><input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
-              <label className="trk-field"><span>Empresa / Nome Fantasia</span><input className="input" value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} /></label>
+              <label className="trk-field"><span>الاسم / الاسم التجاري</span><input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
+              <label className="trk-field"><span>الشركة / الاسم التجاري</span><input className="input" value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} /></label>
               <label className="trk-field"><span>CPF / CNPJ</span><input className="input mono" value={form.doc} onChange={(e) => setForm({ ...form, doc: e.target.value })} /></label>
-              <label className="trk-field"><span>WhatsApp / Telefone</span><input className="input mono" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></label>
-              <label className="trk-field"><span>E-mail</span><input className="input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
-              <label className="trk-field"><span>Cargo / Decisor</span><input className="input" value={form.decisionMaker} onChange={(e) => setForm({ ...form, decisionMaker: e.target.value })} placeholder="Ex.: Sócio-diretor" /></label>
-              <label className="trk-field"><span>Cidade</span><input className="input" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></label>
-              <label className="trk-field"><span>UF / Estado</span><input className="input" maxLength={2} value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value.toUpperCase() })} placeholder="SP" /></label>
-              <label className="trk-field"><span>CEP</span><input className="input mono" value={form.cep} onChange={(e) => setForm({ ...form, cep: e.target.value })} /></label>
-              <label className="trk-field span-2"><span>Endereço completo</span><input className="input" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></label>
-              <label className="trk-field"><span>Nicho / Segmento</span><input className="input" value={form.segment || form.niche} onChange={(e) => setForm({ ...form, segment: e.target.value, niche: e.target.value })} /></label>
-              <label className="trk-field"><span>CNAE / Atividade</span><input className="input" value={form.cnae} onChange={(e) => setForm({ ...form, cnae: e.target.value })} /></label>
-              <label className="trk-field"><span>Website</span><input className="input" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} placeholder="https://…" /></label>
-              <label className="trk-field"><span>Instagram / Social</span><input className="input" value={form.instagram} onChange={(e) => setForm({ ...form, instagram: e.target.value })} placeholder="@empresa" /></label>
-              <label className="trk-field"><span>Valor do negócio (ج.س)</span><input className="input mono" type="number" min="0" step="0.01" value={form.deal_value} onChange={(e) => setForm({ ...form, deal_value: e.target.value })} /></label>
-              <label className="trk-field"><span>Orçamento estimado</span><input className="input" value={form.budget} onChange={(e) => setForm({ ...form, budget: e.target.value })} placeholder="Ex.: ج.س 3.000/mês" /></label>
-              <label className="trk-field"><span>Preferência de pagamento</span><input className="input" value={form.paymentPref} onChange={(e) => setForm({ ...form, paymentPref: e.target.value })} placeholder="Pix, Cartão, Boleto…" /></label>
+              <label className="trk-field"><span>WhatsApp / الهاتف</span><input className="input mono" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></label>
+              <label className="trk-field"><span>البريد الإلكتروني</span><input className="input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
+              <label className="trk-field"><span>المنصب / صاحب القرار</span><input className="input" value={form.decisionMaker} onChange={(e) => setForm({ ...form, decisionMaker: e.target.value })} placeholder="مثال: شريك مدير" /></label>
+              <label className="trk-field"><span>المدينة</span><input className="input" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></label>
+              <label className="trk-field"><span>الولاية</span><input className="input" maxLength={2} value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value.toUpperCase() })} placeholder="SP" /></label>
+              <label className="trk-field"><span>الرمز البريدي</span><input className="input mono" value={form.cep} onChange={(e) => setForm({ ...form, cep: e.target.value })} /></label>
+              <label className="trk-field span-2"><span>العنوان الكامل</span><input className="input" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></label>
+              <label className="trk-field"><span>المجال / القطاع</span><input className="input" value={form.segment || form.niche} onChange={(e) => setForm({ ...form, segment: e.target.value, niche: e.target.value })} /></label>
+              <label className="trk-field"><span>النشاط الاقتصادي</span><input className="input" value={form.cnae} onChange={(e) => setForm({ ...form, cnae: e.target.value })} /></label>
+              <label className="trk-field"><span>الموقع الإلكتروني</span><input className="input" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} placeholder="https://…" /></label>
+              <label className="trk-field"><span>Instagram / التواصل</span><input className="input" value={form.instagram} onChange={(e) => setForm({ ...form, instagram: e.target.value })} placeholder="@الشركة" /></label>
+              <label className="trk-field"><span>قيمة الصفقة (ج.س)</span><input className="input mono" type="number" min="0" step="0.01" value={form.deal_value} onChange={(e) => setForm({ ...form, deal_value: e.target.value })} /></label>
+              <label className="trk-field"><span>الميزانية التقديرية</span><input className="input" value={form.budget} onChange={(e) => setForm({ ...form, budget: e.target.value })} placeholder="مثال: 3.000 ج.س/شهر" /></label>
+              <label className="trk-field"><span>تفضيل الدفع</span><input className="input" value={form.paymentPref} onChange={(e) => setForm({ ...form, paymentPref: e.target.value })} placeholder="Pix، بطاقة، تحويل بنكي…" /></label>
               <label className="trk-field"><span>utm_source</span><input className="input mono" value={form.origin_source} onChange={(e) => setForm({ ...form, origin_source: e.target.value })} /></label>
               <label className="trk-field"><span>utm_medium</span><input className="input mono" value={form.origin_medium} onChange={(e) => setForm({ ...form, origin_medium: e.target.value })} /></label>
-              <label className="trk-field"><span>Campanha</span><input className="input" value={form.origin_campaign} onChange={(e) => setForm({ ...form, origin_campaign: e.target.value })} /></label>
-              <label className="trk-field span-3"><span>Tags (separadas por vírgula)</span><input className="input" value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} /></label>
-              <label className="trk-field span-3"><span>Dor / Necessidade principal</span><textarea className="textarea" rows={2} value={form.pain} onChange={(e) => setForm({ ...form, pain: e.target.value })} /></label>
-              <label className="trk-field span-3"><span>Resumo do dossiê</span><textarea className="textarea" rows={2} value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} /></label>
-              <label className="trk-field span-2"><span>Objeções mapeadas</span><input className="input" value={form.objections} onChange={(e) => setForm({ ...form, objections: e.target.value })} /></label>
-              <label className="trk-field"><span>Próximo passo</span><input className="input" value={form.nextStep} onChange={(e) => setForm({ ...form, nextStep: e.target.value })} /></label>
-              <label className="trk-field span-3"><span>Anotações internas</span><textarea className="textarea" rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></label>
+              <label className="trk-field"><span>حملة</span><input className="input" value={form.origin_campaign} onChange={(e) => setForm({ ...form, origin_campaign: e.target.value })} /></label>
+              <label className="trk-field span-3"><span>الوسوم (مفصولة بفاصلة)</span><input className="input" value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} /></label>
+              <label className="trk-field span-3"><span>الاحتياج الرئيسي</span><textarea className="textarea" rows={2} value={form.pain} onChange={(e) => setForm({ ...form, pain: e.target.value })} /></label>
+              <label className="trk-field span-3"><span>ملخص الملف</span><textarea className="textarea" rows={2} value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} /></label>
+              <label className="trk-field span-2"><span>الاعتراضات المرصودة</span><input className="input" value={form.objections} onChange={(e) => setForm({ ...form, objections: e.target.value })} /></label>
+              <label className="trk-field"><span>الخطوة التالية</span><input className="input" value={form.nextStep} onChange={(e) => setForm({ ...form, nextStep: e.target.value })} /></label>
+              <label className="trk-field span-3"><span>ملاحظات داخلية</span><textarea className="textarea" rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></label>
             </div>
           )}
         </section>
@@ -834,15 +834,15 @@ export function CustomerSheet360({
           <section className="trk-panel">
             <div className="cli360-section-head">
               <div>
-                <h3>Pedidos ({liveOrders.length})</h3>
-                <p>Compras e serviços registrados para este cliente.</p>
+                <h3>الطلبات ({liveOrders.length})</h3>
+                <p>مشتريات وخدمات مسجّلة لهذا العميل.</p>
               </div>
               <button type="button" className="btn" onClick={() => newOrderFor(c.name)}>
-                <Plus size={14} /> Novo pedido
+                <Plus size={14} /> طلب جديد
               </button>
             </div>
             {liveOrders.length === 0 ? (
-              <p className="cli-d-muted">Nenhum pedido registrado ainda.</p>
+              <p className="cli-d-muted">لا توجد طلبات مسجّلة بعد.</p>
             ) : (
               <ul className="cli-d-orders">
                 {liveOrders.map((o) => (
@@ -862,17 +862,17 @@ export function CustomerSheet360({
           <section className="trk-panel">
             <div className="cli360-section-head">
               <div>
-                <h3>Propostas, Contratos & Avisos ({proposals.length})</h3>
-                <p>Documentos A4 vinculados a este cliente.</p>
+                <h3>العروض والعقود والتنبيهات ({proposals.length})</h3>
+                <p>مستندات A4 مرتبطة بهذا العميل.</p>
               </div>
               {openProposals && (
                 <button type="button" className="btn" onClick={openProposals}>
-                  <Briefcase size={14} /> Abrir Propostas
+                  <Briefcase size={14} /> فتح العروض
                 </button>
               )}
             </div>
             {proposals.length === 0 ? (
-              <p className="cli-d-muted">Nenhuma proposta, contrato ou aviso gerado ainda.</p>
+              <p className="cli-d-muted">لم يُنشأ أي عرض أو عقد أو تنبيه بعد.</p>
             ) : (
               <ul className="cli-d-orders">
                 {proposals.map((p) => (
@@ -899,21 +899,21 @@ export function CustomerSheet360({
           <section className="trk-panel">
             <div className="cli360-section-head">
               <div>
-                <h3>Últimas Conversas ({messages.length})</h3>
-                <p>Histórico recente do WhatsApp sincronizado.</p>
+                <h3>أحدث المحادثات ({messages.length})</h3>
+                <p>سجل WhatsApp الحديث المتزامن.</p>
               </div>
               <button type="button" className="btn btn-acao" onClick={() => openChat(c.id)}>
-                <MessageSquare size={14} /> Abrir chat completo
+                <MessageSquare size={14} /> فتح المحادثة كاملة
               </button>
             </div>
             {messages.length === 0 ? (
-              <p className="cli-d-muted">Nenhuma mensagem registrada para este contato.</p>
+              <p className="cli-d-muted">لا توجد رسائل مسجّلة لهذه الجهة.</p>
             ) : (
               <div className="cli360-msgs">
                 {messages.slice(-15).map((m) => (
                   <div key={m.id} className={`cli360-msg ${m.sender === 'client' ? 'in' : 'out'}`}>
                     <div className="cli360-msg-meta">
-                      <strong>{m.sender === 'client' ? cleanName(c.name) : m.agent_name || 'Equipe'}</strong>
+                      <strong>{m.sender === 'client' ? cleanName(c.name) : m.agent_name || 'الفريق'}</strong>
                       <span className="mono">{new Date(m.created_at).toLocaleString('ar', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
                     </div>
                     <p>{cleanClientText(m.body)}</p>
@@ -926,12 +926,12 @@ export function CustomerSheet360({
           <section className="trk-panel">
             <div className="cli360-section-head">
               <div>
-                <h3>Reuniões ({meetings.length})</h3>
-                <p>Agenda comercial e encontros registrados.</p>
+                <h3>الاجتماعات ({meetings.length})</h3>
+                <p>المواعيد التجارية واللقاءات المسجّلة.</p>
               </div>
             </div>
             {meetings.length === 0 ? (
-              <p className="cli-d-muted">Nenhuma reunião agendada para este cliente.</p>
+              <p className="cli-d-muted">لا توجد اجتماعات مجدولة لهذا العميل.</p>
             ) : (
               <ul className="cli-d-orders">
                 {meetings.map((m) => (
@@ -945,7 +945,7 @@ export function CustomerSheet360({
                     </div>
                     {m.meet_url && (
                       <a className="btn btn-quieto" href={m.meet_url} target="_blank" rel="noreferrer">
-                        Entrar <ExternalLink size={12} />
+                        دخول <ExternalLink size={12} />
                       </a>
                     )}
                   </li>

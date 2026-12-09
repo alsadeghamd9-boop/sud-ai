@@ -91,7 +91,7 @@ export function ThemeSettingsTab({ onToast }: Props) {
     setSaved(next);
     saveThemePreset(next);
     applyFontPairVars(f);
-    onToast(`Tipografia "${f.display}" aplicada`);
+    onToast(`الخطوط "${f.display}" aplicada`);
   };
 
   const handleReset = () => {
@@ -99,7 +99,7 @@ export function ThemeSettingsTab({ onToast }: Props) {
     previewing.current = false;
     resetZapFlowTheme();
     setSaved({});
-    onToast('Tema padrão do ZapFlow restaurado');
+    onToast('أُعيد مظهر sud-ai الافتراضي');
   };
 
   return (
@@ -109,14 +109,14 @@ export function ThemeSettingsTab({ onToast }: Props) {
         <article className="bento-card">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Paleta de cores</div>
-              <div className="bento-sub">{PALETTES.length} paletas prontas</div>
+              <div className="bento-title">لوحة الألوان</div>
+              <div className="bento-sub">{PALETTES.length} لوحات جاهزة</div>
             </div>
             <Palette size={17} />
           </div>
-          <div className="bento-big theme-big-label">{activePalette ? activePalette.name : 'ZapFlow Padrão'}</div>
+          <div className="bento-big theme-big-label">{activePalette ? activePalette.name : 'افتراضي sud-ai'}</div>
           <div className="bento-meta-row">
-            <span className="bento-meta-k">Passe o mouse para testar</span>
+            <span className="bento-meta-k">مرّر المؤشر للتجربة</span>
             <span className="bento-meta-v">{activePalette ? 'Personalizada' : 'Original'}</span>
           </div>
         </article>
@@ -124,14 +124,14 @@ export function ThemeSettingsTab({ onToast }: Props) {
         <article className="bento-card">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Tipografia</div>
-              <div className="bento-sub">{FONT_PAIRS.length} pares de fontes</div>
+              <div className="bento-title">الخطوط</div>
+              <div className="bento-sub">{FONT_PAIRS.length} أزواج الخطوط</div>
             </div>
             <Type size={17} />
           </div>
           <div className="bento-big theme-big-label">{activeFont ? activeFont.display : 'Plus Jakarta Sans'}</div>
           <div className="bento-meta-row">
-            <span className="bento-meta-k">Texto corrido</span>
+            <span className="bento-meta-k">النص العام</span>
             <span className="bento-meta-v">{activeFont ? activeFont.body : 'Plus Jakarta Sans'}</span>
           </div>
         </article>
@@ -139,16 +139,16 @@ export function ThemeSettingsTab({ onToast }: Props) {
         <article className="bento-card bento-dark-accent">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Aplicação global</div>
-              <div className="bento-sub">Salvo localmente no navegador</div>
+              <div className="bento-title">تطبيق عام</div>
+              <div className="bento-sub">محفوظ محلياً في المتصفح</div>
             </div>
             <button type="button" className="btn theme-reset-btn" onClick={handleReset} disabled={!activePalette && !activeFont}>
-              <RotateCcw size={14} /> Restaurar padrão
+              <RotateCcw size={14} /> استعادة الافتراضي
             </button>
           </div>
           <div className="theme-live-sample">
-            <strong>Aa Bb Cc</strong>
-            <span>Preview instantâneo em todo o CRM ao passar o mouse ou clicar.</span>
+            <strong>أ ب ت</strong>
+            <span>معاينة فورية في كل CRM عند تمرير المؤشر أو النقر.</span>
           </div>
         </article>
       </div>
@@ -157,13 +157,13 @@ export function ThemeSettingsTab({ onToast }: Props) {
       <section className="theme-section-card">
         <div className="theme-section-head">
           <div>
-            <h3>Paletas prontas</h3>
-            <p>Passe o mouse para pré-visualizar no ZapFlow inteiro; clique para salvar.</p>
+            <h3>لوحات جاهزة</h3>
+            <p>مرّر المؤشر لمعاينة sud-ai بالكامل؛ انقر للحفظ.</p>
           </div>
           <label className="proposal-search theme-search-box">
             <Search size={15} />
             <input
-              placeholder="Buscar por negócio (clínica, padaria, advocacia, loja…)"
+              placeholder="ابحث حسب النشاط (عيادة، مخبز، محاماة، متجر…)"
               value={q}
               onChange={(e) => {
                 setQ(e.target.value);
@@ -174,7 +174,7 @@ export function ThemeSettingsTab({ onToast }: Props) {
         </div>
 
         {filteredPalettes.length === 0 ? (
-          <p className="theme-empty">Nenhuma paleta encontrada com esse nome.</p>
+          <p className="theme-empty">لا توجد لوحة بهذا الاسم.</p>
         ) : (
           <div className="theme-pal-grid">
             {filteredPalettes.slice(0, nPal).map((p) => {
@@ -208,7 +208,7 @@ export function ThemeSettingsTab({ onToast }: Props) {
         {filteredPalettes.length > nPal && (
           <div className="theme-more-row">
             <button type="button" className="btn" onClick={() => setNPal((n) => n + 36)}>
-              Ver mais paletas ({filteredPalettes.length - nPal})
+              عرض المزيد من اللوحات ({filteredPalettes.length - nPal})
             </button>
           </div>
         )}
@@ -218,8 +218,8 @@ export function ThemeSettingsTab({ onToast }: Props) {
       <section className="theme-section-card">
         <div className="theme-section-head">
           <div>
-            <h3>Pares de fontes</h3>
-            <p>Uma fonte para títulos e outra para o texto do painel. Passe o mouse para testar ao vivo.</p>
+            <h3>أزواج الخطوط</h3>
+            <p>خط للعناوين وآخر لنص اللوحة. مرّر المؤشر للتجربة المباشرة.</p>
           </div>
         </div>
 
@@ -241,7 +241,7 @@ export function ThemeSettingsTab({ onToast }: Props) {
                 <span className="theme-font-txt">
                   <strong style={{ fontFamily: `"${f.display}", sans-serif` }}>{f.display}</strong>
                   <small style={{ fontFamily: `"${f.body}", sans-serif` }}>
-                    {f.display === f.body ? 'a mesma no texto' : `texto em ${f.body}`}
+                    {f.display === f.body ? 'نفسه في النص' : `نص في ${f.body}`}
                   </small>
                 </span>
                 {isSelected && <Check size={15} className="theme-font-check" />}
@@ -253,7 +253,7 @@ export function ThemeSettingsTab({ onToast }: Props) {
         {FONT_PAIRS.length > nFont && (
           <div className="theme-more-row">
             <button type="button" className="btn" onClick={() => setNFont((n) => n + 24)}>
-              Ver mais fontes ({FONT_PAIRS.length - nFont})
+              عرض المزيد من الخطوط ({FONT_PAIRS.length - nFont})
             </button>
           </div>
         )}

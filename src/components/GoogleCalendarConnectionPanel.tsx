@@ -36,10 +36,10 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
     loadStatus();
     const params = new URLSearchParams(window.location.search);
     if (params.get('gcal') === 'connected') {
-      onToast('Conta Google Calendar conectada com sucesso!');
+      onToast('تم ربط حساب تقويم جوجل بنجاح!');
       refreshBootstrap();
     } else if (params.get('gcal') === 'error') {
-      onToast(`Erro na conexão Google: ${params.get('reason') || 'autorização cancelada'}`);
+      onToast(`خطأ في اتصال Google: ${params.get('reason') || 'أُلغيت الموافقة'}`);
     }
   }, [loadStatus, onToast, refreshBootstrap]);
 
@@ -60,13 +60,13 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
       });
       const out = await r.json();
       if (!r.ok || !out.ok) {
-        onToast(out.error || 'Erro ao salvar configuração Google Calendar.');
+        onToast(out.error || 'خطأ في حفظ إعدادات تقويم جوجل.');
       } else {
         setStatus(out);
         setClientSecret('');
         await refreshBootstrap();
         emitZapFlowSync(['agenda', 'connections']);
-        onToast('Configuração do Google Calendar salva.');
+        onToast('تم حفظ إعدادات تقويم جوجل.');
       }
     } finally {
       setSaving(false);
@@ -78,12 +78,12 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
       const r = await fetch('/api/integrations/google-calendar/auth-url');
       const out = await r.json();
       if (!r.ok || !out.ok || !out.url) {
-        onToast(out.error || 'Informe Client ID e Client Secret antes de conectar.');
+        onToast(out.error || 'أدخل معرّف العميل وسره قبل الربط.');
         return;
       }
       window.open(out.url, '_self');
     } catch {
-      onToast('Não foi possível iniciar o fluxo OAuth2 do Google.');
+      onToast('تعذّر بدء تدفق OAuth2 من Google.');
     }
   };
 
@@ -94,10 +94,10 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
       const r = await fetch('/api/integrations/google-calendar/test', { method: 'POST' });
       const out = await r.json();
       if (out.ok) {
-        setTestResult({ ok: true, msg: `Conectado a "${out.calendarSummary}" (${out.timeZone}) · ${out.ms}ms` });
-        onToast('Integração Google Calendar validada!');
+        setTestResult({ ok: true, msg: `متصل بـ "${out.calendarSummary}" (${out.timeZone}) · ${out.ms}ms` });
+        onToast('تم التحقق من تكامل تقويم جوجل!');
       } else {
-        setTestResult({ ok: false, msg: out.error || 'Falha ao testar integração.' });
+        setTestResult({ ok: false, msg: out.error || 'فشل اختبار التكامل.' });
       }
     } finally {
       setTesting(false);
@@ -116,7 +116,7 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
       if (out.ok) {
         await Promise.all([loadStatus(), refreshBootstrap()]);
         emitZapFlowSync(['agenda']);
-        onToast(`Sincronizado: +${out.created} novo(s), ${out.updated} atualizado(s), ${out.canceled} cancelado(s).`);
+        onToast(`Sincronizado: +${out.created} جديد، ${out.updated} atualizado(s), ${out.canceled} cancelado(s).`);
       } else {
         onToast(out.error || 'Falha ao sincronizar Google Calendar.');
       }
@@ -133,7 +133,7 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
       setTestResult(null);
       await refreshBootstrap();
       emitZapFlowSync(['agenda', 'connections']);
-      onToast('Conta Google Calendar desconectada. Você pode reconectar quando quiser.');
+      onToast('تم فصل حساب تقويم جوجل. يمكنك إعادة الربط وقتما تريد.');
     }
   };
 
@@ -148,7 +148,7 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
       setStatus(out);
       await refreshBootstrap();
       emitZapFlowSync(['agenda']);
-      onToast(`Calendário ativo alterado para ${out.selectedCalendarSummary}.`);
+      onToast(`تم تغيير التقويم النشط إلى ${out.selectedCalendarSummary}.`);
     }
   };
 
@@ -156,30 +156,30 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
     <div className="sys-native-box" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div className="sys-native-row">
         <div>
-          <strong>Status do Google Calendar & Google Meet</strong>
+          <strong>حالة تقويم جوجل وGoogle Meet</strong>
           <p>
             {status?.connected
-              ? `Conectado como ${status.email || 'conta Google'} · Calendário ativo: ${status.selectedCalendarSummary}`
+              ? `متصل باسم ${status.email || 'حساب Google'} · التقويم النشط: ${status.selectedCalendarSummary}`
               : status?.configured
-                ? 'Credenciais OAuth salvas — clique em "Conectar conta Google" para autorizar acesso ao calendário.'
-                : 'Informe o Client ID e Client Secret do Google Cloud Console (Google Calendar API ativada).'}
+                ? 'تم حفظ بيانات OAuth — انقر على "ربط حساب Google" للسماح بالوصول إلى التقويم.'
+                : 'أدخل معرّف العميل وسره من Google Cloud Console (مع تفعيل Google Calendar API).'}
           </p>
         </div>
         <div className="sys-detail-actions">
           {!status?.connected ? (
             <button type="button" className="btn btn-acao" disabled={!status?.configured} onClick={startOAuth}>
-              <ExternalLink size={14} /> Conectar conta Google
+              <ExternalLink size={14} /> ربط حساب Google
             </button>
           ) : (
             <>
               <button type="button" className="btn" disabled={testing} onClick={testConnection}>
-                <CheckCircle2 size={14} /> {testing ? 'Testando...' : 'Testar integração'}
+                <CheckCircle2 size={14} /> {testing ? 'Testando...' : 'اختبار التكامل'}
               </button>
               <button type="button" className="btn" disabled={syncing} onClick={syncNow}>
-                <RefreshCw size={14} /> {syncing ? 'Sincronizando...' : 'Sincronizar'}
+                <RefreshCw size={14} /> {syncing ? 'Sincronizando...' : 'مزامنة'}
               </button>
               <button type="button" className="btn" onClick={startOAuth}>
-                <Calendar size={14} /> Reconectar
+                <Calendar size={14} /> إعادة الربط
               </button>
               <button type="button" className="btn btn-perigo" onClick={disconnect}>
                 <Unlink size={14} /> Desconectar
@@ -199,7 +199,7 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
       {status?.connected && (
         <div className="sys-form-grid">
           <div className="ag-field">
-            <label className="rotulo">Calendário sincronizado</label>
+            <label className="rotulo">التقويم متزامن</label>
             <select
               className="select"
               value={status.selectedCalendarId}
@@ -207,7 +207,7 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
             >
               {(status.calendars?.length
                 ? status.calendars
-                : [{ id: 'primary', summary: 'Calendário principal' }]
+                : [{ id: 'primary', summary: 'التقويم الرئيسي' }]
               ).map((cal) => (
                 <option key={cal.id} value={cal.id}>
                   {cal.summary} {cal.primary ? '(Principal)' : ''}
@@ -224,13 +224,13 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
                 const out = await r.json();
                 if (out.ok) {
                   await loadStatus();
-                  onToast(`${out.calendars.length} calendário(s) carregado(s).`);
+                  onToast(`${out.calendars.length} تقويم محمّل.`);
                 } else {
-                  onToast(out.error || 'Falha ao listar calendários.');
+                  onToast(out.error || 'فشل عرض التقاويم.');
                 }
               }}
             >
-              <RefreshCw size={13} /> Atualizar calendários
+              <RefreshCw size={13} /> تحديث التقاويم
             </button>
           </div>
         </div>
@@ -239,7 +239,7 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
       {/* Credenciais OAuth2 oficiais */}
       <div className="sys-form-grid">
         <div className="ag-field">
-          <label className="rotulo">OAuth Client ID (Google Cloud)</label>
+          <label className="rotulo">معرّف عميل OAuth (Google Cloud)</label>
           <input
             className="input"
             value={clientId}
@@ -248,29 +248,29 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
           />
         </div>
         <div className="ag-field">
-          <label className="rotulo">OAuth Client Secret {status?.hasClientSecret ? '(salvo e cifrado)' : ''}</label>
+          <label className="rotulo">سر عميل OAuth {status?.hasClientSecret ? '(محفوظ ومشفّر)' : ''}</label>
           <input
             className="input"
             type="password"
             value={clientSecret}
             onChange={(e) => setClientSecret(e.target.value)}
-            placeholder={status?.hasClientSecret ? '•••••••• (deixe vazio para manter)' : 'GOCSPX-...'}
+            placeholder={status?.hasClientSecret ? '•••••••• (اتركه فارغاً للإبقاء)' : 'GOCSPX-...'}
           />
         </div>
       </div>
 
       <div className="sys-webhook-bar">
-        <span>Redirect URI (Google Cloud)</span>
+        <span>عنوان إعادة التوجيه (Google Cloud)</span>
         <code className="mono">{redirectUri || status?.redirectUri || 'http://127.0.0.1:4180/api/integrations/google-calendar/callback'}</code>
         <button
           type="button"
           className="btn btn-quieto"
           onClick={async () => {
             const ok = await copyToClipboard(redirectUri || status?.redirectUri || '');
-            onToast(ok ? 'Redirect URI copiada' : 'Não foi possível copiar');
+            onToast(ok ? 'Redirect URI copiada' : 'تعذّر النسخ');
           }}
         >
-          <Copy size={13} /> Copiar
+          <Copy size={13} /> نسخ
         </button>
       </div>
 
@@ -278,14 +278,14 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
       {auto && (
         <div className="ag-auto-grid">
           <div className="ag-auto-col">
-            <h4 className="fin-subhead">Automação da Agenda & WhatsApp</h4>
+            <h4 className="fin-subhead">أتمتة المواعيد وWhatsApp</h4>
             <label className="trk-check-row">
               <input
                 type="checkbox"
                 checked={auto.autoCreateMeet}
                 onChange={(e) => saveConfig({ autoCreateMeet: e.target.checked })}
               />
-              Criar link Google Meet automaticamente
+              إنشاء رابط Google Meet تلقائياً
             </label>
             <label className="trk-check-row">
               <input
@@ -293,7 +293,7 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
                 checked={auto.autoSendConfirmation}
                 onChange={(e) => saveConfig({ autoSendConfirmation: e.target.checked })}
               />
-              Enviar confirmação automática no WhatsApp
+              إرسال تأكيد تلقائي في WhatsApp
             </label>
             <label className="trk-check-row">
               <input
@@ -301,7 +301,7 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
                 checked={auto.autoSendReschedule}
                 onChange={(e) => saveConfig({ autoSendReschedule: e.target.checked })}
               />
-              Comunicar reagendamento e novo link
+              إبلاغ إعادة الجدولة والرابط الجديد
             </label>
             <label className="trk-check-row">
               <input
@@ -309,19 +309,19 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
                 checked={auto.autoSendCancel}
                 onChange={(e) => saveConfig({ autoSendCancel: e.target.checked })}
               />
-              Comunicar cancelamento ao cliente
+              إبلاغ العميل بالإلغاء
             </label>
           </div>
 
           <div className="ag-auto-col">
-            <h4 className="fin-subhead">Permissões de Agentes & Horário Comercial</h4>
+            <h4 className="fin-subhead">صلاحيات الوكلاء وساعات العمل</h4>
             <label className="trk-check-row">
               <input
                 type="checkbox"
                 checked={auto.allowAgentsReadAvailability}
                 onChange={(e) => saveConfig({ allowAgentsReadAvailability: e.target.checked })}
               />
-              Agentes podem consultar disponibilidade
+              يمكن للوكلاء التحقق من الأوقات المتاحة
             </label>
             <label className="trk-check-row">
               <input
@@ -329,7 +329,7 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
                 checked={auto.allowAgentsSchedule}
                 onChange={(e) => saveConfig({ allowAgentsSchedule: e.target.checked })}
               />
-              Agentes podem criar agendamentos
+              يمكن للوكلاء إنشاء مواعيد
             </label>
             <label className="trk-check-row">
               <input
@@ -337,11 +337,11 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
                 checked={auto.allowAgentsReschedule}
                 onChange={(e) => saveConfig({ allowAgentsReschedule: e.target.checked })}
               />
-              Agentes podem reagendar reuniões
+              يمكن للوكلاء إعادة جدولة الاجتماعات
             </label>
             <div className="sys-form-grid" style={{ marginTop: 6 }}>
               <div className="ag-field">
-                <label className="rotulo">Início expediente</label>
+                <label className="rotulo">بداية الدوام</label>
                 <input
                   type="time"
                   className="input mono"
@@ -350,7 +350,7 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
                 />
               </div>
               <div className="ag-field">
-                <label className="rotulo">Fim expediente</label>
+                <label className="rotulo">نهاية الدوام</label>
                 <input
                   type="time"
                   className="input mono"

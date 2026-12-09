@@ -586,19 +586,19 @@ export function saveProfileAvatarFromDataUrl(dataUrl) {
   const raw = String(dataUrl || '').trim();
   const match = raw.match(/^data:(image\/(?:png|jpeg|jpg|webp));base64,([A-Za-z0-9+/=\s]+)$/i);
   if (!match) {
-    return { ok: false, status: 400, error: 'Formato inválido. Envie uma imagem PNG, JPEG ou WebP.' };
+    return { ok: false, status: 400, error: 'صيغة غير صالحة. أرسل صورة PNG أو JPEG أو WebP.' };
   }
   const b64 = match[2].replace(/\s+/g, '');
   const buf = Buffer.from(b64, 'base64');
   if (!buf.length) {
-    return { ok: false, status: 400, error: 'Arquivo de imagem vazio.' };
+    return { ok: false, status: 400, error: 'ملف الصورة فارغ.' };
   }
   if (buf.length > MAX_AVATAR_BYTES) {
-    return { ok: false, status: 413, error: 'Imagem muito grande. O tamanho máximo permitido é 2 MB.' };
+    return { ok: false, status: 413, error: 'الصورة كبيرة جداً. الحد الأقصى 2 ميغابايت.' };
   }
   const detected = detectImageTypeFromMagic(buf);
   if (!detected) {
-    return { ok: false, status: 400, error: 'Conteúdo do arquivo não corresponde a uma imagem PNG, JPEG ou WebP válida.' };
+    return { ok: false, status: 400, error: 'محتوى الملف ليس صورة PNG أو JPEG أو WebP صالحة.' };
   }
 
   fs.mkdirSync(AVATARS_DIR, { recursive: true });
@@ -844,7 +844,7 @@ export function authenticateApiKey(req, res, next) {
   if (!token) return res.status(401).json({ ok: false, error: 'Envie Authorization: Bearer <sua_chave>.' });
   const hash = hashApiKey(token);
   const row = db.prepare('SELECT id, name, active FROM api_keys WHERE key_hash = ?').get(hash);
-  if (!row || !row.active) return res.status(401).json({ ok: false, error: 'Chave inválida ou revogada.' });
+  if (!row || !row.active) return res.status(401).json({ ok: false, error: 'المفتاح غير صالح أو ملغى.' });
   db.prepare('UPDATE api_keys SET last_used_at = ? WHERE id = ?').run(new Date().toISOString(), row.id);
   req.apiKeyActor = row.name;
   next();
@@ -860,7 +860,7 @@ export function registerSystemRoutes(app, deps) {
     const { group: groupId, provider: providerId } = req.params;
     const g = CONNECTION_GROUPS.find((x) => x.id === groupId);
     const p = g?.provedores.find((x) => x.id === providerId);
-    if (!g || !p) return res.status(404).json({ ok: false, error: 'Provedor não encontrado.' });
+    if (!g || !p) return res.status(404).json({ ok: false, error: 'المزود غير موجود.' });
 
     const body = req.body || {};
     const fields = body.fields && typeof body.fields === 'object' ? body.fields : body;
@@ -909,7 +909,7 @@ export function registerSystemRoutes(app, deps) {
     const { group: groupId, provider: providerId } = req.params;
     const g = CONNECTION_GROUPS.find((x) => x.id === groupId);
     const p = g?.provedores.find((x) => x.id === providerId);
-    if (!g || !p) return res.status(404).json({ ok: false, error: 'Provedor não encontrado.' });
+    if (!g || !p) return res.status(404).json({ ok: false, error: 'المزود غير موجود.' });
 
     const store = readConnectionsStore();
     store.active[groupId] = providerId;
@@ -943,7 +943,7 @@ export function registerSystemRoutes(app, deps) {
       if (groupId === 'whatsapp' && providerId === 'baileys') {
         const wa = deps.getWhatsAppStatus();
         if (wa.status === 'connected') return res.json({ ok: true, message: `Conectado como ${wa.connectedUser?.name || 'WhatsApp'}.` });
-        return res.json({ ok: false, error: 'WhatsApp Baileys desconectado. Gere o QR Code para parear.' });
+        return res.json({ ok: false, error: 'WhatsApp Baileys غير متصل. أنشئ رمز QR للربط.' });
       }
       if (groupId === 'ia') {
         const { testConsultAiConnection } = await import('./ai.mjs');
@@ -956,8 +956,8 @@ export function registerSystemRoutes(app, deps) {
       }
       if (groupId === 'checkout' && providerId === 'pix_manual') {
         const pix = getSetting('pix_config', {});
-        if (!pix?.key) return res.json({ ok: false, error: 'Informe sua chave Pix antes de testar.' });
-        return res.json({ ok: true, message: `Pix direto válido para ${pix.merchantName || 'ZAPFLOW'} (${pix.key}).` });
+        if (!pix?.key) return res.json({ ok: false, error: 'أدخل مفتاح Pix قبل الاختبار.' });
+        return res.json({ ok: true, message: `Pix مباشر صالح لـ ${pix.merchantName || 'sud-ai'} (${pix.key}).` });
       }
       if (groupId === 'mcp') {
         return res.json({ ok: true, message: `Servidor MCP local ativo com ${deps.mcpToolsCount} ferramentas.` });
@@ -965,11 +965,11 @@ export function registerSystemRoutes(app, deps) {
       const store = readConnectionsStore();
       const saved = store.providers?.[groupId]?.[providerId];
       if (!saved || Object.keys(saved).length === 0) {
-        return res.json({ ok: false, error: 'Salve as credenciais antes de testar.' });
+        return res.json({ ok: false, error: 'احفظ بيانات الدخول قبل الاختبار.' });
       }
-      return res.json({ ok: true, message: 'Credenciais salvas e cifradas (AES-256) prontas para uso.' });
+      return res.json({ ok: true, message: 'بيانات الدخول محفوظة ومشفّرة (AES-256) وجاهزة للاستخدام.' });
     } catch (err) {
-      return res.json({ ok: false, error: err instanceof Error ? err.message : 'Falha no teste de conexão.' });
+      return res.json({ ok: false, error: err instanceof Error ? err.message : 'فشل اختبار الاتصال.' });
     }
   });
 
@@ -988,7 +988,7 @@ export function registerSystemRoutes(app, deps) {
 
   app.post('/api/system/keys', (req, res) => {
     const name = String(req.body?.name || '').trim().slice(0, 80);
-    if (!name) return res.status(400).json({ ok: false, error: 'Dê um nome para a chave (ex.: Claude Code, n8n).' });
+    if (!name) return res.status(400).json({ ok: false, error: 'أعطِ المفتاح اسماً (مثال: Claude Code، n8n).' });
     const rawKey = `zf_${crypto.randomBytes(24).toString('hex')}`;
     const prefix = rawKey.slice(0, 10);
     const id = uid('key');
@@ -1004,7 +1004,7 @@ export function registerSystemRoutes(app, deps) {
 
   app.post('/api/system/keys/:id/revoke', (req, res) => {
     const row = db.prepare('SELECT id FROM api_keys WHERE id = ?').get(req.params.id);
-    if (!row) return res.status(404).json({ ok: false, error: 'Chave não encontrada.' });
+    if (!row) return res.status(404).json({ ok: false, error: 'المفتاح غير موجود.' });
     db.prepare('UPDATE api_keys SET active = 0 WHERE id = ?').run(row.id);
     res.json({ ok: true });
   });
@@ -1117,7 +1117,7 @@ export function registerSystemRoutes(app, deps) {
   app.get('/api/uploads/avatars/:filename', (req, res) => {
     const name = String(req.params.filename || '');
     if (!/^profile_[a-f0-9]+\.(png|jpg|webp)$/i.test(name)) {
-      return res.status(400).json({ ok: false, error: 'Nome de arquivo inválido.' });
+      return res.status(400).json({ ok: false, error: 'اسم الملف غير صالح.' });
     }
     const fullPath = path.join(AVATARS_DIR, name);
     if (!fs.existsSync(fullPath)) return res.status(404).end();
@@ -1136,7 +1136,7 @@ export function registerSystemRoutes(app, deps) {
     if (!name || !email) return res.status(400).json({ ok: false, error: 'Informe nome e e-mail.' });
     const current = readSystemConfig();
     if (current.operators.some((o) => o.email.toLowerCase() === email)) {
-      return res.status(409).json({ ok: false, error: 'Este e-mail já está na equipe.' });
+      return res.status(409).json({ ok: false, error: 'هذا البريد موجود في الفريق بالفعل.' });
     }
     const next = {
       ...current,
@@ -1148,7 +1148,7 @@ export function registerSystemRoutes(app, deps) {
 
   app.delete('/api/system/operators/:id', (req, res) => {
     const current = readSystemConfig();
-    if (req.params.id === 'op_owner') return res.status(400).json({ ok: false, error: 'O titular não pode ser removido.' });
+    if (req.params.id === 'op_owner') return res.status(400).json({ ok: false, error: 'لا يمكن إزالة صاحب الحساب.' });
     const next = { ...current, operators: current.operators.filter((o) => o.id !== req.params.id) };
     setSetting('system_config', next);
     res.json({ ok: true, config: next });
@@ -1169,7 +1169,7 @@ export function registerSystemRoutes(app, deps) {
   app.patch('/api/system/guardrails/:id', (req, res) => {
     const id = req.params.id;
     const current = readGuardrails();
-    if (!current[id]) return res.status(404).json({ ok: false, error: 'Trava não encontrada.' });
+    if (!current[id]) return res.status(404).json({ ok: false, error: 'القيد غير موجود.' });
     const patch = req.body || {};
     current[id] = { ...current[id], ...patch };
     setSetting('guardrails_config', current);

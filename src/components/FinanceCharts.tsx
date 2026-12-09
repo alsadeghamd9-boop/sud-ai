@@ -40,8 +40,8 @@ export function CashflowPillChart({
   series,
   mode = 'both',
   chartStyle = 'bars',
-  emptyTitle = 'Sem movimentações no período',
-  emptyNote = 'Registre um lançamento, pedido ou importe um extrato para visualizar o fluxo financeiro.',
+  emptyTitle = 'لا حركات في الفترة',
+  emptyNote = 'سجّل قيداً أو طلباً أو استورد كشف حساب لعرض التدفق المالي.',
 }: {
   series: CashflowPoint[];
   mode?: 'both' | 'realized' | 'forecast';
@@ -110,7 +110,7 @@ export function CashflowPillChart({
 
   return (
     <div className="fin-svg-chart" onMouseLeave={() => setHoverIdx(null)}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Gráfico de fluxo financeiro realizado versus previsto">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="رسم التدفق المالي الفعلي مقابل المتوقع">
         <defs>
           <pattern id={`hatch-${hatchId}`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
             <rect width="6" height="6" className="fin-hatch-bg" />
@@ -199,9 +199,9 @@ export function CashflowPillChart({
           style={{ left: `${Math.min(82, Math.max(18, ((padL + slotW * hoverIdx + slotW / 2) / W) * 100))}%` }}
         >
           <strong className="mono">{fmtAxisDate(activePoint.date)}</strong>
-          <div><span>Recebido</span><b className="mono">{fullMoney(activePoint.realizedInBrl)}</b></div>
-          <div><span>Previsto (a receber)</span><b className="mono">{fullMoney(activePoint.forecastInBrl)}</b></div>
-          <div><span>Pago</span><b className="mono">{fullMoney(activePoint.realizedOutBrl)}</b></div>
+          <div><span>مُستلم</span><b className="mono">{fullMoney(activePoint.realizedInBrl)}</b></div>
+          <div><span>المتوقع (للتحصيل)</span><b className="mono">{fullMoney(activePoint.forecastInBrl)}</b></div>
+          <div><span>مدفوع</span><b className="mono">{fullMoney(activePoint.realizedOutBrl)}</b></div>
         </div>
       )}
     </div>
@@ -228,7 +228,7 @@ export function RadialSegmentedGauge({
 
   return (
     <div className="fin-gauge">
-      <svg viewBox="0 0 240 132" role="img" aria-label={value != null ? `Índice ${value} de 100` : 'Índice indisponível'}>
+      <svg viewBox="0 0 240 132" role="img" aria-label={value != null ? `المؤشر ${value} من 100` : 'المؤشر غير متاح'}>
         {Array.from({ length: segments }).map((_, i) => {
           const angleDeg = 180 + (i / (segments - 1)) * 180;
           const rad = (angleDeg * Math.PI) / 180;
@@ -244,7 +244,7 @@ export function RadialSegmentedGauge({
           {value != null ? value : '—'}
         </text>
         <text x={cx} y={cy + 6} textAnchor="middle" className="fin-gauge-sub">
-          {value != null ? 'de 100 pontos' : 'Sem base suficiente'}
+          {value != null ? 'من 100 نقطة' : 'بدون بيانات كافية'}
         </text>
       </svg>
       <p className="fin-gauge-caption">{subtitle}</p>
