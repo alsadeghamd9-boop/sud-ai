@@ -83,6 +83,7 @@ export function ProposalA4Editor({ proposal, contact, systemName = 'sud-ai', pix
   const [footerHtml, setFooterHtml] = useState(() => defaultFooterHtml(systemName));
 
   const headerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const footerRef = useRef<HTMLDivElement>(null);
 
@@ -104,6 +105,21 @@ export function ProposalA4Editor({ proposal, contact, systemName = 'sud-ai', pix
       '{{pix.chave}}': pixKey || 'الضبط في التوصيلات → الدفع',
     };
   }, [proposal, contact, systemName, pixKey]);
+
+  // A folha A4 tem 794px de largura: no celular ela é reduzida para caber sem rolagem lateral.
+  useEffect(() => {
+    const fit = () => {
+      const box = canvasRef.current;
+      if (!box) return;
+      const available = box.clientWidth - 32;
+      if (available <= 0) return;
+      const next = Math.min(1.15, Math.max(0.35, available / A4_LARGURA_PX));
+      setScale(Number(next.toFixed(2)));
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, []);
 
   useEffect(() => {
     // 1. If proposal already has a4_json from IA/template generation, load it directly!
@@ -406,7 +422,7 @@ export function ProposalA4Editor({ proposal, contact, systemName = 'sud-ai', pix
 
       {/* Folha A4 centralizada em 100% da largura (ZERO dupla sidebar) */}
       <div className="guia-stage-single">
-        <div className="guia-canvas-scroll">
+        <div className="guia-canvas-scroll" ref={canvasRef}>
           <div className="guia-ruler-and-sheet" style={{ width: rulerW }}>
             {/* Régua oficial 0–21 cm (portada de GuiaEditorRuler) */}
             <div className="guia-ruler" style={{ width: rulerW }} aria-hidden="true">

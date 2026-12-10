@@ -18161,3 +18161,417 @@ html[data-theme='dark'] .auth-error {
     height: 100%;
   }
 }
+
+/* ============================================================================
+   MOBILE 360–420px — Gaveta de navegação, troca de tema e telas sem rolagem lateral
+   (a identidade visual, as cores e os textos continuam iguais)
+   ============================================================================ */
+
+.topbar-menu-btn,
+.sb-mobile-theme,
+.sb-mobile-logout,
+.sidebar-backdrop {
+  display: none;
+}
+
+body.menu-aberto {
+  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+  /* ---------- Barra superior: fica fixa, com menu e troca de tema visíveis ---------- */
+  .moldura {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    padding: 8px 10px !important;
+    position: sticky !important;
+    top: 0;
+    z-index: 70;
+    background: var(--fundo) !important;
+    border-bottom: 1px solid var(--linha) !important;
+  }
+
+  .topbar-menu-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 auto;
+    border-radius: 12px;
+    border: 1px solid var(--linha);
+    background: var(--superficie);
+    color: var(--tinta-1);
+    cursor: pointer;
+  }
+
+  .topbar-left {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 8px !important;
+  }
+
+  .titulo-tela {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 17px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-pill-date {
+    display: none !important;
+  }
+
+  .topbar-theme-pill {
+    display: inline-flex !important;
+    flex: 0 0 auto;
+    margin: 0 !important;
+  }
+
+  .topbar-theme-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .moldura-acoes {
+    flex: 0 0 auto;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+  }
+
+  .moldura-acoes .topbar-extra,
+  .moldura-acoes > .btn {
+    display: none !important;
+  }
+
+  .moldura-acoes .topbar-circle-btn,
+  .topbar-profile-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  /* ---------- Gaveta da barra lateral ---------- */
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 940;
+    border: 0;
+    padding: 0;
+    background: rgb(17 19 24 / 45%);
+  }
+
+  .sidebar-wrap {
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: auto !important;
+    width: min(86vw, 320px) !important;
+    height: 100dvh !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    z-index: 950;
+    transform: translateX(105%);
+    transition: transform 220ms ease;
+    overflow: hidden;
+  }
+
+  .sidebar-wrap.mobile-open {
+    transform: translateX(0);
+  }
+
+  .sidebar-wrap .sidebar,
+  .app-shell.consulta-stage .sidebar-wrap .sidebar {
+    position: relative !important;
+    height: 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border: 0;
+    border-left: 1px solid var(--linha);
+    padding: 14px 12px calc(18px + env(safe-area-inset-bottom)) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    box-shadow: var(--sombra-elevada) !important;
+    background: var(--sidebar-bg) !important;
+  }
+
+  .sidebar-wrap .brand-bar {
+    padding: 0 2px 12px !important;
+  }
+
+  /* itens do menu empilhados, com altura de toque confortável */
+  .sidebar-wrap .nav-list,
+  .app-shell.consulta-stage .sidebar-wrap .nav-list {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    overflow: visible !important;
+    gap: 4px !important;
+    padding: 4px 0 !important;
+  }
+
+  .sidebar-wrap .nav-item {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px !important;
+    font-size: 14px !important;
+    white-space: normal !important;
+    justify-content: space-between;
+  }
+
+  .sidebar-wrap .sb-rail,
+  .app-shell.consulta-stage .sidebar-wrap .sb-rail {
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: visible !important;
+    gap: 4px !important;
+    width: 100% !important;
+  }
+
+  .sidebar-wrap .sb-rail-item {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    gap: 10px;
+    min-height: 44px;
+  }
+
+  .sidebar-wrap .sb-footer {
+    display: block !important;
+  }
+
+  .sidebar-wrap .sb-tools {
+    display: flex !important;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  /* ---------- Troca de tema dentro da gaveta ---------- */
+  .sb-mobile-theme {
+    display: flex;
+    gap: 8px;
+    padding: 8px 2px 10px;
+  }
+
+  .sb-mobile-logout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 44px;
+    margin-bottom: 6px;
+    border-radius: 12px;
+    border: 1px solid var(--linha);
+    background: var(--superficie);
+    color: var(--tinta-2);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .sb-mobile-theme-btn {
+    flex: 1 1 0;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 12px;
+    border: 1px solid var(--linha);
+    background: var(--superficie);
+    color: var(--tinta-2);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .sb-mobile-theme-btn.on {
+    background: var(--acao);
+    border-color: var(--acao);
+    color: var(--acao-texto);
+  }
+
+  /* ---------- Conteúdo: nada de rolagem lateral na página ---------- */
+  .app-shell,
+  .main-area,
+  .conteudo {
+    max-width: 100vw;
+    overflow-x: clip;
+  }
+
+  .main-area {
+    padding: 8px 10px 22px !important;
+  }
+
+  .miolo,
+  .miolo-flush {
+    padding: 10px 0 24px !important;
+  }
+
+  .kpi-strip,
+  .bento-grid-4,
+  .bento-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .fin-strip-5,
+  .fin-strip-4,
+  .fin-main-grid,
+  .fin-secondary-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .fin-main-grid,
+  .fin-secondary-row {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .proposal-stats,
+  .proposal-workspace {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .proposal-stats > div {
+    border: 1px solid var(--linha);
+    border-radius: 14px;
+  }
+
+  /* ---------- Tabelas: rolam dentro do cartão, não empurram a página ---------- */
+  .trk-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .trk-tbl {
+    font-size: 12.5px;
+  }
+
+  .trk-tbl th,
+  .trk-tbl td {
+    padding: 9px 8px;
+    white-space: nowrap;
+  }
+
+  /* ---------- Kanban: colunas com largura de tela, deslizando na horizontal ---------- */
+  .funil-grade,
+  .funil-op-grade {
+    display: grid !important;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(232px, 82vw);
+    grid-template-columns: none !important;
+    gap: 12px !important;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scroll-snap-type: x proximity;
+  }
+
+  .funil-grade > *,
+  .funil-op-grade > * {
+    scroll-snap-align: start;
+    min-height: 0;
+  }
+
+  .raia {
+    min-height: 0;
+  }
+
+  /* ---------- Documentos A4 ---------- */
+  .guia-canvas-scroll {
+    padding: 10px 4px !important;
+    overflow-x: hidden !important;
+    justify-content: flex-start !important;
+  }
+
+  .guia-ribbon {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px !important;
+  }
+
+  .guia-ribbon-group {
+    flex: 0 0 auto;
+    border-right: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  .a4-theme-strip {
+    overflow-x: auto;
+    flex-wrap: nowrap !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* ---------- Botões e toques ---------- */
+  .btn,
+  .segmentado button,
+  .topbar-circle-btn,
+  .topbar-profile-btn,
+  .sb-footer-btn,
+  .trk-inline-actions button {
+    min-height: 40px;
+  }
+
+  .btn,
+  .segmentado button {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px; /* evita o zoom automático do navegador do celular */
+    max-width: 100%;
+  }
+
+  img,
+  video,
+  canvas,
+  iframe {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* ---------- Calendário e agenda ---------- */
+  .ag-auto-grid,
+  .ag-week-grid,
+  .cal-grade {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .titulo-tela {
+    font-size: 16px !important;
+  }
+
+  .topbar-theme-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .funil-grade,
+  .funil-op-grade {
+    grid-auto-columns: minmax(220px, 88vw);
+  }
+
+  /* no celular estreito o sair fica na gaveta, para o título caber */
+  .topbar-logout {
+    display: none !important;
+  }
+}

@@ -11,6 +11,7 @@ import {
   CheckCheck,
   CheckCircle2,
   ChevronLeft,
+  Menu,
   ChevronRight,
   Clock,
   Copy,
@@ -343,6 +344,8 @@ export default function App() {
   const [showNewSupForm, setShowNewSupForm] = useState(false);
   const [showNewMeetForm, setShowNewMeetForm] = useState(false);
   const [sidebarMini, setSidebarMini] = useState(false);
+  // No celular a barra lateral vira gaveta: abre pelo botão do topo e fecha ao escolher uma tela.
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showContactPanel, setShowContactPanel] = useState(true);
   // No celular a lista e a conversa ocupam a tela inteira, uma de cada vez.
   const [mobileConversationOpen, setMobileConversationOpen] = useState(false);
@@ -570,6 +573,23 @@ export default function App() {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('zapflow-theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [tab]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    document.body.classList.add('menu-aberto');
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.classList.remove('menu-aberto');
+    };
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     localStorage.setItem(
@@ -1065,7 +1085,16 @@ export default function App() {
 
   return (
     <div className={`app-shell ${sidebarMini ? 'sidebar-mini' : ''} ${consultaStage ? 'consulta-stage' : ''} ${agentsStage ? 'agents-stage' : ''} ${operationsStage ? 'operations-stage' : ''}`}>
-      <div className="sidebar-wrap">
+      {mobileMenuOpen && (
+        <button
+          className="sidebar-backdrop"
+          type="button"
+          aria-label="إغلاق القائمة"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+
+      <div className={`sidebar-wrap ${mobileMenuOpen ? 'mobile-open' : ''}`}>
         <button
           className="sb-mid-toggle"
           type="button"
@@ -1076,7 +1105,15 @@ export default function App() {
           {sidebarMini ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
         </button>
 
-        <aside className={`sidebar ${sidebarMini ? 'mini' : ''}`} aria-label="التنقل الرئيسي">
+        <aside
+          className={`sidebar ${sidebarMini ? 'mini' : ''}`}
+          aria-label="التنقل الرئيسي"
+          onClick={(event) => {
+            if ((event.target as HTMLElement).closest('.nav-item, .sb-rail-item, .sb-tool')) {
+              setMobileMenuOpen(false);
+            }
+          }}
+        >
           <div className="brand-bar">
             <div className="brand-left">
               <ZapFlowLogo
@@ -1093,6 +1130,34 @@ export default function App() {
                 </div>
               )}
             </div>
+          </div>
+
+          {/* المظهر داكن/فاتح داخل القائمة — على الموبايل ما في مكان تاني مضمون */}
+          <div className="sb-mobile-theme" role="group" aria-label="تبديل المظهر">
+            <button
+              type="button"
+              className={`sb-mobile-theme-btn ${theme === 'dark' ? 'on' : ''}`}
+              onClick={() => theme !== 'dark' && toggleTheme()}
+              aria-pressed={theme === 'dark'}
+            >
+              <Moon size={15} /> داكن
+            </button>
+            <button
+              type="button"
+              className={`sb-mobile-theme-btn ${theme === 'light' ? 'on' : ''}`}
+              onClick={() => theme !== 'light' && toggleTheme()}
+              aria-pressed={theme === 'light'}
+            >
+              <Sun size={15} /> فاتح
+            </button>
+            <button
+              type="button"
+              className="sb-mobile-logout"
+              onClick={handleLogout}
+              title={`تسجيل الخروج (${authUser.email})`}
+            >
+              <LogOut size={15} /> خروج
+            </button>
           </div>
 
           <nav className="nav-list" aria-label="القائمة الرئيسية">
@@ -1418,6 +1483,15 @@ export default function App() {
         {/* Topbar minimalista em 1 linha — sem subtítulo (Intellecta + Client Dashboard) */}
         <header className="moldura">
           <div className="topbar-left">
+            <button
+              className="topbar-menu-btn"
+              type="button"
+              aria-label={mobileMenuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
+              aria-expanded={mobileMenuOpen}
+              onClick={() => setMobileMenuOpen((open) => !open)}
+            >
+              <Menu size={20} />
+            </button>
             <h1 className="titulo-tela">{meta.title}</h1>
             <span className="topbar-pill-date mono">
               <Calendar size={12} /> {new Date().toLocaleDateString('ar', { day: '2-digit', month: 'short' })}
@@ -1447,7 +1521,7 @@ export default function App() {
 
           <div className="moldura-acoes">
             <button
-              className="topbar-circle-btn"
+              className="topbar-circle-btn topbar-extra"
               type="button"
               onClick={() => {
                 if (tab === 'cash') openDailyCloseExecutiveReport(data);
@@ -1459,13 +1533,13 @@ export default function App() {
             >
               <Printer size={15} />
             </button>
-            <button className="topbar-circle-btn" type="button" onClick={() => setTab('agents')} title={`${data.customTools.length} APIs conectadas`} aria-label="APIs">
+            <button className="topbar-circle-btn topbar-extra" type="button" onClick={() => setTab('agents')} title={`${data.customTools.length} APIs conectadas`} aria-label="APIs">
               <Globe size={16} />
             </button>
-            <button className="topbar-circle-btn" type="button" onClick={loadBootstrap} title="تحديث" aria-label="تحديث">
+            <button className="topbar-circle-btn topbar-extra" type="button" onClick={loadBootstrap} title="تحديث" aria-label="تحديث">
               <RefreshCw size={15} />
             </button>
-            <button className="topbar-circle-btn" type="button" onClick={handleLogout} title={`Sair (${authUser.email})`} aria-label="تسجيل الخروج">
+            <button className="topbar-circle-btn topbar-logout" type="button" onClick={handleLogout} title={`تسجيل الخروج (${authUser.email})`} aria-label="تسجيل الخروج">
               <LogOut size={15} />
             </button>
             <button
