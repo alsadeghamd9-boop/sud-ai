@@ -4,6 +4,7 @@
  */
 import { callBYOK } from '../ai.mjs';
 import { db } from '../db.mjs';
+import { sdg } from '../money.mjs';
 import { buildClientContext, listStaleLeads, topCampaigns, buildOpsSnapshot } from './context.mjs';
 import { comparePeriods, objectionStats, openOpportunities } from './crm360.mjs';
 import { recallLearnings } from './memory.mjs';
@@ -15,17 +16,35 @@ function fold(s) {
     .replace(/\p{M}/gu, '');
 }
 
+const SEMANTIC_LABELS_AR = {
+  'responde à pergunta': 'يجيب على السؤال',
+  'resposta possivelmente desconectada': 'رد غير مرتبط على الأرجح',
+  'pede esclarecimento': 'يطلب توضيحًا',
+  'inconclusivo': 'غير حاسم',
+};
+
+const KIND_LABELS = {
+  'resposta repetida na conversa': 'رد مكرر في المحادثة',
+  'resposta após objeção': 'رد بعد اعتراض',
+  'intenção explícita sem retorno registrado': 'نية شراء صريحة بلا رد مسجّل',
+  'mais de uma interrogação sob instrução de pergunta única': 'أكثر من سؤال مع تعليمات بسؤال واحد',
+};
+
+export function kindLabel(kind) {
+  return KIND_LABELS[kind] || kind;
+}
+
 function clip(s, n = 180) {
   const t = String(s || '').replace(/\s+/g, ' ').trim();
   return t.length > n ? `${t.slice(0, n - 1)}…` : t;
 }
 
 const INTENT_PATTERNS = [
-  { key: 'buy_now', label: 'intenção de compra', re: /\b(quero comprar|fechamos|pode fechar|manda o pix|quero sim|vamos fechar|quero o plano|quero contratar)\b/ },
-  { key: 'price', label: 'pedido de preço', re: /\b(quanto custa|preco|preço|valor|orcamento|orçamento|tabela)\b/ },
-  { key: 'timing', label: 'urgência/prazo', re: /\b(urgente|essa semana|hoje|prazo|quando consegue|preciso ate|preciso até)\b/ },
-  { key: 'hesitation', label: 'hesitação', re: /\b(depois|pensar|nao sei|não sei|talvez|agora nao|agora não)\b/ },
-  { key: 'objection_price', label: 'objeção de preço', re: /\b(caro|salgado|fora do orcamento|fora do orçamento|desconto)\b/ },
+  { key: 'buy_now', label: 'نية الشراء', re: /\b(quero comprar|fechamos|pode fechar|manda o pix|quero sim|vamos fechar|quero o plano|quero contratar)\b/ },
+  { key: 'price', label: 'طلب سعر', re: /\b(quanto custa|preco|preço|valor|orcamento|orçamento|tabela)\b/ },
+  { key: 'timing', label: 'استعجال/موعد', re: /\b(urgente|essa semana|hoje|prazo|quando consegue|preciso ate|preciso até)\b/ },
+  { key: 'hesitation', label: 'تردّد', re: /\b(depois|pensar|nao sei|não sei|talvez|agora nao|agora não)\b/ },
+  { key: 'objection_price', label: 'اعتراض على السعر', re: /\b(caro|salgado|fora do orcamento|fora do orçamento|desconto)\b/ },
 ];
 
 export function scanMessageIntents(body) {
@@ -61,7 +80,7 @@ export function purchaseIntentScan({ limit = 80, window = null, mode = 'all' } =
     contacts.set(row.contact_id,entry);
   }
   const items=[...contacts.values()];
-  const contradictions=items.filter(c=>['novo','frio'].includes(c.stage) && !c.ordered && c.intents.some(i=>i.key==='buy_now')).map(c=>({...c,note:'Cadastro '+c.stage+' e intenção explícita na conversa'}));
+  const contradictions=items.filter(c=>['novo','frio'].includes(c.stage) && !c.ordered && c.intents.some(i=>i.key==='buy_now')).map(c=>({...c,note:'التسجيل '+c.stage+' ونية صريحة في المحادثة'}));
   const campaigns = new Map();
   for(const c of items) campaigns.set(c.campaign,(campaigns.get(c.campaign)||0)+1);
   return {mode,window,count:items.length,items:items.slice(0,limit),contradictions,campaigns:[...campaigns].map(([name,count])=>({name,count}))};
@@ -85,7 +104,7 @@ export function buildContactJourney(contactId) {
     events.push({
       at: c.origin.at || c.createdAt,
       type: 'acquisition',
-      label: `Aquisição: ${[c.origin.source, c.origin.medium, c.origin.campaign].filter(Boolean).join(' / ') || 'origem não atribuída'}`,
+      label: `الاكتساب: ${[c.origin.source, c.origin.medium, c.origin.campaign].filter(Boolean).join(' / ') || 'مصدر غير مُسنَد'}`,
       ref: { origin: c.origin },
     });
   }
@@ -93,7 +112,7 @@ export function buildContactJourney(contactId) {
     events.push({
       at: cl.created_at,
       type: 'tracking',
-      label: `Click ${cl.source || cl.campaign || cl.ref || 'tracking'}`,
+      label: `نقرة ${cl.source || cl.campaign || cl.ref || 'تتبع'}`,
       ref: { clickId: cl.id },
     });
   }
@@ -111,7 +130,7 @@ export function buildContactJourney(contactId) {
     events.push({
       at: p.created_at,
       type: 'proposal',
-      label: `Proposta “${p.title}” · ${p.status} · R$ ${Number(p.amount || 0).toFixed(0)}`,
+      label: `عرض “${p.title}” · ${p.status} · ${sdg(p.amount, 0)}`,
       ref: { proposalId: p.id },
     });
   }
@@ -119,7 +138,7 @@ export function buildContactJourney(contactId) {
     events.push({
       at: o.created_at,
       type: 'order',
-      label: `Pedido ${o.item_name} · R$ ${Number(o.total_amount || 0).toFixed(0)} · ${o.op_stage}`,
+      label: `طلب ${o.item_name} · ${sdg(o.total_amount, 0)} · ${o.op_stage}`,
       ref: { orderId: o.id },
     });
   }
@@ -127,7 +146,7 @@ export function buildContactJourney(contactId) {
     events.push({
       at: m.scheduled_at,
       type: 'meeting',
-      label: `Agenda: ${m.title} · ${m.status}`,
+      label: `المواعيد: ${m.title} · ${m.status}`,
       ref: { meetingId: m.id },
     });
   }
@@ -147,15 +166,15 @@ export function buildContactJourney(contactId) {
       evidence: clip(lastClient.body),
     };
   } else if (c.stage !== 'fechado' && !ctx.orders.length && (ctx.proposals || []).length) {
-    stall = { kind: 'proposal_without_order', at: ctx.proposals[0]?.created_at, evidence: 'Há proposta e nenhum pedido' };
+    stall = { kind: 'proposal_without_order', at: ctx.proposals[0]?.created_at, evidence: 'يوجد عرض ولا يوجد أي طلب' };
   }
 
   const advanced = [];
-  if ((ctx.proposals || []).length) advanced.push('proposta registrada');
-  if ((ctx.orders || []).length) advanced.push('pedido registrado');
-  if (c.stage === 'fechado') advanced.push('stage fechado');
+  if ((ctx.proposals || []).length) advanced.push('عرض مسجّل');
+  if ((ctx.orders || []).length) advanced.push('طلب مسجّل');
+  if (c.stage === 'fechado') advanced.push('مرحلة مغلقة');
   if (clientMsgs.some((m) => scanMessageIntents(m.body).some((i) => i.key === 'buy_now'))) {
-    advanced.push('msg com intenção de compra');
+    advanced.push('رسالة فيها نية شراء');
   }
 
   return {
@@ -191,7 +210,7 @@ export function mentionedAgents(question) {
 
 export async function analyzeAgentIntel(agentName, { window = null, priorWindow = null, semantic = true } = {}) {
   const agents = agentRoster().filter(a => [a.id, a.name, alias(a)].some(v => fold(v) === fold(agentName)));
-  if (agents.length !== 1) return { ok: false, error: 'Agente ausente ou ambíguo no cadastro.' };
+  if (agents.length !== 1) return { ok: false, error: 'الوكيل غير موجود أو غير واضح في السجل.' };
   const agent = agents[0];
   const params = [agent.name, alias(agent), window?.from || '0001-01-01', window?.to || '9999-12-31'];
   const filter = `sender='ai' AND agent_name COLLATE NOCASE IN (?,?) AND julianday(created_at)>=julianday(?) AND julianday(created_at)<julianday(?)`;
@@ -255,28 +274,28 @@ export async function analyzeAgentIntel(agentName, { window = null, priorWindow 
   }
   const gaps = examples.filter(x=>x.kind.startsWith('intenção'));
   const improvements = examples.filter(x=>!x.kind.startsWith('resposta após') && !x.kind.includes('instrução')).slice(0,5).map(x=>({
-    problem:x.kind, evidence:[x.contact+' · '+(x.excerpt||x.reply)+' · msgs '+x.relatedId+' / '+x.messageId],entities:[{type:'contact',id:x.contactId,name:x.contact},{type:'agent',id:agent.id,name:agent.name}],
-    priority:x.kind.startsWith('intenção')?'alta':'media',action:x.kind.startsWith('intenção')?'Revisar conversa e preparar retorno':'Conferir se havia motivo para repetir a resposta',
-    impact:'Continuidade do atendimento',limitations:'Amostra das últimas 80 respostas atribuídas no período.',
-    pendingAction:x.kind.startsWith('intenção')?{action:'propose_followup',needsConfirmation:true,payload:{contactId:x.contactId,name:x.contact},message:'Preparar rascunho para '+x.contact}:null
+    problem:kindLabel(x.kind), evidence:[x.contact+' · '+(x.excerpt||x.reply)+' · الرسائل '+x.relatedId+' / '+x.messageId],entities:[{type:'contact',id:x.contactId,name:x.contact},{type:'agent',id:agent.id,name:agent.name}],
+    priority:x.kind.startsWith('intenção')?'alta':'media',action:x.kind.startsWith('intenção')?'مراجعة المحادثة وتجهيز رد':'التحقق من وجود سبب لتكرار الرد',
+    impact:'استمرارية خدمة العميل',limitations:'عينة من آخر 80 ردًا مُسنَدًا في الفترة.',
+    pendingAction:x.kind.startsWith('intenção')?{action:'propose_followup',needsConfirmation:true,payload:{contactId:x.contactId,name:x.contact},message:'تجهيز مسودة لـ '+x.contact}:null
   }));
   for (const x of examples.filter(x=>x.kind.includes('instrução')).slice(0,1)) {
-    improvements.unshift({problem:'Possível divergência da instrução de pergunta única',priority:'media',action:'Revisar a resposta e separar perguntas em turnos.',entities:[agent],impact:'Clareza do atendimento',evidence:[x.reply+' · msg '+x.messageId],limitations:'Pontuação é indício. Revisar o trecho antes de alterar a instrução.',pendingAction:{needsConfirmation:true,action:'propose_agent_prompt_patch',payload:{agentId:agent.id,note:'Faça uma pergunta por vez e aguarde a resposta antes da próxima.'},message:'Preparar sugestão de instrução para '+agent.name}});
+    improvements.unshift({problem:'احتمال مخالفة تعليمات السؤال الواحد',priority:'media',action:'مراجعة الرد وفصل الأسئلة على مراحل.',entities:[agent],impact:'وضوح خدمة العميل',evidence:[x.reply+' · رسالة '+x.messageId],limitations:'علامات الترقيم مؤشر فقط. راجع المقتطف قبل تغيير التعليمات.',pendingAction:{needsConfirmation:true,action:'propose_agent_prompt_patch',payload:{agentId:agent.id,note:'اسأل سؤالًا واحدًا وانتظر الرد قبل التالي.'},message:'تجهيز اقتراح تعليمات لـ '+agent.name}});
   }
   delays.sort((a,b)=>a-b);
   const findings = [
-    {text:perf.messages+' respostas atribuídas a '+perf.contactsTouched+' contatos. '+orders.count+' pedidos posteriores ao atendimento, somando R$ '+orders.amount+' em pedidos criados.'},
-    {text:gaps.length+' sinais explícitos de compra sem retorno registrado na amostra.'},
-    ...(delays.length?[{text:'Mediana de resposta: '+Math.round((delays[Math.floor((delays.length-1)/2)]+delays[Math.floor(delays.length/2)])/120000)+' min em '+delays.length+' pares cliente/agente.'}]:[]),
-    ...examples.slice(0,5).map(x=>({text:x.contact+' · '+x.kind+' · “'+(x.excerpt||x.reply)+'” (msgs '+x.relatedId+' / '+x.messageId+')'})),
-    ...semanticEvidence.slice(0,4).map(x=>({text:'Interpretação do modelo: '+x.label+' · msg '+x.id}))
+    {text:perf.messages+' ردًا مُسنَدًا إلى '+perf.contactsTouched+' جهة اتصال. '+orders.count+' طلبًا بعد الخدمة، بإجمالي '+sdg(orders.amount, 0)+' في طلبات منشأة.'},
+    {text:gaps.length+' إشارة شراء صريحة بلا رد مسجّل في العينة.'},
+    ...(delays.length?[{text:'وسيط زمن الرد: '+Math.round((delays[Math.floor((delays.length-1)/2)]+delays[Math.floor(delays.length/2)])/120000)+' دقيقة في '+delays.length+' زوج عميل/وكيل.'}]:[]),
+    ...examples.slice(0,5).map(x=>({text:x.contact+' · '+kindLabel(x.kind)+' · “'+(x.excerpt||x.reply)+'” (الرسائل '+x.relatedId+' / '+x.messageId+')'})),
+    ...semanticEvidence.slice(0,4).map(x=>({text:'تفسير النموذج: '+(SEMANTIC_LABELS_AR[x.label]||x.label)+' · رسالة '+x.id}))
   ];
   if(priorWindow) {
     const prior=await analyzeAgentIntel(agent.id,{window:priorWindow,semantic:false});
-    findings.unshift({text:window.label+' vs '+priorWindow.label+': '+perf.messages+' contra '+prior.messageCount+' respostas; '+orders.amount+' contra '+prior.performance.orderRevenue+' reais em pedidos vinculados.'});
+    findings.unshift({text:window.label+' مقابل '+priorWindow.label+': '+perf.messages+' مقابل '+prior.messageCount+' ردًا؛ '+sdg(orders.amount, 0)+' مقابل '+sdg(prior.performance.orderRevenue, 0)+' في طلبات مرتبطة.'});
   }
   return {ok:true,agent,window,messageCount:perf.messages,performance:{...perf,orderRevenue:orders.amount},examples,semanticEvidence,findings,improvements,
-    note:(window?window.label:'Todo o histórico')+' · '+turns.length+' respostas examinadas. '+(semanticEvidence.length?'Classificação semântica com trechos vinculados.':'Análise local de sinais observáveis.')+' Pedidos podem envolver vários agentes. Sem registro de decisões internas ou execução de ferramentas.'};
+    note:(window?window.label:'كل السجل')+' · '+turns.length+' ردًا تم فحصه. '+(semanticEvidence.length?'تصنيف دلالي مع مقتطفات مرتبطة.':'تحليل محلي لإشارات قابلة للملاحظة.')+' الطلبات قد تشمل عدة وكلاء. لا سجل للقرارات الداخلية ولا تنفيذ أدوات.'};
 }
 
 export async function compareAgentsIntel(names, options) {
@@ -306,23 +325,23 @@ export function recoveryOpportunities({ days = 5, limit = 20 } = {}) {
           ? 'media'
           : 'baixa';
     recs.push({
-      problem: `Lead parado (${days}d+) sem movimento`,
+      problem: `عميل محتمل متوقف (${days} يومًا أو أكثر) بلا حركة`,
       evidence: [
-        `last_message_at=${s.last_message_at || 'vazio'}`,
-        `stage=${s.stage}`,
-        ii ? `sinais: ${ii.intents.map((x) => x.label).join(', ')}` : 'sem intent tagueada nas msgs recentes',
+        `آخر رسالة=${s.last_message_at || 'فارغ'}`,
+        `المرحلة=${s.stage}`,
+        ii ? `الإشارات: ${ii.intents.map((x) => x.label).join(', ')}` : 'لا إشارة موسومة في الرسائل الأخيرة',
       ],
       entities: [{ type: 'contact', id: s.id, name: s.name }],
-      impact: `Deal R$ ${Number(s.deal_value || 0).toFixed(0)} em risco de esfriar`,
+      impact: `صفقة ${sdg(s.deal_value, 0)} في خطر أن تبرد`,
       priority,
-      action: `Follow-up personalizado citando o último contexto de ${s.name}`,
-      limitations: 'Parado = heurística de last_message_at; não prova perda',
-      confidenceBasis: 'Data de atividade registrada no CRM.',
+      action: `متابعة مخصصة تستشهد بآخر سياق عند ${s.name}`,
+      limitations: 'التوقف = قاعدة على آخر رسالة؛ لا يثبت الخسارة',
+      confidenceBasis: 'تاريخ آخر نشاط مسجّل في CRM.',
       pendingAction: {
         needsConfirmation: true,
         action: 'propose_followup',
         payload: { contactId: s.id, name: s.name, stage: s.stage },
-        message: `Confirmar preparação de follow-up para ${s.name}`,
+        message: `تأكيد تجهيز متابعة لـ ${s.name}`,
       },
     });
   }
@@ -330,19 +349,19 @@ export function recoveryOpportunities({ days = 5, limit = 20 } = {}) {
   for (const c of intent.contradictions || []) {
     if (recs.some((r) => r.entities?.[0]?.id === c.contactId)) continue;
     recs.push({
-      problem: 'Contradição stage × intenção nas mensagens',
+      problem: 'تعارض بين المرحلة والنية في الرسائل',
       evidence: [c.note, ...(c.samples || []).slice(0, 2).map((s) => s.body)],
       entities: [{ type: 'contact', id: c.contactId, name: c.name }],
-      impact: 'Lead pode estar mais quente do que o funil mostra',
+      impact: 'قد يكون العميل المحتمل أدفأ مما يظهر في المسار',
       priority: 'alta',
-      action: 'Revisar stage e responder a intenção explícita na conversa',
-      limitations: 'Intent por regex lexical nas msgs',
-      confidenceBasis: 'Sinal lexical verificável na mensagem.',
+      action: 'مراجعة المرحلة والرد على النية الصريحة في المحادثة',
+      limitations: 'النية بوسم لغوي في الرسائل',
+      confidenceBasis: 'إشارة لغوية قابلة للتحقق في الرسالة.',
       pendingAction: {
         needsConfirmation: true,
         action: 'pipeline',
         payload: { contactId: c.contactId, stage: 'qualificacao' },
-        message: `Confirmar mover ${c.name} para qualificacao?`,
+        message: `تأكيد نقل ${c.name} إلى مرحلة التأهيل؟`,
       },
     });
   }
@@ -351,18 +370,18 @@ export function recoveryOpportunities({ days = 5, limit = 20 } = {}) {
     if (recs.some((r) => r.entities?.[0]?.id === h.id)) continue;
     if ((hot.stale5d || []).some((s) => s.id === h.id)) {
       recs.push({
-        problem: 'Deal com valor e parado 5d+',
-        evidence: [`stage=${h.stage}`, `deal=${h.deal_value}`],
+        problem: 'صفقة بقيمة ومتوقفة 5 أيام أو أكثر',
+        evidence: [`المرحلة=${h.stage}`, `الصفقة=${h.deal_value}`],
         entities: [{ type: 'contact', id: h.id, name: h.name }],
-        impact: `R$ ${Number(h.deal_value || 0).toFixed(0)} aberto`,
+        impact: `${sdg(h.deal_value, 0)} مفتوحة`,
         priority: 'alta',
-        action: 'Retomar com proposta/agenda objetiva',
-        limitations: 'Sem garantia de fechamento',
+        action: 'استئناف بعرض أو موعد واضح',
+        limitations: 'لا ضمان للإغلاق',
           pendingAction: {
           needsConfirmation: true,
           action: 'propose_followup',
           payload: { contactId: h.id, name: h.name },
-          message: `Confirmar follow-up de recuperação para ${h.name}`,
+          message: `تأكيد متابعة استرداد لـ ${h.name}`,
         },
       });
     }
@@ -379,10 +398,10 @@ export function investigateOperation({ question = '', periods = null } = {}) {
     const temporal=comparePeriods(periods);
     const signals=purchaseIntentScan({window:periods.current,mode:'unanswered',limit:20});
     return {ok:true,temporal,recommendations:signals.items.map(c=>({
-      problem:'Sinal de compra sem retorno no período',priority:'alta',entities:[{type:'contact',id:c.contactId,name:c.name}],
-      evidence:c.samples.map(x=>x.body+' · msg '+x.messageId),action:'Revisar a conversa atual antes de retomar.',impact:'Continuidade da negociação',
-      limitations:'Estágio cadastral é atual. Pedidos fora da janela não compõem os indicadores.',pendingAction:null
-    })),modeNote:'Contagens por data de criação. O histórico de mudanças de estágio não está disponível para calcular conversão entre etapas no período.'};
+      problem:'إشارة شراء بلا رد في الفترة',priority:'alta',entities:[{type:'contact',id:c.contactId,name:c.name}],
+      evidence:c.samples.map(x=>x.body+' · رسالة '+x.messageId),action:'مراجعة المحادثة الحالية قبل الاستئناف.',impact:'استمرارية التفاوض',
+      limitations:'المرحلة المسجّلة حالية. الطلبات خارج النافذة لا تدخل في المؤشرات.',pendingAction:null
+    })),modeNote:'العدد حسب تاريخ الإنشاء. سجل تغيّرات المرحلة غير متاح لحساب التحويل بين المراحل في الفترة.'};
   }
   const snap = buildOpsSnapshot();
   const camps = topCampaigns(10);
@@ -393,21 +412,21 @@ export function investigateOperation({ question = '', periods = null } = {}) {
 
   const unanswered=purchaseIntentScan({mode:'unanswered',limit:20});
   const recommendations = unanswered.items.map(c=>({
-    problem:'Compra solicitada sem retorno registrado',priority:'alta',entities:[{type:'contact',id:c.contactId,name:c.name}],evidence:c.samples.map(x=>c.name+' · '+x.body+' · msg '+x.messageId),
-    impact:'Negociação aberta',action:'Preparar retorno sobre a solicitação',limitations:'Sinal explícito no CRM; contatos por outros canais são desconhecidos.',
-    pendingAction:{action:'propose_followup',needsConfirmation:true,payload:{contactId:c.contactId},message:'Preparar retorno para '+c.name}
+    problem:'طلب شراء بلا رد مسجّل',priority:'alta',entities:[{type:'contact',id:c.contactId,name:c.name}],evidence:c.samples.map(x=>c.name+' · '+x.body+' · رسالة '+x.messageId),
+    impact:'تفاوض مفتوح',action:'تجهيز رد على الطلب',limitations:'إشارة صريحة في CRM؛ جهات الاتصال عبر قنوات أخرى غير معروفة.',
+    pendingAction:{action:'propose_followup',needsConfirmation:true,payload:{contactId:c.contactId},message:'تجهيز رد لـ '+c.name}
   })).concat(recovery.recommendations);
 
 
   if ((snap.staleCount || 0) >= 3) {
     recommendations.unshift({
-      problem: 'Volume de leads parados no funil',
-      evidence: [`${snap.staleCount} leads 7d+ sem movimento`],
+      problem: 'عدد كبير من العملاء المحتملين متوقف في المسار',
+      evidence: [`${snap.staleCount} عميل محتمل 7 أيام أو أكثر بلا حركة`],
       entities: [{ type: 'ops', name: 'funil' }],
-      impact: 'Pipeline inchado sem avanço',
+      impact: 'مسار منتفخ بلا تقدّم',
       priority: 'alta',
-      action: 'Fila diária de reativação dos top deal_value',
-      limitations: 'Contagem por last_message_at',
+      action: 'قائمة يومية لإعادة تنشيط أعلى الصفقات قيمة',
+      limitations: 'العدد حسب آخر رسالة',
       pendingAction: null,
     });
   }
@@ -415,27 +434,27 @@ export function investigateOperation({ question = '', periods = null } = {}) {
   if (objs.ranked?.[0]?.count > 0) {
     const top = objs.ranked[0];
     recommendations.push({
-      problem: `Objeção recorrente: ${top.label}`,
-      evidence: [`${top.count} trechos tagueados`, ...(top.samples || []).slice(0, 2).map((s) => `${s.name}: ${s.body}`)],
+      problem: `اعتراض متكرر: ${top.label}`,
+      evidence: [`${top.count} مقتطف موسوم`, ...(top.samples || []).slice(0, 2).map((s) => `${s.name}: ${s.body}`)],
       entities: [{ type: 'pattern', name: top.key }],
-      impact: 'Pode estar freando fechamento',
+      impact: 'قد يعرقل الإغلاق',
       priority: top.count >= 3 ? 'alta' : 'media',
-      action: 'Playbook de resposta + revisão de preço/oferta se for preço',
-      limitations: 'Tag lexical; revisar amostra',
-      confidenceBasis: 'Sinal lexical verificável na mensagem.',
+      action: 'دليل ردود جاهز + مراجعة السعر/العرض إن كان الاعتراض على السعر',
+      limitations: 'وسم لغوي؛ راجع العينة',
+      confidenceBasis: 'إشارة لغوية قابلة للتحقق في الرسالة.',
       pendingAction: null,
     });
   }
 
   if (snap.totalContacts && !camps.some((c) => c.campaign !== '(sem campanha)')) {
     recommendations.push({
-      problem: 'Origem/UTM quase ausente',
-      evidence: ['Maioria dos contatos sem origin_campaign'],
+      problem: 'المصدر/UTM شبه غائب',
+      evidence: ['معظم جهات الاتصال بلا origin_campaign'],
       entities: [{ type: 'tracking', name: 'utm' }],
-      impact: 'Impossível otimizar aquisição por canal',
+      impact: 'لا يمكن تحسين الاكتساب حسب القناة',
       priority: 'media',
-      action: 'Passar a gravar UTM no create do lead / links ZF',
-      limitations: 'Dado histórico não volta sozinho',
+      action: 'ابدأ بحفظ UTM عند إنشاء العميل المحتمل / روابط ZF',
+      limitations: 'البيانات التاريخية لا ترجع وحدها',
       pendingAction: null,
     });
   }
@@ -459,13 +478,13 @@ export function investigateOperation({ question = '', periods = null } = {}) {
     recommendations: recommendations.slice(0, 20),
     hypotheses: [
       intent.contradictions.length
-        ? 'Hipótese: funil subestima calor — há intenção em stage baixo (validar msgs).'
+        ? 'فرضية: المسار يقلّل من حرارة العميل — توجد نية في مرحلة منخفضة (تحقق من الرسائل).'
         : null,
       (snap.staleCount || 0) > 0
-        ? 'Hipótese: falta de follow-up explica parte da estagnação (correlação temporal).'
+        ? 'فرضية: غياب المتابعة يفسّر جزءًا من التوقف (ارتباط زمني).'
         : null,
     ].filter(Boolean),
     modeNote:
-      'Modo local: padrões lexicais + SQL. Com BYOK o plano pode ser mais semântico; fatos continuam só do banco.',
+      'وضع محلي: أنماط لغوية + SQL. مع BYOK قد تكون الخطة أدقّ دلاليًا؛ والحقائق تبقى من قاعدة البيانات فقط.',
   };
 }

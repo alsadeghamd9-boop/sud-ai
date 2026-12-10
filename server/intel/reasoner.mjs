@@ -11,8 +11,11 @@ import {
   followUpSlots,
   buildInvestigationFocus,
 } from './session-context.mjs';
-import { mentionedAgents, agentRoster } from './ops-intel.mjs';
+import { mentionedAgents, agentRoster, kindLabel } from './ops-intel.mjs';
 import { resolveComparePeriods } from './periods.mjs';
+import { sdg } from '../money.mjs';
+
+const PRIORITY_LABELS = { alta: 'عالية', media: 'متوسطة', baixa: 'منخفضة' };
 
 const BUDGET = {
   maxRounds: 3,
@@ -859,7 +862,7 @@ async function synthesizeWithLlm(question, baseOut, traces, context, aiConfig, m
       answer: res.text.trim(),
       sources: [
         ...(baseOut.sources || []),
-        { name: `${aiConfig.providerName} · ${aiConfig.model}`, note: 'síntese sobre evidências' },
+        { name: `${aiConfig.providerName} · ${aiConfig.model}`, note: 'تلخيص على الأدلة' },
       ],
     },
     aiEngine: {
@@ -881,7 +884,7 @@ function analyzeGaps(interp, traces, question, context) {
   for (const slot of interp.requiredSlots || []) {
     if (!ok(slot)) {
       gaps.push({
-        reason: `slot obrigatório: ${slot}`,
+        reason: `حقل مطلوب: ${slot}`,
         tool: slot,
         args: argsForTool(slot, interp, question, context, 2),
       });
@@ -892,7 +895,7 @@ function analyzeGaps(interp, traces, question, context) {
   if (resolved?.data?.kind === 'agent' && !ok('agent_contact_messages') && !ok('agent_performance')) {
     const ag = resolved.data.agents?.[0]?.name || interp.agent;
     gaps.push({
-      reason: 'agente resolvido — buscar mensagens/performance',
+      reason: 'تم تحديد الوكيل — البحث في الرسائل/الأداء',
       tool: interp.contactFromPair || interp.nameHint ? 'agent_contact_messages' : 'agent_performance',
       args: {
         agent: ag,
@@ -905,7 +908,7 @@ function analyzeGaps(interp, traces, question, context) {
     const id = resolved.data.contacts?.[0]?.id;
     if (id) {
       gaps.push({
-        reason: 'nome é contato — ficha',
+        reason: 'الاسم جهة اتصال — فتح الملف',
         tool: 'get_client_context',
         args: { contactId: id },
       });
@@ -917,7 +920,7 @@ function analyzeGaps(interp, traces, question, context) {
     !ok('agent_contact_messages')
   ) {
     gaps.push({
-      reason: 'ambíguo — priorizar agente no atendimento',
+      reason: 'غامض — إعطاء الأولوية للوكيل في الخدمة',
       tool: 'agent_contact_messages',
       args: {
         agent: resolved.data.agents?.[0]?.name || interp.agent,
@@ -960,57 +963,57 @@ function buildEvidence(traces) {
 
   for (const t of traces) {
     if (!t.ok) {
-      missing.push(`${t.tool}: ${t.error || 'falhou'}`);
+      missing.push(`${t.tool}: ${t.error || 'فشل'}`);
       continue;
     }
     const d = t.data || {};
     if (t.tool === 'get_client_context' && d.client?.contact) {
-      found.push(`Contato ${d.client.contact.name} · estágio ${d.client.contact.stage}`);
+      found.push(`جهة الاتصال ${d.client.contact.name} · المرحلة ${d.client.contact.stage}`);
     }
-    if (t.tool === 'search_contacts') found.push(`${d.count || 0} contatos na busca`);
+    if (t.tool === 'search_contacts') found.push(`${d.count || 0} جهة اتصال في البحث`);
     if (t.tool === 'ops_snapshot') {
-      found.push(`${d.totalContacts} contatos · ${d.orderCount} pedidos`);
-      calculated.push(`Receita pedidos R$ ${Number(d.orderSum || 0).toFixed(0)}`);
+      found.push(`${d.totalContacts} جهة اتصال · ${d.orderCount} طلب`);
+      calculated.push(`إيراد الطلبات ${sdg(d.orderSum, 0)}`);
     }
-    if (t.tool === 'stale_leads') found.push(`${(d.leads || []).length} leads parados (${d.days}d)`);
-    if (t.tool === 'campaign_stats') found.push(`${(d.campaigns || []).length} campanhas agregadas`);
+    if (t.tool === 'stale_leads') found.push(`${(d.leads || []).length} عميل محتمل متوقف (${d.days} يومًا)`);
+    if (t.tool === 'campaign_stats') found.push(`${(d.campaigns || []).length} حملة مجمّعة`);
     if (t.tool === 'crm_origin_funnel') {
-      found.push(`${d.count || 0} leads no filtro de origem`);
-      if (d.filters?.source) found.push(`Filtro origem: ${d.filters.source}`);
+      found.push(`${d.count || 0} عميل محتمل في فلتر المصدر`);
+      if (d.filters?.source) found.push(`فلتر المصدر: ${d.filters.source}`);
     }
-    if (t.tool === 'proposals_no_reply') found.push(`${d.count || 0} propostas sem resposta`);
+    if (t.tool === 'proposals_no_reply') found.push(`${d.count || 0} عرض بلا رد`);
     if (t.tool === 'objection_stats') {
-      found.push(`${d.totalTagged || 0} trechos com objeção tagueada`);
+      found.push(`${d.totalTagged || 0} مقتطف باعتراض موسوم`);
       const top = d.ranked?.[0];
-      if (top?.count > 0) calculated.push(`Objeção mais frequente: ${top.label} (${top.count})`);
+      if (top?.count > 0) calculated.push(`الاعتراض الأكثر تكرارًا: ${top.label} (${top.count})`);
     }
     if (t.tool === 'response_vs_conversion') {
       if (d.sampleSize >= 5) {
         calculated.push(
-          `Resp. méd. fechados ${d.avgResponseMinutesWon ?? '—'} min vs abertos ${d.avgResponseMinutesOpen ?? '—'} min (n=${d.sampleSize})`
+          `متوسط الرد في المغلق ${d.avgResponseMinutesWon ?? '—'} دقيقة مقابل المفتوح ${d.avgResponseMinutesOpen ?? '—'} دقيقة (n=${d.sampleSize})`
         );
-        inferred.push(d.note || 'Correlação observada, não causalidade.');
+        inferred.push(d.note || 'ارتباط ملاحَظ، وليس سببية.');
       } else {
-        missing.push('Amostra insuficiente para tempo×conversão');
+        missing.push('العينة غير كافية لقياس الوقت × التحويل');
       }
     }
     if (t.tool === 'open_opportunities') {
-      found.push(`${(d.valuedOpen || []).length} deals com valor · ${(d.stale5d || []).length} parados 5d`);
+      found.push(`${(d.valuedOpen || []).length} صفقة بقيمة · ${(d.stale5d || []).length} متوقفة 5 أيام`);
     }
     if (t.tool === 'operation_diagnosis') {
-      found.push('Diagnóstico operacional montado');
-      if (d.conversionRatePct != null) calculated.push(`Taxa fechado ${d.conversionRatePct}%`);
-      for (const m of d.missing || []) missing.push(`Sem dados de ${m}`);
+      found.push('تم تركيب تشخيص العمليات');
+      if (d.conversionRatePct != null) calculated.push(`نسبة الإغلاق ${d.conversionRatePct}%`);
+      for (const m of d.missing || []) missing.push(`لا بيانات عن ${m}`);
     }
     if (t.tool === 'conversation_learnings' || t.tool === 'list_learnings') {
       const items = d.learnings || d.items || [];
-      found.push(`${items.length} aprendizados recuperados`);
+      found.push(`${items.length} تعلّم مستعاد`);
     }
     if (t.tool === 'hybrid_retrieve') {
-      found.push(`${(d.hits || []).length} hits híbridos (fts=${d.fts} local=${d.localVector} neural=${d.apiVector})`);
+      found.push(`${(d.hits || []).length} نتيجة هجينة (fts=${d.fts} محلي=${d.localVector} عصبي=${d.apiVector})`);
     }
     if (t.tool === 'list_meetings') {
-      found.push(`${d.count || 0} compromissos na agenda CRM`);
+      found.push(`${d.count || 0} موعد في أجندة CRM`);
       if (d.unavailable) missing.push(d.unavailable);
     }
     if (t.tool === 'tracking_stats') {
@@ -1018,20 +1021,20 @@ function buildEvidence(traces) {
       if (d.unavailable) missing.push(d.unavailable);
     }
     if (t.tool === 'agent_contact_messages') {
-      found.push(`${d.count || 0} msgs agente×contato`);
+      found.push(`${d.count || 0} رسالة وكيل×جهة اتصال`);
       if (d.unavailable) missing.push(d.unavailable);
     }
     if (t.tool === 'agent_performance') {
-      found.push(`Agente ${d.agent}: ${d.contactsTouched || 0} contatos · pedidos R$ ${Number(d.orderRevenue || 0).toFixed(0)}`);
+      found.push(`الوكيل ${d.agent}: ${d.contactsTouched || 0} جهة اتصال · طلبات ${sdg(d.orderRevenue, 0)}`);
     }
     if (t.tool === 'compare_periods') {
       const c = d.current?.metrics || {};
       const p = d.previous?.metrics || {};
       calculated.push(
-        `Período ${d.current?.label || 'A'}: ${c.contacts || 0} contatos / ${c.orders || 0} pedidos`
+        `الفترة ${d.current?.label || 'A'}: ${c.contacts || 0} جهة اتصال / ${c.orders || 0} طلب`
       );
       calculated.push(
-        `Período ${d.previous?.label || 'B'}: ${p.contacts || 0} contatos / ${p.orders || 0} pedidos`
+        `الفترة ${d.previous?.label || 'B'}: ${p.contacts || 0} جهة اتصال / ${p.orders || 0} طلب`
       );
       if (d.delta?.contacts?.pct != null) calculated.push(`Δ contatos ${d.delta.contacts.pct}%`);
       else if (d.delta?.contacts?.note) inferred.push(d.delta.contacts.note);
@@ -1234,7 +1237,7 @@ function synthesize(question, traces, context, interp, meta) {
           ? 'Próximo passo sugerido: revisar a última conversa e preparar um retorno específico; confirme antes de enviar.'
           : 'Próximo passo sugerido: iniciar contato e registrar a necessidade antes de propor ou agendar.';
     parts.push(
-      `${c.name} está em ${c.stage || 'estágio não informado'}${c.dealValue ? `, com negócio de ${Number(c.dealValue).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}` : ''}.`,
+      `${c.name} في مرحلة ${c.stage || 'غير محددة'}${c.dealValue ? `، بصفقة قيمتها ${sdg(c.dealValue)}` : ''}.`,
       last ? `Última mensagem registrada: ${String(last.body || '').slice(0, 180)}` : 'Não há mensagens registradas para avaliar a conversa.',
       data.client.proposals?.length ? `${data.client.proposals.length} proposta(s) registrada(s).` : 'Nenhuma proposta registrada.',
       data.client.meetings?.length ? `${data.client.meetings.length} reunião(ões) registrada(s).` : 'Nenhuma reunião registrada.',
@@ -1245,8 +1248,8 @@ function synthesize(question, traces, context, interp, meta) {
     const o = c.origin || {};
     if (/\b(deal|valor|negocio|negócio)\b/.test(ql)) {
       parts.push(
-        `**${c.name}** · deal value: R$ ${Number(c.dealValue || 0).toFixed(2)}`,
-        `Estágio: ${c.stage}`
+        `**${c.name}** · قيمة الصفقة: ${sdg(c.dealValue)}`,
+        `المرحلة: ${c.stage}`
       );
     } else if (/\b(origem|utm)\b/.test(ql)) {
       parts.push(
@@ -1298,10 +1301,10 @@ function synthesize(question, traces, context, interp, meta) {
   if (data.proposalsNoReply) {
     parts.push(
       '',
-      `Propostas sem resposta do cliente: ${data.proposalsNoReply.count}`,
+      `عروض بلا رد من العميل: ${data.proposalsNoReply.count}`,
       ...(data.proposalsNoReply.items || [])
         .slice(0, 10)
-        .map((p) => `· ${p.name} · ${p.title || 'proposta'} · ${p.daysSince ?? '?'}d · ${p.stage}`)
+        .map((p) => `· ${p.name} · ${p.title || 'عرض'} · ${p.daysSince ?? '?'} يومًا · ${p.stage}`)
     );
   }
 
@@ -1309,45 +1312,45 @@ function synthesize(question, traces, context, interp, meta) {
     const s = data.snapshot;
     parts.push(
       '',
-      `Funil: ${s.totalContacts} contatos · ${s.msgCount} msgs · ${s.orderCount} pedidos · R$ ${Number(s.orderSum || 0).toFixed(0)}`,
+      `المسار: ${s.totalContacts} جهة اتصال · ${s.msgCount} رسالة · ${s.orderCount} طلب · ${sdg(s.orderSum, 0)}`,
       ...Object.entries(s.byStage || {}).map(([k, v]) => `· ${k}: ${v}`),
-      s.staleCount ? `${s.staleCount} leads parados (7d+)` : null
+      s.staleCount ? `${s.staleCount} عميل محتمل متوقف (7 أيام أو أكثر)` : null
     );
   }
 
   if (data.stale?.leads?.length) {
     parts.push(
       '',
-      `Precisam de atenção (${data.stale.days}d):`,
-      ...data.stale.leads.slice(0, 10).map((c) => `· ${c.name} · ${c.stage} · ${c.last_message_at || 'sem msg'}`)
+      `يحتاجون متابعة (${data.stale.days} يومًا):`,
+      ...data.stale.leads.slice(0, 10).map((c) => `· ${c.name} · ${c.stage} · ${c.last_message_at || 'بلا رسالة'}`)
     );
   } else if (data.stale && Array.isArray(data.stale.leads) && data.stale.leads.length === 0) {
-    parts.push('', `Nenhum lead parado além de ${data.stale.days} dias (pelo last_message_at).`);
+    parts.push('', `لا عميل محتمل متوقف أكثر من ${data.stale.days} يومًا (حسب آخر رسالة).`);
   }
 
   if (data.campaigns?.length) {
     parts.push(
       '',
-      'Campanhas:',
+      'الحملات:',
       ...data.campaigns
         .slice(0, 8)
         .map(
           (c) =>
-            `· ${c.campaign}: ${c.leads} leads · ${c.won} fechados · R$ ${Number(c.orderRevenue || 0).toFixed(0)}`
+            `· ${c.campaign}: ${c.leads} عميل محتمل · ${c.won} مغلق · ${sdg(c.orderRevenue, 0)}`
         )
     );
   }
   if (data.buyers?.length) {
     parts.push(
       '',
-      'Top compradores:',
-      ...data.buyers.slice(0, 8).map((b) => `· ${b.name}: R$ ${Number(b.revenue || 0).toFixed(0)}`)
+      'أكثر المشترين:',
+      ...data.buyers.slice(0, 8).map((b) => `· ${b.name}: ${sdg(b.revenue, 0)}`)
     );
   }
   if (data.objections?.ranked?.length) {
     parts.push(
       '',
-      'Objeções (mensagens reais):',
+      'الاعتراضات (رسائل حقيقية):',
       ...data.objections.ranked
         .filter((r) => r.count > 0)
         .slice(0, 6)
@@ -1358,9 +1361,9 @@ function synthesize(question, traces, context, interp, meta) {
     const r = data.responseConversion;
     parts.push(
       '',
-      `Tempo de resposta × conversão (n=${r.sampleSize}):`,
-      `· Fechados: ${r.avgResponseMinutesWon ?? '—'} min médios`,
-      `· Abertos: ${r.avgResponseMinutesOpen ?? '—'} min médios`,
+      `زمن الرد × التحويل (n=${r.sampleSize}):`,
+      `· المغلق: ${r.avgResponseMinutesWon ?? '—'} دقيقة وسطيًا`,
+      `· المفتوح: ${r.avgResponseMinutesOpen ?? '—'} دقيقة وسطيًا`,
       r.note
     );
   }
@@ -1368,43 +1371,43 @@ function synthesize(question, traces, context, interp, meta) {
     const o = data.opportunities;
     parts.push(
       '',
-      'Oportunidades:',
-      ...(o.valuedOpen || []).slice(0, 8).map((c) => `· ${c.name} · ${c.stage} · R$ ${Number(c.deal_value || 0).toFixed(0)}`),
-      (o.stale5d || []).length ? `${o.stale5d.length} parados 5d+` : null,
-      (o.proposalsNoReply || []).length ? `${o.proposalsNoReply.length} propostas sem reply` : null
+      'الفرص:',
+      ...(o.valuedOpen || []).slice(0, 8).map((c) => `· ${c.name} · ${c.stage} · ${sdg(c.deal_value, 0)}`),
+      (o.stale5d || []).length ? `${o.stale5d.length} متوقف 5 أيام أو أكثر` : null,
+      (o.proposalsNoReply || []).length ? `${o.proposalsNoReply.length} عرض بلا رد` : null
     );
   }
   if (data.diagnosis) {
     const d = data.diagnosis;
     parts.push(
       '',
-      'Diagnóstico da operação (dados reais):',
+      'تشخيص العمليات (بيانات حقيقية):',
       d.snapshot
-        ? `${d.snapshot.totalContacts} contatos · ${d.snapshot.orderCount} pedidos · R$ ${Number(d.snapshot.orderSum || 0).toFixed(0)}`
+        ? `${d.snapshot.totalContacts} جهة اتصال · ${d.snapshot.orderCount} طلب · ${sdg(d.snapshot.orderSum, 0)}`
         : null,
-      d.conversionRatePct != null ? `Fechados: ${d.conversionRatePct}% da base` : null,
-      d.campaigns?.[0] ? `Top origem: ${d.campaigns[0].campaign} (${d.campaigns[0].leads} leads)` : null,
+      d.conversionRatePct != null ? `المغلق: ${d.conversionRatePct}% من القاعدة` : null,
+      d.campaigns?.[0] ? `أفضل مصدر: ${d.campaigns[0].campaign} (${d.campaigns[0].leads} عميل محتمل)` : null,
       d.objections?.ranked?.[0]?.count
-        ? `Objeção top: ${d.objections.ranked[0].label} (${d.objections.ranked[0].count})`
+        ? `أبرز اعتراض: ${d.objections.ranked[0].label} (${d.objections.ranked[0].count})`
         : null,
-      (d.stale || []).length ? `${d.stale.length} leads parados 5d+` : null,
-      d.missing?.length ? `Falta na base: ${d.missing.join(', ')}` : null
+      (d.stale || []).length ? `${d.stale.length} عميل محتمل متوقف 5 أيام أو أكثر` : null,
+      d.missing?.length ? `ناقص في القاعدة: ${d.missing.join(', ')}` : null
     );
   }
   if (data.messages?.length) {
     parts.push(
       '',
-      'Trechos de conversa:',
+      'مقتطفات من المحادثات:',
       ...data.messages.slice(0, 6).map((m) => `· ${m.contactName}: “${m.body}”`)
     );
   }
   if (data.paidCampaigns?.length) {
     parts.push(
       '',
-      'Campanhas de Mídia Paga (Rastreamento 3.0):',
+      'حملات الإعلان المدفوع (التتبع 3.0):',
       ...data.paidCampaigns.slice(0, 8).map(
         (c) =>
-          `· ${c.name} [${c.provider}]: gasto R$ ${Number(c.financial?.spend || 0).toFixed(2)} · ${c.observedMetrics?.leads || 0} leads · ${c.observedMetrics?.sales || 0} vendas · receita líq. R$ ${Number(c.observedMetrics?.netRevenue || 0).toFixed(2)}${c.financial?.roas != null ? ` · ROAS ${c.financial.roas}x` : ''}`
+          `· ${c.name} [${c.provider}]: مصروف ${sdg(c.financial?.spend)} · ${c.observedMetrics?.leads || 0} عميل محتمل · ${c.observedMetrics?.sales || 0} بيع · صافي الإيراد ${sdg(c.observedMetrics?.netRevenue)}${c.financial?.roas != null ? ` · ROAS ${c.financial.roas}x` : ''}`
       )
     );
   }
@@ -1412,35 +1415,35 @@ function synthesize(question, traces, context, interp, meta) {
     const c = data.campaignContext.campaign;
     parts.push(
       '',
-      `Dossiê da Campanha "${c.name}" (${c.provider}):`,
-      `· Investimento: R$ ${Number(c.financial?.spend || 0).toFixed(2)} · Leads: ${c.observedMetrics?.leads || 0} · Vendas: ${c.observedMetrics?.sales || 0} · Receita líquida: R$ ${Number(c.observedMetrics?.netRevenue || 0).toFixed(2)}`,
-      c.financial?.cpl != null ? `· CPL: R$ ${c.financial.cpl} · CPA: ${c.financial.cpa ?? '—'} · ROAS: ${c.financial.roas ?? '—'}x` : null
+      `ملف الحملة "${c.name}" (${c.provider}):`,
+      `· الاستثمار: ${sdg(c.financial?.spend)} · العملاء المحتملون: ${c.observedMetrics?.leads || 0} · المبيعات: ${c.observedMetrics?.sales || 0} · صافي الإيراد: ${sdg(c.observedMetrics?.netRevenue)}`,
+      c.financial?.cpl != null ? `· CPL: ${sdg(c.financial.cpl)} · CPA: ${c.financial.cpa ?? '—'} · ROAS: ${c.financial.roas ?? '—'}x` : null
     );
   }
   if (data.revenueLeakage?.length) {
     parts.push(
       '',
-      'Vazamentos comerciais detectados:',
+      'تسريبات تجارية مرصودة:',
       ...data.revenueLeakage.slice(0, 6).map((l) => `· [${l.severity}] ${l.title} — ${l.recommendation}`)
     );
   }
   if (data.discrepancies?.length) {
     parts.push(
       '',
-      'Divergências Plataforma × CRM:',
+      'اختلافات المنصة × CRM:',
       ...data.discrepancies.slice(0, 6).map(
         (d) =>
-          `· ${d.campaignName}: plataforma reportou ${d.platformReportedConversions} conv. vs CRM ${d.crmObservedLeads} leads / ${d.crmAttributedSales} vendas (Δ vendas: ${d.diffPlatformMinusCrmSales})`
+          `· ${d.campaignName}: المنصة أبلغت ${d.platformReportedConversions} تحويلًا مقابل CRM ${d.crmObservedLeads} عميل محتمل / ${d.crmAttributedSales} بيع (فرق المبيعات: ${d.diffPlatformMinusCrmSales})`
       )
     );
   }
   if (data.importedReports?.length) {
     parts.push(
       '',
-      `Relatórios importados (${data.importedReports.length}):`,
+      `تقارير مستوردة (${data.importedReports.length}):`,
       ...data.importedReports.slice(0,5).flatMap(r=>[
-        `· ${r.filename} · ${r.platform} · ${r.valid_rows} linhas · ${r.status}`,
-        ...(r.campaigns || []).slice(0,5).map(c=>`  ${c.name}: ${c.observedMetrics.sales} vendas atribuídas no CRM, receita líquida acumulada de R$ ${c.observedMetrics.netRevenue}.`)
+        `· ${r.filename} · ${r.platform} · ${r.valid_rows} سطرًا · ${r.status}`,
+        ...(r.campaigns || []).slice(0,5).map(c=>`  ${c.name}: ${c.observedMetrics.sales} بيع مُسنَد في CRM، وصافي إيراد متراكم ${sdg(c.observedMetrics.netRevenue)}.`)
       ])
     );
   }
@@ -1449,57 +1452,57 @@ function synthesize(question, traces, context, interp, meta) {
     const lp = data.attributionCompare.last_paid;
     parts.push(
       '',
-      `Comparação de atribuição (${data.attributionCompare.windowDays}d):`,
-      `· Primeira origem: ${ft.byCampaign?.slice(0, 3).map((x) => `${x.name} (R$ ${x.netRevenue})`).join(', ') || 'sem vendas atribuídas'}`,
-      `· Última paga: ${lp.byCampaign?.slice(0, 3).map((x) => `${x.name} (R$ ${x.netRevenue})`).join(', ') || 'sem vendas atribuídas'}`
+      `مقارنة الإسناد (${data.attributionCompare.windowDays} يومًا):`,
+      `· المصدر الأول: ${ft.byCampaign?.slice(0, 3).map((x) => `${x.name} (${sdg(x.netRevenue)})`).join(', ') || 'لا مبيعات مسنَدة'}`,
+      `· آخر مصدر مدفوع: ${lp.byCampaign?.slice(0, 3).map((x) => `${x.name} (${sdg(x.netRevenue)})`).join(', ') || 'لا مبيعات مسنَدة'}`
     );
   }
   if (data.budgetSimulation?.allocations?.length) {
     parts.push(
       '',
-      `Simulação de orçamento (total R$ ${data.budgetSimulation.simulatedBudget}):`,
+      `محاكاة الميزانية (الإجمالي ${sdg(data.budgetSimulation.simulatedBudget)}):`,
       ...data.budgetSimulation.allocations.slice(0, 5).map(
-        (a) => `· ${a.campaignName}: atual R$ ${a.currentSpend} → sugerido R$ ${a.suggestedSpend} (${a.delta >= 0 ? '+' : ''}${a.delta}) · ${a.rationale}`
+        (a) => `· ${a.campaignName}: الحالي ${sdg(a.currentSpend)} → المقترح ${sdg(a.suggestedSpend)} (${a.delta >= 0 ? '+' : ''}${a.delta}) · ${a.rationale}`
       ),
-      `Obs.: ${data.budgetSimulation.disclaimer}`
+      `ملاحظة: ${data.budgetSimulation.disclaimer}`
     );
   }
   if (data.trackingHealth) {
     const h = data.trackingHealth;
     parts.push(
       '',
-      `Saúde do Rastreamento: cobertura de origem ${h.originCoveragePct}% (${h.contactsWithoutOrigin} sem origem), ${h.sitesCount} site(s), ${h.totalEvents} evento(s) SDK.`,
-      ...(h.alerts || []).map((a) => `· Alerta: ${a}`)
+      `سلامة التتبع: تغطية المصدر ${h.originCoveragePct}% (${h.contactsWithoutOrigin} بلا مصدر)، ${h.sitesCount} موقع، ${h.totalEvents} حدث SDK.`,
+      ...(h.alerts || []).map((a) => `· تنبيه: ${a}`)
     );
   }
   if (data.learnings?.length) {
     parts.push(
       '',
-      'Memória:',
+      'الذاكرة:',
       ...data.learnings.slice(0, 5).map((L) => `· ${L.title} (${Math.round((L.confidence || 0) * 100)}%)`)
     );
   }
   if (data.mindmap?.stats) {
-    parts.push('', `Grafo: ${data.mindmap.stats.nodes} nós · ${data.mindmap.stats.edges} arestas`);
+    parts.push('', `الرسم: ${data.mindmap.stats.nodes} عقدة · ${data.mindmap.stats.edges} حافة`);
   }
   if (data.api?.preview) {
     parts.push('', `API ${data.api.toolName || ''}: ${data.api.preview}`);
   }
   if (data.meetings) {
-    if (/\b(marcar|agendar|criar)\b/.test(ql)) parts.push('Para marcar uma reunião, preciso do cliente, data, horário e título. Ainda não criei nenhum compromisso.');
-    parts.push('', `Agenda CRM (meetings): ${data.meetings.count}`);
+    if (/\b(marcar|agendar|criar)\b/.test(ql)) parts.push('لجدولة اجتماع أحتاج العميل والتاريخ والوقت والعنوان. لم أنشئ أي موعد بعد.');
+    parts.push('', `أجندة CRM (الاجتماعات): ${data.meetings.count}`);
     if (data.meetings.count) {
       parts.push(
         ...data.meetings.meetings
           .slice(0, 10)
-          .map((m) => `· ${m.scheduledAt || '—'} · ${m.title} · ${m.contactName || 'sem contato'}`)
+          .map((m) => `· ${m.scheduledAt || '—'} · ${m.title} · ${m.contactName || 'بلا جهة اتصال'}`)
       );
     } else {
-      parts.push(data.meetings.unavailable || 'Nenhum compromisso cadastrado.');
+      parts.push(data.meetings.unavailable || 'لا موعد مسجّل.');
     }
   }
   if (data.tracking) {
-    parts.push('', `Tracking clicks: ${data.tracking.count}`);
+    parts.push('', `نقرات التتبع: ${data.tracking.count}`);
     if (data.tracking.count) {
       parts.push(
         ...Object.entries(data.tracking.bySource || {})
@@ -1507,17 +1510,17 @@ function synthesize(question, traces, context, interp, meta) {
           .map(([k, v]) => `· ${k}: ${v}`)
       );
     } else {
-      parts.push(data.tracking.unavailable || 'Nenhum clique de rastreio na base.');
+      parts.push(data.tracking.unavailable || 'لا نقرة تتبع في القاعدة.');
     }
   }
   if (data.entityResolve) {
     const e = data.entityResolve;
-    parts.push('', `Resolução de “${e.name}”: **${e.kind}**`);
+    parts.push('', `تحليل “${e.name}”: **${e.kind}**`);
     if (e.agents?.length) {
-      parts.push(...e.agents.slice(0, 3).map((a) => `· agente: ${a.name}${a.role ? ` (${a.role})` : ''}`));
+      parts.push(...e.agents.slice(0, 3).map((a) => `· وكيل: ${a.name}${a.role ? ` (${a.role})` : ''}`));
     }
     if (e.contacts?.length) {
-      parts.push(...e.contacts.slice(0, 3).map((c) => `· contato: ${c.name} · ${c.stage}`));
+      parts.push(...e.contacts.slice(0, 3).map((c) => `· جهة اتصال: ${c.name} · ${c.stage}`));
     }
     if (e.note) parts.push(e.note);
   }
@@ -1525,7 +1528,7 @@ function synthesize(question, traces, context, interp, meta) {
     const a = data.agentMessages;
     parts.push(
       '',
-      `Mensagens${a.agent ? ` · agente ${a.agent}` : ''}: ${a.count}`,
+      `الرسائل${a.agent ? ` · الوكيل ${a.agent}` : ''}: ${a.count}`,
       ...(a.messages || []).slice(0, 8).map((m) => `· ${m.contactName}: “${m.body}”`),
       a.unavailable || null
     );
@@ -1534,37 +1537,37 @@ function synthesize(question, traces, context, interp, meta) {
     const a = data.agentPerf;
     parts.push(
       '',
-      `Desempenho · ${a.agent}: ${a.contactsTouched} contatos · pedidos R$ ${Number(a.orderRevenue || 0).toFixed(0)}`,
-      ...(a.contacts || []).slice(0, 8).map((c) => `· ${c.name} · ${c.stage} · ${c.msgs} msgs`)
+      `الأداء · ${a.agent}: ${a.contactsTouched} جهة اتصال · طلبات ${sdg(a.orderRevenue, 0)}`,
+      ...(a.contacts || []).slice(0, 8).map((c) => `· ${c.name} · ${c.stage} · ${c.msgs} رسالة`)
     );
   }
   if (data.periodCompare) {
     const p = data.periodCompare;
     const fmt = (m) =>
-      `${m?.contacts ?? 0} contatos · ${m?.orders ?? 0} pedidos · R$ ${Number(m?.orderRevenue || 0).toFixed(0)} · ${m?.messages ?? 0} msgs`;
+      `${m?.contacts ?? 0} جهة اتصال · ${m?.orders ?? 0} طلب · ${sdg(m?.orderRevenue, 0)} · ${m?.messages ?? 0} رسالة`;
     parts.push(
       '',
-      `Comparação de períodos${p.label ? ` (${p.label})` : ''}:`,
-      `· ${p.current?.label || 'atual'} [${p.current?.from?.slice(0, 10)} → ${p.current?.to?.slice(0, 10)}]: ${fmt(p.current?.metrics)}`,
-      `· ${p.previous?.label || 'anterior'} [${p.previous?.from?.slice(0, 10)} → ${p.previous?.to?.slice(0, 10)}]: ${fmt(p.previous?.metrics)}`,
-      p.delta?.contacts?.pct != null ? `· Δ contatos: ${p.delta.contacts.pct}%` : `· Δ contatos: ${p.delta?.contacts?.note || '—'}`,
-      p.delta?.orders?.pct != null ? `· Δ pedidos: ${p.delta.orders.pct}%` : `· Δ pedidos: ${p.delta?.orders?.note || '—'}`
+      `مقارنة الفترات${p.label ? ` (${p.label})` : ''}:`,
+      `· ${p.current?.label || 'الحالية'} [${p.current?.from?.slice(0, 10)} → ${p.current?.to?.slice(0, 10)}]: ${fmt(p.current?.metrics)}`,
+      `· ${p.previous?.label || 'السابقة'} [${p.previous?.from?.slice(0, 10)} → ${p.previous?.to?.slice(0, 10)}]: ${fmt(p.previous?.metrics)}`,
+      p.delta?.contacts?.pct != null ? `· فرق جهات الاتصال: ${p.delta.contacts.pct}%` : `· فرق جهات الاتصال: ${p.delta?.contacts?.note || '—'}`,
+      p.delta?.orders?.pct != null ? `· فرق الطلبات: ${p.delta.orders.pct}%` : `· فرق الطلبات: ${p.delta?.orders?.note || '—'}`
     );
   }
   if (data.campaignAgentOrders) {
     const x = data.campaignAgentOrders;
     parts.push(
       '',
-      'Cruzamento campanhas × pedidos' + (x.agent?.agent ? ` × agente ${x.agent.agent}` : '') + ':',
+      'تقاطع الحملات × الطلبات' + (x.agent?.agent ? ` × الوكيل ${x.agent.agent}` : '') + ':',
       ...(x.campaigns || [])
         .slice(0, 6)
         .map(
           (c) =>
-            `· ${c.campaign}: ${c.leads} leads · ${c.won} fechados · pedidos R$ ${Number(c.orderRevenue || 0).toFixed(0)}`
+            `· ${c.campaign}: ${c.leads} عميل محتمل · ${c.won} مغلق · طلبات ${sdg(c.orderRevenue, 0)}`
         ),
       ...(x.orders || [])
         .slice(0, 6)
-        .map((o) => `· pedido ${o.item}: R$ ${Number(o.amount || 0).toFixed(0)} · ${o.contactName} · campanha ${o.campaign || '—'} · atendimento ${o.agents || 'sem registro'}`),
+        .map((o) => `· طلب ${o.item}: ${sdg(o.amount, 0)} · ${o.contactName} · حملة ${o.campaign || '—'} · الخدمة ${o.agents || 'بلا سجل'}`),
       x.note || null
     );
   }
@@ -1572,8 +1575,8 @@ function synthesize(question, traces, context, interp, meta) {
     const p = data.purchaseIntent;
     parts.push(
       '',
-      (p.mode==='unanswered'?'Intenção explícita sem retorno registrado':p.mode==='mismatch'?'Intenção explícita em cadastro novo ou frio':p.mode==='qualified'?'Qualificação por intenção explícita de compra':'Sinais comerciais nas conversas')+' · '+p.count+' contato(s)'+(p.window?' · '+p.window.label:''),
-      ...(p.mode==='qualified'?p.campaigns.map(c=>(c.name||'Sem campanha atribuída')+' · '+c.count):[]),
+      (p.mode==='unanswered'?'نية صريحة بلا رد مسجّل':p.mode==='mismatch'?'نية صريحة في سجل جديد أو بارد':p.mode==='qualified'?'تأهيل بنية شراء صريحة':'إشارات تجارية في المحادثات')+' · '+p.count+' جهة اتصال'+(p.window?' · '+p.window.label:''),
+      ...(p.mode==='qualified'?p.campaigns.map(c=>(c.name||'بلا حملة مسنَدة')+' · '+c.count):[]),
       ...(p.items || [])
         .slice(0, 8)
         .map(
@@ -1581,7 +1584,7 @@ function synthesize(question, traces, context, interp, meta) {
             `· ${c.name} · ${c.stage} · ${c.intents.map((i) => i.label).join(', ')} · “${c.samples?.[0]?.body}” (msg ${c.samples?.[0]?.messageId})`
         ),
       p.contradictions?.length
-        ? `Contradições stage×msg: ${p.contradictions.length}`
+        ? `تعارضات المرحلة×الرسالة: ${p.contradictions.length}`
         : null
     );
   }
@@ -1589,9 +1592,9 @@ function synthesize(question, traces, context, interp, meta) {
     const j = data.journey;
     parts.push(
       '',
-      `Jornada · ${j.contact?.name} (${j.contact?.stage})`,
-      j.advanced?.length ? `Avanços: ${j.advanced.join(' · ')}` : null,
-      j.stall ? `Estagnação: ${j.stall.kind} — ${j.stall.evidence || ''}` : null,
+      `الرحلة · ${j.contact?.name} (${j.contact?.stage})`,
+      j.advanced?.length ? `التقدّم: ${j.advanced.join(' · ')}` : null,
+      j.stall ? `التوقف: ${j.stall.kind === 'proposal_without_order' ? 'عرض بلا طلب' : j.stall.kind === 'no_agent_reply_after_client' ? 'لا رد للوكيل بعد رسالة العميل' : j.stall.kind} — ${j.stall.evidence || ''}` : null,
       ...((j.events || []).slice(-8).map((e) => `· ${String(e.at || '').slice(0, 16)} · ${e.label}`))
     );
   }
@@ -1599,8 +1602,8 @@ function synthesize(question, traces, context, interp, meta) {
     const a = data.agentIntel;
     parts.push(
       '',
-      `Agente · ${a.agent.name}${a.agent.role ? ` (${a.agent.role})` : ''}`,
-      a.agent.promptPreview ? `Prompt: ${a.agent.promptPreview}` : null,
+      `الوكيل · ${a.agent.name}${a.agent.role ? ` (${a.agent.role})` : ''}`,
+      a.agent.promptPreview ? `التعليمات: ${a.agent.promptPreview}` : null,
       ...(a.findings || []).map((f) => `· ${f.text}`),
       a.note || null
     );
@@ -1608,90 +1611,90 @@ function synthesize(question, traces, context, interp, meta) {
   const reports = data.compareAgents?.reports || [];
   if (reports.length && /mostr|exib|quais conversa/.test(ql) && /conversa|mensage/.test(ql)) {
     const gapsOnly = context?.investigationFocus?.evidenceKind === 'unanswered';
-    const examples = reports.flatMap(r=>r.examples.filter(x=>!gapsOnly || x.kind.startsWith('intenção')).map(x=>r.agent.name+' com '+x.contact+' · '+x.kind+' · “'+(x.excerpt||x.reply)+'” (msgs '+x.relatedId+' / '+x.messageId+')'));
-    parts.push(examples.length?'Conversas que sustentam o achado:':'Nenhuma conversa com esse sinal no período.',...examples.slice(0,12));
+    const examples = reports.flatMap(r=>r.examples.filter(x=>!gapsOnly || x.kind.startsWith('intenção')).map(x=>r.agent.name+' مع '+x.contact+' · '+kindLabel(x.kind)+' · “'+(x.excerpt||x.reply)+'” (الرسائل '+x.relatedId+' / '+x.messageId+')'));
+    parts.push(examples.length?'محادثات تدعم النتيجة:':'لا محادثة بهذه الإشارة في الفترة.',...examples.slice(0,12));
   } else if (reports.length && /plano|recomen/.test(ql)) {
-    parts.push(recommendations.length?'Plano para os atendimentos examinados:':'A amostra não sustenta uma mudança específica de atendimento.');
+    parts.push(recommendations.length?'خطة للخدمات المفحوصة:':'العينة لا تدعم تغييرًا محددًا في الخدمة.');
   } else if (data.compareAgents?.reports?.length && /melhor|trat.*objec/.test(fold(question))) {
-    parts.push('Atendimento observado por agente:');
+    parts.push('الخدمة الملاحَظة لكل وكيل:');
     for (const r of data.compareAgents.reports) {
       const cases=r.examples.filter(x=>x.kind==='resposta após objeção');
-      parts.push(r.agent.name+' · '+cases.length+' respostas a objeções na amostra.',...cases.slice(0,2).map(x=>'“'+x.excerpt+'” → “'+x.reply+'” · '+x.messageId));
+      parts.push(r.agent.name+' · '+cases.length+' ردًا على اعتراضات في العينة.',...cases.slice(0,2).map(x=>'“'+x.excerpt+'” → “'+x.reply+'” · '+x.messageId));
     }
-    parts.push('Os registros mostram quem respondeu. Para classificar a qualidade é preciso verificar o desfecho dessas conversas.');
+    parts.push('السجلات تبيّن من رد. لتصنيف الجودة يجب فحص نتيجة هذه المحادثات.');
   } else if (data.compareAgents?.reports?.length && /perd|oportun|sem retorno/.test(fold(question))) {
-    parts.push('Sinais de compra sem retorno até o fim do período:');
+    parts.push('إشارات شراء بلا رد حتى نهاية الفترة:');
     for (const report of data.compareAgents.reports) {
       const unanswered = report.examples.filter(x=>x.kind.startsWith('intenção'));
-      parts.push(report.agent.name+' · '+unanswered.length+' na amostra',...unanswered.map(x=>x.contact+' · “'+x.excerpt+'” · msg '+x.relatedId));
+      parts.push(report.agent.name+' · '+unanswered.length+' في العينة',...unanswered.map(x=>x.contact+' · “'+x.excerpt+'” · رسالة '+x.relatedId));
     }
-    parts.push('A perda da venda e sua causa não estão comprovadas.');
+    parts.push('خسارة البيع وسببها غير مثبتين.');
   } else if (data.compareAgents?.synthesis) {
-    parts.push('', 'Comparativo de agentes:', ...data.compareAgents.synthesis.map((s) => `· ${s}`));
+    parts.push('', 'مقارنة الوكلاء:', ...data.compareAgents.synthesis.map((s) => `· ${s}`));
   }
   if (data.opsInvestigation?.temporal) {
     const t=data.opsInvestigation.temporal;
-    parts.push(t.current.label+' frente a '+t.previous.label);
-    for (const [key,label] of [['messages','mensagens'],['orders','pedidos criados'],['contacts','novos contatos']]) parts.push(label+': '+t.current.metrics[key]+' contra '+t.previous.metrics[key]);
+    parts.push(t.current.label+' مقابل '+t.previous.label);
+    for (const [key,label] of [['messages','الرسائل'],['orders','الطلبات المنشأة'],['contacts','جهات الاتصال الجديدة']]) parts.push(label+': '+t.current.metrics[key]+' مقابل '+t.previous.metrics[key]);
     parts.push(data.opsInvestigation.modeNote);
   }
   if (data.opsInvestigation?.diagnosis) {
     const d = data.opsInvestigation.diagnosis;
     parts.push(
       '',
-      'Diagnóstico operacional:',
+      'تشخيص العمليات:',
       d.snapshot
-        ? `${d.snapshot.totalContacts} contatos · ${d.snapshot.orderCount} pedidos · R$ ${Number(d.snapshot.orderSum || 0).toFixed(0)} · fechados ${d.conversionRatePct ?? '—'}%`
+        ? `${d.snapshot.totalContacts} جهة اتصال · ${d.snapshot.orderCount} طلب · ${sdg(d.snapshot.orderSum, 0)} · مغلق ${d.conversionRatePct ?? '—'}%`
         : null,
-      `Intenção tagueada: ${d.purchaseIntentContacts} · contradições: ${d.contradictions}`,
-      ...(d.learnings || []).map(k=>'Memória anterior para revisão: '+k.title+' ('+k.id+')'),
+      `نية موسومة: ${d.purchaseIntentContacts} · تعارضات: ${d.contradictions}`,
+      ...(d.learnings || []).map(k=>'ذاكرة سابقة للمراجعة: '+k.title+' ('+k.id+')'),
       data.opsInvestigation.modeNote || null
     );
     if (data.opsInvestigation.hypotheses?.length) {
-      parts.push('Hipóteses (não fatos):', ...data.opsInvestigation.hypotheses.map((h) => `· ${h}`));
+      parts.push('فرضيات (ليست حقائق):', ...data.opsInvestigation.hypotheses.map((h) => `· ${h}`));
     }
   }
   // Síntese Financeiro 3.0 & AI Cost Control
   if (data.catalogSales) {
     const cs = data.catalogSales;
-    const label = cs.days === 1 ? 'hoje' : `nos últimos ${cs.days} dias`;
+    const label = cs.days === 1 ? 'اليوم' : `في آخر ${cs.days} يومًا`;
     if (!cs.items?.length) {
-      parts.push(`Sem pedidos registrados ${label} no catálogo.`);
+      parts.push(`لا طلبات مسجّلة ${label} في الكتالوج.`);
     } else {
       parts.push(
-        `Vendas ${label}: ${cs.totalOrders} pedido(s) (${cs.totalUnitsSold} un.) · Receita R$ ${cs.totalRevenueBrl.toFixed(2)} · Custo apurado dos pedidos R$ ${cs.totalCostBrl.toFixed(2)} · Lucro bruto R$ ${cs.grossProfitBrl.toFixed(2)}.`
+        `المبيعات ${label}: ${cs.totalOrders} طلب (${cs.totalUnitsSold} وحدة) · الإيراد ${sdg(cs.totalRevenueBrl)} · التكلفة المحتسبة للطلبات ${sdg(cs.totalCostBrl)} · الربح الإجمالي ${sdg(cs.grossProfitBrl)}.`
       );
       for (const it of cs.items.slice(0, 6)) {
-        parts.push(`· ${it.name}: ${it.unitsSold} un. · Receita R$ ${it.revenueBrl.toFixed(2)} · Custo R$ ${it.costBrl.toFixed(2)}${it.marginPct != null ? ` (margem ${it.marginPct}%)` : ''}`);
+        parts.push(`· ${it.name}: ${it.unitsSold} وحدة · الإيراد ${sdg(it.revenueBrl)} · التكلفة ${sdg(it.costBrl)}${it.marginPct != null ? ` (هامش ${it.marginPct}%)` : ''}`);
       }
     }
   }
   if (data.catalogMargins) {
     const cm = data.catalogMargins;
     if (cm.highestMargin?.length) {
-      parts.push('Produtos com maior margem estimada:');
+      parts.push('المنتجات بأعلى هامش مقدّر:');
       for (const p of cm.highestMargin.slice(0, 5)) {
-        parts.push(`· ${p.name}: venda R$ ${p.price.toFixed(2)} · custo R$ ${p.cost.toFixed(2)} · margem ${p.marginPct != null ? `${p.marginPct}%` : '—'} (R$ ${p.marginBrl.toFixed(2)})`);
+        parts.push(`· ${p.name}: بيع ${sdg(p.price)} · تكلفة ${sdg(p.cost)} · هامش ${p.marginPct != null ? `${p.marginPct}%` : '—'} (${sdg(p.marginBrl)})`);
       }
     }
     if (cm.highVolumeLowMargin?.length) {
-      parts.push('Alto volume com baixa rentabilidade (<30%):');
+      parts.push('حجم عالٍ بربحية منخفضة (أقل من 30%):');
       for (const p of cm.highVolumeLowMargin.slice(0, 5)) {
-        parts.push(`· ${p.name}: ${p.unitsSold} un. vendidas · margem ${p.marginPct}% (custo R$ ${p.cost.toFixed(2)} vs venda R$ ${p.price.toFixed(2)})`);
+        parts.push(`· ${p.name}: ${p.unitsSold} وحدة مباعة · هامش ${p.marginPct}% (تكلفة ${sdg(p.cost)} مقابل بيع ${sdg(p.price)})`);
       }
     }
   }
   if (data.catalogRestock) {
     const cr = data.catalogRestock;
     if (!cr.suggestions?.length) {
-      parts.push('Nenhum item ou insumo abaixo do nível de reposição no momento.');
+      parts.push('لا صنف ولا مادة تحت حد إعادة التعبئة الآن.');
     } else {
       parts.push(
-        `Reposição sugerida: ${cr.totalItemsToRestock} item(ns) · investimento estimado R$ ${cr.totalEstimatedBrl.toFixed(2)}:`
+        `إعادة تعبئة مقترحة: ${cr.totalItemsToRestock} صنف · الاستثمار المقدّر ${sdg(cr.totalEstimatedBrl)}:`
       );
       for (const s of cr.suggestions.slice(0, 6)) {
         parts.push(
-          `· ${s.productName} [${s.urgency}]: livre ${s.available} ${s.unit} (mín. ${s.minStock}) · sugerido comprar ${s.suggestedQty} ${s.unit}${s.daysOfCover != null ? ` · cobertura ${s.daysOfCover}d` : ' · sem histórico de consumo'} · Fornecedor: ${s.supplierName}`
+          `· ${s.productName} [${s.urgency}]: المتاح ${s.available} ${s.unit} (الحد الأدنى ${s.minStock}) · المقترح شراؤه ${s.suggestedQty} ${s.unit}${s.daysOfCover != null ? ` · تغطية ${s.daysOfCover} يومًا` : ' · بلا سجل استهلاك'} · المورد: ${s.supplierName}`
         );
       }
     }
@@ -1699,24 +1702,24 @@ function synthesize(question, traces, context, interp, meta) {
   if (data.catalogCapacity) {
     const caps = data.catalogCapacity.capacities || [];
     if (!caps.length) {
-      parts.push('Nenhum produto composto ou kit com ficha técnica cadastrada para calcular capacidade de produção.');
+      parts.push('لا منتج مركّب ولا حزمة ببطاقة فنية مسجّلة لحساب القدرة الإنتاجية.');
     } else {
-      parts.push('Capacidade de produção com o estoque atual:');
+      parts.push('القدرة الإنتاجية بالمخزون الحالي:');
       for (const c of caps.slice(0, 8)) {
-        const gargalo = c.bottleneck ? ` (gargalo: ${c.bottleneck.name}, livre ${c.bottleneck.available} ${c.bottleneck.unit})` : '';
-        parts.push(`· ${c.productName}: até ${c.unlimited ? 'ilimitadas' : c.producibleUnits} unidade(s)${gargalo}`);
+        const gargalo = c.bottleneck ? ` (عنق الزجاجة: ${c.bottleneck.name}، المتاح ${c.bottleneck.available} ${c.bottleneck.unit})` : '';
+        parts.push(`· ${c.productName}: حتى ${c.unlimited ? 'عدد غير محدود' : c.producibleUnits} وحدة${gargalo}`);
       }
     }
   }
   if (data.catalogSuppliers) {
     const offers = data.catalogSuppliers.offers || [];
     if (!offers.length) {
-      parts.push('Nenhuma tabela de preço/condição de fornecedor registrada por produto ainda.');
+      parts.push('لا جدول سعر أو شرط مورد مسجّل لكل منتج بعد.');
     } else {
-      parts.push('Melhores condições de fornecedores registradas:');
+      parts.push('أفضل شروط الموردين المسجّلة:');
       for (const o of offers.slice(0, 6)) {
         parts.push(
-          `· ${o.product_name} → ${o.supplier_name}: R$ ${Number(o.purchase_price).toFixed(2)}/${o.product_unit} · prazo ${o.lead_time_days}d · mín. ${o.min_order_qty}${o.commercial_terms ? ` · ${o.commercial_terms}` : ''}`
+          `· ${o.product_name} → ${o.supplier_name}: ${sdg(o.purchase_price)}/${o.product_unit} · مدة التوريد ${o.lead_time_days} يومًا · الحد الأدنى ${o.min_order_qty}${o.commercial_terms ? ` · ${o.commercial_terms}` : ''}`
         );
       }
     }
@@ -1724,92 +1727,92 @@ function synthesize(question, traces, context, interp, meta) {
   if (data.financialSnapshot?.summary) {
     const s = data.financialSnapshot.summary;
     parts.push(
-      `Resumo financeiro (${data.financialSnapshot.windowDays}d): Recebido R$ ${(s.receivedBrl || 0).toFixed(2)} · Faturado R$ ${(s.billedBrl || 0).toFixed(2)} · Despesas (competência) R$ ${(s.competenceExpensesBrl || 0).toFixed(2)} · Resultado gerencial R$ ${(s.operatingResultBrl || 0).toFixed(2)} · Saldo em contas R$ ${(s.accountsBalanceBrl || 0).toFixed(2)}.`,
-      `A receber: R$ ${(s.arOpenBrl || 0).toFixed(2)} (vencido: R$ ${(s.arOverdueBrl || 0).toFixed(2)}) · A pagar: R$ ${(s.apOpenBrl || 0).toFixed(2)} (vencido: R$ ${(s.apOverdueBrl || 0).toFixed(2)}) · IA: ${s.aiCostBrl != null ? `R$ ${s.aiCostBrl.toFixed(4)}` : 'indisponível'} (${s.aiCalls} chamadas).`
+      `الملخص المالي (${data.financialSnapshot.windowDays} يومًا): المستلم ${sdg(s.receivedBrl)} · المفوتر ${sdg(s.billedBrl)} · المصروفات (استحقاق) ${sdg(s.competenceExpensesBrl)} · النتيجة الإدارية ${sdg(s.operatingResultBrl)} · رصيد الحسابات ${sdg(s.accountsBalanceBrl)}.`,
+      `مستحق لك: ${sdg(s.arOpenBrl)} (متأخر: ${sdg(s.arOverdueBrl)}) · مستحق عليك: ${sdg(s.apOpenBrl)} (متأخر: ${sdg(s.apOverdueBrl)}) · الذكاء الاصطناعي: ${s.aiCostBrl != null ? sdg(s.aiCostBrl, 4) : 'غير متاح'} (${s.aiCalls} استدعاء).`
     );
-    evidence.calculated.push(`Margem operacional: ${s.operatingMarginPct != null ? `${s.operatingMarginPct}%` : 'indisponível (sem receita líquida)'}`);
+    evidence.calculated.push(`الهامش التشغيلي: ${s.operatingMarginPct != null ? `${s.operatingMarginPct}%` : 'غير متاح (لا صافي إيراد)'}`);
   }
   if (data.accountsReceivable || data.accountsPayable) {
     parts.push(
-      `Contas a receber: R$ ${(data.accountsReceivable?.totalOpenBrl || 0).toFixed(2)} (${data.accountsReceivable?.count || 0} títulos, vencidos R$ ${(data.accountsReceivable?.overdueBrl || 0).toFixed(2)}).`,
-      `Contas a pagar: R$ ${(data.accountsPayable?.totalOpenBrl || 0).toFixed(2)} (${data.accountsPayable?.count || 0} títulos, vencidos R$ ${(data.accountsPayable?.overdueBrl || 0).toFixed(2)}).`
+      `مستحقات لك: ${sdg(data.accountsReceivable?.totalOpenBrl)} (${data.accountsReceivable?.count || 0} قيد، المتأخر ${sdg(data.accountsReceivable?.overdueBrl)}).`,
+      `مستحقات عليك: ${sdg(data.accountsPayable?.totalOpenBrl)} (${data.accountsPayable?.count || 0} قيد، المتأخر ${sdg(data.accountsPayable?.overdueBrl)}).`
     );
   }
   if (data.contracts) {
     parts.push(
-      `Contratos: ${data.contracts.active} ativos de ${data.contracts.total} · ${data.contracts.expiringSoon?.length || 0} vencendo nos próximos 30 dias · ${data.contracts.expired?.length || 0} vencido(s).`
+      `العقود: ${data.contracts.active} نشط من ${data.contracts.total} · ${data.contracts.expiringSoon?.length || 0} ينتهي في 30 يومًا · ${data.contracts.expired?.length || 0} منتهٍ.`
     );
     for (const c of (data.contracts.expiringSoon || []).slice(0, 5)) {
-      parts.push(`· ${c.title} (${c.counterpartyName}) — vence em ${c.end_date} · R$ ${(c.recurringBrl || c.totalBrl || 0).toFixed(2)}`);
+      parts.push(`· ${c.title} (${c.counterpartyName}) — ينتهي في ${c.end_date} · ${sdg(c.recurringBrl || c.totalBrl)}`);
     }
   }
   if (data.aiUsage?.summary) {
     const a = data.aiUsage.summary;
     parts.push(
-      `Consumo de IA: ${a.totalCostBrl != null ? `R$ ${a.totalCostBrl.toFixed(4)}` : 'custo indisponível'} · ${a.totalCalls} chamadas · ${a.totalTokens.toLocaleString('pt-BR')} tokens (entrada ${a.inputTokens.toLocaleString('pt-BR')} / saída ${a.outputTokens.toLocaleString('pt-BR')} / cache ${a.cacheReadTokens.toLocaleString('pt-BR')}).`
+      `استهلاك الذكاء الاصطناعي: ${a.totalCostBrl != null ? sdg(a.totalCostBrl, 4) : 'التكلفة غير متاحة'} · ${a.totalCalls} استدعاء · ${a.totalTokens.toLocaleString('en-US')} رمز (إدخال ${a.inputTokens.toLocaleString('en-US')} / إخراج ${a.outputTokens.toLocaleString('en-US')} / ذاكرة مؤقتة ${a.cacheReadTokens.toLocaleString('en-US')}).`
     );
     if (data.aiUsage.byModel?.length) {
-      parts.push(`Top modelos: ${data.aiUsage.byModel.slice(0, 4).map((m) => `${m.label}: R$ ${m.costBrl.toFixed(4)} (${m.calls}x)`).join(' · ')}.`);
+      parts.push(`أعلى النماذج: ${data.aiUsage.byModel.slice(0, 4).map((m) => `${m.label}: ${sdg(m.costBrl, 4)} (${m.calls}x)`).join(' · ')}.`);
     }
   }
   if (data.agentProfitability?.agents?.length) {
     const topAg = data.agentProfitability.agents.filter((a) => a.calls > 0 || a.attendances > 0).slice(0, 5);
     if (topAg.length) {
-      parts.push('Rentabilidade por agente (receita associada sem dupla contagem):');
+      parts.push('ربحية كل وكيل (إيراد مرتبط بلا عدّ مزدوج):');
       for (const a of topAg) {
-        parts.push(`· ${a.agentName}: ${a.attendances} atendimentos · ${a.calls} chamadas IA (${a.tokens.toLocaleString('pt-BR')} tokens, R$ ${a.costBrl.toFixed(4)}) · Receita associada R$ ${a.associatedRevenueBrl.toFixed(2)}`);
+        parts.push(`· ${a.agentName}: ${a.attendances} خدمة · ${a.calls} استدعاء ذكاء اصطناعي (${a.tokens.toLocaleString('en-US')} رمز، ${sdg(a.costBrl, 4)}) · الإيراد المرتبط ${sdg(a.associatedRevenueBrl)}`);
       }
     }
   }
   if (data.consultCost) {
     parts.push(
-      `Custos da Consulta: ${data.consultCost.investigationsCount} investigações · ${data.consultCost.totalCalls} chamadas · ${data.consultCost.totalTokens.toLocaleString('pt-BR')} tokens · R$ ${(data.consultCost.totalCostBrl || 0).toFixed(4)}.`
+      `تكاليف الاستشارة: ${data.consultCost.investigationsCount} تحقيق · ${data.consultCost.totalCalls} استدعاء · ${data.consultCost.totalTokens.toLocaleString('en-US')} رمز · ${sdg(data.consultCost.totalCostBrl, 4)}.`
     );
   }
   if (data.aiContext?.parts?.length) {
     parts.push(
-      `Composição estimada de contexto (${data.aiContext.measuredCalls} chamadas): ${data.aiContext.parts.slice(0, 5).map((p) => `${p.part} ${p.sharePct}% (${p.tokens} tok)`).join(' · ')}.`
+      `تركيب السياق المقدّر (${data.aiContext.measuredCalls} استدعاء): ${data.aiContext.parts.slice(0, 5).map((p) => `${p.part} ${p.sharePct}% (${p.tokens} رمز)`).join(' · ')}.`
     );
   }
   if (data.aiAnomalies?.anomalies?.length) {
-    parts.push('Anomalias e desperdícios de IA:');
+    parts.push('شذوذ وهدر في الذكاء الاصطناعي:');
     for (const w of data.aiAnomalies.anomalies.slice(0, 5)) parts.push(`· ${w.title} — ${w.evidence}`);
   }
   if (data.projectProfitability?.projects?.length) {
-    parts.push('Rentabilidade por projeto:');
+    parts.push('ربحية كل مشروع:');
     for (const p of data.projectProfitability.projects.slice(0, 6)) {
-      parts.push(`· ${p.name}: Receita R$ ${(p.revenueBrl || 0).toFixed(2)} · Custo total (direto+IA+rateio) R$ ${(p.totalCostBrl || 0).toFixed(2)} · Resultado R$ ${(p.profitBrl || 0).toFixed(2)} · Margem ${p.marginPct != null ? `${p.marginPct}%` : 'indisponível'}`);
+      parts.push(`· ${p.name}: الإيراد ${sdg(p.revenueBrl)} · التكلفة الكلية (مباشرة+ذكاء اصطناعي+توزيع) ${sdg(p.totalCostBrl)} · النتيجة ${sdg(p.profitBrl)} · الهامش ${p.marginPct != null ? `${p.marginPct}%` : 'غير متاح'}`);
     }
   }
   if (data.campaignProfitability?.campaigns?.length) {
-    parts.push('Rentabilidade por campanha (ROAS × Margem com IA):');
+    parts.push('ربحية كل حملة (ROAS × الهامش مع الذكاء الاصطناعي):');
     for (const c of data.campaignProfitability.campaigns.slice(0, 6)) {
-      parts.push(`· ${c.name}: Mídia R$ ${c.mediaSpendBrl.toFixed(2)} + IA R$ ${c.aiCostBrl.toFixed(4)} · Receita R$ ${c.attributedRevenueBrl.toFixed(2)} · ROAS ${c.roas != null ? `${c.roas}x` : '—'} · Margem R$ ${c.contributionMarginBrl.toFixed(2)}`);
+      parts.push(`· ${c.name}: الإعلان ${sdg(c.mediaSpendBrl)} + الذكاء الاصطناعي ${sdg(c.aiCostBrl, 4)} · الإيراد ${sdg(c.attributedRevenueBrl)} · ROAS ${c.roas != null ? `${c.roas}x` : '—'} · الهامش ${sdg(c.contributionMarginBrl)}`);
     }
   }
   if (data.costOptimization?.recommendations?.length) {
-    parts.push('Oportunidades de redução de custo:');
+    parts.push('فرص خفض التكلفة:');
     for (const r of data.costOptimization.recommendations.slice(0, 5)) parts.push(`· [${r.area}] ${r.title} — ${r.action}`);
   }
   if (data.financialForecast) {
     const f = data.financialForecast;
     parts.push(
-      `Previsão conservadora (${f.horizonDays}d até ${f.until}): Saldo atual R$ ${(f.currentBalanceBrl || 0).toFixed(2)} + A receber R$ ${(f.scheduledReceivablesBrl || 0).toFixed(2)} − A pagar R$ ${(f.scheduledPayablesBrl || 0).toFixed(2)} − IA projetada R$ ${(f.projectedAiCostBrl || 0).toFixed(2)} = Saldo projetado R$ ${(f.projectedEndBalanceBrl || 0).toFixed(2)}.`
+      `توقع متحفظ (${f.horizonDays} يومًا حتى ${f.until}): الرصيد الحالي ${sdg(f.currentBalanceBrl)} + مستحق لك ${sdg(f.scheduledReceivablesBrl)} − مستحق عليك ${sdg(f.scheduledPayablesBrl)} − الذكاء الاصطناعي المتوقع ${sdg(f.projectedAiCostBrl)} = الرصيد المتوقع ${sdg(f.projectedEndBalanceBrl)}.`
     );
   }
   if (data.budgetStatus?.budgets?.length) {
     parts.push(
-      `Orçamentos ativos: ${data.budgetStatus.budgets.map((b) => `${b.scope_label}: R$ ${b.spentBrl.toFixed(2)} / R$ ${b.limitBrl.toFixed(2)} (${b.pct ?? 0}%)`).join(' · ')}.`
+      `الميزانيات النشطة: ${data.budgetStatus.budgets.map((b) => `${b.scope_label}: ${sdg(b.spentBrl)} / ${sdg(b.limitBrl)} (${b.pct ?? 0}%)`).join(' · ')}.`
     );
   }
 
   if (recommendations.length) {
-    parts.push('', 'Recomendações (copiloto — ações sensíveis pedem confirmação):');
+    parts.push('', 'التوصيات (مساعد — الإجراءات الحساسة تحتاج تأكيدًا):');
     for (const r of recommendations.slice(0, 8)) {
       parts.push(
-        `### ${r.priority?.toUpperCase?.() || 'MEDIA'} · ${r.problem}`,
-        `Evidência: ${(r.evidence || []).slice(0, 3).join(' · ')}`,
-        `Ação: ${r.action}`,
+        `### ${PRIORITY_LABELS[r.priority] || r.priority || 'متوسطة'} · ${r.problem}`,
+        `الدليل: ${(r.evidence || []).slice(0, 3).join(' · ')}`,
+        `الإجراء: ${r.action}`,
         r.limitations
       );
     }
@@ -1817,16 +1820,16 @@ function synthesize(question, traces, context, interp, meta) {
 
   // Camadas de evidência na resposta
   if (evidence.found.length || evidence.calculated.length || evidence.missing.length) {
-    parts.push('', '— Evidência —');
-    if (evidence.found.length) parts.push('Encontrado:', ...evidence.found.slice(0, 8).map((x) => `· ${x}`));
+    parts.push('', '— الأدلة —');
+    if (evidence.found.length) parts.push('موجود:', ...evidence.found.slice(0, 8).map((x) => `· ${x}`));
     if (evidence.calculated.length) {
-      parts.push('Calculado:', ...evidence.calculated.slice(0, 6).map((x) => `· ${x}`));
+      parts.push('محسوب:', ...evidence.calculated.slice(0, 6).map((x) => `· ${x}`));
     }
     if (evidence.inferred.length) {
-      parts.push('Inferido:', ...evidence.inferred.slice(0, 4).map((x) => `· ${x}`));
+      parts.push('مستنتج:', ...evidence.inferred.slice(0, 4).map((x) => `· ${x}`));
     }
     if (evidence.missing.length) {
-      parts.push('Indisponível:', ...evidence.missing.slice(0, 6).map((x) => `· ${x}`));
+      parts.push('غير متاح:', ...evidence.missing.slice(0, 6).map((x) => `· ${x}`));
     }
   }
 
@@ -1836,22 +1839,22 @@ function synthesize(question, traces, context, interp, meta) {
   if (!parts.filter(Boolean).length) {
     return {
       ok: true,
-      title: 'Investigação',
+      title: 'تحقيق',
       answer: lines(
         isCrmish(question)
-          ? 'Consultei o CRM e não achei evidência suficiente pra fechar a resposta.'
-          : 'Consultei as fontes disponíveis e não fechei um achado sólido.',
-        `Ferramentas: ${consulted.join(', ') || '—'}`,
-        failed.length ? `Falhas: ${failed.map((f) => `${f.tool} (${f.error})`).join('; ')}` : null,
+          ? 'فحصت CRM ولم أجد دليلًا كافيًا لإغلاق الإجابة.'
+          : 'فحصت المصادر المتاحة ولم أصل إلى نتيجة قوية.',
+        `الأدوات: ${consulted.join(', ') || '—'}`,
+        failed.length ? `الإخفاقات: ${failed.map((f) => `${f.tool} (${f.error})`).join('; ')}` : null,
         isCrmish(question)
-          ? 'Tenta nome completo, telefone, ou “leads sem resposta” / “visão geral do funil”.'
-          : 'Se for empresa/site, manda domínio ou CNPJ.'
+          ? 'جرّب الاسم الكامل أو الهاتف، أو «عملاء بلا رد» / «نظرة عامة على المسار».'
+          : 'إن كانت شركة أو موقعًا، أرسل النطاق أو السجل التجاري.'
       ),
       intent: 'reasoner',
       evidence: evidenceRows,
       evidenceLayers: evidence,
       toolsUsed: consulted,
-      sources: [{ name: 'Reasoning Engine', note: 'sem achado' }],
+      sources: [{ name: 'Reasoning Engine', note: 'بلا نتيجة' }],
       confidence: 0.35,
       investigation: meta.investigation,
       data: { traces: consulted, needsConfirmation },
@@ -1861,12 +1864,12 @@ function synthesize(question, traces, context, interp, meta) {
   return {
     ok: true,
     title: data.opsInvestigation
-      ? 'Operação · diagnóstico'
+      ? 'العمليات · تشخيص'
       : data.journey?.ok
-        ? `Jornada · ${data.journey.contact?.name || 'Contato'}`
+        ? `الرحلة · ${data.journey.contact?.name || 'جهة اتصال'}`
         : clientBlock
-          ? `Ficha · ${entities?.name || 'Contato'}`
-          : 'Investigação',
+          ? `الملف · ${entities?.name || 'جهة اتصال'}`
+          : 'تحقيق',
     answer: lines(...parts),
     intent: 'reasoner',
     entities,
@@ -1886,13 +1889,13 @@ function synthesize(question, traces, context, interp, meta) {
 
     investigation: meta.investigation,
     sources: [
-      { name: 'Reasoning Engine', note: `${okTraces.length} tools · ${meta.rounds} round(s)` },
+      { name: 'Reasoning Engine', note: `${okTraces.length} أداة · ${meta.rounds} جولة` },
       ...okTraces.slice(0, 8).map((t) => ({ name: t.tool, ms: t.ms, note: 'ok' })),
     ],
-    followUps: interp.agentIds ? ['Mostre essas conversas','Prepare um plano para melhorar isso'] : recommendations.length
-      ? ['Quais oportunidades posso recuperar hoje?', 'Analise meus agentes', 'Investigue minha operação comercial']
-      : ['Quem precisa de atenção?', 'Visão geral do funil', 'Análise completa da operação'],
-    suggestions: ['Recuperar leads', 'Intenção de compra', 'Jornada do contato'],
+    followUps: interp.agentIds ? ['اعرض هذه المحادثات','جهّز خطة لتحسين هذا'] : recommendations.length
+      ? ['أي فرص أستعيدها اليوم؟', 'حلّل وكلائي', 'افحص عمليتي التجارية']
+      : ['من يحتاج متابعة؟', 'نظرة عامة على المسار', 'تحليل كامل للعمليات'],
+    suggestions: ['استعادة العملاء المحتملين', 'نية الشراء', 'رحلة جهة الاتصال'],
     pendingAction: needsConfirmation || undefined,
   };
 }
@@ -1900,11 +1903,11 @@ function synthesize(question, traces, context, interp, meta) {
 async function executeSteps(steps, traces, timeline, budget) {
   for (const step of steps) {
     if (budget.calls >= BUDGET.maxToolCalls) {
-      timeline.push({ phase: 'limit', label: 'Orçamento de tools esgotado', ok: false });
+      timeline.push({ phase: 'limit', label: 'انتهت ميزانية الأدوات', ok: false });
       break;
     }
     if (Date.now() - budget.started > BUDGET.timeoutMs) {
-      timeline.push({ phase: 'limit', label: 'Timeout da investigação', ok: false });
+      timeline.push({ phase: 'limit', label: 'انتهى وقت التحقيق', ok: false });
       break;
     }
     // loop prevention: same tool+args already ok
@@ -1915,7 +1918,7 @@ async function executeSteps(steps, traces, timeline, budget) {
     const def = getToolDef(step.tool);
     timeline.push({
       phase: 'execute',
-      label: `Executar ${step.tool}`,
+      label: `تشغيل ${step.tool}`,
       tool: step.tool,
       risk: def?.risk,
     });
@@ -1924,7 +1927,7 @@ async function executeSteps(steps, traces, timeline, budget) {
     traces.push(tr);
     timeline.push({
       phase: 'result',
-      label: tr.ok ? `${step.tool} ok` : `${step.tool} falhou`,
+      label: tr.ok ? `${step.tool} نجح` : `${step.tool} فشل`,
       tool: step.tool,
       ok: tr.ok,
       ms: tr.ms,
@@ -1944,7 +1947,7 @@ async function executeSteps(steps, traces, timeline, budget) {
         traces.push(ctxTr);
         timeline.push({
           phase: 'result',
-          label: ctxTr.ok ? 'get_client_context ok' : 'get_client_context falhou',
+          label: ctxTr.ok ? 'get_client_context نجح' : 'get_client_context فشل',
           tool: 'get_client_context',
           ok: ctxTr.ok,
           ms: ctxTr.ms,
@@ -1973,33 +1976,33 @@ export async function reason(question, { context = null, aiOverride = null, fetc
   timeline.push({
     phase: 'interpret',
     label: grounded.followUp
-      ? 'Interpretar follow-up (contexto herdado)'
+      ? 'فهم المتابعة (سياق موروث)'
       : grounded.topicChange
-        ? 'Interpretar (mudança de assunto)'
-        : 'Interpretar solicitação',
+        ? 'فهم الطلب (تغيّر الموضوع)'
+        : 'فهم الطلب',
   });
   const interp = interpret(q, ctx);
 
   if (/antes.+depois/.test(l) && /instru|prompt|campanh/.test(l) && !resolveComparePeriods(l)) {
-    return {ok:true,intent:'reasoner',title:'Comparação de períodos',answer:'Preciso de uma data de referência. O CRM não registra a publicação da campanha nem versões datadas das instruções do agente.',sources:[{name:'CRM',note:'data do evento indisponível'}]};
+    return {ok:true,intent:'reasoner',title:'مقارنة الفترات',answer:'أحتاج تاريخ مرجعي. CRM لا يسجّل تاريخ نشر الحملة ولا نسخًا مؤرخة لتعليمات الوكيل.',sources:[{name:'CRM',note:'تاريخ الحدث غير متاح'}]};
   }
-  if (interp.unresolved) return {ok:true,intent:'reasoner',answer:'Não identifiquei '+interp.unresolved+' como agente no cadastro. Qual é o nome usado em Agentes?',sources:[{name:'Agentes do CRM'}]};
+  if (interp.unresolved) return {ok:true,intent:'reasoner',answer:'لم أجد '+interp.unresolved+' كاسم وكيل في السجل. ما الاسم المستخدم في صفحة الوكلاء؟',sources:[{name:'وكلاء CRM'}]};
   if (interp.needsClarification) {
     return {
       ok: true,
-      title: 'Esclarecer',
+      title: 'توضيح',
       answer:
-        'Pra seguir o follow-up preciso do contato em foco (nome ou telefone). O contexto anterior não trouxe um lead âncora.',
+        'لمتابعة الطلب أحتاج جهة الاتصال المقصودة (اسم أو هاتف). السياق السابق لم يحمل عميلًا محتملًا مرجعيًا.',
       intent: 'reasoner',
       confidence: 0.3,
       investigation: { steps: timeline, toolsUsed: [], rounds: 0 },
-      sources: [{ name: 'Reasoning Engine', note: 'clarification' }],
+      sources: [{ name: 'Reasoning Engine', note: 'طلب توضيح' }],
     };
   }
 
   timeline.push({
     phase: 'plan',
-    label: `Goals: ${(interp.goals || []).join(', ') || 'explore'} · slots: ${(interp.requiredSlots || []).join(', ') || '—'}`,
+    label: `الأهداف: ${(interp.goals || []).join(', ') || 'استكشاف'} · الحقول: ${(interp.requiredSlots || []).join(', ') || '—'}`,
   });
 
   // Plano magro local primeiro (slots). LLM só se modo LLM ativo e não for específico / follow-up.
@@ -2018,7 +2021,7 @@ export async function reason(question, { context = null, aiOverride = null, fetc
 
   timeline.push({
     phase: 'plan',
-    label: `Plano (${plannedVia}): ${steps.map((s) => s.tool).join(' → ')}`,
+    label: `الخطة (${plannedVia}): ${steps.map((s) => s.tool).join(' → ')}`,
   });
 
   const traces = [];
@@ -2028,7 +2031,7 @@ export async function reason(question, { context = null, aiOverride = null, fetc
 
   while (rounds < BUDGET.maxRounds) {
     rounds += 1;
-    timeline.push({ phase: 'round', label: `Rodada ${rounds}` });
+    timeline.push({ phase: 'round', label: `الجولة ${rounds}` });
     await executeSteps(current, traces, timeline, budget);
 
     const listApi = traces.filter((t) => t.tool === 'list_public_apis').at(-1);
@@ -2047,7 +2050,7 @@ export async function reason(question, { context = null, aiOverride = null, fetc
         traces.push(tr);
         timeline.push({
           phase: 'result',
-          label: tr.ok ? 'call_public_api ok' : 'call_public_api falhou',
+          label: tr.ok ? 'call_public_api نجح' : 'call_public_api فشل',
           tool: 'call_public_api',
           ok: tr.ok,
           ms: tr.ms,
@@ -2055,19 +2058,19 @@ export async function reason(question, { context = null, aiOverride = null, fetc
       }
     }
 
-    timeline.push({ phase: 'analyze', label: 'Analisar resultados e lacunas' });
+    timeline.push({ phase: 'analyze', label: 'تحليل النتائج والثغرات' });
     const gaps = analyzeGaps(interp, traces, q, ctx);
     if (!gaps.length) break;
     if (budget.calls >= BUDGET.maxToolCalls || Date.now() - started > BUDGET.timeoutMs) break;
 
     timeline.push({
       phase: 'replan',
-      label: `Lacunas: ${gaps.map((g) => g.reason).join('; ')}`,
+      label: `الثغرات: ${gaps.map((g) => g.reason).join('; ')}`,
     });
     current = gaps.map((g) => ({ tool: g.tool, args: g.args || {} }));
   }
 
-  timeline.push({ phase: 'synthesize', label: 'Cruzar evidências e responder' });
+  timeline.push({ phase: 'synthesize', label: 'مقاطعة الأدلة والإجابة' });
 
   const meta = {
     plannedVia,
@@ -2087,9 +2090,9 @@ export async function reason(question, { context = null, aiOverride = null, fetc
   const baseOut = synthesize(q, traces, ctx, interp, meta);
   const { out, aiEngine } = await synthesizeWithLlm(q, baseOut, traces, ctx, aiConfig, meta, fetchImpl);
   if (aiEngine.usedLlm) {
-    timeline.push({ phase: 'llm', label: `Síntese com ${aiEngine.providerName} (${aiEngine.model}) sobre evidências` });
+    timeline.push({ phase: 'llm', label: `تلخيص بـ ${aiEngine.providerName} (${aiEngine.model}) على الأدلة` });
   } else if (aiEngine.fallbackReason) {
-    timeline.push({ phase: 'llm', label: `Fallback local: ${aiEngine.fallbackReason}` });
+    timeline.push({ phase: 'llm', label: `بديل محلي: ${aiEngine.fallbackReason}` });
   }
   const focus = buildInvestigationFocus(out, q, grounded.followUp ? ctx : null);
   if (interp.agentIds) Object.assign(focus,{evidenceKind:/oportun|sem retorno|perd/.test(l)?'unanswered':grounded.followUp?ctx?.investigationFocus?.evidenceKind:null,agentIds:interp.agentIds,window:interp.window || null,contactIds:[],contactId:null,focusName:null,filters:{}});

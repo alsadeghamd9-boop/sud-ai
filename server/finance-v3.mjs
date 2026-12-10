@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { db, localDate, uid } from './db.mjs';
+import { sdg } from './money.mjs';
 import {
   fromCents,
   getAgentProfitability,
@@ -1608,16 +1609,16 @@ export function getCostOptimization({ days = 30 } = {}) {
       recommendations.push({
         area: 'campanhas',
         severity: 'high',
-        title: `الحملة "${c.name}" أنفقت R$ ${c.mediaSpendBrl.toFixed(2)} بلا إيراد مُسنَد`,
-        evidence: `Leads: ${c.leads} · Vendas: ${c.sales} · Custo de IA nos leads: R$ ${c.aiCostBrl.toFixed(2)}.`,
+        title: `الحملة "${c.name}" أنفقت ${sdg(c.mediaSpendBrl)} بلا إيراد مُسنَد`,
+        evidence: `العملاء المحتملون: ${c.leads} · المبيعات: ${c.sales} · تكلفة الذكاء الاصطناعي عليهم: ${sdg(c.aiCostBrl)}.`,
         action: 'راجع الاستهداف والتصاميم أو اختناق الخدمة قبل إبقاء الميزانية.',
       });
     } else if (c.contributionMarginBrl < 0 && c.totalCostBrl > 0) {
       recommendations.push({
         area: 'campanhas',
         severity: 'medium',
-        title: `Margem negativa em "${c.name}" (R$ ${c.contributionMarginBrl.toFixed(2)})`,
-        evidence: `الإيراد R$ ${c.attributedRevenueBrl.toFixed(2)} مقابل الإعلان + الذكاء الاصطناعي R$ ${c.totalCostBrl.toFixed(2)}.`,
+        title: `هامش سالب في "${c.name}" (${sdg(c.contributionMarginBrl)})`,
+        evidence: `الإيراد ${sdg(c.attributedRevenueBrl)} مقابل الإعلان + الذكاء الاصطناعي ${sdg(c.totalCostBrl)}.`,
         action: 'قارن ROAS الظاهر بهامش الربح الصافي بعد خصم تكلفة الخدمة.',
       });
     }
@@ -1629,7 +1630,7 @@ export function getCostOptimization({ days = 30 } = {}) {
         area: 'projetos',
         severity: 'medium',
         title: `Projeto "${p.name}" com margem baixa (${p.marginPct}%)`,
-        evidence: `Receita R$ ${p.revenueBrl.toFixed(2)} · Custos diretos + IA R$ ${p.totalCostBrl.toFixed(2)}.`,
+        evidence: `الإيراد ${sdg(p.revenueBrl)} · التكاليف المباشرة + الذكاء الاصطناعي ${sdg(p.totalCostBrl)}.`,
         action: 'Revisar escopo, horas/fornecedores e consumo de IA alocado ao projeto.',
       });
     }
@@ -1639,8 +1640,8 @@ export function getCostOptimization({ days = 30 } = {}) {
     recommendations.push({
       area: 'caixa',
       severity: 'high',
-      title: `R$ ${overview.summary.apOverdueBrl.toFixed(2)} em contas a pagar vencidas`,
-      evidence: `Total a pagar em aberto: R$ ${overview.summary.apOpenBrl.toFixed(2)}.`,
+      title: `${sdg(overview.summary.apOverdueBrl)} في فواتير مستحقة متأخرة`,
+      evidence: `إجمالي المستحق عليك المفتوح: ${sdg(overview.summary.apOpenBrl)}.`,
       action: 'سوِّ المستحقات المتأخرة لتجنّب الفوائد والغرامات.',
     });
   }

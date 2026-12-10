@@ -2,6 +2,7 @@
  * ZapFlow Financeiro 3.0 — Rotas HTTP (/api/finance/v3/*)
  */
 import { db, getSetting, localDate, uid } from './db.mjs';
+import { sdg } from './money.mjs';
 import { generatePixCharge } from './pix.mjs';
 import {
   fromCents,
@@ -276,7 +277,7 @@ export function registerFinanceV3Routes(app) {
     const payCents = b.amount !== undefined && b.amount !== '' ? toCents(b.amount) : remaining;
     if (!(payCents > 0)) return res.status(400).json({ ok: false, error: 'مبلغ التأكيد غير صالح.' });
     if (payCents > remaining) {
-      return res.status(400).json({ ok: false, error: `المبلغ (R$ ${fromCents(payCents).toFixed(2)}) أكبر من رصيد الفاتورة (R$ ${fromCents(remaining).toFixed(2)}).` });
+      return res.status(400).json({ ok: false, error: `المبلغ (${sdg(fromCents(payCents))}) أكبر من رصيد الفاتورة (${sdg(fromCents(remaining))}).` });
     }
 
     const now = new Date().toISOString();

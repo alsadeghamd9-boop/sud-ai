@@ -22,7 +22,20 @@ import {
 import { humanizeConsultPayload } from './humanize.mjs';
 import { matchUtterance } from './consult-utterances.mjs';
 import { isSmallTalk, greetingAnswer, freeformAnswer } from './consult-chat.mjs';
-import { db } from './db.mjs';
+import { db, getSetting } from './db.mjs';
+import { sdg } from './money.mjs';
+
+// أسعار الـ API مقومة بالريال البرازيلي. نعرضها بالعملة الأصلية مع اسمها الصريح،
+// أو نحولها إلى الجنيه السوداني إذا حُفظ سعر صرف في system_config.fxRates.BRL.
+function brlMoney(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return String(value ?? '—');
+  const cfg = getSetting('system_config', {}) || {};
+  const rate = Number(cfg?.fxRates?.BRL ?? cfg?.brlToSdg ?? 0);
+  const formatted = n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (Number.isFinite(rate) && rate > 0) return `${(n * rate).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ج.س`;
+  return `${formatted} ريال برازيلي`;
+}
 import {
   CONSULT_METHOD,
   getKnowledge,
@@ -100,7 +113,7 @@ const KNOWN_BRANDS = {
   korely: {
     name: 'Korely',
     blurb:
-      'Produto do Matheus: kit de sistemas (Barbearia, Pet shop e Estética) — pagamento único R$ 97.',
+      'منتج Matheus: حزمة أنظمة (حلاقة، متجر حيوانات، تجميل) — دفعة واحدة 97 ريال برازيلي.',
     site: 'deidegraca.com.br',
     tags: ['SaaS', 'nicho local', 'pagamento único'],
   },
@@ -379,7 +392,7 @@ async function runWhoIs(subjectRaw) {
           products
             .map(
               (p) =>
-                `· **${p.name}** — ${p.category || '—'} · R$ ${Number(p.price || 0).toFixed(0)}${
+                `· **${p.name}** — ${p.category || '—'} · ${sdg(p.price, 0)}${
                   p.pitch ? ` — ${clip(p.pitch, 70)}` : ''
                 }`
             )
@@ -477,7 +490,7 @@ async function runWhoIs(subjectRaw) {
     actions: [
       {
         id: 'create_lead',
-        label: 'Criar lead',
+        label: 'أنشئ عميلًا محتملًا',
         payload: {
           name: displayName,
           note: `استعلام: من هو ${subject}`,
@@ -487,14 +500,14 @@ async function runWhoIs(subjectRaw) {
       },
       {
         id: 'pipeline',
-        label: 'Colocar na esteira',
+        label: 'أضفه إلى المسار',
         payload: { name: displayName, productId: productHit?.id },
       },
       ...(site
         ? [
             {
               id: 'copy',
-              label: 'Copiar site',
+              label: 'انسخ رابط الموقع',
               kind: 'copy',
               value: site.startsWith('http') ? site : `https://${site}`,
             },
@@ -705,9 +718,9 @@ const ROUTES = [
     format: (r) => {
       const j = r.json || {};
       return lines(
-        j.bitcoin ? `**Bitcoin**: R$ ${j.bitcoin.brl} · US$ ${j.bitcoin.usd}` : null,
-        j.ethereum ? `**Ethereum**: R$ ${j.ethereum.brl} · US$ ${j.ethereum.usd}` : null,
-        j.solana ? `**Solana**: R$ ${j.solana.brl} · US$ ${j.solana.usd}` : null
+        j.bitcoin ? `**Bitcoin**: ${brlMoney(j.bitcoin.brl)} · US$ ${j.bitcoin.usd}` : null,
+        j.ethereum ? `**Ethereum**: ${brlMoney(j.ethereum.brl)} · US$ ${j.ethereum.usd}` : null,
+        j.solana ? `**Solana**: ${brlMoney(j.solana.brl)} · US$ ${j.solana.usd}` : null
       );
     },
     title: 'Cripto (CoinGecko)',
@@ -737,7 +750,7 @@ const ROUTES = [
       return ['USDBRL', 'EURBRL', 'BTCBRL']
         .map((k) => j[k])
         .filter(Boolean)
-        .map((x) => `**${x.name}**: R$ ${x.bid} (var ${x.pctChange}%)`)
+        .map((x) => `**${x.name}**: ${brlMoney(x.bid)} (تغيّر ${x.pctChange}%)`)
         .join('\n');
     },
     title: 'سعر الصرف المباشر',
@@ -1216,9 +1229,9 @@ const ROUTES = [
       return meta
         ? lines(
             `**${meta.symbol}** · ${meta.exchangeName || 'B3'}`,
-            `السعر: R$ ${meta.regularMarketPrice}`,
-            meta.previousClose != null ? `Fech. ant.: R$ ${meta.previousClose}` : null,
-            meta.currency ? `Moeda: ${meta.currency}` : null
+            `السعر: ${brlMoney(meta.regularMarketPrice)}`,
+            meta.previousClose != null ? `الإغلاق السابق: ${brlMoney(meta.previousClose)}` : null,
+            meta.currency ? `العملة: ${meta.currency}` : null
           )
         : summarizeJson(r.json);
     },
@@ -1334,9 +1347,9 @@ const ROUTES = [
     input: () => '',
     format: (r) => {
       const x = r.json?.GBPBRL;
-      return x ? `**${x.name}**: R$ ${x.bid} (var ${x.pctChange}%)` : summarizeJson(r.json);
+      return x ? `**${x.name}**: ${brlMoney(x.bid)} (تغيّر ${x.pctChange}%)` : summarizeJson(r.json);
     },
-    title: 'Libra / Real',
+    title: 'الجنيه الإسترليني / الريال البرازيلي',
   },
   {
     id: 'ml',
@@ -1956,10 +1969,10 @@ export async function consultQuery(question, context = null) {
           sites: [host.replace(/^https?:\/\//, '').replace(/\/.*$/, '')],
         },
         actions: [
-          { id: 'copy', label: 'Copiar site', kind: 'copy', value: url },
+          { id: 'copy', label: 'انسخ رابط الموقع', kind: 'copy', value: url },
           {
             id: 'create_lead',
-            label: 'Criar lead',
+            label: 'أنشئ عميلًا محتملًا',
             payload: { name: siteSubject, site: host },
           },
         ],

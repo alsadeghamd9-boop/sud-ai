@@ -3,6 +3,7 @@
  * Sem inventar métrica: só o que está no SQLite.
  */
 import { db } from '../db.mjs';
+import { sdg } from '../money.mjs';
 
 function fold(s) {
   return String(s || '')
@@ -265,30 +266,30 @@ export function formatClientDossier(ctx) {
     c.email ? `E-mail: ${c.email}` : null,
     c.doc ? `Doc: ${c.doc}` : null,
     c.city ? `Cidade: ${c.city}` : null,
-    c.dealValue ? `الصفقة: R$ ${c.dealValue.toFixed(2)}` : null,
+    c.dealValue ? `الصفقة: ${sdg(c.dealValue)}` : null,
     o.source || o.campaign
-      ? `Origem: ${[o.source, o.medium, o.campaign].filter(Boolean).join(' / ') || '—'}`
+      ? `المصدر: ${[o.source, o.medium, o.campaign].filter(Boolean).join(' / ') || '—'}`
       : 'المصدر: غير مُسنَد',
-    o.ref ? `Ref rastreio: ${o.ref}` : null,
-    ctx.firstAsk ? `Primeiro pedido: “${String(ctx.firstAsk).slice(0, 140)}”` : null,
-    ctx.agentsTouched.length ? `Agentes: ${ctx.agentsTouched.join(', ')}` : null,
+    o.ref ? `مرجع التتبع: ${o.ref}` : null,
+    ctx.firstAsk ? `أول طلب: “${String(ctx.firstAsk).slice(0, 140)}”` : null,
+    ctx.agentsTouched.length ? `الوكلاء: ${ctx.agentsTouched.join(', ')}` : null,
     ctx.stats.messageCount
       ? `المحادثات: ${ctx.stats.messageCount} رسالة · آخرها ${c.lastMessageAt || '—'}`
-      : 'Sem mensagens no Inbox',
+      : 'لا رسائل في الوارد',
     ctx.orders.length
-      ? `Pedidos: ${ctx.orders
+      ? `الطلبات: ${ctx.orders
           .slice(0, 5)
-          .map((x) => `${x.item_name} R$ ${Number(x.total_amount || 0).toFixed(0)} (${x.op_stage})`)
+          .map((x) => `${x.item_name} ${sdg(x.total_amount, 0)} (${x.op_stage})`)
           .join(' · ')}`
       : null,
-    ctx.revenue ? `Receita em pedidos: R$ ${ctx.revenue.toFixed(2)}` : null,
+    ctx.revenue ? `الإيراد من الطلبات: ${sdg(ctx.revenue)}` : null,
     ctx.proposals.length
-      ? `Propostas: ${ctx.proposals.map((p) => `${p.title} (${p.status})`).join(' · ')}`
+      ? `العروض: ${ctx.proposals.map((p) => `${p.title} (${p.status})`).join(' · ')}`
       : null,
     ctx.meetings.length
-      ? `Agenda: ${ctx.meetings.map((m) => `${m.title} ${m.scheduled_at}`).join(' · ')}`
+      ? `المواعيد: ${ctx.meetings.map((m) => `${m.title} ${m.scheduled_at}`).join(' · ')}`
       : null,
-    c.notes ? `Notas: ${String(c.notes).slice(0, 200)}` : null
+    c.notes ? `ملاحظات: ${String(c.notes).slice(0, 200)}` : null
   );
 }
 
@@ -308,9 +309,9 @@ export function answerCrmIntel(question) {
     intent: 'crm_intel',
     sources: [{ name: 'CRM ZapFlow', note: 'sqlite' }],
     suggestions: extra.suggestions || [
-      'Leads sem resposta',
-      'Campanhas que mais converteram',
-      'Quem comprou mais',
+      'عملاء محتملون بلا رد',
+      'الحملات الأكثر تحويلًا',
+      'الأكثر شراءً',
     ],
     followUps: extra.followUps || [
       'عملاء محتملون بلا رد منذ 7 أيام',
@@ -334,14 +335,14 @@ export function answerCrmIntel(question) {
     return pack(
       'CRM · نظرة عامة',
       lines(
-        `${snap.totalContacts} contatos na base`,
+        `${snap.totalContacts} جهة اتصال في القاعدة`,
         stages || '· (لا مراحل)',
-        `${snap.msgCount} mensagens · ${snap.orderCount} pedidos · R$ ${Number(snap.orderSum).toFixed(0)} em pedidos`,
+        `${snap.msgCount} رسالة · ${snap.orderCount} طلب · ${sdg(snap.orderSum, 0)} في الطلبات`,
         snap.staleCount
           ? `${snap.staleCount} عميل محتمل متوقف منذ 7 أيام أو أكثر بلا رد`
           : 'لا عميل محتمل متوقف 7 أيام أو أكثر (حسب last_message_at)',
         snap.campaigns[0]
-          ? `Top campanha em leads: ${snap.campaigns[0].campaign} (${snap.campaigns[0].leads})`
+          ? `أفضل حملة بعدد العملاء المحتملين: ${snap.campaigns[0].campaign} (${snap.campaigns[0].leads})`
           : 'لا حملات مُسنَدة'
       )
     );
@@ -357,21 +358,21 @@ export function answerCrmIntel(question) {
     const stale = listStaleLeads(days, 20);
     if (!stale.length) {
       return pack(
-        `Leads · ${days} dias`,
+        `عملاء محتملون · ${days} يومًا`,
         `لا عميل محتمل مفتوح آخر رسالة أو إنشاء له أقدم من ${days} يومًا.`
       );
     }
     return pack(
-      `Leads sem resposta · ${days}d`,
+      `عملاء محتملون بلا رد · ${days} يومًا`,
       lines(
-        `${stale.length} lead(s) sem movimento recente:`,
+        `${stale.length} عميل محتمل بلا حركة حديثة:`,
         ...stale.map(
           (c) =>
             `· ${c.name} · ${c.stage} · آخرها ${c.last_message_at || 'الإنشاء'} · ${c.origin_campaign || 'بلا حملة'}`
         )
       ),
       {
-        entities: { kind: 'crm_list', name: 'Leads parados', stale },
+        entities: { kind: 'crm_list', name: 'عملاء متوقفون', stale },
         data: { stale, days },
       }
     );
@@ -393,26 +394,26 @@ export function answerCrmIntel(question) {
     const camps = topCampaigns(12);
     const buyers = topBuyers(8);
     if (!camps.length && !buyers.length) {
-      return pack('Campanhas', 'Sem dados de origem/campanha ou pedidos na base ainda.');
+      return pack('الحملات', 'لا بيانات مصدر/حملة ولا طلبات في القاعدة بعد.');
     }
     return pack(
-      'Campanhas × resultado',
+      'الحملات × النتيجة',
       lines(
         camps.length
           ? lines(
               'حسب المصدر المُسنَد:',
               ...camps.map(
                 (c) =>
-                  `· ${c.campaign}: ${c.leads} leads · ${c.won} fechados · pedidos R$ ${Number(c.orderRevenue).toFixed(0)}`
+                  `· ${c.campaign}: ${c.leads} عميل محتمل · ${c.won} مغلق · طلبات ${sdg(c.orderRevenue, 0)}`
               )
             )
           : null,
         buyers.length
           ? lines(
-              'Quem mais gerou receita (pedidos/fechados):',
+              'الأكثر توليدًا للإيراد (طلبات/مغلق):',
               ...buyers.map(
                 (b) =>
-                  `· ${b.name}: R$ ${Number(b.revenue).toFixed(0)}${b.origin_campaign ? ` · campanha ${b.origin_campaign}` : ' · sem campanha'}`
+                  `· ${b.name}: ${sdg(b.revenue, 0)}${b.origin_campaign ? ` · حملة ${b.origin_campaign}` : ' · بلا حملة'}`
               )
             )
           : null
@@ -423,13 +424,13 @@ export function answerCrmIntel(question) {
 
   if (/\b(campanhas?|origens?|utm)\b/.test(l) && !/\b(cliente|lead|quem e|quem é)\b/.test(l)) {
     const camps = topCampaigns(15);
-    if (!camps.length) return pack('Campanhas', 'Nenhuma origem/campanha gravada nos contatos.');
+    if (!camps.length) return pack('الحملات', 'لا مصدر/حملة محفوظة في جهات الاتصال.');
     return pack(
-      'Campanhas',
+      'الحملات',
       lines(
         ...camps.map(
           (c) =>
-            `· ${c.campaign}: ${c.leads} leads · ${c.won} fechados · R$ ${Number(c.orderRevenue || c.dealSum || 0).toFixed(0)}`
+            `· ${c.campaign}: ${c.leads} عميل محتمل · ${c.won} مغلق · ${sdg(c.orderRevenue || c.dealSum || 0, 0)}`
         )
       ),
       { data: { campaigns: camps } }
@@ -439,13 +440,13 @@ export function answerCrmIntel(question) {
   // Quem comprou mais
   if (/\b(quem comprou|mais compr|top compr|maiores clientes|melhor cliente)\b/.test(l)) {
     const buyers = topBuyers(12);
-    if (!buyers.length) return pack('Compradores', 'Sem pedidos nem fechados com valor na base.');
+    if (!buyers.length) return pack('المشترون', 'لا طلبات ولا صفقات مغلقة بقيمة في القاعدة.');
     return pack(
-      'Quem comprou mais',
+      'الأكثر شراءً',
       lines(
         ...buyers.map(
           (b) =>
-            `· ${b.name} · R$ ${Number(b.revenue).toFixed(0)}${b.orders ? ` · ${b.orders} pedido(s)` : ''} · ${b.stage}${b.origin_campaign ? ` · ${b.origin_campaign}` : ''}`
+            `· ${b.name} · ${sdg(b.revenue, 0)}${b.orders ? ` · ${b.orders} طلب` : ''} · ${b.stage}${b.origin_campaign ? ` · ${b.origin_campaign}` : ''}`
         )
       ),
       { data: { buyers } }
@@ -466,20 +467,20 @@ export function answerCrmIntel(question) {
       )
       .all();
     return pack(
-      'Oportunidades',
+      'الفرص',
       lines(
         hot.length
           ? lines(
               'صفقات مفتوحة بقيمة:',
               ...hot.map(
                 (c) =>
-                  `· ${c.name} · ${c.stage} · R$ ${Number(c.deal_value).toFixed(0)} · ${c.last_message_at || 'sem msg'}`
+                  `· ${c.name} · ${c.stage} · ${sdg(c.deal_value, 0)} · ${c.last_message_at || 'بلا رسالة'}`
               )
             )
-          : 'Nenhum deal aberto com valor preenchido.',
+          : 'لا صفقة مفتوحة بقيمة مُدخلة.',
         stale.length
           ? lines(
-              'Parados (5+ dias):',
+              'متوقفون (5 أيام أو أكثر):',
               ...stale.slice(0, 8).map((c) => `· ${c.name} · ${c.stage}`)
             )
           : null
@@ -528,7 +529,7 @@ export function answerCrmIntel(question) {
         const more =
           hits.length > 1
             ? lines(
-                'Outros parecidos:',
+                'أسماء مشابهة:',
                 ...hits.slice(1).map((h) => `· ${h.name} · ${h.stage}`)
               )
             : null;
@@ -544,13 +545,13 @@ export function answerCrmIntel(question) {
             name: h.name,
             phone: h.phone,
             stage: h.stage,
-            reason: 'contato na base',
+            reason: 'جهة اتصال في القاعدة',
           })),
           data: { client: ctx },
           actions: [
             {
               id: 'open_inbox',
-              label: 'Abrir conversa',
+              label: 'افتح المحادثة',
               kind: 'nav',
               href: '#inbox',
               payload: { contactId: exact.id },
@@ -604,11 +605,11 @@ export function answerCrmIntel(question) {
       );
     }
     return pack(
-      'Sinais de trava',
+      'إشارات التعطّل',
       lines(
         lost.length
           ? lines(
-              'Notas em leads abertos:',
+              'ملاحظات في عملاء محتملين مفتوحين:',
               ...lost.map(
                 (c) => `· ${c.name} (${c.stage}): ${String(c.notes).slice(0, 120)}`
               )
@@ -616,7 +617,7 @@ export function answerCrmIntel(question) {
           : null,
         lostMsgs.length
           ? lines(
-              'Trechos do cliente (abertos):',
+              'مقتطفات من العميل (مفتوحة):',
               ...lostMsgs.map((m) => `· ${m.name}: “${String(m.body).slice(0, 100)}”`)
             )
           : null

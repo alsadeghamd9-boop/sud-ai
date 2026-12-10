@@ -4,6 +4,7 @@
  * Zero conexões decorativas ou fictícias.
  */
 import { db } from '../db.mjs';
+import { sdg } from '../money.mjs';
 import { listLearnings } from './memory.mjs';
 
 db.exec(`
@@ -31,17 +32,17 @@ db.exec(`
 `);
 
 const REL_LABELS = {
-  gerou_lead: 'gerou lead',
-  comprou: 'comprou',
-  interagiu: 'atendeu',
-  precisa: 'relatou necessidade',
-  resultado: 'fechou venda',
-  proposta: 'recebeu proposta',
-  reuniao: 'agendou reunião',
-  aprendizado_de: 'evidência de aprendizado',
-  conhece: 'marca registrada',
-  aprendeu: 'padrão aprendido',
-  tem_contato: 'contato na base',
+  gerou_lead: 'أنتج عميلاً محتملاً',
+  comprou: 'اشترى',
+  interagiu: 'تواصل معه الوكيل',
+  precisa: 'ذكر حاجة',
+  resultado: 'أغلق بيعاً',
+  proposta: 'تلقّى عرضاً',
+  reuniao: 'جدول اجتماعاً',
+  aprendizado_de: 'دليل تعلّم',
+  conhece: 'علامة مسجّلة',
+  aprendeu: 'نمط متعلَّم',
+  tem_contato: 'جهة اتصال في القاعدة',
 };
 
 const ROUTE_BY_TYPE = {
@@ -112,7 +113,7 @@ export function rebuildKnowledgeGraph() {
       id: `contact:${c.id}`,
       type: 'contact',
       label: c.name,
-      blurb: [c.stage, c.origin_campaign || c.origin_source || null, c.deal_value ? `R$ ${Number(c.deal_value).toFixed(0)}` : null]
+      blurb: [c.stage, c.origin_campaign || c.origin_source || null, c.deal_value ? sdg(c.deal_value, 0) : null]
         .filter(Boolean)
         .join(' · '),
       refTable: 'contacts',
@@ -134,7 +135,7 @@ export function rebuildKnowledgeGraph() {
         id: `campaign:${originName}`,
         type: 'campaign',
         label: originName,
-        blurb: [c.origin_source, c.origin_medium].filter(Boolean).join(' / ') || 'Origem registrada',
+        blurb: [c.origin_source, c.origin_medium].filter(Boolean).join(' / ') || 'مصدر مسجّل',
         refTable: 'contacts',
         refId: originName,
         meta: { source: c.origin_source || '', medium: c.origin_medium || '', routeTab: 'tracking' },
@@ -143,7 +144,7 @@ export function rebuildKnowledgeGraph() {
         src: campId,
         dst: cid,
         rel: 'gerou_lead',
-        meta: { evidence: `Origem salva no contato ${c.name}` },
+        meta: { evidence: `المصدر محفوظ في جهة الاتصال ${c.name}` },
       });
     }
 
@@ -151,8 +152,8 @@ export function rebuildKnowledgeGraph() {
       const resId = upsertNode({
         id: `result:won:${c.id}`,
         type: 'result',
-        label: `Venda · ${c.name}`,
-        blurb: `R$ ${Number(c.deal_value || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+        label: `بيع · ${c.name}`,
+        blurb: sdg(c.deal_value, 2),
         refTable: 'contacts',
         refId: c.id,
         meta: { value: Number(c.deal_value || 0), routeTab: 'cash' },
@@ -162,7 +163,7 @@ export function rebuildKnowledgeGraph() {
         dst: resId,
         rel: 'resultado',
         weight: Number(c.deal_value || 1),
-        meta: { evidence: `Contato no estágio fechado (R$ ${Number(c.deal_value || 0).toFixed(2)})` },
+        meta: { evidence: `جهة الاتصال في مرحلة مغلقة (${sdg(c.deal_value, 2)})` },
       });
     }
   }
@@ -174,7 +175,7 @@ export function rebuildKnowledgeGraph() {
       id: `product:${o.product_id || o.item_name}`,
       type: 'product',
       label: o.item_name,
-      blurb: `R$ ${Number(o.total_amount || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} · ${o.status || 'pedido'}`,
+      blurb: `${sdg(o.total_amount, 2)} · ${o.status || 'طلب'}`,
       refTable: o.product_id ? 'products' : 'orders',
       refId: o.product_id || o.id,
       meta: { orderId: o.id, status: o.status, total: Number(o.total_amount || 0), routeTab: 'catalog' },
@@ -199,7 +200,7 @@ export function rebuildKnowledgeGraph() {
         id: `proposal:${p.id}`,
         type: 'proposal',
         label: p.title || 'Proposta',
-        blurb: `${p.status || 'draft'} · R$ ${Number(p.amount || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+        blurb: `${p.status || 'draft'} · ${sdg(p.amount, 2)}`,
         refTable: 'proposals',
         refId: p.id,
         meta: { status: p.status, amount: Number(p.amount || 0), createdAt: p.created_at, routeTab: 'proposals' },
@@ -236,7 +237,7 @@ export function rebuildKnowledgeGraph() {
           src: cid,
           dst: mid,
           rel: 'reuniao',
-          meta: { evidence: `Reunião agendada para ${String(m.scheduled_at || '').slice(0, 10)}` },
+          meta: { evidence: `اجتماع مجدول في ${String(m.scheduled_at || '').slice(0, 10)}` },
         });
       }
     }
@@ -438,14 +439,14 @@ export function getLiveMindMap({ q = '', types = null, limit = 140 } = {}) {
     branches: Object.entries(byType).map(([type, count]) => ({
       id: type,
       label: type,
-      use: `${count} registro(s) reais`,
+      use: `${count} سجل حقيقي`,
       apis: [],
       crm: [],
     })),
     legend: [
-      'Entidades e vínculos gerados exclusivamente dos registros reais do CRM',
-      'Sem conexões decorativas ou fictícias',
-      `Entidades: ${nodes.length} · Vínculos reais: ${rawEdges.length}`,
+      'الكيانات والروابط مولّدة حصريًا من سجلات CRM الحقيقية',
+      'لا روابط زخرفية أو وهمية',
+      `الكيانات: ${nodes.length} · الروابط الحقيقية: ${rawEdges.length}`,
     ],
     stats: { nodes: nodes.length, edges: rawEdges.length, byType },
   };

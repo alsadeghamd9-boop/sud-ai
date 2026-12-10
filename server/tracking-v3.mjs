@@ -5,6 +5,7 @@
  */
 import crypto from 'node:crypto';
 import { db, getSetting, setSetting, uid } from './db.mjs';
+import { sdg } from './money.mjs';
 
 // ============================================================================
 // 1. SCHEMA SQLITE 3.0 (Compatível e Idempotente)
@@ -1251,7 +1252,7 @@ export function detectRevenueLeakage({ campaignId = null, responseSlaMinutes = 3
         stage: camp.observedMetrics.leads > 0 ? 'conversao' : 'aquisicao',
         agents: [],
         contacts: campContacts.slice(0, 8).map((x) => ({ id: x.id, name: x.name, stage: x.stage })),
-        evidence: `R$ ${camp.financial.spend.toFixed(2)} investido(s) com ${camp.observedMetrics.leads} lead(s) e 0 vendas atribuídas.`,
+        evidence: `${sdg(camp.financial.spend)} مصروفة مع ${camp.observedMetrics.leads} عميل محتمل و0 مبيعات مسنَدة.`,
         possibleCauses:
           camp.observedMetrics.leads === 0
             ? ['Segmentação/anúncio sem gerar cliques qualificados ou rastreamento ausente']
@@ -1476,38 +1477,38 @@ export function buildDynamicJourneys({ limit = 40, campaignId = null } = {}) {
       steps.push({ type: 'message_in', at: firstClient.created_at, label: 'Conversa iniciada', detail: String(firstClient.body || '').slice(0, 90) });
     }
     if (firstAgent) {
-      steps.push({ type: 'message_out', at: firstAgent.created_at, label: `Atendimento (${firstAgent.agent_name || 'Equipe'})`, detail: String(firstAgent.body || '').slice(0, 90) });
+      steps.push({ type: 'message_out', at: firstAgent.created_at, label: `خدمة (${firstAgent.agent_name || 'الفريق'})`, detail: String(firstAgent.body || '').slice(0, 90) });
     }
     // 5. Reuniões
     for (const m of mtgs) {
-      steps.push({ type: 'meeting', at: m.scheduled_at, label: `Reunião: ${m.title}`, detail: m.status || 'agendada' });
+      steps.push({ type: 'meeting', at: m.scheduled_at, label: `اجتماع: ${m.title}`, detail: m.status || 'مجدول' });
     }
     // 6. Propostas / Contratos
     for (const p of props) {
-      steps.push({ type: 'proposal', at: p.created_at, label: `${p.doc_type || 'Proposta'}: ${p.title}`, detail: `${p.status} · R$ ${Number(p.amount || 0).toFixed(2)}` });
+      steps.push({ type: 'proposal', at: p.created_at, label: `${p.doc_type || 'عرض'}: ${p.title}`, detail: `${p.status} · ${sdg(p.amount)}` });
     }
     // 7. Pedidos, Pagamentos Confirmados e Estornos (distinção rigorosa!)
     for (const o of ords) {
       steps.push({
         type: 'order',
         at: o.created_at,
-        label: `Pedido criado: ${o.item_name}`,
-        detail: `R$ ${Number(o.total_amount || 0).toFixed(2)} · Pagamento: ${isOrderPaid(o) ? 'confirmado' : 'pendente'}`,
+        label: `طلب منشأ: ${o.item_name}`,
+        detail: `${sdg(o.total_amount)} · الدفع: ${isOrderPaid(o) ? 'مؤكد' : 'معلّق'}` ,
       });
       if (isOrderPaid(o) && o.paid_at) {
         steps.push({
           type: 'payment',
           at: o.paid_at,
-          label: 'Pagamento confirmado',
-          detail: `R$ ${getOrderNetRevenue(o).toFixed(2)}`,
+          label: 'دفع مؤكد',
+          detail: `${sdg(getOrderNetRevenue(o))}`,
         });
       }
       if (Number(o.refunded_amount || 0) > 0) {
         steps.push({
           type: 'refund',
           at: o.refunded_at || o.created_at,
-          label: 'Estorno registrado',
-          detail: `-R$ ${Number(o.refunded_amount).toFixed(2)}`,
+          label: 'استرداد مسجّل',
+          detail: `-${sdg(o.refunded_amount)}`,
         });
       }
     }

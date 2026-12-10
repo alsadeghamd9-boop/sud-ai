@@ -360,7 +360,7 @@ console.log('  ✓ 17. Rentabilidade por projeto (receita - direto - IA - rateio
 const q1 = await reason('Quanto gastei com inteligência artificial este mês e qual modelo consumiu mais?');
 assert.equal(q1?.ok, true);
 assert.equal(q1.toolsUsed.includes('ai_usage_summary'), true);
-assert.match(q1.answer, /Consumo de IA/i);
+assert.match(q1.answer, /استهلاك الذكاء الاصطناعي/);
 
 const q2 = await reason('Quais contratos vencem nos próximos 30 dias e quanto tenho para receber e pagar?');
 assert.equal(q2?.ok, true);

@@ -4,6 +4,7 @@
  */
 import crypto from 'node:crypto';
 import { db, uid } from './db.mjs';
+import { sdg } from './money.mjs';
 
 export function toCents(v) {
   const n = Number(v);
@@ -602,7 +603,7 @@ export function getBudgetStatuses() {
         alerts.push({
           level: 'warning',
           threshold: 'forecast',
-          message: `الوتيرة الحالية تتوقع R$ ${projectedBrl.toFixed(2)} حتى نهاية الشهر (فوق سقف R$ ${limitBrl.toFixed(2)}).`,
+          message: `الوتيرة الحالية تتوقع ${sdg(projectedBrl)} حتى نهاية الشهر (فوق سقف ${sdg(limitBrl)}).`,
         });
       }
     }
@@ -839,7 +840,7 @@ export function detectAiWaste({ days = 30 } = {}) {
       type: 'large_context',
       severity: 'high',
       title: `${huge.length} chamada(s) com contexto acima de 8.000 tokens`,
-      evidence: `Pico de ${Math.max(...huge.map((r) => Number(r.input_tokens || 0))).toLocaleString('pt-BR')} tokens de entrada · custo associado R$ ${(microToBrl(costMicro) || 0).toFixed(2)}.`,
+      evidence: `أعلى استهلاك: ${Math.max(...huge.map((r) => Number(r.input_tokens || 0))).toLocaleString('en-US')} رمز إدخال · التكلفة المرتبطة ${sdg(microToBrl(costMicro))}.`,
       recommendation: 'اختصر سجل المحادثة وحدّ من نتائج الأدوات الخام قبل إرسالها إلى النموذج.',
       affectedIds: huge.slice(0, 10).map((r) => r.id),
     });
@@ -874,7 +875,7 @@ export function detectAiWaste({ days = 30 } = {}) {
       type: 'expensive_model_simple_task',
       severity: 'medium',
       title: `نموذج مرتفع التكلفة استُخدم في ${overkill.length} مهمة قصيرة أو تصنيف`,
-      evidence: `Modelos: ${[...new Set(overkill.map((r) => r.used_model))].join(', ')} · custo acumulado R$ ${(microToBrl(costMicro) || 0).toFixed(2)}.`,
+      evidence: `النماذج: ${[...new Set(overkill.map((r) => r.used_model))].join(', ')} · التكلفة المتراكمة ${sdg(microToBrl(costMicro))}.`,
       recommendation: 'ناقش مع المسؤول التحويل إلى نموذج اقتصادي (مثل gpt-4o-mini أو gemini-2.0-flash أو haiku) في هذه الروتينات — دون تغيير تلقائي.',
       affectedIds: overkill.slice(0, 10).map((r) => r.id),
     });
@@ -897,7 +898,7 @@ export function detectAiWaste({ days = 30 } = {}) {
       type: 'expensive_investigation',
       severity: 'medium',
       title: `${costlyInvs.length} استعلام عالي الاستهلاك`,
-      evidence: `أكبر استعلام: ${costlyInvs[0].calls} طلب · ${costlyInvs[0].tokens.toLocaleString('pt-BR')} رمز · R$ ${(microToBrl(costlyInvs[0].costMicro) || 0).toFixed(2)}.`,
+      evidence: `أكبر استعلام: ${costlyInvs[0].calls} طلب · ${costlyInvs[0].tokens.toLocaleString('en-US')} رمز · ${sdg(microToBrl(costlyInvs[0].costMicro))}.`,
       recommendation: 'قدّم استعلامات CRM والمالية المحددة قبل تشغيل التوليد متعدد الجولات.',
       affectedIds: costlyInvs.map((g) => g.id),
     });
@@ -935,7 +936,7 @@ export function detectAiWaste({ days = 30 } = {}) {
       type: 'consumption_spike',
       severity: 'high',
       title: `استهلاك الذكاء الاصطناعي ارتفع ${pct}% في آخر 7 أيام`,
-      evidence: `آخر 7 أيام: R$ ${(microToBrl(cur7) || 0).toFixed(2)} مقابل 7 أيام سابقة: R$ ${(microToBrl(prev7) || 0).toFixed(2)}.`,
+      evidence: `آخر 7 أيام: ${sdg(microToBrl(cur7))} مقابل 7 أيام سابقة: ${sdg(microToBrl(prev7))}.`,
       recommendation: 'افحص أي وكيل أو وحدة أو روتين سبب القمة في تبويب استهلاك الذكاء الاصطناعي.',
       affectedIds: [],
     });

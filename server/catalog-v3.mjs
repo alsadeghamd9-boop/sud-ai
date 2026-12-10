@@ -5,6 +5,7 @@
 // ============================================================================
 
 import { db, getSetting, setSetting, uid } from './db.mjs';
+import { sdg } from './money.mjs';
 import { createFinancialEntry } from './finance-v3.mjs';
 import { getWhatsAppStatus, sendWhatsAppText } from './baileys.mjs';
 
@@ -1823,7 +1824,7 @@ export async function runOperationalRoutine({ sendReport = false, executeAutoRes
         blockedPOs.push({
           supplierName: group.supplierName,
           estimatedTotalBrl: group.estimatedTotalBrl,
-          reason: `القيمة (R$ ${group.estimatedTotalBrl.toFixed(2)}) تتجاوز الحد التلقائي المضبوط (R$ ${settings.autoRestockMaxValueBrl.toFixed(2)}).`,
+          reason: `القيمة (${sdg(group.estimatedTotalBrl)}) تتجاوز الحد التلقائي المضبوط (${sdg(settings.autoRestockMaxValueBrl)}).`,
         });
         continue;
       }
@@ -1853,7 +1854,7 @@ export async function runOperationalRoutine({ sendReport = false, executeAutoRes
   }
 
   const runId = uid('crun');
-  const summary = `المبيعات: R$ ${report.totalRevenueBrl.toFixed(2)} · الحرجة: ${report.criticalRestockCount} · أوامر الشراء المنشأة: ${generatedPOs.length} · المحجوبة: ${blockedPOs.length}`;
+  const summary = `المبيعات: ${sdg(report.totalRevenueBrl)} · الحرجة: ${report.criticalRestockCount} · أوامر الشراء المنشأة: ${generatedPOs.length} · المحجوبة: ${blockedPOs.length}`;
   db.prepare(
     'INSERT INTO catalog_automation_runs (id, kind, status, summary, payload_json, created_at) VALUES (?, ?, ?, ?, ?, ?)'
   ).run(

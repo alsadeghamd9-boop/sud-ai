@@ -2,6 +2,7 @@
  * Multi-agente investigativo — cada um usa tools (não SQL clone).
  */
 import { runTool } from './tool-registry.mjs';
+import { sdg } from '../money.mjs';
 
 function fold(s) {
   return String(s || '')
@@ -27,15 +28,15 @@ async function investigate(agent, tools) {
     if (step.tool === 'stale_leads' && d.leads) {
       findings.push({
         text: d.leads.length
-          ? `${d.leads.length} leads sem movimento (${d.days}d)`
-          : `Nenhum lead parado (${d.days}d)`,
+          ? `${d.leads.length} عميل محتمل بلا حركة (${d.days} يومًا)`
+          : `لا عميل محتمل متوقف (${d.days} يومًا)`,
         confidence: 0.85,
         refs: (d.leads || []).slice(0, 3).map((c) => c.name),
       });
     }
     if (step.tool === 'ops_snapshot' && d.totalContacts != null) {
       findings.push({
-        text: `${d.totalContacts} contatos · ${d.orderCount} pedidos · R$ ${Number(d.orderSum || 0).toFixed(0)}`,
+        text: `${d.totalContacts} جهة اتصال · ${d.orderCount} طلب · ${sdg(d.orderSum, 0)}`,
         confidence: 0.95,
       });
     }
@@ -43,7 +44,7 @@ async function investigate(agent, tools) {
       const top = d.campaigns[0];
       findings.push({
         text: top
-          ? `Top origem: ${top.campaign} (${top.leads} leads, ${top.won} fechados)`
+          ? `أفضل مصدر: ${top.campaign} (${top.leads} عميل محتمل، ${top.won} صفقة مغلقة)`
           : 'لا حملات مُسنَدة',
         confidence: 0.8,
         refs: top ? [top.campaign] : [],
@@ -51,14 +52,14 @@ async function investigate(agent, tools) {
     }
     if (step.tool === 'top_buyers' && d.buyers?.[0]) {
       findings.push({
-        text: `Top receita: ${d.buyers[0].name} (R$ ${Number(d.buyers[0].revenue || 0).toFixed(0)})`,
+        text: `أعلى إيراد: ${d.buyers[0].name} (${sdg(d.buyers[0].revenue, 0)})`,
         confidence: 0.9,
         refs: d.buyers.slice(0, 3).map((b) => b.name),
       });
     }
     if (step.tool === 'search_messages' && d.messages?.length) {
       findings.push({
-        text: `${d.messages.length} trechos de conversa`,
+        text: `${d.messages.length} مقتطف من المحادثات`,
         confidence: 0.7,
         refs: d.messages.slice(0, 2).map((m) => m.contactName),
       });
@@ -71,7 +72,7 @@ async function investigate(agent, tools) {
     }
     if (step.tool === 'list_learnings' && d.items?.length) {
       findings.push({
-        text: `Aprendizados: ${d.items.slice(0, 3).map((L) => L.title).join(' · ')}`,
+        text: `التعلّمات: ${d.items.slice(0, 3).map((L) => L.title).join(' · ')}`,
         confidence: 0.75,
       });
     }
@@ -89,7 +90,7 @@ async function investigate(agent, tools) {
     }
     if (step.tool === 'open_opportunities') {
       findings.push({
-        text: `${(d.valuedOpen || []).length} deals com valor · ${(d.stale5d || []).length} parados`,
+        text: `${(d.valuedOpen || []).length} صفقة بقيمة · ${(d.stale5d || []).length} متوقفة`,
         confidence: 0.85,
       });
     }
@@ -115,7 +116,7 @@ async function investigate(agent, tools) {
 const AGENT_PLANS = {
   comercial: {
     id: 'comercial',
-    label: 'Agente Comercial',
+    label: 'الوكيل التجاري',
     tools: [
       { tool: 'ops_snapshot', args: {} },
       { tool: 'stale_leads', args: { days: 7, limit: 10 } },
@@ -124,7 +125,7 @@ const AGENT_PLANS = {
   },
   marketing: {
     id: 'marketing',
-    label: 'Agente de Marketing',
+    label: 'وكيل التسويق',
     tools: [
       { tool: 'campaign_stats', args: { limit: 10 } },
       { tool: 'ops_snapshot', args: {} },
@@ -132,7 +133,7 @@ const AGENT_PLANS = {
   },
   relacionamento: {
     id: 'relacionamento',
-    label: 'Agente de Relacionamento',
+    label: 'وكيل العلاقات',
     tools: [
       { tool: 'objection_stats', args: {} },
       { tool: 'search_messages', args: { q: 'preço OR depois OR pensar OR caro', limit: 12 } },
@@ -245,7 +246,7 @@ export async function orchestrate(question, { context = null } = {}) {
       ),
     ],
     data: { agents },
-    followUps: ['Leads sem resposta', 'Campanhas × compradores', 'Mapa mental'],
+    followUps: ['عملاء محتملون بلا رد', 'الحملات × المشترون', 'الخريطة الذهنية'],
     suggestions: ['من يحتاج إلى متابعة؟', 'افحص العميل المحتمل الأحدث', 'حفظ التعلّم'],
   };
 }

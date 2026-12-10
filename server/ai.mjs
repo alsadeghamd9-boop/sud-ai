@@ -1,4 +1,5 @@
 import { db, getSetting, setSetting, uid } from './db.mjs';
+import { sdg } from './money.mjs';
 import { queryDataJudProcess, auditLeadWebsite } from './packs.mjs';
 import { attributeFromText } from './tracking.mjs';
 import { listCatalogProducts } from './catalog-v3.mjs';
@@ -619,9 +620,9 @@ export async function processIncomingMessage(contactId, text, { live = false } =
                 : 'بدون مخزون (لا تعرضه)';
       const varLabel =
         Array.isArray(p.variants) && p.variants.length > 0
-          ? ` | الخيارات: ${p.variants.filter((v) => v.active !== false).map((v) => `${v.name} R$ ${v.price}`).join(', ')}`
+          ? ` | الخيارات: ${p.variants.filter((v) => v.active !== false).map((v) => `${v.name} ${sdg(v.price)}`).join(', ')}`
           : '';
-      return `- ${p.name} [${p.category}] · R$ ${p.price}/${p.unit} · ${availLabel}${varLabel}: ${p.description}`;
+      return `- ${p.name} [${p.category}] · ${sdg(p.price)}/${p.unit} · ${availLabel}${varLabel}: ${p.description}`;
     })
     .join('\n');
 
@@ -710,7 +711,7 @@ ${packInsight ? `معلومة خارجية مستعلمة الآن: ${packInsigh
           : !p.track_stock || (p.available_stock ?? 0) > 0);
       const rec = products.find(canOffer);
       replyText = rec
-        ? `تمام، ${contact.name.split(' ')[0]}! حسب ما ذكرت، الأنسب هو "${rec.name}" (R$ ${rec.price}). أرسل لك العرض التفصيلي الآن أم تفضّل مكالمة سريعة في Meet؟`
+        ? `تمام، ${contact.name.split(' ')[0]}! حسب ما ذكرت، الأنسب هو "${rec.name}" (${sdg(rec.price)}). أرسل لك العرض التفصيلي الآن أم تفضّل مكالمة سريعة في Meet؟`
         : 'تمام! أخبرني باختصار ما هدفك الأول لأدلّك على الخيار الأنسب.';
     } else {
       replyText = `وصل، ${contact.name.split(' ')[0]}! سجّلت كل شيء في ملفك. ما أهم أولوية عندك اليوم لأدلّك على الطريق الأفضل؟${live ? '' : ' (اضبط مفتاح BYOK في التوصيلات لتشغيل النموذج المباشر.)'}`;
@@ -783,7 +784,7 @@ export async function generateProposalForContact(contactId, productId) {
       feature: 'proposal_generation',
       contactId,
       contextParts: {
-        system: 'Escreva uma proposta comercial objetiva, persuasiva e limpa em Markdown (PT-BR) pronta para enviar no WhatsApp.',
+        system: 'اكتب عرضًا تجاريًا واضحًا ومقنعًا بصيغة Markdown بالعربية الفصحى، جاهزًا للإرسال على واتساب.',
         crm: crmPayload,
       },
     },
@@ -792,7 +793,7 @@ export async function generateProposalForContact(contactId, productId) {
   const contentMd =
     aiRes.ok && aiRes.text
       ? aiRes.text.trim()
-      : `# ${title}\n\n**Preparado por:** ${profile.businessName}\n**Para:** ${contact.name}\n\n## O que entendemos do seu cenário\n- **Necessidade:** ${dossier.pain || dossier.summary || 'Atendimento personalizado conforme conversa no WhatsApp.'}\n- **Objetivo / Urgência:** ${dossier.urgency || 'Início imediato'}\n\n## Oferta recomendada\n- **Solução:** ${product?.name || 'Projeto Sob Medida'}\n- **Descrição:** ${product?.description || 'Escopo personalizado.'}\n- **Investimento:** R$ ${amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n\n## Próximo passo\nResponda **"Fechado"** aqui no WhatsApp para iniciarmos hoje mesmo ou me avise o melhor horário para uma call rápida no Google Meet.`;
+      : `# ${title}\n\n**أُعدّ بواسطة:** ${profile.businessName}\n**لصالح:** ${contact.name}\n\n## ما فهمناه من حالتكم\n- **الاحتياج:** ${dossier.pain || dossier.summary || 'خدمة مخصصة حسب المحادثة على واتساب.'}\n- **الهدف / الاستعجال:** ${dossier.urgency || 'البدء فورًا'}\n\n## العرض المقترح\n- **الحل:** ${product?.name || 'مشروع مخصص'}\n- **الوصف:** ${product?.description || 'نطاق مخصص.'}\n- **المبلغ:** ${sdg(amount)}\n\n## الخطوة التالية\nأرسل كلمة **«موافق»** هنا على واتساب لنبدأ اليوم نفسه، أو أخبرني بالوقت المناسب لمكالمة قصيرة على Google Meet.`;
 
   const id = uid('prop');
   const now = new Date().toISOString();
