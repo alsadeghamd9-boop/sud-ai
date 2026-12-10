@@ -29,13 +29,24 @@ DEFAULT_MARGINS = {
 W_NS = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
 
 
-def format_brl(value: float) -> str:
+CURRENCY_LABELS = {
+    "SDG": "ج.س",
+    "USD": "US$",
+    "EUR": "€",
+    "SAR": "ر.س",
+    "AED": "د.إ",
+    "EGP": "ج.م",
+}
+
+
+def format_money(value: float, currency: str = "SDG") -> str:
     try:
         v = float(value or 0)
     except (TypeError, ValueError):
         v = 0.0
-    s = f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
-    return f"R$ {s}"
+    code = str(currency or "SDG").strip().upper()
+    label = CURRENCY_LABELS.get(code, code)
+    return f"{v:,.2f} {label}"
 
 
 def text_to_html(text: str) -> str:
@@ -254,6 +265,7 @@ def handle_generate(payload: dict) -> dict:
         amount = float((product["price"] if product else None) or contact["deal_value"] or 0.0)
 
     now = datetime.datetime.now()
+    currency_code = str(sys_cfg.get("currency") or "SDG").strip().upper() or "SDG"
     valid_days = int(sys_cfg.get("proposalValidityDays") or 7)
     valid_until = now + datetime.timedelta(days=valid_days)
     doc_code = str(payload.get("doc_code") or "DOC").upper()[:12]
@@ -272,7 +284,7 @@ def handle_generate(payload: dict) -> dict:
         bullets = []
         if product:
             desc = product["description"] or product["pitch"] or ""
-            bullets.append(f"• {product['name']} ({format_brl(product['price'])}){': ' + desc if desc else ''}")
+            bullets.append(f"• {product['name']} ({format_money(product['price'], currency_code)}){': ' + desc if desc else ''}")
         if dossier.get("pain"):
             bullets.append(f"• الاحتياج المسجّل في CRM: {dossier['pain']}")
         if dossier.get("summary"):
@@ -280,7 +292,7 @@ def handle_generate(payload: dict) -> dict:
         if dossier.get("nextStep"):
             bullets.append(f"• الخطوة التالية المتفق عليها: {dossier['nextStep']}")
         if orders:
-            ord_sum = ", ".join(f"{o['item_name']} ({format_brl(o['total_amount'])})" for o in orders[:3])
+            ord_sum = ", ".join(f"{o['item_name']} ({format_money(o['total_amount'], currency_code)})" for o in orders[:3])
             bullets.append(f"• سجل الطلبات في CRM: {ord_sum}")
         if meetings:
             mtg_sum = "، ".join(f"{m['title']} ({m['scheduled_at'][:10]})" for m in meetings[:2])
@@ -301,7 +313,7 @@ def handle_generate(payload: dict) -> dict:
         ai_scope_text = "\n".join(bullets)
 
     orders_summary = (
-        "; ".join(f"{o['item_name']} ({format_brl(o['total_amount'])})" for o in orders)
+        "; ".join(f"{o['item_name']} ({format_money(o['total_amount'], currency_code)})" for o in orders)
         if orders
         else "لا توجد طلبات سابقة مسجّلة"
     )
@@ -321,9 +333,9 @@ def handle_generate(payload: dict) -> dict:
         "{{cliente.pedidos}}": html.escape(orders_summary),
         "{{cliente.reunioes}}": html.escape(meetings_summary),
         "{{produto.nome}}": html.escape(str(product["name"] if product else "حسب الطلب")),
-        "{{produto.preco}}": html.escape(format_brl(product["price"] if product else amount)),
+        "{{produto.preco}}": html.escape(format_money(product["price"] if product else amount, currency_code)),
         "{{proposta.titulo}}": html.escape(title),
-        "{{proposta.valor}}": html.escape(format_brl(amount)),
+        "{{proposta.valor}}": html.escape(format_money(amount, currency_code)),
         "{{proposta.data}}": now.strftime("%d/%m/%Y"),
         "{{proposta.validade}}": valid_until.strftime("%d/%m/%Y"),
         "{{proposta.codigo}}": html.escape(doc_code),

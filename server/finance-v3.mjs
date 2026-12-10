@@ -330,7 +330,8 @@ export function syncOrderToFinance(order) {
     );
     return existing.id;
   }
-  const dt = String(order.created_at || now).slice(0, 10);
+  // Use o fuso da operação (mesmo de localDate) para não gerar competência "no futuro" entre 00:00 e 03:00 UTC.
+  const dt = localDate(order.created_at || now);
   const id = uid('fent');
   db.prepare(
     `INSERT INTO fin_entries
@@ -535,7 +536,7 @@ export function registerEntryPayment(entryId, { amount, amount_cents, account_id
   if (remaining === 0) throw new Error('هذا القيد مسدَّد بالكامل.');
   if (!(payCents > 0)) throw new Error('أدخل مبلغ دفع أكبر من صفر.');
   if (payCents > remaining) {
-    throw new Error(`المبلغ (R$ ${(payCents / 100).toFixed(2)}) يتجاوز الرصيد المفتوح (R$ ${(remaining / 100).toFixed(2)}).`);
+    throw new Error(`المبلغ (${(payCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2 })} ج.س) يتجاوز الرصيد المفتوح (${(remaining / 100).toLocaleString('en-US', { minimumFractionDigits: 2 })} ج.س).`);
   }
 
   const now = new Date().toISOString();

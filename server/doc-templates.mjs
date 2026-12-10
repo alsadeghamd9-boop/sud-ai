@@ -64,6 +64,11 @@ function escapeHtml(s) {
     .replace(/"/g, '&quot;');
 }
 
+function moneyLabel(value) {
+  const n = Number(value || 0);
+  return `${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ج.س`;
+}
+
 function htmlToPlainText(html) {
   return String(html || '')
     .replace(/<br\s*\/?>/gi, '\n')
@@ -537,8 +542,8 @@ export function registerDocTemplateRoutes(app, { callBYOK }) {
             `Cliente: ${contact.name} | WhatsApp: ${contact.phone} | Etapa: ${contact.stage} | Nicho: ${contact.niche}`,
             dossier.summary ? `Dossiê: ${dossier.summary}` : '',
             dossier.pain ? `Dor: ${dossier.pain}` : '',
-            product ? `Produto: ${product.name} (R$ ${product.price}) — ${product.description || ''}` : '',
-            orders.length ? `Pedidos: ${orders.map((o) => `${o.item_name} (R$ ${o.total_amount})`).join('; ')}` : '',
+            product ? `Produto: ${product.name} (${moneyLabel(product.price)}) — ${product.description || ''}` : '',
+            orders.length ? `Pedidos: ${orders.map((o) => `${o.item_name} (${moneyLabel(o.total_amount)})`).join('; ')}` : '',
             recentMsgs.length ? `Mensagens:\n${recentMsgs.map((m) => `[${m.sender}] ${m.body}`).join('\n')}` : '',
             instructions ? `Diretriz: ${instructions}` : '',
           ]

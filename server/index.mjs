@@ -195,17 +195,17 @@ function computeDailyClose() {
   const lines = [
     `إقفال اليوم (${today})`,
     `• طلبات اليوم: ${todayOrders.length}`,
-    `• الإيراد المستلم (نقدًا): R$ ${totalReceivedToday.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-    `• المفوتر (استحقاق): R$ ${totalSales.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-    `• المصروفات المدفوعة: R$ ${totalExpenses.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-    `• التدفق الصافي اليوم (نقدًا): R$ ${netProfit.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-    `• رصيد الحسابات (30 يومًا): R$ ${Number(fin30d.summary?.accountsBalanceBrl ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-    `• مستحقات مفتوحة: R$ ${Number(fin30d.summary?.arOpenBrl ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+    `• الإيراد المستلم (نقدًا): ${totalReceivedToday.toLocaleString('en-US', { minimumFractionDigits: 2 })} ج.س`,
+    `• المفوتر (استحقاق): ${totalSales.toLocaleString('en-US', { minimumFractionDigits: 2 })} ج.س`,
+    `• المصروفات المدفوعة: ${totalExpenses.toLocaleString('en-US', { minimumFractionDigits: 2 })} ج.س`,
+    `• التدفق الصافي اليوم (نقدًا): ${netProfit.toLocaleString('en-US', { minimumFractionDigits: 2 })} ج.س`,
+    `• رصيد الحسابات (30 يومًا): ${Number(fin30d.summary?.accountsBalanceBrl ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2 })} ج.س`,
+    `• مستحقات مفتوحة: ${Number(fin30d.summary?.arOpenBrl ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2 })} ج.س`,
   ];
   if (todayExpenses.length > 0) {
     lines.push('', 'التكاليف المسجلة:');
     for (const e of todayExpenses) {
-      lines.push(`- ${e.title} (${e.category}): R$ ${Number(e.amount).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`);
+      lines.push(`- ${e.title} (${e.category}): ${Number(e.amount).toLocaleString('en-US', { minimumFractionDigits: 2 })} ج.س`);
     }
   }
   if (lowStock.length > 0) {
@@ -1038,7 +1038,7 @@ app.post('/api/contacts/:id/pix', async (req, res) => {
   });
   if (!pix.ok) return res.status(400).json(pix);
 
-  const msgBody = `تم إنشاء تحصيل Pix — R$ ${pix.amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n${pix.description}\n\nرمز النسخ واللصق:\n${pix.brCode}`;
+  const msgBody = `تم إنشاء تحصيل Pix — ${Number(pix.amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })} ج.س\n${pix.description}\n\nرمز النسخ واللصق:\n${pix.brCode}`;
   const wa = await sendWhatsAppText(contact.phone, msgBody);
   const now = new Date().toISOString();
   const mid = uid('msg');

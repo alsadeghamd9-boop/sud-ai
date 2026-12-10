@@ -1622,13 +1622,13 @@ export async function sendPurchaseOrderToSupplier(poId) {
     throw Object.assign(new Error(`طلب الشراء #${po.id} حالته الآن ${po.status}.`), { statusCode: 409 });
   }
   const lines = po.items.map(
-    (it) => `- ${it.product_name}: ${it.quantity} ${it.unit}${it.unit_cost > 0 ? ` (ref. R$ ${it.unit_cost.toFixed(2)})` : ''}`
+    (it) => `- ${it.product_name}: ${it.quantity} ${it.unit}${it.unit_cost > 0 ? ` (مرجع: ${Number(it.unit_cost).toLocaleString('en-US', { minimumFractionDigits: 2 })} ج.س)` : ''}`
   );
   const msg = [
     `مرحبًا ${po.supplier_name}! طلب إعادة تعبئة رقم #${po.id}:`,
     '',
     ...lines,
-    po.total_amount > 0 ? `\nالقيمة التقديرية: R$ ${po.total_amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : '',
+    po.total_amount > 0 ? `\nالقيمة التقديرية: ${po.total_amount.toLocaleString('en-US', { minimumFractionDigits: 2 })} ج.س` : '',
     po.notes ? `ملاحظة: ${po.notes}` : '',
     '\nهل يمكنك تأكيد التوفر وموعد التسليم؟',
   ]
@@ -1770,14 +1770,14 @@ export function buildDailyOperationsReport(dateIso = null) {
 
   const lines = [
     `تقرير تشغيل الكتالوج (${day})`,
-    `• المبيعات اليوم: R$ ${totalRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} (${soldRows.reduce((s, r) => s + Number(r.orders_count || 0), 0)} طلب)`,
-    `• تكلفة الطلبات: R$ ${totalOrdersCost.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-    `• العناصر الحرجة لإعادة التعبئة: ${restock.totalItemsToRestock} (تقدير R$ ${restock.totalEstimatedBrl.toLocaleString('pt-BR', { minimumFractionDigits: 2 })})`,
+    `• المبيعات اليوم: ${totalRevenue.toLocaleString('en-US', { minimumFractionDigits: 2 })} ج.س (${soldRows.reduce((s, r) => s + Number(r.orders_count || 0), 0)} طلب)`,
+    `• تكلفة الطلبات: ${totalOrdersCost.toLocaleString('en-US', { minimumFractionDigits: 2 })} ج.س`,
+    `• العناصر الحرجة لإعادة التعبئة: ${restock.totalItemsToRestock} (تقدير ${restock.totalEstimatedBrl.toLocaleString('en-US', { minimumFractionDigits: 2 })} ج.س)`,
   ];
   if (soldRows.length > 0) {
     lines.push('', 'الأكثر مبيعًا:');
     for (const r of soldRows.slice(0, 6)) {
-      lines.push(`- ${r.item_name}: ${r.qty} un. (R$ ${Number(r.revenue).toFixed(2)})`);
+      lines.push(`- ${r.item_name}: ${r.qty} un. (${Number(r.revenue).toLocaleString('en-US', { minimumFractionDigits: 2 })} ج.س)`);
     }
   }
   if (consumedRows.length > 0) {
