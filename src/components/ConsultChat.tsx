@@ -1587,10 +1587,10 @@ export function ConsultChat({
               <ZapFlowLogo size={88} hero title="استعلام sud-ai" />
               <p className="zf-hello">{greetingLine()}</p>
               <h2>
-                كيف أساعدك <em>الآن؟</em>
+                كيف <em>أساعدك</em> اليوم؟
               </h2>
               <p className="zf-hero-sub">
-                اسألني عن أي شيء في النظام. أبحث في العملاء والمالية والكتالوج وAPI العامة، وأجيب بالأدلة.
+                اسأل عن أي شي في النظام: المحادثات، العملاء، المالية، الكتالوج. يجاوبك مع الأدلة.
               </p>
               <div className="zf-hero-composer">{composer}</div>
             </div>

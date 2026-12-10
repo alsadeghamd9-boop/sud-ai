@@ -67,7 +67,7 @@ const checks = [
   ['sair acessível na gaveta no celular estreito', /className="sb-mobile-logout"/.test(app) && /\.topbar-logout \{\s*display: none !important/.test(mobileCss)],
   ['A4 reduzido para caber', /available \/ A4_LARGURA_PX/.test(a4)],
   ['A4 reajusta ao girar a tela', /window\.addEventListener\('resize', fit\)/.test(a4)],
-  ['agenda usa dias da semana em árabe', /\['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'\]/.test(agenda)],
+  ['agenda usa dias da semana em árabe', /\['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'\]/.test(agenda)],
   ['título da semana mostra números dos dias', /weekDays\[0\]\.day\}–\{weekDays\[6\]\.day\}/.test(agenda)],
   ['eixo de dias da semana não quebra em duas linhas', /\.semana-cab \{[\s\S]{0,80}?white-space: nowrap/.test(mobileCss)],
   ['abas secundárias com texto em uma linha', /\.segmentado button \{[\s\S]{0,220}?white-space: nowrap !important/.test(mobileCss)],
@@ -78,7 +78,7 @@ const checks = [
   ['caixa de pergunta tem altura de toque', /\.zf-composer-input \{[\s\S]{0,120}?min-height: 46px !important/.test(mobileCss)],
   ['atalhos da Consulta em uma linha, com rolagem', /\.zf-composer-pills \{[\s\S]{0,160}?flex-wrap: nowrap !important/.test(mobileCss)],
   ['contador de novos clientes sem "+" sobrando', !/\+\{stats\.new30\}/.test(customers)],
-  ['saudação da Consulta em árabe natural', /كيف أساعدك <em>الآن؟<\/em>/.test(consult)],
+  ['saudação da Consulta em árabe natural', /كيف <em>أساعدك<\/em> اليوم؟/.test(consult) && !/كيف يمكن لـ sud-ai/.test(consult)],
   [
     'nenhum texto em português visível na interface',
     PT_VISIBLE.map(([label, re]) => {

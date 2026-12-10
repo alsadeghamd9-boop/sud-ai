@@ -15110,12 +15110,14 @@ html[data-theme='dark'] .zf-composer {
    FINAL POLISH 03 — Consulta refinada, Mapa ao vivo, Autoaprender, IA e Perfil
    ============================================================================ */
 
-.zf-consult {
-  grid-template-columns: 192px minmax(0, 1fr);
-}
+@media (min-width: 901px) {
+  .zf-consult {
+    grid-template-columns: 192px minmax(0, 1fr);
+  }
 
-.zf-consult.history-collapsed {
-  grid-template-columns: minmax(0, 1fr);
+  .zf-consult.history-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .zf-history {
@@ -18602,6 +18604,7 @@ body.menu-aberto {
   .segmentado button {
     flex: 0 0 auto !important;
     white-space: nowrap !important;
+    writing-mode: horizontal-tb !important;
     word-break: keep-all !important;
     overflow-wrap: normal !important;
     padding-left: 12px !important;
