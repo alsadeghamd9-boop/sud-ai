@@ -1220,7 +1220,7 @@ export function TrackingModule({
                   <div className="bento-sub">
                     {summary.unattributedRevenue > 0
                       ? `بدون حملة: ${brl(summary.unattributedRevenue)}`
-                      : `Recebida: ${brl(summary.receivedRevenue)}`}
+                      : `المستلمة: ${brl(summary.receivedRevenue)}`}
                   </div>
                 </div>
                 <span className="trk-kpi-ico">

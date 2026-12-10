@@ -322,7 +322,7 @@ export function AgendaModule({
     d.setDate(startOfWeek.getDate() + idx);
     return {
       iso: d.toISOString().slice(0, 10),
-      label: `${d.getDate()} · ${['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'سبت'][idx]}`,
+      label: `${d.getDate()} · ${['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'][idx]}`,
     };
   });
   const hours = ['08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18'];

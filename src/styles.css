@@ -15110,12 +15110,14 @@ html[data-theme='dark'] .zf-composer {
    FINAL POLISH 03 — Consulta refinada, Mapa ao vivo, Autoaprender, IA e Perfil
    ============================================================================ */
 
-.zf-consult {
-  grid-template-columns: 192px minmax(0, 1fr);
-}
+@media (min-width: 901px) {
+  .zf-consult {
+    grid-template-columns: 192px minmax(0, 1fr);
+  }
 
-.zf-consult.history-collapsed {
-  grid-template-columns: minmax(0, 1fr);
+  .zf-consult.history-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .zf-history {
@@ -18573,5 +18575,55 @@ body.menu-aberto {
   /* no celular estreito o sair fica na gaveta, para o título caber */
   .topbar-logout {
     display: none !important;
+  }
+}
+
+
+/* ============================================================================
+   MOBILE POLISH 02 — tabs that scroll instead of breaking (360–768px)
+   ============================================================================ */
+@media (max-width: 768px) {
+  .segmentado,
+  .zf-history-tabs,
+  .trk-period,
+  .fin3 .segmentado {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .segmentado::-webkit-scrollbar,
+  .zf-history-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .segmentado button,
+  .zf-history-tab,
+  .trk-period button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    writing-mode: horizontal-tb;
+    word-break: keep-all;
+    min-width: max-content;
+  }
+
+  .trk-toolbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .zf-composer-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .zf-hero-composer .zf-composer {
+    width: 100%;
   }
 }
