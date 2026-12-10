@@ -133,7 +133,7 @@ export function refuseIfNonsense(question) {
     if (rule.test(l)) {
       return {
         ok: true,
-        title: 'Consulta',
+        title: 'استشارة',
         answer: rule.answer(),
         sources: [],
         intent: 'refuse',
@@ -630,27 +630,27 @@ export function buildActions(entities, matches = []) {
   if (!entities) return actions;
 
   for (const email of [...new Set(entities.emails || [])]) {
-    actions.push({ id: 'copy_email', label: `Copiar e-mail`, value: email, kind: 'copy' });
+    actions.push({ id: 'copy_email', label: `انسخ البريد`, value: email, kind: 'copy' });
   }
   for (const site of entities.sites || []) {
-    actions.push({ id: 'copy_site', label: 'Copiar site', value: site.startsWith('http') ? site : `https://${site}`, kind: 'copy' });
+    actions.push({ id: 'copy_site', label: 'انسخ رابط الموقع', value: site.startsWith('http') ? site : `https://${site}`, kind: 'copy' });
   }
   for (const phone of entities.phones || []) {
     actions.push({
       id: 'copy_phone',
-      label: 'Copiar WhatsApp',
+      label: 'انسخ واتساب',
       value: phone,
       wa: `https://wa.me/55${phone.replace(/^55/, '')}`,
       kind: 'copy',
     });
   }
   if (entities.cnpj) {
-    actions.push({ id: 'copy_cnpj', label: 'Copiar CNPJ', value: entities.cnpj, kind: 'copy' });
+    actions.push({ id: 'copy_cnpj', label: 'انسخ السجل التجاري', value: entities.cnpj, kind: 'copy' });
   }
   if (entities.processNumber) {
     actions.push({
       id: 'copy_process',
-      label: 'Copiar processo',
+      label: 'انسخ رقم القضية',
       value: entities.processNumber,
       kind: 'copy',
     });
@@ -658,7 +658,7 @@ export function buildActions(entities, matches = []) {
 
   actions.push({
     id: 'create_lead',
-    label: 'Transformar em lead',
+    label: 'حوّله إلى عميل محتمل',
     kind: 'crm',
     payload: {
       name: entities.name || entities.fantasy || entities.sites?.[0] || 'Lead consulta',
@@ -677,7 +677,7 @@ export function buildActions(entities, matches = []) {
 
   actions.push({
     id: 'pipeline',
-    label: 'Colocar na esteira',
+    label: 'أضفه إلى المسار',
     kind: 'crm',
     payload: {
       name: entities.name || entities.fantasy || 'Lead consulta',
@@ -697,7 +697,7 @@ export function buildActions(entities, matches = []) {
   for (const m of matches) {
     actions.push({
       id: 'link_customer',
-      label: `Vincular · ${m.name}`,
+      label: `اربط · ${m.name}`,
       kind: 'crm',
       payload: {
         contactId: m.id,
@@ -714,7 +714,7 @@ export function buildActions(entities, matches = []) {
   if (!matches.length && (entities.cnpj || entities.processNumber || entities.sites?.length)) {
     actions.push({
       id: 'link_search',
-      label: 'Buscar cliente pra vincular',
+      label: 'ابحث عن عميل للربط',
       kind: 'nav',
       href: '#clientes',
     });

@@ -36,6 +36,16 @@ export function isFollowUpQuestion(question, context) {
   if (q.length < 48 && /\b(deal|origem|utm|valor|pedido|proposta|stage)\b/i.test(q) && !extractNewSubject(q)) {
     return true;
   }
+  // شرائح وأوامر عربية قصيرة تعتمد على الكيان المفتوح
+  if (/^(?:افتح|اعرض|اظهر|أظهر)\s+(?:الملف|البطاقة|اللوحة)/.test(q)) return true;
+  if (/^(?:افحص|استعلم|استعلام|افتح)\s+(?:عن\s+)?(?:الموقع|النطاق|الدومين)/.test(q)) return true;
+  if (/^(?:انسخ|انقل|اعطني|أعطني)/.test(q)) return true;
+  if (/^(?:اضفه|أضفه|اضفها|أضفها|ضعه|ضعها)/.test(q)) return true;
+  if (/^(?:حوله|حوّله|حولها|حوّلها|انشئ|أنشئ|اجعل)/.test(q)) return true;
+  if (/^(?:احفظ|سجل|سجّل)\s+(?:المعرفة|المعلومة|هذا|هذه)/.test(q)) return true;
+  if (/^(?:ما|ما هو|ما هي)\s+(?:المحكمة|رأس المال|راس المال)/.test(q)) return true;
+  if (/^(?:هل هو|هل هي)\s+في\s+القاعدة/.test(q)) return true;
+  if (/^من\s+العميل\s+المرتبط/.test(q)) return true;
   return false;
 }
 

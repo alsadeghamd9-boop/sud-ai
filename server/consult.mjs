@@ -469,7 +469,7 @@ async function runWhoIs(subjectRaw) {
 
   return {
     ok: true,
-    title: `Sobre · ${displayName}`,
+    title: `عن · ${displayName}`,
     answer: blocks.join('\n\n'),
     sources,
     intent: 'who_is',
@@ -515,18 +515,18 @@ async function runWhoIs(subjectRaw) {
         : []),
     ],
     suggestions: [
-      'Abre a ficha',
-      'Vira lead',
-      'Colocar na esteira',
-      site ? `consulta domínio ${site}` : `domínio ${fold(subject).replace(/\s+/g, '')}.com`,
+      'افتح الملف',
+      'حوّله إلى عميل محتمل',
+      'أضفه إلى المسار',
+      site ? `افحص النطاق ${site}` : `نطاق ${fold(subject).replace(/\s+/g, '')}.com`,
     ].filter(Boolean),
     followUps: [
-      'Abre a ficha',
-      'Salvar conhecimento',
-      'Vira lead',
-      'Colocar na esteira',
-      site ? 'Copia o site' : null,
-      site ? `consulta o site` : null,
+      'افتح الملف',
+      'احفظ المعرفة',
+      'حوّله إلى عميل محتمل',
+      'أضفه إلى المسار',
+      site ? 'انسخ رابط الموقع' : null,
+      site ? `افحص الموقع` : null,
     ].filter(Boolean),
     canSaveKnowledge: true,
     knowledgeDraft: {
@@ -684,9 +684,9 @@ function formatCnpj(j) {
     j.nome_fantasia ? `Fantasia: ${j.nome_fantasia}` : null,
     `CNPJ: ${j.cnpj || '—'} · الحالة: ${j.descricao_situacao_cadastral || j.situacao || '—'}`,
     j.cnae_fiscal_descricao ? `CNAE: ${j.cnae_fiscal_descricao}` : null,
-    j.municipio || j.uf ? `Local: ${[j.logradouro || j.street, j.municipio || j.cidade, j.uf].filter(Boolean).join(' · ')}` : null,
+    j.municipio || j.uf ? `الموقع: ${[j.logradouro || j.street, j.municipio || j.cidade, j.uf].filter(Boolean).join(' · ')}` : null,
     socios.length ? `الشركاء: ${socios.join(', ')}` : null,
-    j.capital_social != null ? `Capital: ${j.capital_social}` : null
+    j.capital_social != null ? `رأس المال: ${j.capital_social}` : null
   );
 }
 
@@ -723,7 +723,7 @@ const ROUTES = [
         j.solana ? `**Solana**: ${brlMoney(j.solana.brl)} · US$ ${j.solana.usd}` : null
       );
     },
-    title: 'Cripto (CoinGecko)',
+    title: 'العملات الرقمية (CoinGecko)',
   },
   {
     id: 'bin',
@@ -775,7 +775,7 @@ const ROUTES = [
       Array.isArray(r.json)
         ? r.json.map((x) => `· ${x.data}: **${x.valor}%**`).join('\n')
         : summarizeJson(r.json),
-    title: 'BCB · IPCA mensal',
+    title: 'BCB · IPCA الشهري',
   },
   {
     id: 'bcb_ptax',
@@ -791,7 +791,7 @@ const ROUTES = [
             .join('\n')
         : summarizeJson(r.json);
     },
-    title: 'BCB · Moedas PTAX',
+    title: 'BCB · أسعار PTAX',
   },
   {
     id: 'taxas',
@@ -802,7 +802,7 @@ const ROUTES = [
       Array.isArray(r.json)
         ? r.json.map((t) => `**${t.nome}**: ${t.valor}%`).join('\n')
         : summarizeJson(r.json),
-    title: 'Taxas (SELIC / CDI / IPCA)',
+    title: 'الأسعار (SELIC / CDI / IPCA)',
   },
   {
     id: 'datajud',
@@ -841,7 +841,7 @@ const ROUTES = [
       const linked = attachProcessEntities(dj);
       const matchLines = linked.matches.length
         ? `\nموجود في القاعدة\n${linked.matches.map((m) => `· ${m.name} (${m.phone}) — ${m.reason}`).join('\n')}`
-        : '\nNenhum cliente com esse processo ainda.';
+        : '\nلا عميل مرتبط بهذه القضية بعد.';
       return {
         ok: true,
         title: `Processo · ${dj.tribunal}`,
@@ -891,7 +891,7 @@ const ROUTES = [
     },
     format: (r) => formatCep(r.json),
     fallbackIds: ['cat_viacep'],
-    title: 'Consulta CEP',
+    title: 'استعلام الرمز البريدي',
   },
   {
     id: 'ddd',
@@ -905,7 +905,7 @@ const ROUTES = [
         cities ? `Cidades: ${cities}${(r.json?.cities || []).length > 16 ? '…' : ''}` : null
       );
     },
-    title: 'Consulta DDD',
+    title: 'استعلام رمز المنطقة',
   },
   {
     id: 'dominio',
@@ -934,7 +934,7 @@ const ROUTES = [
         `**${r.json?.fullName || r.json?.name || 'Banco'}**`,
         `الرمز: ${r.json?.code} · ISPB: ${r.json?.ispb || '—'}`
       ),
-    title: 'Banco (COMPE)',
+    title: 'البنك (COMPE)',
   },
   {
     id: 'pix',
@@ -945,7 +945,7 @@ const ROUTES = [
       const list = Array.isArray(r.json) ? r.json.slice(0, 15) : [];
       return list.map((p) => `· **${p.nome || p.name}** (${p.ispb || p.codigo_ispb || '—'})`).join('\n');
     },
-    title: 'Participantes Pix',
+    title: 'مشتركو Pix',
   },
   {
     id: 'fipe_motos',
@@ -953,7 +953,7 @@ const ROUTES = [
     test: (l) => /\bfipe\b/.test(l) && /\bmoto/.test(l),
     input: () => '',
     format: (r) => summarizeJson(r.json),
-    title: 'FIPE · Motos',
+    title: 'FIPE · الدراجات',
   },
   {
     id: 'fipe_caminhoes',
@@ -969,7 +969,7 @@ const ROUTES = [
     test: (l) => /\bfipe\b|tabela fipe|marcas.*(carro|auto)/.test(l),
     input: () => '',
     format: (r) => summarizeJson(r.json),
-    title: 'FIPE · Carros',
+    title: 'FIPE · السيارات',
   },
   {
     id: 'feriados',
@@ -978,7 +978,7 @@ const ROUTES = [
     input: (_l, q) => (q.match(/\b(20\d{2})\b/) || [])[1] || String(new Date().getFullYear()),
     format: (r) =>
       Array.isArray(r.json) ? r.json.map((f) => `· ${f.date} — ${f.name}`).join('\n') : summarizeJson(r.json),
-    title: 'Feriados nacionais',
+    title: 'العطلات الرسمية',
   },
   {
     id: 'clima',
@@ -991,7 +991,7 @@ const ROUTES = [
         ? `الحرارة: **${w.temperature}°C** · الريح: ${w.windspeed} km/h · الرمز: ${w.weathercode}`
         : summarizeJson(r.json);
     },
-    title: 'Clima (Open-Meteo)',
+    title: 'الطقس (Open-Meteo)',
   },
   {
     id: 'cptec',
@@ -1003,7 +1003,7 @@ const ROUTES = [
         .replace(/[?:]/g, '')
         .trim() || 'Sao Paulo',
     format: (r) => summarizeJson(r.json),
-    title: 'CPTEC · Cidades',
+    title: 'CPTEC · المدن',
   },
   {
     id: 'isbn',
@@ -1068,7 +1068,7 @@ const ROUTES = [
     test: (l) => /\bncm\b/.test(l),
     input: (_l, q) => q.replace(/.*\bncm\b/i, '').replace(/[:?]/g, '').trim() || 'computador',
     format: (r) => summarizeJson(r.json),
-    title: 'Tabela NCM',
+    title: 'جدول NCM',
   },
   {
     id: 'cnae',
@@ -1084,7 +1084,7 @@ const ROUTES = [
     test: (l) => /\bcvm\b|corretora/.test(l),
     input: () => '',
     format: (r) => summarizeJson(r.json),
-    title: 'Corretoras CVM',
+    title: 'شركات الوساطة CVM',
   },
   {
     id: 'estados',
@@ -1099,7 +1099,7 @@ const ROUTES = [
             .map((e) => `· **${e.sigla}** — ${e.nome}`)
             .join('\n')
         : summarizeJson(r.json),
-    title: 'Estados (IBGE)',
+    title: 'الولايات (IBGE)',
   },
   {
     id: 'municipios',
@@ -1171,7 +1171,7 @@ const ROUTES = [
             .join('\n')
         : summarizeJson(r.json);
     },
-    title: 'Projetos de Lei',
+    title: 'مشاريع القوانين',
   },
   {
     id: 'senado',
@@ -1179,7 +1179,7 @@ const ROUTES = [
     test: (l) => /\bsenad/.test(l),
     input: () => '',
     format: (r) => summarizeJson(r.json),
-    title: 'Senado Federal',
+    title: 'مجلس الشيوخ',
   },
   {
     id: 'webhook',
@@ -1190,7 +1190,7 @@ const ROUTES = [
       r.ok
         ? `Webhook demo OK (httpbin).\nTroque a URL na Biblioteca pelo seu n8n/Make/ERP.\n\n${summarizeJson(r.json)}`
         : r.error || 'Falha no webhook demo.',
-    title: 'Webhook (demo)',
+    title: 'Webhook (تجريبي)',
   },
   {
     id: 'banks_all',
@@ -1201,7 +1201,7 @@ const ROUTES = [
       const list = Array.isArray(r.json) ? r.json.filter((b) => b.code != null).slice(0, 20) : [];
       return list.map((b) => `· **${b.code}** — ${b.fullName || b.name}`).join('\n') + '\n… (lista completa na API)';
     },
-    title: 'Bancos (lista)',
+    title: 'البنوك (قائمة)',
   },
   {
     id: 'ip_geo',
@@ -1325,7 +1325,7 @@ const ROUTES = [
     test: (l) => /\bminha receita\b/.test(l),
     input: (_l, q, d) => (d.length === 14 ? d : onlyDigits((q.match(/\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}/) || [])[0] || '')),
     format: (r) => formatCnpj(r.json),
-    title: 'Minha Receita · CNPJ',
+    title: 'Minha Receita · السجل التجاري',
   },
   {
     id: 'ssl',
@@ -1368,7 +1368,7 @@ const ROUTES = [
             .join('\n')
         : summarizeJson(r.json);
     },
-    title: 'Busca produto',
+    title: 'بحث المنتج',
   },
   {
     id: 'email_descartavel',
@@ -1389,7 +1389,7 @@ const ROUTES = [
     test: (l) => /\bencurtar\b|\blink curto\b|\bis\.gd\b/.test(l),
     input: (_l, q) => (q.match(/https?:\/\/\S+/i) || [])[0] || 'https://example.com',
     format: (r) => (r.json?.shorturl ? `**${r.json.shorturl}**` : summarizeJson(r.json)),
-    title: 'Encurtar URL',
+    title: 'تقصير الرابط',
   },
   {
     id: 'nager',
@@ -1400,7 +1400,7 @@ const ROUTES = [
       Array.isArray(r.json)
         ? r.json.slice(0, 12).map((f) => `· ${f.date} — ${f.localName || f.name}`).join('\n')
         : summarizeJson(r.json),
-    title: 'Feriados (Nager)',
+    title: 'العطلات (Nager)',
   },
   {
     id: 'who_is',
@@ -1599,7 +1599,7 @@ function isHelpIntent(lower) {
 function helpAnswer() {
   return {
     ok: true,
-    title: 'Consulta',
+    title: 'استشارة',
     answer: lines(
       'اسأل بأي لغة. أستعلم بيانات عامة وأربطها في CRM.',
       '',
@@ -1652,7 +1652,7 @@ function answerFromOpsContext(question, context = {}) {
       return pack(`الشركاء · ${name}`, 'المصادر العامة لم تُظهر هيكل الشركاء.');
     }
     return pack(
-      `Sócios · ${name}`,
+      `الشركاء · ${name}`,
       lines(
         name,
         ...socios.map((s) => `· ${s.nome}${s.qual ? ` — ${s.qual}` : ''}`)
@@ -1662,15 +1662,15 @@ function answerFromOpsContext(question, context = {}) {
 
   if (/\b(telefone|whatsapp|email|e-mail|contato|fone|celular|zap)\b/.test(l)) {
     return pack(
-      `Contatos · ${name}`,
+      `جهات الاتصال · ${name}`,
       lines(
         (entities.phones || []).length
-          ? `Telefone: ${(entities.phones || []).join(' · ')}`
+          ? `الهاتف: ${(entities.phones || []).join(' · ')}`
           : 'هاتف عام: غير متاح',
         (entities.emails || []).length
-          ? `E-mail: ${(entities.emails || []).join(' · ')}`
+          ? `البريد: ${(entities.emails || []).join(' · ')}`
           : 'بريد عام: غير متاح',
-        (entities.sites || []).length ? `Site: ${(entities.sites || []).join(' · ')}` : null
+        (entities.sites || []).length ? `الموقع: ${(entities.sites || []).join(' · ')}` : null
       )
     );
   }
@@ -1681,21 +1681,21 @@ function answerFromOpsContext(question, context = {}) {
       lines(
         entities.address || 'العنوان غير مذكور',
         [entities.city, entities.uf].filter(Boolean).join(' / ') || null,
-        entities.cep ? `CEP ${entities.cep}` : null
+        entities.cep ? `الرمز البريدي ${entities.cep}` : null
       )
     );
   }
 
   if (/\b(cnae|atividade|natureza|porte|abertura|ramo|segmento)\b/.test(l)) {
     return pack(
-      `Atividade · ${name}`,
+      `النشاط · ${name}`,
       lines(
         entities.cnae ? `CNAE: ${entities.cnae}` : null,
-        company.natureza ? `Natureza: ${company.natureza}` : null,
-        company.porte ? `Porte: ${company.porte}` : null,
-        company.abertura ? `Abertura: ${company.abertura}` : null,
+        company.natureza ? `الشكل القانوني: ${company.natureza}` : null,
+        company.porte ? `الحجم: ${company.porte}` : null,
+        company.abertura ? `التأسيس: ${company.abertura}` : null,
         (company.secundarias || []).length
-          ? `Secundárias:\n${company.secundarias
+          ? `أنشطة ثانوية:\n${company.secundarias
               .slice(0, 5)
               .map((s) => `· ${s}`)
               .join('\n')}`
@@ -1729,7 +1729,7 @@ function answerFromOpsContext(question, context = {}) {
       ok: true,
       title: `Sobre · ${name}`,
       answer: lines(
-        `Ainda em **${name}**.`,
+        `ما زلنا في **${name}**.`,
         'الشركاء، الموقع، التواصل، العميل المحتمل، المسار — أو أرسل CNPJ أو نطاقًا أو عملية أخرى للتغيير.'
       ),
       intent: 'chat_react',
@@ -1822,7 +1822,7 @@ export async function consultQuery(question, context = null) {
       title: 'Aprendizado',
       answer: saved.ok
         ? lines(`حفظت التعلّم: ${saved.learning.title}.`, 'يبقى هذا في الذاكرة الدائمة للاستعلام.')
-        : saved.error || 'Não deu pra salvar.',
+        : saved.error || 'لم أتمكن من الحفظ.',
       intent: 'learning_save',
       learningId: saved.id,
       question: q,
@@ -1976,8 +1976,8 @@ export async function consultQuery(question, context = null) {
             payload: { name: siteSubject, site: host },
           },
         ],
-        suggestions: ['Abre a ficha', 'Consulta o site', 'Vira lead'],
-        followUps: ['Abre a ficha', 'Consulta o site', 'Vira lead'],
+        suggestions: ['افتح الملف', 'افحص الموقع', 'حوّله إلى عميل محتمل'],
+        followUps: ['افتح الملف', 'افحص الموقع', 'حوّله إلى عميل محتمل'],
         sources: [{ name: 'Site lookup', note: 'direto' }],
         question: q,
         corrected: Boolean(corrected),
@@ -2000,14 +2000,14 @@ export async function consultQuery(question, context = null) {
       return packOut(
         {
           ok: Boolean(saved.ok),
-          title: saved.ok ? 'Conhecimento' : 'Falha',
+          title: saved.ok ? 'المعرفة' : 'فشل',
           answer: saved.ok
             ? lines(
-                `Salvei **${draft.name}** no conhecimento da Consulta.`,
-                draft.site ? `Site: ${draft.site}` : null,
+                `حفظت **${draft.name}** في معرفة الاستشارة.`,
+                draft.site ? `الموقع: ${draft.site}` : null,
                 'في المرة القادمة التي يسأل فيها أحد، سأتذكّر.'
               )
-            : saved.error || 'Não deu pra salvar.',
+            : saved.error || 'لم أتمكن من الحفظ.',
           intent: 'ops_command',
           entities: context.entities,
           data: context.data,
@@ -2055,7 +2055,7 @@ export async function consultQuery(question, context = null) {
         matches: context.matches || [],
         actions: context.actions || [],
         data: context.data,
-        followUps: context.followUps || ['Vira lead', 'Colocar na esteira', 'Copia o site'],
+        followUps: context.followUps || ['حوّله إلى عميل محتمل', 'أضفه إلى المسار', 'انسخ رابط الموقع'],
         sources: [{ name: 'Ficha aberta', note: 'contexto' }],
         question: q,
         corrected: Boolean(corrected),
@@ -2082,7 +2082,8 @@ export async function consultQuery(question, context = null) {
       detectRoute(q) &&
       !/\b(socio|sócio|telefone|whatsapp|email|endereco|endereço|cnae|atividade|base|crm|ficha|dossi[eê]|abre|abrir|mostra|resumo|onde fica|cep|cidade|capital|situacao|situação|risco|proximo|próximo|tudo|completo|secundari|natureza|vira lead|esteira|copia|contato|zap|dela|dele|dessa|deste)\b/.test(
         helpish
-      );
+      ) &&
+      !/(الملف|البطاقة|عميل محتمل|المسار|انسخ|افحص|الموقع|النطاق|المعرفة)/.test(helpish);
     if (contextual && !hasHardRoute) {
       return packOut({ ...contextual, question: q, corrected: Boolean(corrected) });
     }
@@ -2099,9 +2100,9 @@ export async function consultQuery(question, context = null) {
         const out = await runWhoIs(subject);
         return packOut({
           ...out,
-          title: `Ficha · ${out.entities?.fantasy || subject}`,
+          title: `الملف · ${out.entities?.fantasy || subject}`,
           answer: lines(
-            `Ficha de **${out.entities?.fantasy || subject}** aberta.`,
+            `ملف **${out.entities?.fantasy || subject}** مفتوح.`,
             out.answer
           ),
           intent: 'open_ficha',

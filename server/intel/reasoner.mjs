@@ -1963,6 +1963,13 @@ async function executeSteps(steps, traces, timeline, budget) {
 export async function reason(question, { context = null, aiOverride = null, fetchImpl = fetch } = {}) {
   const q = String(question || '').trim();
   if (!q) return null;
+  // أوامر عربية قصيرة تعتمد على الكيان المفتوح: يتولاها مسار أوامر الاستشارة، لا محرك التحقيق.
+  if (
+    context?.entities &&
+    /^(?:افتح|اعرض|اظهر|أظهر|افحص|استعلم|استعلام|انسخ|انقل|اعطني|أعطني|اضفه|أضفه|اضفها|أضفها|ضعه|ضعها|حوله|حوّله|حولها|حوّلها|انشئ|أنشئ|اجعل|احفظ|سجل|سجّل)/.test(q)
+  ) {
+    return null;
+  }
   const aiConfig = resolveConsultAiConfig(aiOverride);
 
   const l = fold(q);

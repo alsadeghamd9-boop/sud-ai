@@ -91,7 +91,7 @@ export const TOOL_DEFS = [
   {
     id: 'search_contacts',
     name: 'search_contacts',
-    description: 'Busca leads/clientes no CRM por nome, telefone, e-mail, campanha ou nota.',
+    description: 'يبحث عن عملاء محتملين أو جهات اتصال في CRM بالاسم أو الهاتف أو البريد أو الحملة أو الملاحظة.',
     category: 'crm',
     module: 'crm',
     params: { q: 'string', limit: 'number?' },
@@ -105,7 +105,7 @@ export const TOOL_DEFS = [
   {
     id: 'get_client_context',
     name: 'get_client_context',
-    description: 'Ficha completa de um contato: mensagens, pedidos, propostas, origem UTM, agentes.',
+    description: 'ملف كامل لجهة الاتصال: الرسائل والطلبات والعروض ومصدر UTM والوكلاء.',
     category: 'crm',
     module: 'crm',
     params: { contactId: 'string', name: 'string?' },
@@ -122,7 +122,7 @@ export const TOOL_DEFS = [
   {
     id: 'ops_snapshot',
     name: 'ops_snapshot',
-    description: 'Visão geral do funil: contagens por estágio, pedidos, leads parados, campanhas.',
+    description: 'نظرة عامة على المسار: العدد لكل مرحلة والطلبات والعملاء المتوقفون والحملات.',
     category: 'crm',
     module: 'crm',
     params: {},
@@ -136,7 +136,7 @@ export const TOOL_DEFS = [
   {
     id: 'stale_leads',
     name: 'stale_leads',
-    description: 'Leads sem resposta/movimento há N dias.',
+    description: 'عملاء محتملون بلا رد أو حركة منذ N يومًا.',
     category: 'crm',
     module: 'crm',
     params: { days: 'number?', limit: 'number?' },
@@ -150,7 +150,7 @@ export const TOOL_DEFS = [
   {
     id: 'campaign_stats',
     name: 'campaign_stats',
-    description: 'Estatísticas por campanha/origem (leads, fechados, receita de pedidos).',
+    description: 'إحصاءات كل حملة أو مصدر: العملاء المحتملون والمغلقون وإيراد الطلبات.',
     category: 'crm',
     module: 'crm',
     params: { limit: 'number?' },
@@ -164,7 +164,7 @@ export const TOOL_DEFS = [
   {
     id: 'top_buyers',
     name: 'top_buyers',
-    description: 'Quem mais comprou (pedidos ou deals fechados).',
+    description: 'الأكثر شراءً (طلبات أو صفقات مغلقة).',
     category: 'crm',
     module: 'crm',
     params: { limit: 'number?' },
@@ -178,7 +178,7 @@ export const TOOL_DEFS = [
   {
     id: 'search_messages',
     name: 'search_messages',
-    description: 'Busca trechos de conversas do WhatsApp/Inbox por texto.',
+    description: 'يبحث في مقتطفات محادثات واتساب والوارد بالنص.',
     category: 'crm',
     module: 'crm',
     params: { q: 'string', limit: 'number?' },
@@ -192,8 +192,7 @@ export const TOOL_DEFS = [
   {
     id: 'crm_origin_funnel',
     name: 'crm_origin_funnel',
-    description:
-      'Cruza origem (Instagram/UTM), agente, estágio e se comprou — investigação 360 de aquisição.',
+    description: 'يقاطع المصدر (إنستغرام/UTM) والوكيل والمرحلة وهل اشترى — تحقيق كامل في الاكتساب.',
     category: 'crm360',
     module: 'crm',
     params: {
@@ -224,7 +223,7 @@ export const TOOL_DEFS = [
   {
     id: 'proposals_no_reply',
     name: 'proposals_no_reply',
-    description: 'Propostas enviadas sem resposta posterior do cliente.',
+    description: 'عروض أُرسلت ولم يرد عليها العميل بعدها.',
     category: 'crm360',
     module: 'crm',
     params: { days: 'number?', limit: 'number?' },
@@ -238,7 +237,7 @@ export const TOOL_DEFS = [
   {
     id: 'objection_stats',
     name: 'objection_stats',
-    description: 'Frequência de objeções nas mensagens reais do cliente (preço, depois, concorrente).',
+    description: 'تكرار الاعتراضات في رسائل العميل الحقيقية (السعر، لاحقًا، منافس).',
     category: 'crm360',
     module: 'crm',
     params: { limitMsgs: 'number?' },
@@ -252,7 +251,7 @@ export const TOOL_DEFS = [
   {
     id: 'response_vs_conversion',
     name: 'response_vs_conversion',
-    description: 'Compara tempo médio de 1ª resposta do agente entre fechados e abertos (amostra real).',
+    description: 'يقارن متوسط زمن أول رد للوكيل بين الصفقات المغلقة والمفتوحة (عينة حقيقية).',
     category: 'crm360',
     module: 'crm',
     params: { sample: 'number?' },
@@ -266,7 +265,7 @@ export const TOOL_DEFS = [
   {
     id: 'open_opportunities',
     name: 'open_opportunities',
-    description: 'Oportunidades abertas com valor, leads parados e propostas sem resposta.',
+    description: 'الفرص المفتوحة بقيمة، والعملاء المتوقفون، والعروض بلا رد.',
     category: 'crm360',
     module: 'crm',
     params: { limit: 'number?' },
@@ -280,7 +279,7 @@ export const TOOL_DEFS = [
   {
     id: 'operation_diagnosis',
     name: 'operation_diagnosis',
-    description: 'Análise completa da operação: funil, campanhas, objeções, stale, resposta×conversão.',
+    description: 'تحليل كامل للعمليات: المسار والحملات والاعتراضات والمتوقفون والرد × التحويل.',
     category: 'crm360',
     module: 'crm',
     params: {},
@@ -294,7 +293,7 @@ export const TOOL_DEFS = [
   {
     id: 'list_meetings',
     name: 'list_meetings',
-    description: 'Agenda/compromissos CRM (tabela meetings). Não usa feriados nem clima.',
+    description: 'أجندة CRM والمواعيد (جدول الاجتماعات). لا يستخدم العطلات ولا الطقس.',
     category: 'crm360',
     module: 'crm',
     params: { contactId: 'string?', contactName: 'string?', limit: 'number?' },
@@ -311,7 +310,7 @@ export const TOOL_DEFS = [
   {
     id: 'check_calendar_availability',
     name: 'check_calendar_availability',
-    description: 'Consulta disponibilidade de horários na Agenda e no Google Calendar conectado (respeitando permissões de agentes).',
+    description: 'يفحص الأوقات المتاحة في الأجندة وفي Google Calendar المرتبط (مع احترام صلاحيات الوكلاء).',
     category: 'crm360',
     module: 'agenda',
     params: { date: 'string', durationMinutes: 'number?' },
@@ -329,7 +328,7 @@ export const TOOL_DEFS = [
   {
     id: 'schedule_meeting',
     name: 'schedule_meeting',
-    description: 'Agenda reunião com cliente na Agenda + Google Calendar/Meet dentro das permissões configuradas para agentes.',
+    description: 'يجدول اجتماعًا مع العميل في الأجندة وGoogle Calendar/Meet ضمن صلاحيات الوكلاء.',
     category: 'crm360',
     module: 'agenda',
     params: { contactId: 'string', title: 'string', scheduledAt: 'string', durationMinutes: 'number?', notes: 'string?', attendees: 'array?' },
@@ -354,7 +353,7 @@ export const TOOL_DEFS = [
   {
     id: 'reschedule_meeting',
     name: 'reschedule_meeting',
-    description: 'Reagenda reunião existente preservando o link Google Meet (se permitido para agentes).',
+    description: 'يعيد جدولة اجتماع قائم مع الحفاظ على رابط Google Meet (إن كان مسموحًا للوكلاء).',
     category: 'crm360',
     module: 'agenda',
     params: { meetingId: 'string', scheduledAt: 'string', durationMinutes: 'number?' },
@@ -372,7 +371,7 @@ export const TOOL_DEFS = [
   {
     id: 'cancel_meeting',
     name: 'cancel_meeting',
-    description: 'Cancela reunião existente na Agenda e no Google Calendar (se permitido para agentes).',
+    description: 'يلغي اجتماعًا قائمًا في الأجندة وفي Google Calendar (إن كان مسموحًا للوكلاء).',
     category: 'crm360',
     module: 'agenda',
     params: { meetingId: 'string', reason: 'string?' },
@@ -390,7 +389,7 @@ export const TOOL_DEFS = [
   {
     id: 'catalog_search',
     name: 'catalog_search',
-    description: 'Busca produtos, serviços, insumos, variações, preços e disponibilidade real no Catálogo.',
+    description: 'يبحث عن المنتجات والخدمات والمواد والخيارات والأسعار والتوفر الحقيقي في الكتالوج.',
     category: 'catalog',
     module: 'catalog',
     params: { q: 'string?', type: 'string?', category: 'string?' },
@@ -404,7 +403,7 @@ export const TOOL_DEFS = [
   {
     id: 'catalog_check_availability',
     name: 'catalog_check_availability',
-    description: 'Verifica estoque disponível ou capacidade de produção real para atender um produto/quantidade.',
+    description: 'يتحقق من المخزون المتاح أو القدرة الإنتاجية الحقيقية لتلبية منتج أو كمية.',
     category: 'catalog',
     module: 'catalog',
     params: { productId: 'string?', query: 'string?', quantity: 'number?' },
@@ -418,7 +417,7 @@ export const TOOL_DEFS = [
   {
     id: 'catalog_top_sellers',
     name: 'catalog_top_sellers',
-    description: 'Produtos mais vendidos e custo real dos pedidos no período (hoje ou últimos N dias).',
+    description: 'المنتجات الأكثر بيعًا والتكلفة الحقيقية للطلبات في الفترة (اليوم أو آخر N يومًا).',
     category: 'catalog',
     module: 'catalog',
     params: { days: 'number?' },
@@ -432,7 +431,7 @@ export const TOOL_DEFS = [
   {
     id: 'catalog_margin_analysis',
     name: 'catalog_margin_analysis',
-    description: 'Ranking de maior margem e produtos de alto volume com baixa rentabilidade.',
+    description: 'ترتيب أعلى هامش، والمنتجات كثيرة البيع بقلة ربحية.',
     category: 'catalog',
     module: 'catalog',
     params: { days: 'number?' },
@@ -446,7 +445,7 @@ export const TOOL_DEFS = [
   {
     id: 'catalog_restock_forecast',
     name: 'catalog_restock_forecast',
-    description: 'Sugestão inteligente de compras e insumos com risco de ruptura (não inventa previsão sem histórico).',
+    description: 'اقتراح ذكي للمشتريات والمواد المعرّضة للنفاد (لا يخترع توقعًا بلا سجل).',
     category: 'catalog',
     module: 'catalog',
     params: { lookbackDays: 'number?' },
@@ -460,7 +459,7 @@ export const TOOL_DEFS = [
   {
     id: 'catalog_production_capacity',
     name: 'catalog_production_capacity',
-    description: 'Calcula quantas unidades de produtos compostos/kits podem ser produzidas com o estoque atual de insumos.',
+    description: 'يحسب كم وحدة من المنتجات المركّبة أو الحزم يمكن إنتاجها بالمخزون الحالي من المواد.',
     category: 'catalog',
     module: 'catalog',
     params: { productId: 'string?' },
@@ -474,7 +473,7 @@ export const TOOL_DEFS = [
   {
     id: 'catalog_supplier_comparison',
     name: 'catalog_supplier_comparison',
-    description: 'Compara fornecedores cadastrados por preço de compra, prazo de entrega e quantidade mínima.',
+    description: 'يقارن الموردين المسجّلين بسعر الشراء ومدة التوريد والحد الأدنى للكمية.',
     category: 'catalog',
     module: 'catalog',
     params: { productId: 'string?' },
@@ -488,7 +487,7 @@ export const TOOL_DEFS = [
   {
     id: 'tracking_stats',
     name: 'tracking_stats',
-    description: 'Cliques e UTMs da tabela tracking_clicks (rastreamento).',
+    description: 'النقرات ووسوم UTM من جدول tracking_clicks (التتبع).',
     category: 'crm360',
     module: 'crm',
     params: { contactId: 'string?', limit: 'number?' },
@@ -505,7 +504,7 @@ export const TOOL_DEFS = [
   {
     id: 'resolve_entity',
     name: 'resolve_entity',
-    description: 'Desambigua se um nome é agente de atendimento ou contato/lead.',
+    description: 'يوضح إن كان الاسم وكيل خدمة أم جهة اتصال أو عميلًا محتملًا.',
     category: 'crm360',
     module: 'crm',
     params: { name: 'string' },
@@ -519,7 +518,7 @@ export const TOOL_DEFS = [
   {
     id: 'agent_contact_messages',
     name: 'agent_contact_messages',
-    description: 'Mensagens filtradas por agente (ex.: Lia) e/ou contato (ex.: Mariana).',
+    description: 'رسائل مفلترة حسب الوكيل (مثل Lia) و/أو جهة الاتصال (مثل Mariana).',
     category: 'crm360',
     module: 'crm',
     params: { agent: 'string?', contactName: 'string?', contactId: 'string?', limit: 'number?' },
@@ -541,7 +540,7 @@ export const TOOL_DEFS = [
   {
     id: 'agent_performance',
     name: 'agent_performance',
-    description: 'Desempenho de um agente: contatos tocados, estágios, receita de pedidos ligada.',
+    description: 'أداء وكيل: جهات الاتصال التي خدمها والمراحل وإيراد الطلبات المرتبط.',
     category: 'crm360',
     module: 'crm',
     params: { agent: 'string', limit: 'number?' },
@@ -559,7 +558,7 @@ export const TOOL_DEFS = [
   {
     id: 'compare_periods',
     name: 'compare_periods',
-    description: 'Compara contatos/pedidos/msgs entre dois períodos relativos (ex.: 7d vs 7d anteriores).',
+    description: 'يقارن جهات الاتصال والطلبات والرسائل بين فترتين (مثل 7 أيام مقابل 7 أيام سابقة).',
     category: 'crm360',
     module: 'crm',
     params: { question: 'string?' },
@@ -573,7 +572,7 @@ export const TOOL_DEFS = [
   {
     id: 'campaign_agent_orders',
     name: 'campaign_agent_orders',
-    description: 'Cruza campanhas, desempenho de agente e pedidos reais.',
+    description: 'يقاطع الحملات وأداء الوكيل والطلبات الحقيقية.',
     category: 'crm360',
     module: 'crm',
     params: { agent: 'string?', limit: 'number?' },
@@ -590,7 +589,7 @@ export const TOOL_DEFS = [
   {
     id: 'purchase_intent_scan',
     name: 'purchase_intent_scan',
-    description: 'Varre mensagens do cliente por intenção de compra/objeção, independente do stage.',
+    description: 'يفحص رسائل العميل بحثًا عن نية شراء أو اعتراض، بغض النظر عن المرحلة.',
     category: 'ops',
     module: 'crm',
     params: { limit: 'number?' },
@@ -604,7 +603,7 @@ export const TOOL_DEFS = [
   {
     id: 'contact_journey',
     name: 'contact_journey',
-    description: 'Jornada 360° cronológica de um contato (aquisição, msgs, propostas, pedidos, agenda).',
+    description: 'رحلة كاملة مرتبة زمنيًا لجهة الاتصال (الاكتساب، الرسائل، العروض، الطلبات، الأجندة).',
     category: 'ops',
     module: 'crm',
     params: { contactId: 'string?', name: 'string?' },
@@ -621,7 +620,7 @@ export const TOOL_DEFS = [
   {
     id: 'agent_intel',
     name: 'agent_intel',
-    description: 'Audita um agente: prompt vs msgs, repetições, objeções pós-resposta, resultado comercial.',
+    description: 'يدقق أداء وكيل: التعليمات مقابل الرسائل، التكرار، الاعتراضات بعد الرد، النتيجة التجارية.',
     category: 'ops',
     module: 'crm',
     params: { agent: 'string', limit: 'number?' },
@@ -639,7 +638,7 @@ export const TOOL_DEFS = [
   {
     id: 'compare_agents',
     name: 'compare_agents',
-    description: 'Compara dois agentes (msgs, contatos, receita, padrões) sem afirmar causalidade.',
+    description: 'يقارن وكيلين (الرسائل، جهات الاتصال، الإيراد، الأنماط) دون ادعاء سببية.',
     category: 'ops',
     module: 'crm',
     params: { agentA: 'string', agentB: 'string' },
@@ -657,7 +656,7 @@ export const TOOL_DEFS = [
   {
     id: 'recovery_opportunities',
     name: 'recovery_opportunities',
-    description: 'Lista oportunidades de recuperação com evidência e ações que exigem confirmação.',
+    description: 'يعرض فرص الاستعادة مع الدليل وإجراءات تحتاج تأكيدًا.',
     category: 'ops',
     module: 'crm',
     params: { days: 'number?', limit: 'number?' },
@@ -674,8 +673,7 @@ export const TOOL_DEFS = [
   {
     id: 'investigate_operation',
     name: 'investigate_operation',
-    description:
-      'Investigação autônoma da operação comercial: diagnóstico + recomendações prescritivas com evidência.',
+    description: 'تحقيق مستقل في العملية التجارية: تشخيص وتوصيات مع الدليل.',
     category: 'ops',
     module: 'crm',
     params: { question: 'string?' },
@@ -689,8 +687,7 @@ export const TOOL_DEFS = [
   {
     id: 'hybrid_retrieve',
     name: 'hybrid_retrieve',
-    description:
-      'Busca híbrida: FTS5 + embeddings locais (hash) + embeddings neurais se BYOK; dedupe por fonte.',
+    description: 'بحث هجين: FTS5 + تمثيلات محلية (hash) + تمثيلات عصبية عند توفر BYOK؛ مع إزالة التكرار.',
     category: 'search',
     module: 'search',
     params: { q: 'string', limit: 'number?' },
@@ -704,7 +701,7 @@ export const TOOL_DEFS = [
   {
     id: 'list_learnings',
     name: 'list_learnings',
-    description: 'Lista ou recall de aprendizados permanentes da Consulta.',
+    description: 'يعرض أو يسترجع التعلّمات الدائمة في الاستشارة.',
     category: 'memory',
     module: 'memory',
     params: { q: 'string?', limit: 'number?' },
@@ -718,7 +715,7 @@ export const TOOL_DEFS = [
   {
     id: 'conversation_learnings',
     name: 'conversation_learnings',
-    description: 'O que aprendemos com conversas: recall de memória + objeções observadas.',
+    description: 'ما تعلّمناه من المحادثات: استرجاع الذاكرة والاعتراضات الملاحَظة.',
     category: 'memory',
     module: 'memory',
     params: { q: 'string?', limit: 'number?' },
@@ -732,7 +729,7 @@ export const TOOL_DEFS = [
   {
     id: 'graph_neighbors',
     name: 'graph_neighbors',
-    description: 'Nós e arestas do knowledge graph (mapa de inteligência).',
+    description: 'عقد وروابط رسم المعرفة (خريطة الذكاء).',
     category: 'graph',
     module: 'graph',
     params: { q: 'string?', limit: 'number?' },
@@ -746,7 +743,7 @@ export const TOOL_DEFS = [
   {
     id: 'list_public_apis',
     name: 'list_public_apis',
-    description: 'Descobre APIs do catálogo público (116) por categoria ou texto.',
+    description: 'يكتشف واجهات الكتالوج العام (116) حسب الفئة أو النص.',
     category: 'apis',
     module: 'apis',
     params: { q: 'string?', category: 'string?', limit: 'number?' },
@@ -763,7 +760,7 @@ export const TOOL_DEFS = [
   {
     id: 'call_public_api',
     name: 'call_public_api',
-    description: 'Executa uma API do catálogo pelo id (CNPJ, CEP, domínio, DataJud, etc.).',
+    description: 'ينفّذ واجهة من الكتالوج بمعرّفها (السجل التجاري، الرمز البريدي، النطاق، DataJud، إلخ).',
     category: 'apis',
     module: 'apis',
     params: { id: 'string', input: 'string?' },
@@ -781,8 +778,7 @@ export const TOOL_DEFS = [
   {
     id: 'propose_crm_action',
     name: 'propose_crm_action',
-    description:
-      'Propõe ação CRM sensível (create_lead, pipeline, link_customer) — exige confirmação do usuário.',
+    description: 'يقترح إجراء CRM حساسًا (إنشاء عميل محتمل، المسار، ربط عميل) — يحتاج تأكيد المستخدم.',
     category: 'action',
     module: 'action',
     params: { action: 'string', payload: 'object' },
@@ -801,7 +797,7 @@ export const TOOL_DEFS = [
   {
     id: 'save_learning',
     name: 'save_learning',
-    description: 'Salva aprendizado permanente com evidência e confiança.',
+    description: 'يحفظ تعلّمًا دائمًا مع الدليل ودرجة الثقة.',
     category: 'memory',
     module: 'memory',
     params: { title: 'string', body: 'string', confidence: 'number?', contactId: 'string?' },
@@ -826,7 +822,7 @@ export const TOOL_DEFS = [
   {
     id: 'search_campaigns',
     name: 'search_campaigns',
-    description: 'Busca campanhas de mídia paga e atribuição (investimento, leads, vendas, ROAS, CPA).',
+    description: 'يبحث في حملات الإعلان المدفوع والإسناد (الاستثمار، العملاء المحتملون، المبيعات، ROAS، CPA).',
     category: 'tracking',
     module: 'tracking',
     params: { q: 'string?', provider: 'string?', model: 'string?', windowDays: 'number?' },
@@ -840,7 +836,7 @@ export const TOOL_DEFS = [
   {
     id: 'get_campaign_context',
     name: 'get_campaign_context',
-    description: 'Dossiê completo de uma campanha: financeiro, dimensões (anúncios/palavras-chave), funil, vazamentos e contatos.',
+    description: 'ملف كامل لحملة: المالية والأبعاد (الإعلانات/الكلمات المفتاحية) والمسار والتسريبات وجهات الاتصال.',
     category: 'tracking',
     module: 'tracking',
     params: { campaignId: 'string?', name: 'string?', model: 'string?' },
@@ -854,7 +850,7 @@ export const TOOL_DEFS = [
   {
     id: 'campaign_funnel',
     name: 'campaign_funnel',
-    description: 'Funil investigável completo (plataforma vs CRM).',
+    description: 'مسار قابل للتحقيق بالكامل (المنصة مقابل CRM).',
     category: 'tracking',
     module: 'tracking',
     params: { campaignId: 'string?', model: 'string?', windowDays: 'number?' },
@@ -868,7 +864,7 @@ export const TOOL_DEFS = [
   {
     id: 'revenue_leakage',
     name: 'revenue_leakage',
-    description: 'Detecta vazamentos de receita após aquisição paga (leads sem resposta, resposta lenta, propostas paradas, gasto sem venda).',
+    description: 'يكشف تسريبات الإيراد بعد الاكتساب المدفوع (عملاء بلا رد، رد بطيء، عروض متوقفة، مصروف بلا بيع).',
     category: 'tracking',
     module: 'tracking',
     params: { campaignId: 'string?', responseSlaMinutes: 'number?' },
@@ -882,7 +878,7 @@ export const TOOL_DEFS = [
   {
     id: 'keyword_to_sale',
     name: 'keyword_to_sale',
-    description: 'Cruza palavras-chave, termos de pesquisa e anúncios importados com investimento, cliques e vendas.',
+    description: 'يقاطع الكلمات المفتاحية وعبارات البحث والإعلانات المستوردة مع الاستثمار والنقرات والمبيعات.',
     category: 'tracking',
     module: 'tracking',
     params: { campaignId: 'string?', dimType: 'string?' },
@@ -896,7 +892,7 @@ export const TOOL_DEFS = [
   {
     id: 'attribution_model_compare',
     name: 'attribution_model_compare',
-    description: 'Compara primeira origem, última paga, última não-direta, linear e decaimento temporal.',
+    description: 'يقارن المصدر الأول وآخر مصدر مدفوع وآخر غير مباشر والنموذج الخطي والتلاشي الزمني.',
     category: 'tracking',
     module: 'tracking',
     params: { windowDays: 'number?' },
@@ -910,7 +906,7 @@ export const TOOL_DEFS = [
   {
     id: 'campaign_cohort_analysis',
     name: 'campaign_cohort_analysis',
-    description: 'Analisa coortes de clientes por mês de aquisição (conversão, recorrência e LTV observado).',
+    description: 'يحلل مجموعات العملاء حسب شهر الاكتساب (التحويل والتكرار والقيمة الملاحَظة).',
     category: 'tracking',
     module: 'tracking',
     params: {},
@@ -924,7 +920,7 @@ export const TOOL_DEFS = [
   {
     id: 'conversion_discrepancies',
     name: 'conversion_discrepancies',
-    description: 'Compara conversões reportadas nas plataformas com leads e vendas reais no CRM.',
+    description: 'يقارن التحويلات المبلَّغة من المنصات مع العملاء المحتملين والمبيعات الحقيقية في CRM.',
     category: 'tracking',
     module: 'tracking',
     params: { model: 'string?', windowDays: 'number?' },
@@ -938,7 +934,7 @@ export const TOOL_DEFS = [
   {
     id: 'imported_report_search',
     name: 'imported_report_search',
-    description: 'Lista e investiga relatórios publicitários importados (CSV, XLSX, PDF).',
+    description: 'يعرض ويفحص تقارير الإعلانات المستوردة (CSV، XLSX، PDF).',
     category: 'tracking',
     module: 'tracking',
     params: { platform: 'string?' },
@@ -952,7 +948,7 @@ export const TOOL_DEFS = [
   {
     id: 'tracking_health',
     name: 'tracking_health',
-    description: 'Diagnostica saúde do rastreamento: sites, eventos SDK, cobertura de origem e reconciliação.',
+    description: 'يشخّص سلامة التتبع: المواقع وأحداث SDK وتغطية المصدر والمطابقة.',
     category: 'tracking',
     module: 'tracking',
     params: {},
@@ -966,7 +962,7 @@ export const TOOL_DEFS = [
   {
     id: 'budget_simulation',
     name: 'budget_simulation',
-    description: 'Simula redistribuição de orçamento baseada em ROAS histórico com hipóteses e limitações.',
+    description: 'يحاكي إعادة توزيع الميزانية حسب ROAS التاريخي مع الفرضيات والقيود.',
     category: 'tracking',
     module: 'tracking',
     params: { totalBudget: 'number?', model: 'string?' },
