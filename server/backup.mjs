@@ -15,8 +15,10 @@ const PAT = (process.env.BACKUP_GITHUB_PAT || '').trim();
 const REPO = (process.env.BACKUP_REPO || '').trim();
 const PASS = (process.env.BACKUP_PASSPHRASE || '').trim();
 const BRANCH = (process.env.BACKUP_BRANCH || 'backup-data').trim();
-const INTERVAL_MIN = Math.max(5, Number(process.env.BACKUP_INTERVAL_MINUTES) || 15);
-let lastDailyKey = null;
+const INTERVAL_MIN = Math.max(1, Number(process.env.BACKUP_INTERVAL_MINUTES) || 2);
+// عدد النسخ اليومية المحفوظة لكل ملف. صفر أو أقل يوقف التقليم.
+const KEEP_DAILY = Math.max(0, Number(process.env.BACKUP_KEEP_DAILY) || 20);
+const lastDailyKey = new Map();
 
 const MAGIC = Buffer.from('SUDBAK1');
 const MIN_BYTES = 4096;
@@ -28,6 +30,7 @@ const status = {
   lastError: null,
   lastRestoreAt: null,
   intervalMinutes: INTERVAL_MIN,
+  keepDaily: KEEP_DAILY,
   branch: BRANCH,
 };
 
@@ -106,6 +109,12 @@ async function ensureBranch() {
   if (!create.ok && create.status !== 422) throw new Error(`create branch: HTTP ${create.status}`);
 }
 
+function gitBlobSha(buffer) {
+  const head = Buffer.from(`blob ${buffer.length}\0`, 'utf8');
+  return crypto.createHash('sha1').update(head).update(buffer).digest('hex');
+}
+
+// يرجع false عندما تكون النسخة المرفوعة مطابقة للموجودة (بلا commit جديد).
 async function ghPut(name, buffer) {
   const url = `https://api.github.com/repos/${REPO}/contents/snapshots/${encodeURIComponent(name)}`;
   let sha;
@@ -113,6 +122,7 @@ async function ghPut(name, buffer) {
   if (existing.ok) {
     const meta = await existing.json();
     sha = meta.sha;
+    if (sha && sha === gitBlobSha(buffer)) return false;
   }
   const res = await fetch(url, {
     method: 'PUT',
@@ -125,6 +135,49 @@ async function ghPut(name, buffer) {
     }),
   });
   if (!res.ok) throw new Error(`write ${name}: HTTP ${res.status}`);
+  return true;
+}
+
+async function ghDelete(name, sha) {
+  const url = `https://api.github.com/repos/${REPO}/contents/snapshots/${encodeURIComponent(name)}`;
+  const res = await fetch(url, {
+    method: 'DELETE',
+    headers: headers({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ message: `prune ${name}`, sha, branch: BRANCH }),
+  });
+  if (!res.ok && res.status !== 404) throw new Error(`delete ${name}: HTTP ${res.status}`);
+}
+
+// النسخ السريعة تحمل أسماء ثابتة (تُستبدل في المكان)، فلا تتراكم. النسخ اليومية
+// تتراكم يوميًا، فنُبقي أحدث KEEP_DAILY نسخة لكل ملف ونحذف الأقدم.
+async function pruneDaily() {
+  if (KEEP_DAILY <= 0) return 0;
+  const url = `https://api.github.com/repos/${REPO}/contents/snapshots?ref=${encodeURIComponent(BRANCH)}`;
+  const res = await fetch(url, { headers: headers() });
+  if (!res.ok) return 0;
+  const items = await res.json();
+  if (!Array.isArray(items)) return 0;
+  const groups = new Map();
+  for (const item of items) {
+    const name = item?.name || '';
+    if (!name.startsWith('daily__') || !name.endsWith('.enc')) continue;
+    const key = name.replace(/\d{4}-\d{2}-\d{2}\.enc$/, '');
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push({ name, sha: item.sha });
+  }
+  let removed = 0;
+  for (const list of groups.values()) {
+    list.sort((a, b) => a.name.localeCompare(b.name));
+    for (const old of list.slice(0, Math.max(0, list.length - KEEP_DAILY))) {
+      try {
+        await ghDelete(old.name, old.sha);
+        removed += 1;
+      } catch (error) {
+        warn(`تعذر حذف نسخة يومية قديمة ${old.name}: ${String(error?.message || error)}`);
+      }
+    }
+  }
+  return removed;
 }
 
 function snapshotNameFor(relative) {
@@ -171,19 +224,19 @@ async function uploadAll() {
     if (raw.length < MIN_BYTES) { warn(`skip ${relative}: too small`); continue; }
     const payload = encrypt(zlib.gzipSync(raw, { level: 6 }));
     if (payload.length > MAX_UPLOAD_BYTES) { warn(`skip ${relative}: too large`); continue; }
-    await ghPut(snapshotNameFor(relative), payload);
-    count += 1;
+    if (await ghPut(snapshotNameFor(relative), payload)) count += 1;
     // Keep one extra copy per day, so one bad snapshot cannot wipe good history.
     const dayKey = new Date().toISOString().slice(0, 10);
-    if (dayKey !== lastDailyKey) {
+    if (lastDailyKey.get(relative) !== dayKey) {
       try {
         await ghPut(`daily__${snapshotNameFor(relative).replace(/\.enc$/, '')}-${dayKey}.enc`, payload);
+        lastDailyKey.set(relative, dayKey);
       } catch (error) {
         warn(`failed daily copy for ${relative}: ${String(error?.message || error)}`);
       }
     }
-    lastDailyKey = dayKey;
   }
+  await pruneDaily();
   return count;
 }
 
@@ -261,7 +314,7 @@ export function startBackupLoop() {
     log('النسخ الاحتياطي متوقف: لم تضبط متغيرات البيئة');
     return;
   }
-  const first = setTimeout(() => { runBackup('بداية'); }, 5 * 60 * 1000);
+  const first = setTimeout(() => { runBackup('بداية'); }, Math.min(60 * 1000, INTERVAL_MIN * 60 * 1000));
   first.unref?.();
   const timer = setInterval(() => { runBackup('مجدول'); }, INTERVAL_MIN * 60 * 1000);
   timer.unref?.();
