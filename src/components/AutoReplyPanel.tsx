@@ -20,7 +20,7 @@ interface AutoReplyConfig {
   keywords: Keyword[];
 }
 
-const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'سبت'];
+const DIAS = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
 
 /** Painel de respostas automáticas do WhatsApp: palavra-chave, boas-vindas, fora do horário e IA. */
 export const AutoReplyPanel: React.FC<{ onClose: () => void; onToast?: (msg: string) => void }> = ({ onClose, onToast }) => {

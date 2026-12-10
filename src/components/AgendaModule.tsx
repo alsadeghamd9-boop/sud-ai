@@ -322,7 +322,8 @@ export function AgendaModule({
     d.setDate(startOfWeek.getDate() + idx);
     return {
       iso: d.toISOString().slice(0, 10),
-      label: `${d.getDate()} · ${['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'سبت'][idx]}`,
+      day: d.getDate(),
+      label: `${['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'][idx]} · ${d.getDate()}`,
     };
   });
   const hours = ['08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18'];
@@ -361,7 +362,7 @@ export function AgendaModule({
           <div className="semana-topo">
             <div>
               <div style={{ fontSize: 18, fontWeight: 800, letterSpacing: '-0.025em' }}>
-                {weekDays[0].label.split(' · ')[0]}–{weekDays[6].label.split(' · ')[0]} {monthLabel}
+                {weekDays[0].day}–{weekDays[6].day} {monthLabel}
               </div>
               <div style={{ fontSize: 12.5, color: 'var(--tinta-3)' }}>
                 انقر على وقت متاح للجدولة، أو على موعد لإعادة جدولته وعرض سجله ورابط Meet.
@@ -390,7 +391,7 @@ export function AgendaModule({
                   setSelectedDay(now.toISOString().slice(0, 10));
                 }}
               >
-                Hoje
+                اليوم
               </button>
               <button
                 className="btn"

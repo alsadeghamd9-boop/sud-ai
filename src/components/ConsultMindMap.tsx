@@ -50,7 +50,7 @@ const TYPE_META: Record<string, { label: string; colorVar: string; softVar: stri
   contact: { label: 'Contatos', colorVar: 'var(--ok)', softVar: 'var(--pastel-menta-soft)', routeLabel: 'فتح في العملاء' },
   campaign: { label: 'المصادر', colorVar: 'var(--alerta)', softVar: 'var(--pastel-sol-soft)', routeLabel: 'فتح في التتبع' },
   product: { label: 'المنتجات', colorVar: 'var(--lilas)', softVar: 'var(--pastel-lilas-soft)', routeLabel: 'فتح في الكتالوج' },
-  proposal: { label: 'Propostas', colorVar: 'var(--azul-eletrico)', softVar: 'var(--pastel-azul-soft)', routeLabel: 'فتح في العروض' },
+      proposal: { label: 'عروض الأسعار', colorVar: 'var(--azul-eletrico)', softVar: 'var(--pastel-azul-soft)', routeLabel: 'فتح في العروض' },
   meeting: { label: 'Agenda', colorVar: 'var(--azul-eletrico)', softVar: 'var(--pastel-azul-soft)', routeLabel: 'فتح في المواعيد' },
   agent: { label: 'Agentes', colorVar: 'var(--tinta-1)', softVar: 'var(--rebaixo)', routeLabel: 'فتح في الوكلاء' },
   result: { label: 'مبيعات', colorVar: 'var(--ok)', softVar: 'var(--pastel-menta-soft)', routeLabel: 'فتح في المالية' },

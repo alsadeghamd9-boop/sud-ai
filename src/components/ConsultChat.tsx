@@ -1151,7 +1151,7 @@ export function ConsultChat({
     >
       <div className="zf-input-wrap">
         {mentionQuery !== null && (
-          <div className="zf-mention-list" role="listbox" aria-label="عملاء CRM">
+          <div className="zf-mention-list" role="listbox" aria-label="عملاء النظام">
             {mentionResults.length ? (
               mentionResults.map((contact, index) => (
                 <button
@@ -1183,7 +1183,7 @@ export function ConsultChat({
               ? 'اسأل عن محادثات هذه الفترة…'
               : focus
                 ? `عن ${focus.entities.fantasy || focus.entities.name} — الشركاء، العميل المحتمل، المسار…`
-                : 'اسأل عن CRM أو السجل التجاري أو النطاق أو القضية أو الرمز البريدي أو المالية…'
+                : 'اسأل عن أي شيء في النظام — العملاء أو السجل التجاري أو النطاق أو المالية…'
           }
           value={input}
           disabled={busy}
@@ -1587,10 +1587,10 @@ export function ConsultChat({
               <ZapFlowLogo size={88} hero title="استعلام sud-ai" />
               <p className="zf-hello">{greetingLine()}</p>
               <h2>
-                كيف يمكن لـ sud-ai <em>أن يستعلم</em> الآن؟
+                كيف أساعدك <em>الآن؟</em>
               </h2>
               <p className="zf-hero-sub">
-                سؤال مفتوح — يفسّر الاستعلام ويقاطع CRM والمالية والكتالوج وAPI العامة ويجيب بالأدلة.
+                اسألني عن أي شيء في النظام. أبحث في العملاء والمالية والكتالوج وAPI العامة، وأجيب بالأدلة.
               </p>
               <div className="zf-hero-composer">{composer}</div>
             </div>

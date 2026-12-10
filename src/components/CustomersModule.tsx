@@ -229,7 +229,7 @@ export function CustomersModule({
           <div className="bento-head">
             <div>
               <div className="bento-title">قاعدة جهات الاتصال</div>
-              <div className="bento-sub">+{stats.new30} في آخر 30 يوماً</div>
+              <div className="bento-sub">{stats.new30} في آخر 30 يوماً</div>
             </div>
             <span className="trk-kpi-ico"><UsersRound size={16} /></span>
           </div>

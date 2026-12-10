@@ -11,9 +11,39 @@ const root = path.resolve(import.meta.dirname, '..');
 const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
 const a4 = fs.readFileSync(path.join(root, 'src/components/ProposalA4Editor.tsx'), 'utf8');
+const agenda = fs.readFileSync(path.join(root, 'src/components/AgendaModule.tsx'), 'utf8');
+const customers = fs.readFileSync(path.join(root, 'src/components/CustomersModule.tsx'), 'utf8');
+const consult = fs.readFileSync(path.join(root, 'src/components/ConsultChat.tsx'), 'utf8');
 
 // Bloco móvel = parte final do CSS, onde ficam as regras de celular.
 const mobileCss = css.slice(css.indexOf('MOBILE 360'));
+
+// Arquivos de interface, para caçar texto em português que ainda aparece na tela.
+const uiDir = path.join(root, 'src');
+const uiFiles = [];
+const walk = (dir) => {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) walk(full);
+    else if (/\.(tsx|ts)$/.test(entry.name) && !/\.d\.ts$/.test(entry.name)) uiFiles.push(full);
+  }
+};
+walk(uiDir);
+// Comentários e o dicionário de tradução ficam de fora: não são texto na tela.
+const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+const ui = uiFiles
+  .map((f) => ({ file: path.relative(root, f), text: stripComments(fs.readFileSync(f, 'utf8')) }))
+  .filter((f) => !f.file.endsWith('autoTranslate.ts'));
+
+// Texto em português que o usuário via na tela (nomes de dias, valores, abas).
+const PT_VISIBLE = [
+  ["nomes de dias da semana", /'(Dom|Seg|Ter|Qua|Qui|Sex|Sáb)'(?![\w])/],
+  ['valores "Recebida/Recebido"', /Recebid[ao]\b/],
+  ['rótulos "Receita/Despesas"', /'(Receitas?|Despesas?)'|>Receita\b/],
+  ['rótulos "Campanhas/Contratos"', /`?Campanhas\b|>Contratos\b|'Contratos'/],
+  ['rótulos "Hoje/Ontem"', /'(Hoje|Ontem)'/],
+  ['rótulos "Moeda"', /'Moeda'/],
+];
 
 const checks = [
   ['botão de menu no topo', /className="topbar-menu-btn"/.test(app)],
@@ -37,6 +67,26 @@ const checks = [
   ['sair acessível na gaveta no celular estreito', /className="sb-mobile-logout"/.test(app) && /\.topbar-logout \{\s*display: none !important/.test(mobileCss)],
   ['A4 reduzido para caber', /available \/ A4_LARGURA_PX/.test(a4)],
   ['A4 reajusta ao girar a tela', /window\.addEventListener\('resize', fit\)/.test(a4)],
+  ['agenda usa dias da semana em árabe', /\['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'\]/.test(agenda)],
+  ['título da semana mostra números dos dias', /weekDays\[0\]\.day\}–\{weekDays\[6\]\.day\}/.test(agenda)],
+  ['eixo de dias da semana não quebra em duas linhas', /\.semana-cab \{[\s\S]{0,80}?white-space: nowrap/.test(mobileCss)],
+  ['abas secundárias com texto em uma linha', /\.segmentado button \{[\s\S]{0,220}?white-space: nowrap !important/.test(mobileCss)],
+  ['abas secundárias deslizam na horizontal', /\.segmentado \{[\s\S]{0,320}?overflow-x: auto !important/.test(mobileCss)],
+  ['barra de ferramentas não corta o botão da direita', /\.trk-toolbar-right \.btn \{[\s\S]{0,80}?flex: 1 1 auto/.test(mobileCss)],
+  ['Consulta ocupa uma coluna só no celular', /\.zf-consult,[\s\S]{0,120}?grid-template-columns: minmax\(0, 1fr\) !important/.test(mobileCss)],
+  ['caixa de pergunta da Consulta ocupa a largura toda', /\.zf-composer-input \{[\s\S]{0,80}?width: 100% !important/.test(mobileCss)],
+  ['caixa de pergunta tem altura de toque', /\.zf-composer-input \{[\s\S]{0,120}?min-height: 46px !important/.test(mobileCss)],
+  ['atalhos da Consulta em uma linha, com rolagem', /\.zf-composer-pills \{[\s\S]{0,160}?flex-wrap: nowrap !important/.test(mobileCss)],
+  ['contador de novos clientes sem "+" sobrando', !/\+\{stats\.new30\}/.test(customers)],
+  ['saudação da Consulta em árabe natural', /كيف أساعدك <em>الآن؟<\/em>/.test(consult)],
+  [
+    'nenhum texto em português visível na interface',
+    PT_VISIBLE.map(([label, re]) => {
+      const hits = ui.filter((f) => re.test(f.text)).map((f) => f.file);
+      if (hits.length) console.log(`   ↳ ${label}: ${hits.join(', ')}`);
+      return hits.length === 0;
+    }).every(Boolean),
+  ],
 ];
 
 let failed = 0;

@@ -39,8 +39,8 @@ const dia = (d: Date) => d.toLocaleDateString('ar', { timeZone: FUSO });
 export function rotuloDia(d: Date) {
   const hoje = new Date();
   const ontem = new Date(Date.now() - 86_400_000);
-  if (dia(d) === dia(hoje)) return 'Hoje';
-  if (dia(d) === dia(ontem)) return 'Ontem';
+  if (dia(d) === dia(hoje)) return 'اليوم';
+  if (dia(d) === dia(ontem)) return 'أمس';
   const dias = (hoje.getTime() - d.getTime()) / 86_400_000;
   if (dias < 7) return d.toLocaleDateString('ar', { weekday: 'long', timeZone: FUSO });
   return d.toLocaleDateString('ar', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: FUSO });

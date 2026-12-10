@@ -1218,12 +1218,12 @@ export default function App() {
             <button
               className={`nav-item ${tab === 'proposals' ? 'active' : ''}`}
               type="button"
-              title="Propostas"
+              title="العروض"
               onClick={() => setTab('proposals')}
             >
               <span className="nav-item-left">
                 <FileText size={17} />
-                {!sidebarMini && 'Propostas'}
+                {!sidebarMini && 'العروض'}
               </span>
               {!sidebarMini && <span className="nav-count">{data.unifiedMetrics?.sidebar.proposals ?? data.proposals.length}</span>}
             </button>

@@ -80,8 +80,8 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 const DOC_TYPE_META: Record<DocType, { label: string; plural: string; icon: React.ReactNode }> = {
-  proposta: { label: 'عرض سعر', plural: 'Propostas', icon: <FileText size={14} /> },
-  contrato: { label: 'العقد', plural: 'Contratos', icon: <FileCheck2 size={14} /> },
+  proposta: { label: 'عرض سعر', plural: 'عروض الأسعار', icon: <FileText size={14} /> },
+  contrato: { label: 'العقد', plural: 'العقود', icon: <FileCheck2 size={14} /> },
   aviso: { label: 'تنبيه', plural: 'التنبيهات', icon: <Bell size={14} /> },
 };
 
@@ -945,7 +945,7 @@ export function ProposalsModule({
           <div className="segmentado" role="tablist" aria-label="النوع">
             <button type="button" role="tab" aria-selected={typeFilter === 'all'} className={typeFilter === 'all' ? 'active' : ''} onClick={() => setTypeFilter('all')}>الكل</button>
             <button type="button" role="tab" aria-selected={typeFilter === 'proposta'} className={typeFilter === 'proposta' ? 'active' : ''} onClick={() => setTypeFilter('proposta')}>Propostas</button>
-            <button type="button" role="tab" aria-selected={typeFilter === 'contrato'} className={typeFilter === 'contrato' ? 'active' : ''} onClick={() => setTypeFilter('contrato')}>Contratos</button>
+            <button type="button" role="tab" aria-selected={typeFilter === 'contrato'} className={typeFilter === 'contrato' ? 'active' : ''} onClick={() => setTypeFilter('contrato')}>العقود</button>
             <button type="button" role="tab" aria-selected={typeFilter === 'aviso'} className={typeFilter === 'aviso' ? 'active' : ''} onClick={() => setTypeFilter('aviso')}>التنبيهات</button>
           </div>
         </div>

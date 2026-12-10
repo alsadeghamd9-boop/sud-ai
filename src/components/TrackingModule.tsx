@@ -1108,7 +1108,7 @@ export function TrackingModule({
           {(
             [
               ['visao', 'نظرة عامة'],
-              ['campanhas', `Campanhas (${(data?.campaigns || []).length})`],
+              ['campanhas', `الحملات (${(data?.campaigns || []).length})`],
               ['jornadas', 'الرحلات'],
               ['atribuicao', 'الإسناد'],
               ['importacoes', 'الاستيرادات'],
@@ -1220,7 +1220,7 @@ export function TrackingModule({
                   <div className="bento-sub">
                     {summary.unattributedRevenue > 0
                       ? `بدون حملة: ${brl(summary.unattributedRevenue)}`
-                      : `Recebida: ${brl(summary.receivedRevenue)}`}
+                      : `المستلمة: ${brl(summary.receivedRevenue)}`}
                   </div>
                 </div>
                 <span className="trk-kpi-ico">
@@ -2448,8 +2448,8 @@ export function TrackingModule({
                       clicks: 'النقرات',
                       impressions: 'الظهور',
                       conversions: 'التحويلات',
-                      reported_revenue: 'Receita informada',
-                      currency: 'Moeda',
+                      reported_revenue: 'الإيراد المعلن',
+                      currency: 'العملة',
                       ad_group: 'مجموعة الإعلانات',
                       ad: 'إعلان',
                       keyword: 'كلمة مفتاحية',

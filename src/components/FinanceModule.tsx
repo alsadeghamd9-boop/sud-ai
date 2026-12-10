@@ -102,7 +102,7 @@ const ORIGIN_LABELS: Record<string, string> = {
   import: 'Extrato',
   pix: 'Pix EMVCo',
   restock: 'إعادة التوريد',
-  legacy_expense: 'Despesa',
+  legacy_expense: 'مصروف',
   transfer: 'تحويل',
 };
 
@@ -573,11 +573,11 @@ export function FinanceModule({
             [
               ['visao', 'نظرة عامة'],
               ['fluxo', 'التدفق النقدي'],
-              ['lancamentos', 'Receitas & Despesas'],
-              ['contratos', `Contratos${(ov?.contracts || []).length ? ` (${ov.contracts.length})` : ''}`],
+              ['lancamentos', 'الإيرادات والمصروفات'],
+              ['contratos', `العقود${(ov?.contracts || []).length ? ` (${ov.contracts.length})` : ''}`],
               ['ia', 'استهلاك الذكاء الاصطناعي'],
-              ['rentabilidade', 'Rentabilidade'],
-              ['fechamento', 'Fechamento'],
+              ['rentabilidade', 'الربحية'],
+              ['fechamento', 'الإقفال'],
             ] as [FinSubTab, string][]
           ).map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={sub === id} className={sub === id ? 'active' : ''} onClick={() => setSub(id)}>
@@ -633,7 +633,7 @@ export function FinanceModule({
             <article className="bento-card trk-kpi">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Receita recebida</div>
+                  <div className="bento-title">الإيرادات المستلمة</div>
                   <div className="bento-sub">الصندوق الفعلي · آخر {days}d</div>
                 </div>
                 {cmp.deltasPct?.received != null && (
@@ -722,7 +722,7 @@ export function FinanceModule({
                 </div>
                 {cmp.previousPeriod && (
                   <span className="fin-cmp-note mono">
-                    الفترة السابقة ({days}d): Recebido {fmtMoney(cmp.previousPeriod.receivedBrl)} · المصروفات {fmtMoney(cmp.previousPeriod.expensesBrl)}
+                    الفترة السابقة ({days}d): المستلم {fmtMoney(cmp.previousPeriod.receivedBrl)} · المصروفات {fmtMoney(cmp.previousPeriod.expensesBrl)}
                   </span>
                 )}
               </div>
@@ -1749,7 +1749,7 @@ export function FinanceModule({
                 [
                   ['clients', `العملاء (${(prof?.clients || []).length})`],
                   ['agents', `Agentes (${(prof?.agents || []).length})`],
-                  ['campaigns', `Campanhas (${(prof?.campaigns || []).length})`],
+                  ['campaigns', `الحملات (${(prof?.campaigns || []).length})`],
                   ['projects', `Projetos (${projectsList.length})`],
                 ] as [typeof profTab, string][]
               ).map(([k, lbl]) => (
@@ -2149,7 +2149,7 @@ export function FinanceModule({
             {drawer === 'entry_detail' && targetEntry && (
               <div className="proposal-fields">
                 <ul className="trk-cov-list">
-                  <li><span>النوع</span><strong>{targetEntry.entry_type === 'income' ? 'الإيرادات' : targetEntry.entry_type === 'expense' ? 'Despesa' : 'تحويل'}</strong></li>
+                  <li><span>النوع</span><strong>{targetEntry.entry_type === 'income' ? 'الإيرادات' : targetEntry.entry_type === 'expense' ? 'مصروف' : 'تحويل'}</strong></li>
                   <li><span>المصدر</span><strong>{ORIGIN_LABELS[targetEntry.origin_type] || targetEntry.origin_type}</strong></li>
                   <li><span>الفئة</span><strong>{targetEntry.category_name}</strong></li>
                   <li><span>الاستحقاق / تاريخ السداد</span><strong className="mono">{fmtDate(targetEntry.competence_date)} · {fmtDate(targetEntry.due_date)}</strong></li>
