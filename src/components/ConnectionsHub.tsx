@@ -139,7 +139,14 @@ type BackupStatus = {
   lastRestoreError: string | null;
   lastRestoreReason: string | null;
   restoredFiles: string[];
+  restoredAuthFiles?: string[];
   skippedFiles: number;
+  lastReloadAt?: string | null;
+  lastReloadError?: string | null;
+  lastReloadMode?: 'boot' | 'open' | null;
+  restartRequired?: boolean;
+  authFileCount?: number;
+  skippedEmptyUploads?: string[];
   uploadBlocked?: boolean;
   uploadBlockedReason?: string | null;
   blockedUploadFiles?: string[];
@@ -371,7 +378,9 @@ export function ConnectionsHub({
       await loadBackup();
       if (out.lastRestoreCount > 0) {
         setRestoreNote(
-          `تمت استعادة ${out.lastRestoreCount} ملف. أعد تشغيل الخدمة لتظهر البيانات في التطبيق.`
+          out.restartRequired
+            ? `تمت استعادة ${out.lastRestoreCount} ملف، لكن الاتصالات المفتوحة لم تتحدث. أعد تشغيل الخدمة مرة واحدة.`
+            : `تمت استعادة ${out.lastRestoreCount} ملف واستُخدمت فوراً بدون إعادة تشغيل.${out.whatsappReconnectRequired ? ' جلسة واتساب استُعيدت: اضغط اتصال إذا انفصل.' : ''}`
         );
         onToast(`تمت استعادة ${out.lastRestoreCount} ملف من النسخة الاحتياطية`);
       } else if (out.lastRestoreError) {
@@ -1564,6 +1573,17 @@ export function ConnectionsHub({
                 <span>آخر استعادة: {backup.lastRestoreAt ? new Date(backup.lastRestoreAt).toLocaleString('ar') : 'ما حصلت بعد'}</span>
                 <span>ملفات استُعيدت في آخر مرة: {backup.lastRestoreCount}</span>
                 <span>ملفات محلية: {backup.localFileCount ?? 0} · نسخ في GitHub: {backup.remoteSnapshotCount ?? 0}</span>
+                {typeof backup.authFileCount === 'number' && backup.authFileCount > 0 && (
+                  <span>ملفات جلسة واتساب محفوظة: {backup.authFileCount}</span>
+                )}
+                {backup.lastRestoreAt &&
+                  (backup.restartRequired ? (
+                    <span role="alert" style={{ color: '#b45309' }}>
+                      الاستعادة تحتاج إعادة تشغيل: الاتصالات المفتوحة لم تتحدث{backup.lastReloadError ? ` (${backup.lastReloadError})` : ''}.
+                    </span>
+                  ) : (
+                    <span style={{ color: '#15803d' }}>آخر استعادة اتعملت من غير إعادة تشغيل.</span>
+                  ))}
                 {backup.lastRestoreError && (
                   <span role="alert" style={{ color: '#dc2626' }}>خطأ الاستعادة: {backup.lastRestoreError}</span>
                 )}
@@ -1596,7 +1616,7 @@ export function ConnectionsHub({
 
             {confirmRestore && (
               <p style={{ margin: 0, fontSize: 13, color: 'var(--tinta-2)' }}>
-                الاستعادة بتجيب أحدث نسخة من GitHub. الملفات المفتوحة الآن بتتحدث بعد إعادة تشغيل الخدمة. الملفات القديمة بتتحفظ جنب الجديدة.
+                الاستعادة بتجيب أحدث نسخة من GitHub. قواعد البيانات المفتوحة بتتقفل وتتفتح من الملفات الجديدة في نفس العملية. الملفات القديمة بتتحفظ جنب الجديدة.
               </p>
             )}
             {restoreNote && <p style={{ margin: 0, fontSize: 13, color: 'var(--tinta-2)' }}>{restoreNote}</p>}

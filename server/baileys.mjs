@@ -6,11 +6,15 @@ import pino from 'pino';
 import QRCode from 'qrcode';
 import { handleInboundMessage, recordOutgoingFromPhone } from './inbound.mjs';
 import { transcribeAudio } from './transcribe.mjs';
-import { db } from './db.mjs';
+import { db, onDatabaseReopen } from './db.mjs';
 
 // Conversa @lid sem o número real (senderPn): o contato fica com os dígitos do LID e a resposta
 // tem que ir para o JID @lid, não para "<dígitos>@s.whatsapp.net" (que é outro número ou nenhum).
 db.exec('CREATE TABLE IF NOT EXISTS wa_jids (phone TEXT PRIMARY KEY, jid TEXT NOT NULL, updated_at TEXT NOT NULL)');
+// بعد استعادة النسخة الاحتياطية تُفتح قاعدة جديدة: نعيد إنشاء الجدول إن كانت النسخة قديمة.
+onDatabaseReopen(() => {
+  db.exec('CREATE TABLE IF NOT EXISTS wa_jids (phone TEXT PRIMARY KEY, jid TEXT NOT NULL, updated_at TEXT NOT NULL)');
+});
 
 export function rememberJid(phone, jid) {
   db.prepare('INSERT INTO wa_jids (phone, jid, updated_at) VALUES (?, ?, ?) ON CONFLICT(phone) DO UPDATE SET jid = excluded.jid, updated_at = excluded.updated_at').run(

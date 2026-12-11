@@ -10,6 +10,9 @@ import { DatabaseSync } from 'node:sqlite';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.resolve(__dirname, '..', 'data');
+// جلسة واتساب (Baileys) تعيش على قرص مؤقت في Render: تُنسخ هنا وتُشفّر بنفس المفتاح.
+const AUTH_DIR = path.join(DATA_DIR, 'baileys-auth');
+const AUTH_PREFIX = 'auth__';
 
 const PAT = (process.env.BACKUP_GITHUB_PAT || '').trim();
 const REPO = (process.env.BACKUP_REPO || '').trim();
@@ -38,6 +41,13 @@ const status = {
   uploadBlocked: false,
   uploadBlockedReason: null,
   blockedUploadFiles: [],
+  skippedEmptyUploads: [],
+  restoredAuthFiles: [],
+  authFileCount: 0,
+  lastReloadAt: null,
+  lastReloadError: null,
+  lastReloadMode: null,
+  restartRequired: false,
   intervalMinutes: INTERVAL_MIN,
   keepDaily: KEEP_DAILY,
   branch: BRANCH,
@@ -45,6 +55,40 @@ const status = {
 
 export function getBackupStatus() {
   return { ...status };
+}
+
+// الدالة التي تقفل قواعد البيانات المفتوحة وتعيد فتحها من الملفات المستعادة.
+// index.mjs يسجّلها، لأنها لا تكون موجودة أثناء الإقلاع (ما في اتصالات بعد).
+let reopenDatabases = null;
+export function setDatabaseReopenHook(fn) {
+  reopenDatabases = typeof fn === 'function' ? fn : null;
+}
+
+async function reloadAfterRestore(force = false) {
+  if (!force && !status.restoredFiles.length && !status.restoredAuthFiles.length) {
+    status.restartRequired = false;
+    return;
+  }
+  if (!reopenDatabases) {
+    // الإقلاع: التطبيق ما فتح قواعد البيانات بعد، فلا حاجة لإعادة تشغيل.
+    status.lastReloadAt = new Date().toISOString();
+    status.lastReloadMode = 'boot';
+    status.lastReloadError = null;
+    status.restartRequired = false;
+    return;
+  }
+  try {
+    await reopenDatabases();
+    status.lastReloadAt = new Date().toISOString();
+    status.lastReloadMode = 'open';
+    status.lastReloadError = null;
+    status.restartRequired = false;
+    log('أُعيد فتح قواعد البيانات من الملفات المستعادة بدون إعادة تشغيل الخدمة');
+  } catch (error) {
+    status.lastReloadError = String(error?.message || error);
+    status.restartRequired = true;
+    warn(`تعذّر إعادة فتح قواعد البيانات: ${status.lastReloadError}. تحتاج إعادة تشغيل الخدمة.`);
+  }
 }
 
 function log(msg) { console.log(`[backup] ${msg}`); }
@@ -220,6 +264,21 @@ function dbFiles() {
   return files;
 }
 
+// ملفات جلسة واتساب (creds.json وملفات المفاتيح).
+function authFiles() {
+  try {
+    return fs.readdirSync(AUTH_DIR, { withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => path.join(AUTH_DIR, entry.name));
+  } catch {
+    return [];
+  }
+}
+
+function authSnapshotName(file) {
+  return `${AUTH_PREFIX}${path.basename(file)}.enc`;
+}
+
 function snapshotDb(file) {
   const tmp = path.join(os.tmpdir(), `sudai-snap-${crypto.randomBytes(6).toString('hex')}.sqlite`);
   const conn = new DatabaseSync(file);
@@ -234,15 +293,54 @@ function snapshotDb(file) {
   return data;
 }
 
+// هل النسخة البعيدة فيها بيانات تجارية؟ نفحصها مرة واحدة في هذا التشغيل فقط،
+// وفقط عندما يكون الملف المحلي بلا بيانات (حالة الخطر الوحيدة).
+const remoteDataCache = new Map();
+async function remoteHasBusinessData(snapshotName, target) {
+  if (remoteDataCache.has(snapshotName)) return remoteDataCache.get(snapshotName);
+  let has = true; // ما نعرف: نحمي النسخة البعيدة، فلا نرفع فوقها
+  try {
+    const plain = await downloadPlain(snapshotName);
+    if (!plain) {
+      has = false;
+    } else {
+      const tmp = path.join(os.tmpdir(), `sudai-check-${crypto.randomBytes(6).toString('hex')}.sqlite`);
+      fs.writeFileSync(tmp, plain);
+      const info = inspectDbFile(tmp);
+      fs.rmSync(tmp, { force: true });
+      has = Boolean(info.ok && info.businessRows > 0);
+    }
+  } catch (error) {
+    warn(`تعذّر فحص النسخة البعيدة ${snapshotName}: ${String(error?.message || error)}`);
+    return true;
+  }
+  remoteDataCache.set(snapshotName, has);
+  return has;
+}
+
+function dailyNamesFor(remoteNames, snapshotName) {
+  const stem = `daily__${snapshotName.replace(/\.enc$/, '')}-`;
+  return remoteNames.filter((name) => name.startsWith(stem));
+}
+
 async function uploadAll() {
   const files = dbFiles();
-  if (!files.length) return 0;
+  const auth = authFiles();
+  if (!files.length && !auth.length) return 0;
   // لو الاستعادة فشلت، الرفع ممكن يكتب قاعدة فارغة فوق نسخة سليمة. نوقف الرفع بالكامل.
   if (status.uploadBlocked) {
     warn(`الرفع متوقف: ${status.uploadBlockedReason || 'فشلت الاستعادة'}. ما نرفع فوق نسخة ممكن تكون سليمة.`);
     return 0;
   }
   await ensureBranch();
+  let remoteNames = [];
+  try {
+    remoteNames = await ghList();
+  } catch (error) {
+    // بلا قائمة النسخ ما نقدر نعرف إذا كانت البعيدة فيها بيانات: نحمي الملفات الفارغة فقط.
+    warn(`تعذّر قراءة قائمة النسخ: ${String(error?.message || error)}`);
+  }
+  const remoteSet = new Set(remoteNames);
   let count = 0;
   const blocked = new Set(status.blockedUploadFiles || []);
   for (const file of files) {
@@ -254,16 +352,41 @@ async function uploadAll() {
       continue;
     }
     try {
+      const snapshotName = snapshotNameFor(relative);
+      let info = inspectDbFile(file);
+      // حماية مطلقة: قاعدة محلية بلا محادثات/عملاء/طلبات ما ترفع فوق نسخة فيها بيانات.
+      if (!info.ok || info.businessRows === 0) {
+        const hasRemoteCopy = remoteSet.has(snapshotName) || dailyNamesFor(remoteNames, snapshotName).length > 0;
+        if (hasRemoteCopy && await remoteHasBusinessData(snapshotName, file)) {
+          // أولاً نستعيد، وبعدها نقرأ الملف من جديد. ما نرفع خالص قبل الاستعادة.
+          const candidates = (groupSnapshots([...remoteSet, ...dailyNamesFor(remoteNames, snapshotName)]).get(snapshotName) || [{ name: snapshotName, dateMs: null }]);
+          for (const item of candidates) {
+            if (item.dateMs == null) item.dateMs = await snapshotCommitDate(item.name);
+          }
+          const restored = await restoreOne(file, orderCandidates(candidates), { allowEmpty: false });
+          if (restored.ok) {
+            status.restoredFiles = [...new Set([...status.restoredFiles, relativeKey])];
+            remoteDataCache.set(snapshotName, true);
+            await reloadAfterRestore(true);
+          }
+          info = inspectDbFile(file);
+        }
+        if (!info.ok || info.businessRows === 0) {
+          if (!status.skippedEmptyUploads.includes(relativeKey)) status.skippedEmptyUploads.push(relativeKey);
+          warn(`تخطي رفع ${relativeKey}: الملف بلا بيانات والنسخة البعيدة فيها بيانات. الاستعادة أولى من الكتابة فوقها.`);
+          continue;
+        }
+      }
       const raw = snapshotDb(file);
       if (raw.length < MIN_BYTES) { warn(`تخطي ${relative}: الحجم صغير`); continue; }
       const payload = encrypt(zlib.gzipSync(raw, { level: 6 }));
       if (payload.length > MAX_UPLOAD_BYTES) { warn(`تخطي ${relative}: الحجم كبير`); continue; }
-      if (await ghPut(snapshotNameFor(relative), payload)) count += 1;
+      if (await ghPut(snapshotName, payload)) count += 1;
       // Keep one extra copy per day, so one bad snapshot cannot wipe good history.
       const dayKey = new Date().toISOString().slice(0, 10);
       if (lastDailyKey.get(relative) !== dayKey) {
         try {
-          await ghPut(`daily__${snapshotNameFor(relative).replace(/\.enc$/, '')}-${dayKey}.enc`, payload);
+          await ghPut(`daily__${snapshotName.replace(/\.enc$/, '')}-${dayKey}.enc`, payload);
           lastDailyKey.set(relative, dayKey);
         } catch (error) {
           warn(`تعذّر رفع النسخة اليومية لـ ${relative}: ${String(error?.message || error)}`);
@@ -271,6 +394,27 @@ async function uploadAll() {
       }
     } catch (error) {
       warn(`تعذّر رفع ${relative}: ${String(error?.message || error)}`);
+    }
+  }
+  // جلسة واتساب: مشفّرة بنفس المفتاح، حتى لا يضيع الربط مع كل نشر.
+  for (const file of auth) {
+    const name = authSnapshotName(file);
+    try {
+      const bytes = fs.readFileSync(file);
+      if (!bytes.length) continue;
+      const payload = encrypt(zlib.gzipSync(bytes, { level: 6 }));
+      if (await ghPut(name, payload)) count += 1;
+      const dayKey = new Date().toISOString().slice(0, 10);
+      if (lastDailyKey.get(name) !== dayKey) {
+        try {
+          await ghPut(`daily__${name.replace(/\.enc$/, '')}-${dayKey}.enc`, payload);
+          lastDailyKey.set(name, dayKey);
+        } catch (error) {
+          warn(`تعذّر رفع النسخة اليومية لـ ${name}: ${String(error?.message || error)}`);
+        }
+      }
+    } catch (error) {
+      warn(`تعذّر رفع جلسة واتساب ${path.basename(file)}: ${String(error?.message || error)}`);
     }
   }
   try {
@@ -335,21 +479,41 @@ export function inspectDbFile(file) {
   return out;
 }
 
-// اسم النسخة في GitHub (tenants__usr_x__crm.sqlite.enc) إلى مسار الملف المحلي.
+// اسم النسخة في GitHub (tenants__usr_x__crm.sqlite.enc) إلى مسار الملف المحلي،
+// أو auth__creds.json.enc إلى ملف داخل مجلد جلسة واتساب.
 export function restoreTargetFor(snapshotName) {
   const base = String(snapshotName).replace(/^daily__/, '').replace(/\.enc$/, '');
+  if (base.startsWith(AUTH_PREFIX)) {
+    const fileName = base.slice(AUTH_PREFIX.length);
+    if (!fileName || /[\\/]/.test(fileName) || fileName.includes('__') || fileName.startsWith('.')) return null;
+    return path.join(AUTH_DIR, fileName);
+  }
   if (!base.endsWith('crm.sqlite')) return null;
   const target = path.resolve(DATA_DIR, base.split('__').join(path.sep));
   if (!target.startsWith(DATA_DIR + path.sep)) return null;
   return target;
 }
 
-// قرار الاستعادة لملف واحد: إذا كان محلياً سليماً وفيه بيانات وأحدث من النسخة، ما نلمسه.
+// قرار الاستعادة لملف قاعدة: إذا كان محلياً سليماً وفيه بيانات وأحدث من النسخة، ما نلمسه.
+// ملف بلا محادثات/عملاء/طلبات يُعتبر فارغاً حتى لو فيه إعدادات.
 export function shouldRestore(local, newestSnapshotMs, force = false) {
   if (force) return true;
-  if (!local?.ok || !local?.rows) return true;
+  if (!local?.ok) return true;
+  if (!local?.businessRows) return true;
   if (!newestSnapshotMs) return false;
   return local.mtimeMs < newestSnapshotMs;
+}
+
+// ترتيب محاولات الاستعادة: النسخة السريعة أولاً، بعدها اليومية من الأحدث.
+function orderCandidates(list) {
+  return list
+    .map((item, index) => ({ ...item, index }))
+    .sort((a, b) => {
+      if (a.dateMs == null && b.dateMs == null) return a.index - b.index;
+      if (a.dateMs == null) return -1;
+      if (b.dateMs == null) return 1;
+      return b.dateMs - a.dateMs;
+    });
 }
 
 // يجمع النسخ السريعة واليومية في مجموعات، كل مجموعة لملف واحد.
@@ -385,11 +549,17 @@ async function snapshotCommitDate(name) {
   }
 }
 
-// ينزّل النسخة ويفك تشفيرها في ملف مؤقت جوّا مجلد الهدف، ويتحقق منها قبل الاستبدال.
-async function downloadSnapshot(name, target) {
+// ينزّل نسخة ويفك تشفيرها (بلا كتابة).
+async function downloadPlain(name) {
   const body = await ghRaw(name);
   if (!body) return null;
-  const plain = zlib.gunzipSync(decrypt(body));
+  return zlib.gunzipSync(decrypt(body));
+}
+
+// ينزّل النسخة ويفك تشفيرها في ملف مؤقت جوّا مجلد الهدف، ويتحقق منها قبل الاستبدال.
+async function downloadSnapshot(name, target) {
+  const plain = await downloadPlain(name);
+  if (!plain) return null;
   if (plain.length < MIN_BYTES) return null;
   fs.mkdirSync(path.dirname(target), { recursive: true });
   const tmp = path.join(path.dirname(target), `.restore-${crypto.randomBytes(6).toString('hex')}.sqlite`);
@@ -429,7 +599,7 @@ function commitRestore(target, tmp, snapshotName, check) {
 
 // يجرّب النسخ بالترتيب (الأحدث أولاً)، ويفضّل أي نسخة فيها بيانات تجارية حقيقية
 // حتى لو كانت النسخة الأحدث فارغة (نسخة أخذت بعد نشر ضاع فيه البيانات).
-async function restoreOne(target, candidates) {
+async function restoreOne(target, candidates, { allowEmpty = true } = {}) {
   let emptyFallback = null;
   let lastError = '';
   for (const candidate of candidates) {
@@ -453,7 +623,36 @@ async function restoreOne(target, candidates) {
     if (!emptyFallback) emptyFallback = got;
     else fs.rmSync(got.tmp, { force: true });
   }
-  if (emptyFallback) return commitRestore(target, emptyFallback.tmp, emptyFallback.name, emptyFallback.check);
+  if (emptyFallback) {
+    if (!allowEmpty) {
+      fs.rmSync(emptyFallback.tmp, { force: true });
+      return { ok: false, noData: true, error: 'كل النسخ بلا بيانات' };
+    }
+    return commitRestore(target, emptyFallback.tmp, emptyFallback.name, emptyFallback.check);
+  }
+  return { ok: false, error: lastError || 'ما في نسخة صالحة' };
+}
+
+// استعادة ملف من جلسة واتساب: نتحقق أن JSON سليم قبل الاستبدال.
+async function restoreAuthOne(target, candidates) {
+  let lastError = '';
+  for (const candidate of candidates) {
+    try {
+      const plain = await downloadPlain(candidate.name);
+      if (!plain || !plain.length) { lastError = `النسخة ${candidate.name} فارغة`; continue; }
+      if (target.endsWith('.json')) {
+        try { JSON.parse(plain.toString('utf8')); } catch { lastError = `النسخة ${candidate.name} تالفة`; continue; }
+      }
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      if (fs.existsSync(target)) fs.copyFileSync(target, `${target}.pre-restore.bak`);
+      const tmp = `${target}.restore-${crypto.randomBytes(4).toString('hex')}`;
+      fs.writeFileSync(tmp, plain);
+      fs.renameSync(tmp, target);
+      return { ok: true, snapshot: candidate.name };
+    } catch (error) {
+      lastError = String(error?.message || error);
+    }
+  }
   return { ok: false, error: lastError || 'ما في نسخة صالحة' };
 }
 
@@ -463,7 +662,10 @@ export async function restoreIfNeeded({ force = false, reason = 'بداية' } =
   if (!status.configured) return getBackupStatus();
   status.lastRestoreAttemptAt = new Date().toISOString();
   status.lastRestoreReason = reason;
+  status.restoredFiles = [];
+  status.restoredAuthFiles = [];
   const restored = [];
+  const restoredAuth = [];
   const failed = [];
   let skipped = 0;
   try {
@@ -476,32 +678,51 @@ export async function restoreIfNeeded({ force = false, reason = 'بداية' } =
     for (const [baseName, list] of groups) {
       const target = restoreTargetFor(baseName);
       if (!target) continue;
+      const isAuth = target.startsWith(AUTH_DIR + path.sep);
       const relative = path.relative(DATA_DIR, target).split(path.sep).join('/');
       try {
-        const local = inspectDbFile(target);
         let newest = 0;
         for (const item of list) {
           if (item.dateMs == null) item.dateMs = await snapshotCommitDate(item.name);
           if (item.dateMs && item.dateMs > newest) newest = item.dateMs;
         }
-        if (!shouldRestore(local, newest, force)) {
+        const candidates = orderCandidates(list);
+        // جلسة واتساب: ما نستبدل ملفاً محلياً أحدث حتى لو الاستعادة يدوية (الربط الشغال أولى).
+        if (isAuth) {
+          const exists = fs.existsSync(target) && fs.statSync(target).size > 0;
+          const localMs = exists ? fs.statSync(target).mtimeMs : 0;
+          if (exists && newest && localMs >= newest) {
+            skipped += 1;
+            continue;
+          }
+          const result = await restoreAuthOne(target, candidates);
+          if (result.ok) {
+            restoredAuth.push(relative);
+            log(`تمت استعادة جلسة واتساب ${relative}`);
+          } else {
+            failed.push(`${relative}: ${result.error}`);
+            warn(`تعذّرت استعادة ${relative}: ${result.error}`);
+          }
+          continue;
+        }
+        const local = inspectDbFile(target);
+        if (!local.ok || !local.businessRows) {
+          // ملف بلا بيانات: نستعيد فقط إذا في نسخة فيها بيانات. النسخة الفارغة
+          // ما تكتب فوق إعدادات ومستخدمين أحدث محلياً.
+          const hasData = await remoteHasBusinessData(baseName, target);
+          if (!hasData) { skipped += 1; continue; }
+        } else if (!shouldRestore(local, newest, force)) {
           skipped += 1;
           continue;
         }
-        const candidates = list
-          .map((item, index) => ({ ...item, index }))
-          .sort((a, b) => {
-            // النسخة السريعة (بدون تاريخ) أولاً، بعدها اليومية من الأحدث للأقدم.
-            if (a.dateMs == null && b.dateMs == null) return a.index - b.index;
-            if (a.dateMs == null) return -1;
-            if (b.dateMs == null) return 1;
-            return b.dateMs - a.dateMs;
-          });
-        const result = await restoreOne(target, candidates);
+        const result = await restoreOne(target, candidates, { allowEmpty: false });
         if (result.ok) {
           restored.push(relative);
+          if (result.businessRows > 0) remoteDataCache.set(baseName, true);
           blockedNow.delete(relative);
           log(`تمت استعادة ${relative} (${result.rows} صف، ${result.tables} جدول)`);
+        } else if (result.noData) {
+          skipped += 1;
         } else {
           failed.push(`${relative}: ${result.error}`);
           blockedNow.add(relative);
@@ -516,12 +737,14 @@ export async function restoreIfNeeded({ force = false, reason = 'بداية' } =
     status.uploadBlocked = false;
     status.uploadBlockedReason = null;
     status.blockedUploadFiles = [...blockedNow];
-    status.lastRestoreAt = restored.length > 0 ? new Date().toISOString() : status.lastRestoreAt;
+    status.lastRestoreAt = restored.length > 0 || restoredAuth.length > 0 ? new Date().toISOString() : status.lastRestoreAt;
     status.lastRestoreCount = restored.length;
     status.restoredFiles = restored;
+    status.restoredAuthFiles = restoredAuth;
     status.skippedFiles = skipped;
     status.lastRestoreError = failed.length > 0 ? `تعذّرت استعادة: ${failed.join('، ')}` : null;
-    log(`الاستعادة (${reason}): ${restored.length} ملف مستعاد، ${skipped} ملف محلي أحدث ما اتلمس${failed.length ? `، ${failed.length} فشل` : ''}`);
+    log(`الاستعادة (${reason}): ${restored.length} قاعدة مستعادة، ${restoredAuth.length} ملف جلسة${skipped ? `، ${skipped} متروك لأن محلي أحدث أو النسخة فارغة` : ''}${failed.length ? `، ${failed.length} فشل` : ''}`);
+    await reloadAfterRestore();
   } catch (error) {
     status.lastRestoreError = `فشلت الاستعادة: ${String(error?.message || error)}`;
     // قائمة النسخ نفسها فشلت: ما نعرف أي ملف سليم، فالرفع كله يتوقف لهذا التشغيل.
@@ -555,10 +778,15 @@ export async function getBackupDiagnostics() {
       remoteError = String(error?.message || error);
     }
   }
+  const authList = authFiles();
+  status.authFileCount = authList.length;
   return {
     ...getBackupStatus(),
     localFileCount: localFiles.length,
     localFiles,
+    authFileCount: authList.length,
+    authFiles: authList.map((file) => path.basename(file)),
+    knownRemoteDataFiles: [...remoteDataCache.entries()].filter(([, has]) => has).map(([name]) => name),
     remoteSnapshotCount: snapshots.length,
     remoteSnapshots: snapshots.sort().slice(-60),
     remoteError,
@@ -566,10 +794,14 @@ export async function getBackupDiagnostics() {
 }
 
 // زر «استعادة الآن»: استعادة كاملة من النسخ حتى لو الملف المحلي أحدث.
-// الملفات المفتوحة في العملية الحالية لا تتغير إلا بعد إعادة تشغيل الخدمة.
+// قواعد البيانات المفتوحة تُقفل وتُعاد فتحها في نفس العملية، فلا حاجة لإعادة تشغيل.
 export async function runRestoreNow() {
   const result = await restoreIfNeeded({ force: true, reason: 'يدوي' });
-  return { ...result, restartRequired: result.lastRestoreCount > 0 };
+  return {
+    ...result,
+    restartRequired: result.restartRequired,
+    whatsappReconnectRequired: result.restoredAuthFiles.length > 0,
+  };
 }
 
 export async function runBackupNow(reason = 'يدوي') {

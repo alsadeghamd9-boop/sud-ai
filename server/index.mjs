@@ -3,8 +3,11 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { db, getSetting, localDate, setSetting, uid } from './db.mjs';
-import { getBackupDiagnostics, getBackupStatus, runRestoreNow, startBackupLoop } from './backup.mjs';
+import { db, getSetting, localDate, reloadOpenDatabases, setSetting, uid } from './db.mjs';
+import { getBackupDiagnostics, getBackupStatus, runRestoreNow, setDatabaseReopenHook, startBackupLoop } from './backup.mjs';
+
+// بعد أي استعادة: نعيد فتح قواعد البيانات في نفس العملية، بدون إعادة تشغيل الخدمة.
+setDatabaseReopenHook(() => reloadOpenDatabases());
 import { handleInboundMessage, getAutoReplyConfig, saveAutoReplyConfig, pickRuleReply, pauseAutomation, resumeAutomation } from './inbound.mjs';
 import {
   securityHeadersMiddleware,

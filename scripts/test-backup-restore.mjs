@@ -33,6 +33,7 @@ assert.equal(empty.ok, true);
 assert.ok(empty.rows > 0);
 assert.equal(empty.businessRows, 0);
 assert.equal(shouldRestore(empty, Date.now()), true, 'الملف الفارغ يُستعاد');
+assert.equal(shouldRestore(empty, 0), true, 'الملف الفارغ يُستعاد حتى لو ما في تاريخ نسخة');
 
 // 3. ملف فيه بيانات ومحدَّث بعد النسخة ← ما يُلمس
 const full = inspectDbFile(makeDb('full.sqlite', { row: true }));
@@ -67,6 +68,15 @@ const tenantTarget = restoreTargetFor('tenants__usr_1__crm.sqlite.enc');
 assert.ok(tenantTarget && tenantTarget.endsWith(path.join('data', 'tenants', 'usr_1', 'crm.sqlite')));
 assert.equal(restoreTargetFor('..__..__etc__passwd.enc'), null);
 assert.equal(restoreTargetFor('crm.sqlite.enc').endsWith(path.join('data', 'crm.sqlite')), true);
+
+// 8. جلسة واتساب: نسخ مشفّرة داخل data/baileys-auth فقط، بلا مسارات خارجة
+const authTarget = restoreTargetFor('auth__creds.json.enc');
+assert.ok(authTarget && authTarget.endsWith(path.join('data', 'baileys-auth', 'creds.json')));
+assert.equal(restoreTargetFor('auth__..__x.enc'), null);
+assert.equal(restoreTargetFor('auth__../../etc/passwd.enc'), null);
+const authGroups = groupSnapshots(['auth__creds.json.enc', 'daily__auth__creds.json-2026-12-10.enc']);
+assert.equal(authGroups.size, 1);
+assert.equal(authGroups.get('auth__creds.json.enc').length, 2);
 
 fs.rmSync(dir, { recursive: true, force: true });
 console.log('✅ الاستعادة لكل ملف على حدة: الغائب والفارغ والأقدم يُستعاد، والأحدث محلياً ما يُلمس.');

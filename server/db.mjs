@@ -10,31 +10,53 @@ const DATA_DIR = path.resolve(__dirname, '..', 'data');
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
 export const DB_PATH = process.env.NODE_ENV === 'test' && process.env.ZAPFLOW_TEST_MEMORY === '1' ? ':memory:' : path.join(DATA_DIR, 'crm.sqlite');
-export const centralDb = new DatabaseSync(DB_PATH);
-export const db = new Proxy(centralDb, {
-  get(target, prop) {
+
+// المقبض الحالي للمركزي. الاستعادة تستبدل الملف، فنستبدل المقبض بدل إعادة تشغيل الخدمة.
+let centralHandle = new DatabaseSync(DB_PATH);
+
+const tenantStorageStore = new AsyncLocalStorage();
+const tenantDbs = new Map();
+
+// كل طلب يخزّن معرّف المستأجر فقط، والمقبض يُقرأ من جديد. بعد الاستعادة يُغلق المقبض
+// ويُفتح من الملف الجديد، والطلبات التي ما زالت تعمل تستخدم الملف المستعاد.
+function tenantHandle(tenantId) {
+  let handle = tenantDbs.get(tenantId);
+  if (!handle) {
+    const tenantDir = path.join(DATA_DIR, 'tenants', tenantId);
+    fs.mkdirSync(tenantDir, { recursive: true });
+    handle = new DatabaseSync(path.join(tenantDir, 'crm.sqlite'));
+    handle.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+    tenantDbs.set(tenantId, handle);
+  }
+  return handle;
+}
+
+export const centralDb = new Proxy({}, {
+  get(_target, prop) {
+    const value = Reflect.get(centralHandle, prop, centralHandle);
+    return typeof value === 'function' ? value.bind(centralHandle) : value;
+  },
+});
+
+export const db = new Proxy({}, {
+  get(_target, prop) {
     const tenant = tenantStorageStore.getStore();
-    const actual = tenant?.db || target;
+    const actual = tenant?.tenantId ? tenantHandle(tenant.tenantId) : centralHandle;
     const value = Reflect.get(actual, prop, actual);
     return typeof value === 'function' ? value.bind(actual) : value;
   },
 });
 
-const tenantStorageStore = new AsyncLocalStorage();
-const tenantDbs = new Map();
+// جداول إضافية تُنشئها وحدات أخرى (مثل wa_jids) تُعاد بعد إعادة الفتح.
+const reopenTasks = [];
+export function onDatabaseReopen(task) {
+  if (typeof task === 'function') reopenTasks.push(task);
+}
 
 export function runWithTenant(tenantId, callback) {
   if (!tenantId || DB_PATH === ':memory:') return callback();
-  let tenantDb = tenantDbs.get(tenantId);
-  if (!tenantDb) {
-    const tenantDir = path.join(DATA_DIR, 'tenants', tenantId);
-    fs.mkdirSync(tenantDir, { recursive: true });
-    const tenantPath = path.join(tenantDir, 'crm.sqlite');
-    tenantDb = new DatabaseSync(tenantPath);
-    tenantDb.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
-    tenantDbs.set(tenantId, tenantDb);
-  }
-  return tenantStorageStore.run({ db: tenantDb }, callback);
+  tenantHandle(tenantId);
+  return tenantStorageStore.run({ tenantId }, callback);
 }
 
 export function initializeTenantDb(tenantId, { legacy = false } = {}) {
@@ -52,12 +74,7 @@ export function initializeTenantDb(tenantId, { legacy = false } = {}) {
     fs.copyFileSync(DB_PATH, tenantPath);
   }
 
-  let tenantDb = tenantDbs.get(tenantId);
-  if (!tenantDb) {
-    tenantDb = new DatabaseSync(tenantPath);
-    tenantDb.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
-    tenantDbs.set(tenantId, tenantDb);
-  }
+  const tenantDb = tenantHandle(tenantId);
 
   if (isNewTenant && !legacy) {
     tenantDb.exec('BEGIN');
@@ -83,7 +100,31 @@ export function initializeTenantDb(tenantId, { legacy = false } = {}) {
   return tenantDb;
 }
 
-db.exec(`
+// بعد استعادة الملفات من النسخة الاحتياطية: نقفل الاتصالات المفتوحة (تشير إلى inode قديم)
+// ونعيد فتحها من الملفات الجديدة في نفس العملية، بدون إعادة تشغيل الخدمة.
+export function reloadOpenDatabases() {
+  if (DB_PATH === ':memory:') return { reloaded: 0 };
+  let closed = 0;
+  for (const [tenantId, handle] of [...tenantDbs.entries()]) {
+    try { handle.exec('PRAGMA wal_checkpoint(TRUNCATE)'); } catch {}
+    try { handle.close(); } catch {}
+    tenantDbs.delete(tenantId);
+    closed += 1;
+  }
+  try { centralHandle.exec('PRAGMA wal_checkpoint(TRUNCATE)'); } catch {}
+  try { centralHandle.close(); } catch {}
+  centralHandle = new DatabaseSync(DB_PATH);
+  centralHandle.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+  // الملف المستعاد قد ينقصه جدول أو عمود من نسخة قديمة: نضمن الأساسيات فقط.
+  ensureCentralSchema();
+  for (const task of reopenTasks) {
+    try { task(); } catch {}
+  }
+  return { reloaded: closed + 1 };
+}
+
+function ensureCentralSchema() {
+  centralHandle.exec(`
   PRAGMA journal_mode = WAL;
   PRAGMA foreign_keys = ON;
 
@@ -242,12 +283,15 @@ db.exec(`
   );
 `);
 
-// Safe migrations for existing SQLite databases
-try { db.exec('ALTER TABLE products ADD COLUMN min_stock INTEGER NOT NULL DEFAULT 5'); } catch {}
-try { db.exec('ALTER TABLE products ADD COLUMN supplier_id TEXT'); } catch {}
-try { db.exec("ALTER TABLE custom_tools ADD COLUMN sample_input TEXT NOT NULL DEFAULT ''"); } catch {}
-try { db.exec("ALTER TABLE proposals ADD COLUMN doc_type TEXT NOT NULL DEFAULT 'proposta'"); } catch {}
-try { db.exec("ALTER TABLE agents ADD COLUMN skills_json TEXT NOT NULL DEFAULT '[]'"); } catch {}
+  // Safe migrations for existing SQLite databases
+  try { centralHandle.exec('ALTER TABLE products ADD COLUMN min_stock INTEGER NOT NULL DEFAULT 5'); } catch {}
+  try { centralHandle.exec('ALTER TABLE products ADD COLUMN supplier_id TEXT'); } catch {}
+  try { centralHandle.exec("ALTER TABLE custom_tools ADD COLUMN sample_input TEXT NOT NULL DEFAULT ''"); } catch {}
+  try { centralHandle.exec("ALTER TABLE proposals ADD COLUMN doc_type TEXT NOT NULL DEFAULT 'proposta'"); } catch {}
+  try { centralHandle.exec("ALTER TABLE agents ADD COLUMN skills_json TEXT NOT NULL DEFAULT '[]'"); } catch {}
+}
+
+ensureCentralSchema();
 
 export function getSetting(key, fallback = null) {
   const row = db.prepare('SELECT value FROM settings WHERE key = ?').get(key);
