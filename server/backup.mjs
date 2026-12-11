@@ -158,6 +158,16 @@ async function ghRaw(name) {
   return Buffer.from(await res.arrayBuffer());
 }
 
+// كاش لقائمة النسخ: كل استعادة كانت تطلب القائمة من GitHub API، وكثرة الطلبات
+// تُرجع 403. القائمة تتغير كل دقيقتين فحفظها 10 دقايق آمن ويقلل الطلبات كثيرًا.
+let listCache = { at: 0, names: [] };
+async function ghListCached() {
+  if (listCache.names.length && Date.now() - listCache.at < 10 * 60 * 1000) return listCache.names;
+  const names = await ghList();
+  if (names.length) listCache = { at: Date.now(), names };
+  return names;
+}
+
 async function ghList() {
   const url = `${API_BASE}/repos/${REPO}/contents/snapshots?ref=${encodeURIComponent(BRANCH)}`;
   let lastStatus = 0;
@@ -174,7 +184,7 @@ async function ghList() {
     } catch (error) {
       lastStatus = lastStatus || 0;
     }
-    if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 1500 * (attempt + 1)));
+    if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 6000 * (attempt + 1)));
   }
   throw new Error(`list: HTTP ${lastStatus || 'network'}`);
 }
@@ -841,7 +851,7 @@ export async function restoreIfNeeded({ force = false, reason = 'بداية' } =
   const failed = [];
   let skipped = 0;
   try {
-    const names = await ghList();
+    const names = await ghListCached();
     const groups = groupSnapshots(names);
     if (!groups.size) {
       log('ما في نسخة احتياطية للاستعادة');
