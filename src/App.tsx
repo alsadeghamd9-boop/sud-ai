@@ -114,6 +114,7 @@ const ProposalsModule = lazyNamed(() => import('./components/ProposalsModule'), 
 const OperationsRoom = lazyNamed(() => import('./components/OperationsRoom'), 'OperationsRoom');
 const PedagioModule = lazyNamed(() => import('./components/PedagioModule'), 'PedagioModule');
 const ConnectionsHub = lazyNamed(() => import('./components/ConnectionsHub'), 'ConnectionsHub');
+const NichePacksModule = lazyNamed(() => import('./components/NichePacksModule'), 'NichePacksModule');
 import {
   AudioWave,
   EnergyBar,
@@ -124,7 +125,7 @@ import {
   WeekPillBars,
 } from './components/BentoWidgets';
 
-type NavTab = 'dashboard' | 'inbox' | 'kanban' | 'proposals' | 'customers' | 'tracking' | 'cash' | 'workflow' | 'agents' | 'operations' | 'catalog' | 'meetings' | 'connections' | 'pedagio';
+type NavTab = 'dashboard' | 'inbox' | 'kanban' | 'proposals' | 'customers' | 'tracking' | 'cash' | 'workflow' | 'agents' | 'operations' | 'catalog' | 'meetings' | 'connections' | 'pedagio' | 'packs';
 type AgentsSubTab = 'consulta' | 'mapa' | 'biblioteca' | 'conectadas' | 'agentes' | 'skills';
 type ConnSubTab = 'wa' | 'voice' | 'ai' | 'mcp';
 type CashSubTab = 'visao' | 'pix' | 'custos' | 'estoque' | 'previa';
@@ -144,6 +145,7 @@ const NAV_TABS: NavTab[] = [
   'meetings',
   'connections',
   'pedagio',
+  'packs',
 ];
 const AGENTS_SUBS: AgentsSubTab[] = ['consulta', 'mapa', 'biblioteca', 'conectadas', 'agentes', 'skills'];
 const CONN_SUBS: ConnSubTab[] = ['wa', 'voice', 'ai', 'mcp'];
@@ -199,6 +201,7 @@ const SCREEN_META: Record<NavTab, { overline: string; title: string; subtitle: s
   meetings: { overline: 'المواعيد', title: 'الأجندة', subtitle: '' },
   connections: { overline: 'النظام', title: 'الإعدادات', subtitle: '' },
   pedagio: { overline: 'المجتمع', title: 'المجتمع', subtitle: '' },
+  packs: { overline: 'الإعدادات', title: 'المجالات', subtitle: '' },
 };
 
 export default function App() {
@@ -1309,6 +1312,19 @@ export default function App() {
                 {!sidebarMini && 'الكتالوج'}
               </span>
               {!sidebarMini && <span className="nav-count">{data.unifiedMetrics?.sidebar.catalog ?? data.products.length}</span>}
+            </button>
+
+            <button
+              className={`nav-item ${tab === 'packs' ? 'active' : ''}`}
+              type="button"
+              title="المجالات"
+              onClick={() => setTab('packs')}
+            >
+              <span className="nav-item-left">
+                <Sparkles size={17} />
+                {!sidebarMini && 'المجالات'}
+              </span>
+              {!sidebarMini && <span className="nav-count">{data.activePacks?.length ?? 0}</span>}
             </button>
           </nav>
 
@@ -3208,6 +3224,16 @@ export default function App() {
               setAgentsSubTab('consulta');
               setTab('agents');
             }}
+          />
+        )}
+
+        {/* شاشة المجالات: تفعيل باكات المجالات الستة وحفظها */}
+        {tab === 'packs' && (
+          <NichePacksModule
+            packs={data.packs || []}
+            activePacks={data.activePacks || []}
+            refresh={loadBootstrap}
+            toast={showToast}
           />
         )}
 
