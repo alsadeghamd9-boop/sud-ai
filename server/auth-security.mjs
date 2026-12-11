@@ -479,7 +479,8 @@ export function registerAuthRoutes(app) {
   });
 
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true });
+    // RENDER_GIT_COMMIT يوفره Render: يبيّن أي إصدار يعمل الآن فعلاً.
+    res.json({ ok: true, commit: process.env.RENDER_GIT_COMMIT || null, uptimeSeconds: Math.round(process.uptime()) });
   });
 
   app.get('/api/auth/status', (req, res) => {
