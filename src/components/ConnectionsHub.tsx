@@ -140,6 +140,9 @@ type BackupStatus = {
   lastRestoreReason: string | null;
   restoredFiles: string[];
   skippedFiles: number;
+  uploadBlocked?: boolean;
+  uploadBlockedReason?: string | null;
+  blockedUploadFiles?: string[];
   localFileCount?: number;
   localFiles?: { file: string; bytes: number; tables: number; rows: number; businessRows: number; modifiedAt: string | null }[];
   remoteSnapshotCount?: number;
@@ -1566,6 +1569,11 @@ export function ConnectionsHub({
                 )}
                 {backup.lastError && (
                   <span role="alert" style={{ color: '#dc2626' }}>خطأ الرفع: {backup.lastError}</span>
+                )}
+                {backup.uploadBlocked && (
+                  <span role="alert" style={{ color: '#dc2626' }}>
+                    الرفع متوقف لحماية النسخ القديمة: {backup.uploadBlockedReason || 'فشلت الاستعادة'}
+                  </span>
                 )}
               </div>
             )}

@@ -35,6 +35,9 @@ const status = {
   lastRestoreReason: null,
   restoredFiles: [],
   skippedFiles: 0,
+  uploadBlocked: false,
+  uploadBlockedReason: null,
+  blockedUploadFiles: [],
   intervalMinutes: INTERVAL_MIN,
   keepDaily: KEEP_DAILY,
   branch: BRANCH,
@@ -234,11 +237,22 @@ function snapshotDb(file) {
 async function uploadAll() {
   const files = dbFiles();
   if (!files.length) return 0;
+  // لو الاستعادة فشلت، الرفع ممكن يكتب قاعدة فارغة فوق نسخة سليمة. نوقف الرفع بالكامل.
+  if (status.uploadBlocked) {
+    warn(`الرفع متوقف: ${status.uploadBlockedReason || 'فشلت الاستعادة'}. ما نرفع فوق نسخة ممكن تكون سليمة.`);
+    return 0;
+  }
   await ensureBranch();
   let count = 0;
+  const blocked = new Set(status.blockedUploadFiles || []);
   for (const file of files) {
     // ملف واحد فاشل ما يوقف رفع باقي الملفات ولا يوقف حلقة النسخ.
     const relative = path.relative(DATA_DIR, file);
+    const relativeKey = relative.split(path.sep).join('/');
+    if (blocked.has(relativeKey)) {
+      warn(`تخطي رفع ${relativeKey}: استعادته فشلت في هذا التشغيل`);
+      continue;
+    }
     try {
       const raw = snapshotDb(file);
       if (raw.length < MIN_BYTES) { warn(`تخطي ${relative}: الحجم صغير`); continue; }
@@ -458,6 +472,7 @@ export async function restoreIfNeeded({ force = false, reason = 'بداية' } =
     if (!groups.size) {
       log('ما في نسخة احتياطية للاستعادة');
     }
+    const blockedNow = new Set(status.blockedUploadFiles || []);
     for (const [baseName, list] of groups) {
       const target = restoreTargetFor(baseName);
       if (!target) continue;
@@ -485,16 +500,22 @@ export async function restoreIfNeeded({ force = false, reason = 'بداية' } =
         const result = await restoreOne(target, candidates);
         if (result.ok) {
           restored.push(relative);
+          blockedNow.delete(relative);
           log(`تمت استعادة ${relative} (${result.rows} صف، ${result.tables} جدول)`);
         } else {
           failed.push(`${relative}: ${result.error}`);
+          blockedNow.add(relative);
           warn(`تعذّرت استعادة ${relative}: ${result.error}`);
         }
       } catch (error) {
         failed.push(`${relative}: ${String(error?.message || error)}`);
+        blockedNow.add(relative);
         warn(`تعذّرت استعادة ${relative}: ${String(error?.message || error)}`);
       }
     }
+    status.uploadBlocked = false;
+    status.uploadBlockedReason = null;
+    status.blockedUploadFiles = [...blockedNow];
     status.lastRestoreAt = restored.length > 0 ? new Date().toISOString() : status.lastRestoreAt;
     status.lastRestoreCount = restored.length;
     status.restoredFiles = restored;
@@ -503,7 +524,10 @@ export async function restoreIfNeeded({ force = false, reason = 'بداية' } =
     log(`الاستعادة (${reason}): ${restored.length} ملف مستعاد، ${skipped} ملف محلي أحدث ما اتلمس${failed.length ? `، ${failed.length} فشل` : ''}`);
   } catch (error) {
     status.lastRestoreError = `فشلت الاستعادة: ${String(error?.message || error)}`;
-    warn(status.lastRestoreError);
+    // قائمة النسخ نفسها فشلت: ما نعرف أي ملف سليم، فالرفع كله يتوقف لهذا التشغيل.
+    status.uploadBlocked = true;
+    status.uploadBlockedReason = status.lastRestoreError;
+    warn(`${status.lastRestoreError} — الرفع متوقف لحماية النسخ القديمة`);
   }
   return getBackupStatus();
 }
