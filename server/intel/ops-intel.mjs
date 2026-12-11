@@ -8,6 +8,7 @@ import { sdg } from '../money.mjs';
 import { buildClientContext, listStaleLeads, topCampaigns, buildOpsSnapshot } from './context.mjs';
 import { comparePeriods, objectionStats, openOpportunities } from './crm360.mjs';
 import { recallLearnings } from './memory.mjs';
+import { stageAr } from './ui-ar.mjs';
 
 function fold(s) {
   return String(s || '')
@@ -328,7 +329,7 @@ export function recoveryOpportunities({ days = 5, limit = 20 } = {}) {
       problem: `عميل محتمل متوقف (${days} يومًا أو أكثر) بلا حركة`,
       evidence: [
         `آخر رسالة=${s.last_message_at || 'فارغ'}`,
-        `المرحلة=${s.stage}`,
+        `المرحلة=${stageAr(s.stage)}`,
         ii ? `الإشارات: ${ii.intents.map((x) => x.label).join(', ')}` : 'لا إشارة موسومة في الرسائل الأخيرة',
       ],
       entities: [{ type: 'contact', id: s.id, name: s.name }],
@@ -371,7 +372,7 @@ export function recoveryOpportunities({ days = 5, limit = 20 } = {}) {
     if ((hot.stale5d || []).some((s) => s.id === h.id)) {
       recs.push({
         problem: 'صفقة بقيمة ومتوقفة 5 أيام أو أكثر',
-        evidence: [`المرحلة=${h.stage}`, `الصفقة=${h.deal_value}`],
+        evidence: [`المرحلة=${stageAr(h.stage)}`, `الصفقة=${h.deal_value}`],
         entities: [{ type: 'contact', id: h.id, name: h.name }],
         impact: `${sdg(h.deal_value, 0)} مفتوحة`,
         priority: 'alta',

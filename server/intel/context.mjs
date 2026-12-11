@@ -4,6 +4,7 @@
  */
 import { db } from '../db.mjs';
 import { sdg } from '../money.mjs';
+import { stageAr } from './ui-ar.mjs';
 
 function fold(s) {
   return String(s || '')
@@ -261,7 +262,7 @@ export function formatClientDossier(ctx) {
   const c = ctx.contact;
   const o = c.origin;
   return lines(
-    `**${c.name}** · ${c.stage}${c.niche && c.niche !== 'geral' ? ` · ${c.niche}` : ''}`,
+    `**${c.name}** · ${stageAr(c.stage)}${c.niche && c.niche !== 'geral' ? ` · ${c.niche}` : ''}`,
     c.phone ? `Zap: ${c.phone}` : null,
     c.email ? `E-mail: ${c.email}` : null,
     c.doc ? `Doc: ${c.doc}` : null,
@@ -368,7 +369,7 @@ export function answerCrmIntel(question) {
         `${stale.length} عميل محتمل بلا حركة حديثة:`,
         ...stale.map(
           (c) =>
-            `· ${c.name} · ${c.stage} · آخرها ${c.last_message_at || 'الإنشاء'} · ${c.origin_campaign || 'بلا حملة'}`
+            `· ${c.name} · ${stageAr(c.stage)} · آخرها ${c.last_message_at || 'الإنشاء'} · ${c.origin_campaign || 'بلا حملة'}`
         )
       ),
       {
@@ -446,7 +447,7 @@ export function answerCrmIntel(question) {
       lines(
         ...buyers.map(
           (b) =>
-            `· ${b.name} · ${sdg(b.revenue, 0)}${b.orders ? ` · ${b.orders} طلب` : ''} · ${b.stage}${b.origin_campaign ? ` · ${b.origin_campaign}` : ''}`
+            `· ${b.name} · ${sdg(b.revenue, 0)}${b.orders ? ` · ${b.orders} طلب` : ''} · ${stageAr(b.stage)}${b.origin_campaign ? ` · ${b.origin_campaign}` : ''}`
         )
       ),
       { data: { buyers } }
@@ -474,14 +475,14 @@ export function answerCrmIntel(question) {
               'صفقات مفتوحة بقيمة:',
               ...hot.map(
                 (c) =>
-                  `· ${c.name} · ${c.stage} · ${sdg(c.deal_value, 0)} · ${c.last_message_at || 'بلا رسالة'}`
+                  `· ${c.name} · ${stageAr(c.stage)} · ${sdg(c.deal_value, 0)} · ${c.last_message_at || 'بلا رسالة'}`
               )
             )
           : 'لا صفقة مفتوحة بقيمة مُدخلة.',
         stale.length
           ? lines(
               'متوقفون (5 أيام أو أكثر):',
-              ...stale.slice(0, 8).map((c) => `· ${c.name} · ${c.stage}`)
+              ...stale.slice(0, 8).map((c) => `· ${c.name} · ${stageAr(c.stage)}`)
             )
           : null
       ),
@@ -530,7 +531,7 @@ export function answerCrmIntel(question) {
           hits.length > 1
             ? lines(
                 'أسماء مشابهة:',
-                ...hits.slice(1).map((h) => `· ${h.name} · ${h.stage}`)
+                ...hits.slice(1).map((h) => `· ${h.name} · ${stageAr(h.stage)}`)
               )
             : null;
         return pack(`Ficha · ${exact.name}`, lines(formatClientDossier(ctx), more), {
@@ -611,7 +612,7 @@ export function answerCrmIntel(question) {
           ? lines(
               'ملاحظات في عملاء محتملين مفتوحين:',
               ...lost.map(
-                (c) => `· ${c.name} (${c.stage}): ${String(c.notes).slice(0, 120)}`
+                (c) => `· ${c.name} (${stageAr(c.stage)}): ${String(c.notes).slice(0, 120)}`
               )
             )
           : null,

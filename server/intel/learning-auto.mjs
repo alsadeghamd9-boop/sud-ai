@@ -6,6 +6,7 @@ import { db, getSetting, setSetting } from '../db.mjs';
 import { saveLearning, listLearnings } from './memory.mjs';
 import { rebuildKnowledgeGraph } from './graph.mjs';
 import { reindexLocalEmbeddings } from './embeddings-local.mjs';
+import { stageAr } from './ui-ar.mjs';
 
 const DEFAULT_AUTO_LEARN_CONFIG = {
   enabled: true,
@@ -190,7 +191,7 @@ export function runAutoLearningPass({ force = false } = {}) {
     );
     const body = [
       `${s.items.length} مقتطفًا من رسائل العملاء في القاعدة يدعم هذا النمط.`,
-      ...s.items.slice(0, 5).map((i) => `· ${i.name} (${i.stage}): «${i.body}»`),
+      ...s.items.slice(0, 5).map((i) => `· ${i.name} (${stageAr(i.stage)}): «${i.body}»`),
       'النوع: ملاحظ من الرسائل — راجعه إذا تغيّر المسار.',
     ].join('\n');
     const conf = Math.min(0.85, 0.4 + s.items.length * 0.05);
@@ -255,7 +256,7 @@ export function maybeAutoLearnFromInvestigation(question, result) {
       title,
       body: linesSafe(
         `${stale.length} عميلًا بلا حركة (دليل من قاعدة البيانات).`,
-        ...stale.slice(0, 5).map((c) => `· ${c.name} · ${c.stage}`),
+        ...stale.slice(0, 5).map((c) => `· ${c.name} · ${stageAr(c.stage)}`),
         'توصية — أكّد قبل المتابعة الجماعية.'
       ),
       origin: 'auto-reasoner',

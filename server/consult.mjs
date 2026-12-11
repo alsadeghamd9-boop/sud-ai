@@ -55,6 +55,7 @@ import { orchestrate } from './intel/orchestrator.mjs';
 import { saveLearning, recallLearnings } from './intel/memory.mjs';
 import { getLiveMindMap, rebuildKnowledgeGraph } from './intel/graph.mjs';
 import { reindexConsultFts } from './intel/search.mjs';
+import { stageAr } from './intel/ui-ar.mjs';
 import { reason, isCrmish, interpret } from './intel/reasoner.mjs';
 import { groundContext, isFollowUpQuestion } from './intel/session-context.mjs';
 
@@ -404,7 +405,7 @@ async function runWhoIs(subjectRaw) {
       blocks.push(
         'Na base de contatos:\n' +
           contacts
-            .map((c) => `· **${c.name}** · ${c.phone || '—'}${c.stage ? ` · ${c.stage}` : ''}`)
+            .map((c) => `· **${c.name}** · ${c.phone || '—'}${c.stage ? ` · ${stageAr(c.stage)}` : ''}`)
             .join('\n')
       );
       sources.push({ name: 'CRM · contatos', note: `${contacts.length} hit(s)` });
@@ -1715,7 +1716,7 @@ function answerFromOpsContext(question, context = {}) {
       `CRM · ${name}`,
       lines(
         'Na base:',
-        ...matches.map((m) => `· ${m.name} · ${m.phone}${m.stage ? ` · ${m.stage}` : ''} — ${m.reason}`)
+        ...matches.map((m) => `· ${m.name} · ${m.phone}${m.stage ? ` · ${stageAr(m.stage)}` : ''} — ${m.reason}`)
       )
     );
   }

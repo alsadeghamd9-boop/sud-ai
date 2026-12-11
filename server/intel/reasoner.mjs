@@ -13,7 +13,7 @@ import {
 } from './session-context.mjs';
 import { mentionedAgents, agentRoster, kindLabel } from './ops-intel.mjs';
 import { resolveComparePeriods } from './periods.mjs';
-import { NO, stallAr, phaseAr, toolAr } from './ui-ar.mjs';
+import { NO, stallAr, stageAr, phaseAr, toolAr } from './ui-ar.mjs';
 import { sdg } from '../money.mjs';
 
 const PRIORITY_LABELS = { alta: 'عالية', media: 'متوسطة', baixa: 'منخفضة' };
@@ -969,7 +969,7 @@ function buildEvidence(traces) {
     }
     const d = t.data || {};
     if (t.tool === 'get_client_context' && d.client?.contact) {
-      found.push(`جهة الاتصال ${d.client.contact.name} · المرحلة ${d.client.contact.stage}`);
+      found.push(`جهة الاتصال ${d.client.contact.name} · المرحلة ${stageAr(d.client.contact.stage)}`);
     }
     if (t.tool === 'search_contacts') found.push(`${d.count || 0} جهة اتصال في البحث`);
     if (t.tool === 'ops_snapshot') {
@@ -1250,7 +1250,7 @@ function synthesize(question, traces, context, interp, meta) {
     if (/\b(deal|valor|negocio|negócio)\b/.test(ql)) {
       parts.push(
         `**${c.name}** · قيمة الصفقة: ${sdg(c.dealValue)}`,
-        `المرحلة: ${c.stage}`
+        `المرحلة: ${stageAr(c.stage)}`
       );
     } else if (/\b(origem|utm)\b/.test(ql)) {
       parts.push(
@@ -1260,7 +1260,7 @@ function synthesize(question, traces, context, interp, meta) {
           : '· المصدر غير مسنَد لهذه الجهة (حقول المصدر فارغة).'
       );
     } else if (/\b(stage|estagio|estágio)\b/.test(ql)) {
-              parts.push(`**${c.name}** · المرحلة: ${c.stage}`);
+              parts.push(`**${c.name}** · المرحلة: ${stageAr(c.stage)}`);
     } else {
       parts.push(clientBlock);
     }
@@ -1269,7 +1269,7 @@ function synthesize(question, traces, context, interp, meta) {
   } else if (data.contacts?.length) {
     parts.push(
       'جهات الاتصال في القاعدة:',
-      ...data.contacts.map((c) => `· ${c.name} · ${c.stage}${c.campaign ? ` · ${c.campaign}` : ''}`)
+      ...data.contacts.map((c) => `· ${c.name} · ${stageAr(c.stage)}${c.campaign ? ` · ${c.campaign}` : ''}`)
     );
   }
 
@@ -1290,7 +1290,7 @@ function synthesize(question, traces, context, interp, meta) {
           .slice(0, 12)
           .map(
             (c) =>
-              `· ${c.name} · ${c.stage}${c.origin?.campaign ? ` · ${c.origin.campaign}` : ''}${c.agents?.length ? ` · ${c.agents.join(',')}` : ''}${c.proposals?.length ? ` · ${c.proposals.length} prop.` : ''}`
+              `· ${c.name} · ${stageAr(c.stage)}${c.origin?.campaign ? ` · ${c.origin.campaign}` : ''}${c.agents?.length ? ` · ${c.agents.join(',')}` : ''}${c.proposals?.length ? ` · ${c.proposals.length} عرض` : ''}`
           )
       );
       if (!f.count) {
@@ -1305,7 +1305,7 @@ function synthesize(question, traces, context, interp, meta) {
       `عروض بلا رد من العميل: ${data.proposalsNoReply.count}`,
       ...(data.proposalsNoReply.items || [])
         .slice(0, 10)
-        .map((p) => `· ${p.name} · ${p.title || 'عرض'} · ${p.daysSince ?? '?'} يومًا · ${p.stage}`)
+        .map((p) => `· ${p.name} · ${p.title || 'عرض'} · ${p.daysSince ?? '?'} يومًا · ${stageAr(p.stage)}`)
     );
   }
 
@@ -1323,7 +1323,7 @@ function synthesize(question, traces, context, interp, meta) {
     parts.push(
       '',
       `يحتاجون متابعة (${data.stale.days} يومًا):`,
-      ...data.stale.leads.slice(0, 10).map((c) => `· ${c.name} · ${c.stage} · ${c.last_message_at || 'بلا رسالة'}`)
+      ...data.stale.leads.slice(0, 10).map((c) => `· ${c.name} · ${stageAr(c.stage)} · ${c.last_message_at || 'بلا رسالة'}`)
     );
   } else if (data.stale && Array.isArray(data.stale.leads) && data.stale.leads.length === 0) {
     parts.push('', `لا عميل محتمل متوقف أكثر من ${data.stale.days} يومًا (حسب آخر رسالة).`);
@@ -1373,7 +1373,7 @@ function synthesize(question, traces, context, interp, meta) {
     parts.push(
       '',
       'الفرص:',
-      ...(o.valuedOpen || []).slice(0, 8).map((c) => `· ${c.name} · ${c.stage} · ${sdg(c.deal_value, 0)}`),
+      ...(o.valuedOpen || []).slice(0, 8).map((c) => `· ${c.name} · ${stageAr(c.stage)} · ${sdg(c.deal_value, 0)}`),
       (o.stale5d || []).length ? `${o.stale5d.length} متوقف 5 أيام أو أكثر` : null,
       (o.proposalsNoReply || []).length ? `${o.proposalsNoReply.length} عرض بلا رد` : null
     );
@@ -1521,7 +1521,7 @@ function synthesize(question, traces, context, interp, meta) {
       parts.push(...e.agents.slice(0, 3).map((a) => `· وكيل: ${a.name}${a.role ? ` (${a.role})` : ''}`));
     }
     if (e.contacts?.length) {
-      parts.push(...e.contacts.slice(0, 3).map((c) => `· جهة اتصال: ${c.name} · ${c.stage}`));
+      parts.push(...e.contacts.slice(0, 3).map((c) => `· جهة اتصال: ${c.name} · ${stageAr(c.stage)}`));
     }
     if (e.note) parts.push(e.note);
   }
@@ -1539,7 +1539,7 @@ function synthesize(question, traces, context, interp, meta) {
     parts.push(
       '',
       `الأداء · ${a.agent}: ${a.contactsTouched} جهة اتصال · طلبات ${sdg(a.orderRevenue, 0)}`,
-      ...(a.contacts || []).slice(0, 8).map((c) => `· ${c.name} · ${c.stage} · ${c.msgs} رسالة`)
+      ...(a.contacts || []).slice(0, 8).map((c) => `· ${c.name} · ${stageAr(c.stage)} · ${c.msgs} رسالة`)
     );
   }
   if (data.periodCompare) {
@@ -1582,7 +1582,7 @@ function synthesize(question, traces, context, interp, meta) {
         .slice(0, 8)
         .map(
           (c) =>
-            `· ${c.name} · ${c.stage} · ${c.intents.map((i) => i.label).join(', ')} · “${c.samples?.[0]?.body}” (msg ${c.samples?.[0]?.messageId})`
+            `· ${c.name} · ${stageAr(c.stage)} · ${c.intents.map((i) => i.label).join(', ')} · “${c.samples?.[0]?.body}” (msg ${c.samples?.[0]?.messageId})`
         ),
       p.contradictions?.length
         ? `تعارضات المرحلة×الرسالة: ${p.contradictions.length}`
@@ -1593,7 +1593,7 @@ function synthesize(question, traces, context, interp, meta) {
     const j = data.journey;
     parts.push(
       '',
-      `الرحلة · ${j.contact?.name} (${j.contact?.stage})`,
+      `الرحلة · ${j.contact?.name} (${stageAr(j.contact?.stage)})`,
       j.advanced?.length ? `التقدّم: ${j.advanced.join(' · ')}` : null,
       j.stall ? `التوقف: ${stallAr(j.stall.kind)} — ${j.stall.evidence || ''}` : null,
       ...((j.events || []).slice(-8).map((e) => `· ${String(e.at || '').slice(0, 16)} · ${e.label}`))
