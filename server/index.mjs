@@ -3,8 +3,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { db, getSetting, localDate, reloadOpenDatabases, setSetting, uid } from './db.mjs';
-import { getBackupDiagnostics, getBackupStatus, runRestoreNow, setDatabaseReopenHook, startBackupLoop } from './backup.mjs';
+import { db, centralDb, DB_PATH, DATA_DIR, getSetting, localDate, reloadOpenDatabases, setSetting, uid } from './db.mjs';
+import { backupWhatsAppNow, getBackupDiagnostics, getBackupStatus, runBackupNow, runRestoreNow, setDatabaseReopenHook, startAuthWatcher, startBackupLoop } from './backup.mjs';
 
 // بعد أي استعادة: نعيد فتح قواعد البيانات في نفس العملية، بدون إعادة تشغيل الخدمة.
 setDatabaseReopenHook(() => reloadOpenDatabases());
@@ -96,6 +96,80 @@ app.post('/api/backup/restore', async (_req, res) => {
   } catch (err) {
     res.status(500).json({ ok: false, error: `تعذّرت الاستعادة: ${err?.message || err}` });
   }
+});
+
+// تشخيص محمي: أرقام القاعدة المركزية وقاعدة المستخدم الحالي، وآخر رفع/استعادة، وحالة واتساب.
+// يُستخدم لمقارنة الأرقام قبل التغيير وبعده.
+app.get('/api/diag', async (req, res) => {
+  const countTables = (conn) => {
+    const out = { conversations: 0, messages: 0, contacts: 0, orders: 0, proposals: 0 };
+    for (const table of ['contacts', 'messages', 'orders', 'proposals']) {
+      try {
+        out[table] = Number(conn.prepare(`SELECT COUNT(*) AS n FROM "${table}"`).get()?.n || 0);
+      } catch {}
+    }
+    out.conversations = out.contacts;
+    return out;
+  };
+  const fileInfo = (file) => {
+    try {
+      if (!file || !fs.existsSync(file)) return { exists: false, bytes: 0, modifiedAt: null };
+      const stat = fs.statSync(file);
+      return { exists: true, bytes: stat.size, modifiedAt: new Date(stat.mtimeMs).toISOString() };
+    } catch {
+      return { exists: false, bytes: 0, modifiedAt: null };
+    }
+  };
+  const tenantFile = DB_PATH === ':memory:' ? null : path.join(DATA_DIR, 'tenants', String(req.authUser?.id || ''), 'crm.sqlite');
+  const authDir = path.join(DATA_DIR, 'baileys-auth');
+  let authDirFileCount = 0;
+  try { authDirFileCount = fs.readdirSync(authDir).filter((f) => fs.statSync(path.join(authDir, f)).isFile()).length; } catch {}
+  const backup = getBackupStatus();
+  let users = 0;
+  let sessions = 0;
+  try { users = Number(centralDb.prepare('SELECT COUNT(*) AS n FROM auth_users').get()?.n || 0); } catch {}
+  try { sessions = Number(centralDb.prepare('SELECT COUNT(*) AS n FROM auth_sessions WHERE expires_at > ?').get(new Date().toISOString())?.n || 0); } catch {}
+  res.json({
+    ok: true,
+    at: new Date().toISOString(),
+    dataDir: DATA_DIR,
+    central: {
+      file: DB_PATH,
+      ...fileInfo(DB_PATH === ':memory:' ? null : DB_PATH),
+      counts: countTables(centralDb),
+      users,
+      sessions,
+    },
+    user: {
+      id: req.authUser?.id || null,
+      file: tenantFile,
+      ...fileInfo(tenantFile),
+      counts: countTables(db),
+    },
+    backup: {
+      configured: backup.configured,
+      lastUploadAt: backup.lastSuccessAt,
+      lastUploadError: backup.lastError,
+      lastRestoreAt: backup.lastRestoreAt,
+      lastRestoreAttemptAt: backup.lastRestoreAttemptAt,
+      lastRestoreReason: backup.lastRestoreReason,
+      lastRestoreError: backup.lastRestoreError,
+      restoredFileCount: backup.restoredFiles.length,
+      restoredFiles: backup.restoredFiles,
+      restoreChecks: backup.restoreChecks,
+      restoring: backup.restoring,
+      uploadBlocked: backup.uploadBlocked,
+      uploadBlockedReason: backup.uploadBlockedReason,
+      lastAuthBackupAt: backup.lastAuthBackupAt,
+      authBackupError: backup.authBackupError,
+    },
+    whatsapp: {
+      ...getWhatsAppStatus(),
+      hasSavedSession: fs.existsSync(path.join(authDir, 'creds.json')),
+      authDirFileCount,
+      authWatchActive: backup.authWatchActive,
+    },
+  });
 });
 
 const MEDIA_DIR = path.resolve(__dirname, '..', 'data', 'media');
@@ -402,6 +476,22 @@ app.post('/api/settings/pix', (req, res) => {
 app.get('/api/whatsapp/status', (_req, res) => res.json(getWhatsAppStatus()));
 app.post('/api/whatsapp/connect', async (_req, res) => res.json(await connectWhatsApp()));
 app.post('/api/whatsapp/disconnect', async (req, res) => res.json(await disconnectWhatsApp(Boolean(req.body?.wipe))));
+// نسخة يدوية فورية من مجلد جلسة واتساب (محمية بتسجيل الدخول).
+app.post('/api/whatsapp/backup', async (_req, res) => {
+  try {
+    res.json(await backupWhatsAppNow('يدوي'));
+  } catch (err) {
+    res.status(500).json({ ok: false, error: `تعذّر نسخ جلسة واتساب: ${err?.message || err}` });
+  }
+});
+// نسخة يدوية فورية من قواعد البيانات (محمية بتسجيل الدخول).
+app.post('/api/backup/now', async (_req, res) => {
+  try {
+    res.json(await runBackupNow('يدوي'));
+  } catch (err) {
+    res.status(500).json({ ok: false, error: `تعذّر النسخ: ${err?.message || err}` });
+  }
+});
 
 registerWhatsAppWebhookRoutes(app, {
   onIncomingMessage: ({ phone, name, text, waId }) =>

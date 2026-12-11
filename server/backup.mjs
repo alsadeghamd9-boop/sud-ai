@@ -9,11 +9,15 @@ import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DATA_DIR = path.resolve(__dirname, '..', 'data');
+const DATA_DIR = process.env.SUDAI_DATA_DIR
+  ? path.resolve(process.env.SUDAI_DATA_DIR)
+  : path.resolve(__dirname, '..', 'data');
 // جلسة واتساب (Baileys) تعيش على قرص مؤقت في Render: تُنسخ هنا وتُشفّر بنفس المفتاح.
 const AUTH_DIR = path.join(DATA_DIR, 'baileys-auth');
 const AUTH_PREFIX = 'auth__';
 
+// BACKUP_API_BASE: عنوان GitHub API، ويُبدَّل في الاختبار بخادم وهمي.
+const API_BASE = (process.env.BACKUP_API_BASE || 'https://api.github.com').replace(/\/+$/, '');
 const PAT = (process.env.BACKUP_GITHUB_PAT || '').trim();
 const REPO = (process.env.BACKUP_REPO || '').trim();
 const PASS = (process.env.BACKUP_PASSPHRASE || '').trim();
@@ -22,6 +26,10 @@ const INTERVAL_MIN = Math.max(1, Number(process.env.BACKUP_INTERVAL_MINUTES) || 
 // عدد النسخ اليومية المحفوظة لكل ملف. صفر أو أقل يوقف التقليم.
 const KEEP_DAILY = Math.max(0, Number(process.env.BACKUP_KEEP_DAILY) || 20);
 const lastDailyKey = new Map();
+
+// قفلان: الاستعادة تمنع أي رفع، والرفع واحد في المرة الواحدة.
+let restoreInProgress = false;
+let uploadChain = Promise.resolve();
 
 const MAGIC = Buffer.from('SUDBAK1');
 const MIN_BYTES = 4096;
@@ -43,6 +51,12 @@ const status = {
   blockedUploadFiles: [],
   skippedEmptyUploads: [],
   restoredAuthFiles: [],
+  restoreChecks: [],
+  restoring: false,
+  uploadInProgress: false,
+  lastAuthBackupAt: null,
+  authBackupError: null,
+  authWatchActive: false,
   authFileCount: 0,
   lastReloadAt: null,
   lastReloadError: null,
@@ -127,7 +141,7 @@ function decrypt(buffer) {
 }
 
 async function ghRaw(name) {
-  const url = `https://api.github.com/repos/${REPO}/contents/snapshots/${encodeURIComponent(name)}?ref=${encodeURIComponent(BRANCH)}`;
+  const url = `${API_BASE}/repos/${REPO}/contents/snapshots/${encodeURIComponent(name)}?ref=${encodeURIComponent(BRANCH)}`;
   const res = await fetch(url, { headers: headers({ Accept: 'application/vnd.github.raw' }) });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`read ${name}: HTTP ${res.status}`);
@@ -135,7 +149,7 @@ async function ghRaw(name) {
 }
 
 async function ghList() {
-  const url = `https://api.github.com/repos/${REPO}/contents/snapshots?ref=${encodeURIComponent(BRANCH)}`;
+  const url = `${API_BASE}/repos/${REPO}/contents/snapshots?ref=${encodeURIComponent(BRANCH)}`;
   let lastStatus = 0;
   // عند الشبكة أو حد GitHub: ثلاث محاولات. فشل قائمة النسخ يعني ما في استعادة، فلا نستسلم بسرعة.
   for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -156,17 +170,17 @@ async function ghList() {
 }
 
 async function ensureBranch() {
-  const refRes = await fetch(`https://api.github.com/repos/${REPO}/git/ref/heads/${encodeURIComponent(BRANCH)}`, { headers: headers() });
+  const refRes = await fetch(`${API_BASE}/repos/${REPO}/git/ref/heads/${encodeURIComponent(BRANCH)}`, { headers: headers() });
   if (refRes.ok) return;
-  const repoRes = await fetch(`https://api.github.com/repos/${REPO}`, { headers: headers() });
+  const repoRes = await fetch(`${API_BASE}/repos/${REPO}`, { headers: headers() });
   if (!repoRes.ok) throw new Error(`repo: HTTP ${repoRes.status}`);
   const repo = await repoRes.json();
-  const headRes = await fetch(`https://api.github.com/repos/${REPO}/git/ref/heads/${encodeURIComponent(repo.default_branch)}`, { headers: headers() });
+  const headRes = await fetch(`${API_BASE}/repos/${REPO}/git/ref/heads/${encodeURIComponent(repo.default_branch)}`, { headers: headers() });
   if (!headRes.ok) throw new Error(`default branch: HTTP ${headRes.status}`);
   const head = await headRes.json();
   const sha = head?.object?.sha;
   if (!sha) throw new Error('default branch has no commit');
-  const create = await fetch(`https://api.github.com/repos/${REPO}/git/refs`, {
+  const create = await fetch(`${API_BASE}/repos/${REPO}/git/refs`, {
     method: 'POST',
     headers: headers({ 'Content-Type': 'application/json' }),
     body: JSON.stringify({ ref: `refs/heads/${BRANCH}`, sha }),
@@ -181,7 +195,7 @@ function gitBlobSha(buffer) {
 
 // يرجع false عندما تكون النسخة المرفوعة مطابقة للموجودة (بلا commit جديد).
 async function ghPut(name, buffer) {
-  const url = `https://api.github.com/repos/${REPO}/contents/snapshots/${encodeURIComponent(name)}`;
+  const url = `${API_BASE}/repos/${REPO}/contents/snapshots/${encodeURIComponent(name)}`;
   let sha;
   const existing = await fetch(`${url}?ref=${encodeURIComponent(BRANCH)}`, { headers: headers() });
   if (existing.ok) {
@@ -204,7 +218,7 @@ async function ghPut(name, buffer) {
 }
 
 async function ghDelete(name, sha) {
-  const url = `https://api.github.com/repos/${REPO}/contents/snapshots/${encodeURIComponent(name)}`;
+  const url = `${API_BASE}/repos/${REPO}/contents/snapshots/${encodeURIComponent(name)}`;
   const res = await fetch(url, {
     method: 'DELETE',
     headers: headers({ 'Content-Type': 'application/json' }),
@@ -217,7 +231,7 @@ async function ghDelete(name, sha) {
 // تتراكم يوميًا، فنُبقي أحدث KEEP_DAILY نسخة لكل ملف ونحذف الأقدم.
 async function pruneDaily() {
   if (KEEP_DAILY <= 0) return 0;
-  const url = `https://api.github.com/repos/${REPO}/contents/snapshots?ref=${encodeURIComponent(BRANCH)}`;
+  const url = `${API_BASE}/repos/${REPO}/contents/snapshots?ref=${encodeURIComponent(BRANCH)}`;
   const res = await fetch(url, { headers: headers() });
   if (!res.ok) return 0;
   const items = await res.json();
@@ -308,7 +322,8 @@ async function remoteHasBusinessData(snapshotName, target) {
       fs.writeFileSync(tmp, plain);
       const info = inspectDbFile(tmp);
       fs.rmSync(tmp, { force: true });
-      has = Boolean(info.ok && info.businessRows > 0);
+      // قاعدة فيها حسابات فقط (بلا محادثات) ما زالت بيانات لا يجوز الكتابة فوقها.
+      has = Boolean(info.ok && (info.businessRows > 0 || info.authUsers > 0));
     }
   } catch (error) {
     warn(`تعذّر فحص النسخة البعيدة ${snapshotName}: ${String(error?.message || error)}`);
@@ -327,6 +342,11 @@ async function uploadAll() {
   const files = dbFiles();
   const auth = authFiles();
   if (!files.length && !auth.length) return 0;
+  // حلقة النسخ كل دقيقتين: ما ترفع أي ملف قبل ما تخلص الاستعادة.
+  if (restoreInProgress) {
+    warn('تخطي الرفع: استعادة شغّالة الآن');
+    return 0;
+  }
   // لو الاستعادة فشلت، الرفع ممكن يكتب قاعدة فارغة فوق نسخة سليمة. نوقف الرفع بالكامل.
   if (status.uploadBlocked) {
     warn(`الرفع متوقف: ${status.uploadBlockedReason || 'فشلت الاستعادة'}. ما نرفع فوق نسخة ممكن تكون سليمة.`);
@@ -354,8 +374,9 @@ async function uploadAll() {
     try {
       const snapshotName = snapshotNameFor(relative);
       let info = inspectDbFile(file);
-      // حماية مطلقة: قاعدة محلية بلا محادثات/عملاء/طلبات ما ترفع فوق نسخة فيها بيانات.
-      if (!info.ok || info.businessRows === 0) {
+      // حماية مطلقة: قاعدة محلية بلا محادثات/عملاء/طلبات ولا حسابات ما ترفع فوق نسخة فيها بيانات.
+      const hasMeaningfulData = info.ok && (info.businessRows > 0 || Number(info.authUsers || 0) > 0);
+      if (!hasMeaningfulData) {
         const hasRemoteCopy = remoteSet.has(snapshotName) || dailyNamesFor(remoteNames, snapshotName).length > 0;
         if (hasRemoteCopy && await remoteHasBusinessData(snapshotName, file)) {
           // أولاً نستعيد، وبعدها نقرأ الملف من جديد. ما نرفع خالص قبل الاستعادة.
@@ -372,9 +393,14 @@ async function uploadAll() {
           info = inspectDbFile(file);
         }
         if (!info.ok || info.businessRows === 0) {
-          if (!status.skippedEmptyUploads.includes(relativeKey)) status.skippedEmptyUploads.push(relativeKey);
-          warn(`تخطي رفع ${relativeKey}: الملف بلا بيانات والنسخة البعيدة فيها بيانات. الاستعادة أولى من الكتابة فوقها.`);
-          continue;
+          // القاعدة المركزية فيها حسابات وجلسات فقط: تُرفع، وإلا ضاع تسجيل الدخول بعد كل إقلاع.
+          const centralWithAccounts = relativeKey === 'crm.sqlite' && Number(info.authUsers || 0) > 0;
+          if (!centralWithAccounts) {
+            if (!status.skippedEmptyUploads.includes(relativeKey)) status.skippedEmptyUploads.push(relativeKey);
+            warn(`تخطي رفع ${relativeKey}: الملف بلا بيانات والنسخة البعيدة فيها بيانات. الاستعادة أولى من الكتابة فوقها.`);
+            continue;
+          }
+          if (status.skippedEmptyUploads.includes(relativeKey)) status.skippedEmptyUploads = status.skippedEmptyUploads.filter((f) => f !== relativeKey);
         }
       }
       const raw = snapshotDb(file);
@@ -425,9 +451,27 @@ async function uploadAll() {
   return count;
 }
 
+// الرفع واحد في المرة الواحدة: حلقة مجدولة + رفع جلسة واتساب متزامنان يضيعان على
+// GitHub (تعارض sha) وقد يكتبان فوق بعضهما.
+function serializedUpload(reason, task) {
+  const run = uploadChain.then(async () => {
+    if (restoreInProgress) return null;
+    status.uploadInProgress = true;
+    try {
+      return await task();
+    } finally {
+      status.uploadInProgress = false;
+    }
+  });
+  uploadChain = run.catch((error) => {
+    warn(`فشل الرفع (${reason}): ${String(error?.message || error)}`);
+  });
+  return run;
+}
+
 async function runBackup(reason) {
   if (!status.configured) return;
-  try {
+  await serializedUpload(reason, async () => {
     const count = await uploadAll();
     if (count > 0) {
       status.lastSuccessAt = new Date().toISOString();
@@ -436,15 +480,96 @@ async function runBackup(reason) {
     } else {
       warn('لا توجد قاعدة بيانات لرفعها');
     }
+  });
+}
+
+// رفع جلسة واتساب فقط، فورًا. يُستدعى بعد كل اتصال ناجح وعند أي تغيير في مجلد الجلسة.
+export async function backupWhatsAppNow(reason = 'يدوي') {
+  if (!status.configured) {
+    return { ok: false, configured: false, count: 0, error: 'النسخ الاحتياطي غير مضبوط: BACKUP_REPO وBACKUP_GITHUB_PAT وBACKUP_PASSPHRASE.' };
+  }
+  if (restoreInProgress) {
+    return { ok: false, count: 0, error: 'استعادة شغّالة الآن؛ تأجل رفع الجلسة.' };
+  }
+  const files = authFiles();
+  status.authFileCount = files.length;
+  if (!files.length) {
+    return { ok: true, configured: true, count: 0, files: [], error: null };
+  }
+  const result = await serializedUpload(`جلسة واتساب: ${reason}`, async () => {
+    await ensureBranch();
+    let count = 0;
+    const uploaded = [];
+    for (const file of files) {
+      const name = authSnapshotName(file);
+      try {
+        const bytes = fs.readFileSync(file);
+        if (!bytes.length) continue;
+        const payload = encrypt(zlib.gzipSync(bytes, { level: 6 }));
+        if (await ghPut(name, payload)) count += 1;
+        uploaded.push(path.basename(file));
+      } catch (error) {
+        warn(`تعذّر رفع جلسة واتساب ${path.basename(file)}: ${String(error?.message || error)}`);
+      }
+    }
+    return { count, uploaded };
+  });
+  if (!result) {
+    return { ok: false, configured: true, count: 0, error: 'استعادة شغّالة الآن؛ تأجل رفع الجلسة.' };
+  }
+  status.authFileCount = files.length;
+  status.lastAuthBackupAt = new Date().toISOString();
+  status.authBackupError = null;
+  if (result.count > 0) log(`رُفعت جلسة واتساب (${result.count} ملف، ${reason})`);
+  return { ok: true, configured: true, count: result.count, files: result.uploaded };
+}
+
+// مراقب مجلد الجلسة: أي تغيير (بعد QR أو تجديد مفاتيح) يُرفع خلال ثوانٍ،
+// فلا يضيع الربط إذا نامت الخدمة قبل حلقة النسخ التالية.
+export function startAuthWatcher() {
+  if (!status.configured) {
+    log('مراقب جلسة واتساب متوقف: النسخ الاحتياطي غير مضبوط');
+    return;
+  }
+  if (status.authWatchActive) return;
+  try {
+    fs.mkdirSync(AUTH_DIR, { recursive: true });
+    let timer = null;
+    const watcher = fs.watch(AUTH_DIR, () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        timer = null;
+        backupWhatsAppNow('تغيير في ملفات الجلسة').catch((error) => {
+          status.authBackupError = String(error?.message || error);
+        });
+      }, 2500);
+    });
+    watcher.unref?.();
+    status.authWatchActive = true;
+    log('مراقب جلسة واتساب شغّال: أي تغيير يُرفع فورًا');
   } catch (error) {
-    status.lastError = String(error?.message || error);
-    warn(`فشل النسخ الاحتياطي: ${status.lastError}`);
+    status.authBackupError = String(error?.message || error);
+    warn(`تعذّر تشغيل مراقب جلسة واتساب: ${status.authBackupError}`);
   }
 }
 
 // جداول تُحسب في كل ملف: وجودها يمكن الملف وجدول settings يُثبت أن التهيئة تمت.
 // الجداول التجارية تقيس وجود بيانات حقيقية (محادثات، عملاء، طلبات).
-const COUNTED_TABLES = ['settings', 'contacts', 'messages', 'proposals', 'orders', 'products', 'auth_users'];
+const COUNTED_TABLES = ['settings', 'contacts', 'messages', 'proposals', 'orders', 'products', 'auth_users', 'auth_sessions'];
+
+// فحص ما بعد الاستعادة: عدد المحادثات/الرسائل/الطلبات في كل ملف مسترجع.
+function businessCounts(file) {
+  const out = { contacts: 0, messages: 0, orders: 0 };
+  try {
+    const conn = new DatabaseSync(file, { readOnly: true });
+    try {
+      for (const table of Object.keys(out)) out[table] = countRows(conn, table);
+    } finally {
+      conn.close();
+    }
+  } catch {}
+  return out;
+}
 const BUSINESS_TABLES = ['contacts', 'messages', 'proposals', 'orders', 'products'];
 
 function countRows(conn, table) {
@@ -458,7 +583,7 @@ function countRows(conn, table) {
 
 // يفتح ملف قاعدة ويقول: موجود؟ سليم؟ كم جدول وكم صف؟
 export function inspectDbFile(file) {
-  const out = { exists: false, ok: false, mtimeMs: 0, tables: 0, rows: 0, businessRows: 0 };
+  const out = { exists: false, ok: false, mtimeMs: 0, tables: 0, rows: 0, businessRows: 0, authUsers: 0, authSessions: 0 };
   try {
     if (!fs.existsSync(file)) return out;
     out.exists = true;
@@ -470,6 +595,9 @@ export function inspectDbFile(file) {
       out.ok = out.tables > 0;
       for (const table of COUNTED_TABLES) out.rows += countRows(conn, table);
       for (const table of BUSINESS_TABLES) out.businessRows += countRows(conn, table);
+      // القاعدة المركزية قد تكون بلا محادثات لكن فيها المستخدمون والجلسات: ليست فارغة.
+      out.authUsers = countRows(conn, 'auth_users');
+      out.authSessions = countRows(conn, 'auth_sessions');
     } finally {
       conn.close();
     }
@@ -499,7 +627,7 @@ export function restoreTargetFor(snapshotName) {
 export function shouldRestore(local, newestSnapshotMs, force = false) {
   if (force) return true;
   if (!local?.ok) return true;
-  if (!local?.businessRows) return true;
+  if (!local?.businessRows && !local?.authUsers) return true;
   if (!newestSnapshotMs) return false;
   return local.mtimeMs < newestSnapshotMs;
 }
@@ -538,7 +666,7 @@ export function groupSnapshots(names) {
 // تاريخ آخر commit للنسخة السريعة (اسمها ثابت، فالتاريخ من GitHub).
 async function snapshotCommitDate(name) {
   try {
-    const url = `https://api.github.com/repos/${REPO}/commits?path=${encodeURIComponent(`snapshots/${name}`)}&sha=${encodeURIComponent(BRANCH)}&per_page=1`;
+    const url = `${API_BASE}/repos/${REPO}/commits?path=${encodeURIComponent(`snapshots/${name}`)}&sha=${encodeURIComponent(BRANCH)}&per_page=1`;
     const res = await fetch(url, { headers: headers() });
     if (!res.ok) return null;
     const data = await res.json();
@@ -616,7 +744,7 @@ async function restoreOne(target, candidates, { allowEmpty = true } = {}) {
       fs.rmSync(got.tmp, { force: true });
       continue;
     }
-    if (got.check.businessRows > 0) {
+    if (got.check.businessRows > 0 || got.check.authUsers > 0) {
       if (emptyFallback) fs.rmSync(emptyFallback.tmp, { force: true });
       return commitRestore(target, got.tmp, candidate.name, got.check);
     }
@@ -659,11 +787,19 @@ async function restoreAuthOne(target, candidates) {
 // الاستعادة: كل ملف على حدة. يُستعاد الملف الغائب أو الفارغ أو الأقدم من النسخة.
 // لازم تشتغل قبل ما التطبيق يفتح قواعد البيانات.
 export async function restoreIfNeeded({ force = false, reason = 'بداية' } = {}) {
-  if (!status.configured) return getBackupStatus();
+  if (!status.configured) {
+    warn('الاستعادة متوقفة: لم تضبط BACKUP_REPO وBACKUP_GITHUB_PAT وBACKUP_PASSPHRASE');
+    return getBackupStatus();
+  }
+  // ننتظر أي رفع شغّال قبل ما نبدأ، حتى لا تكتب حلقة النسخ ملفًا أثناء الاستعادة.
+  await Promise.race([uploadChain.catch(() => {}), new Promise((resolve) => setTimeout(resolve, 15000))]);
+  restoreInProgress = true;
+  status.restoring = true;
   status.lastRestoreAttemptAt = new Date().toISOString();
   status.lastRestoreReason = reason;
   status.restoredFiles = [];
   status.restoredAuthFiles = [];
+  status.restoreChecks = [];
   const restored = [];
   const restoredAuth = [];
   const failed = [];
@@ -706,7 +842,8 @@ export async function restoreIfNeeded({ force = false, reason = 'بداية' } =
           continue;
         }
         const local = inspectDbFile(target);
-        if (!local.ok || !local.businessRows) {
+        const localHasData = local.ok && (local.businessRows > 0 || local.authUsers > 0);
+        if (!localHasData) {
           // ملف بلا بيانات: نستعيد فقط إذا في نسخة فيها بيانات. النسخة الفارغة
           // ما تكتب فوق إعدادات ومستخدمين أحدث محلياً.
           const hasData = await remoteHasBusinessData(baseName, target);
@@ -751,6 +888,17 @@ export async function restoreIfNeeded({ force = false, reason = 'بداية' } =
     status.uploadBlocked = true;
     status.uploadBlockedReason = status.lastRestoreError;
     warn(`${status.lastRestoreError} — الرفع متوقف لحماية النسخ القديمة`);
+  } finally {
+    restoreInProgress = false;
+    status.restoring = false;
+  }
+  // تحقق بعد الاستعادة: نقرأ كل ملف مسترجع ونسجّل أرقامه في status.
+  status.restoreChecks = restored.map((relative) => ({
+    file: relative,
+    ...businessCounts(path.join(DATA_DIR, relative.split('/').join(path.sep))),
+  }));
+  for (const check of status.restoreChecks) {
+    log(`تحقق ${check.file}: ${check.contacts} محادثة، ${check.messages} رسالة، ${check.orders} طلب`);
   }
   return getBackupStatus();
 }
@@ -819,4 +967,5 @@ export function startBackupLoop() {
   // أي فشل داخل الحلقة يُسجّل فقط، والحلقة تكمل.
   const timer = setInterval(() => { runBackup('مجدول').catch(() => {}); }, INTERVAL_MIN * 60 * 1000);
   timer.unref?.();
+  startAuthWatcher();
 }

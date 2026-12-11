@@ -7,6 +7,7 @@ import QRCode from 'qrcode';
 import { handleInboundMessage, recordOutgoingFromPhone } from './inbound.mjs';
 import { transcribeAudio } from './transcribe.mjs';
 import { db, onDatabaseReopen } from './db.mjs';
+import { backupWhatsAppNow } from './backup.mjs';
 
 // Conversa @lid sem o número real (senderPn): o contato fica com os dígitos do LID e a resposta
 // tem que ir para o JID @lid, não para "<dígitos>@s.whatsapp.net" (que é outro número ou nenhum).
@@ -30,8 +31,11 @@ export function jidForPhone(phone) {
 }
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const AUTH_DIR = path.resolve(__dirname, '..', 'data', 'baileys-auth');
-const MEDIA_DIR = path.resolve(__dirname, '..', 'data', 'media'); // servido em /api/media
+const DATA_DIR = process.env.SUDAI_DATA_DIR
+  ? path.resolve(process.env.SUDAI_DATA_DIR)
+  : path.resolve(__dirname, '..', 'data');
+const AUTH_DIR = path.join(DATA_DIR, 'baileys-auth');
+const MEDIA_DIR = path.join(DATA_DIR, 'media'); // servido em /api/media
 
 const MAX_MEDIA_BYTES = 25 * 1024 * 1024;
 const EXT = { 'audio/ogg': 'ogg', 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' };
@@ -179,7 +183,11 @@ export async function connectWhatsApp() {
       syncFullHistory: false,
     });
 
-    sock.ev.on('creds.update', saveCreds);
+    sock.ev.on('creds.update', () => {
+      saveCreds();
+      // تغيير المفاتيح بعد الاتصال: رفع سريع بلا انتظار حلقة النسخ.
+      backupWhatsAppNow('تحديث المفاتيح').catch(() => {});
+    });
 
     sock.ev.on('connection.update', async (update) => {
       const { connection, lastDisconnect, qr } = update;
@@ -200,6 +208,10 @@ export async function connectWhatsApp() {
           id: sock?.user?.id || '',
           name: sock?.user?.name || 'WhatsApp Conectado',
         };
+        // الربط الجديد يُرفع فورًا:Render المجاني ينام ويمسح القرص، فالنسخة هي الوسيلة الوحيدة للبقاء.
+        backupWhatsAppNow('اتصال ناجح').catch((err) => {
+          console.error('[baileys] تعذّر رفع جلسة واتساب بعد الاتصال:', err?.message || err);
+        });
       }
       if (connection === 'close') {
         const code = lastDisconnect?.error?.output?.statusCode;

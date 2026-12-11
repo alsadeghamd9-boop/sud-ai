@@ -1,11 +1,40 @@
 import crypto from 'node:crypto';
-import { centralDb as db, getSetting, setSetting, uid, initializeTenantDb, runWithTenant } from './db.mjs';
+import { centralDb as db, getSetting, setSetting, uid, initializeTenantDb, runWithTenant, onDatabaseReopen } from './db.mjs';
 
 const SESSION_COOKIE = 'zapflow_sid';
-const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+// 30 يومًا: إعادة التشغيل أو نوم خدمة Render لا تطلب تسجيل دخول من جديد.
+const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+// سر ثابت لتوقيع كوكي الجلسة. من SESSION_SECRET إن وُجد؛ وإلا يُحفظ في قاعدة
+// البيانات المركزية (وهي تُستعاد من النسخة)، فلا يتغير مع كل إقلاع.
+function sessionSecret() {
+  const fromEnv = String(process.env.SESSION_SECRET || '').trim();
+  if (fromEnv.length >= 16) return fromEnv;
+  let stored = getSetting('session_secret');
+  if (typeof stored !== 'string' || stored.length < 16) {
+    stored = crypto.randomBytes(32).toString('hex');
+    setSetting('session_secret', stored);
+  }
+  return stored;
+}
+
+function signSession(payload) {
+  return crypto.createHmac('sha256', sessionSecret()).update(payload).digest('hex');
+}
+
+function safeEqualHex(a, b) {
+  try {
+    const left = Buffer.from(String(a), 'hex');
+    const right = Buffer.from(String(b), 'hex');
+    return left.length === right.length && crypto.timingSafeEqual(left, right);
+  } catch {
+    return false;
+  }
+}
 
 // Ensure auth tables exist
-db.exec(`
+export function ensureAuthSchema() {
+  db.exec(`
   CREATE TABLE IF NOT EXISTS auth_users (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
@@ -40,6 +69,15 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_auth_sessions_token ON auth_sessions(token_hash);
   CREATE INDEX IF NOT EXISTS idx_auth_sessions_user ON auth_sessions(user_id);
 `);
+  // جيل الجلسات: إلغاء كل الجلسات يزيده، وتوقيع الكوكي يحمل الجيل.
+  try { db.exec('ALTER TABLE auth_users ADD COLUMN session_epoch INTEGER NOT NULL DEFAULT 0'); } catch {}
+}
+
+ensureAuthSchema();
+// بعد استعادة نسخة قديمة قد تنقصها جداول المصادقة: نعيد إنشاءها فورًا.
+onDatabaseReopen(() => {
+  ensureAuthSchema();
+});
 
 function sha256(input) {
   return crypto.createHash('sha256').update(String(input)).digest('hex');
@@ -138,11 +176,15 @@ function logAudit(event, req, email = null, detail = null) {
   } catch {}
 }
 
+// الكوكي يحمل: التوكن العشوائي.الانتهاء.جيل الجلسات.معرّف المستخدم.التوقيع
+// التوقيع يجعل الكوكي صالحًا بعد استعادة قاعدة أقدم من إنشاء الجلسة.
 function createSession(userId, req) {
   const rawToken = crypto.randomBytes(32).toString('hex');
   const tokenHash = sha256(rawToken);
   const now = new Date();
-  const expiresAt = new Date(now.getTime() + SESSION_TTL_MS).toISOString();
+  const expiresMs = now.getTime() + SESSION_TTL_MS;
+  const expiresAt = new Date(expiresMs).toISOString();
+  const epoch = Number(db.prepare('SELECT session_epoch FROM auth_users WHERE id = ?').get(userId)?.session_epoch || 0);
   db.prepare(
     'INSERT INTO auth_sessions (id, user_id, token_hash, ip, user_agent, expires_at, created_at, last_seen_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
   ).run(
@@ -157,18 +199,58 @@ function createSession(userId, req) {
   );
   // Cleanup expired sessions opportunistically
   db.prepare('DELETE FROM auth_sessions WHERE expires_at < ?').run(now.toISOString());
-  return rawToken;
+  const payload = `${rawToken}.${expiresMs}.${epoch}.${userId}`;
+  return `${payload}.${signSession(payload)}`;
+}
+
+function sessionUserFromRow(row) {
+  return { id: row.id, name: row.name, email: row.email, role: row.role, sessionId: row.session_id };
 }
 
 export function getSessionUser(req) {
   const cookies = parseCookies(req);
-  const rawToken = cookies[SESSION_COOKIE];
-  if (!rawToken) return null;
-  const tokenHash = sha256(rawToken);
+  const token = cookies[SESSION_COOKIE];
+  if (!token) return null;
   const nowIso = new Date().toISOString();
+
+  const parts = String(token).split('.');
+  if (parts.length === 5) {
+    const [rawToken, expiresRaw, epochRaw, userId, signature] = parts;
+    const expiresMs = Number(expiresRaw);
+    const epoch = Number(epochRaw);
+    if (!rawToken || !userId || !Number.isFinite(expiresMs) || !Number.isFinite(epoch)) return null;
+    if (expiresMs <= Date.now()) return null;
+    if (!safeEqualHex(signature, signSession(`${rawToken}.${expiresRaw}.${epochRaw}.${userId}`))) return null;
+
+    const user = db.prepare('SELECT id, name, email, role, session_epoch FROM auth_users WHERE id = ?').get(userId);
+    if (!user || Number(user.session_epoch || 0) !== epoch) return null;
+
+    const tokenHash = sha256(rawToken);
+    let row = db
+      .prepare('SELECT id as session_id FROM auth_sessions WHERE token_hash = ? AND expires_at > ?')
+      .get(tokenHash, nowIso);
+    if (!row) {
+      // الجلسة أُنشئت بعد آخر نسخة احتياطية: الكوكي الموقّع يثبت أنها جلسة صحيحة، فنعيد تسجيلها.
+      const sid = uid('ses');
+      try {
+        db.prepare(
+          'INSERT INTO auth_sessions (id, user_id, token_hash, ip, user_agent, expires_at, created_at, last_seen_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+        ).run(sid, userId, tokenHash, getClientIp(req).slice(0, 80), String(req.headers['user-agent'] || '').slice(0, 220), new Date(expiresMs).toISOString(), nowIso, nowIso);
+        row = { session_id: sid };
+      } catch {
+        return null;
+      }
+    } else {
+      db.prepare('UPDATE auth_sessions SET last_seen_at = ? WHERE id = ?').run(nowIso, row.session_id);
+    }
+    return sessionUserFromRow({ ...user, session_id: row.session_id });
+  }
+
+  // جلسات قديمة (قبل التوقيع): البحث في الجدول كما كان.
+  const tokenHash = sha256(token);
   const row = db
     .prepare(
-      `SELECT s.id as session_id, s.expires_at, u.id, u.name, u.email, u.role
+      `SELECT s.id as session_id, u.id, u.name, u.email, u.role
        FROM auth_sessions s
        JOIN auth_users u ON u.id = s.user_id
        WHERE s.token_hash = ? AND s.expires_at > ?`
@@ -176,13 +258,7 @@ export function getSessionUser(req) {
     .get(tokenHash, nowIso);
   if (!row) return null;
   db.prepare('UPDATE auth_sessions SET last_seen_at = ? WHERE id = ?').run(nowIso, row.session_id);
-  return {
-    id: row.id,
-    name: row.name,
-    email: row.email,
-    role: row.role,
-    sessionId: row.session_id,
-  };
+  return sessionUserFromRow(row);
 }
 
 export function hasAnyUser() {
@@ -575,6 +651,8 @@ export function registerAuthRoutes(app) {
   app.post('/api/auth/logout-all', (req, res) => {
     if (!req.authUser) return res.status(401).json({ error: 'لم يتم تسجيل الدخول.' });
     db.prepare('DELETE FROM auth_sessions WHERE user_id = ?').run(req.authUser.id);
+    // زيادة الجيل تُبطل كل كوكيز موقّعة قديمة، حتى لو استُعيدت قاعدة أقدم.
+    db.prepare('UPDATE auth_users SET session_epoch = session_epoch + 1 WHERE id = ?').run(req.authUser.id);
     clearSessionCookie(req, res);
     logAudit('logout_all', req, req.authUser.email, 'أُغلقت كل الجلسات');
     return res.json({ ok: true });
@@ -596,8 +674,10 @@ export function registerAuthRoutes(app) {
       new Date().toISOString(),
       user.id
     );
-    // Revoke all other sessions
-    db.prepare('DELETE FROM auth_sessions WHERE user_id = ? AND id != ?').run(user.id, req.authUser.sessionId || '');
+    // إلغاء كل الجلسات الأخرى: حذف الصفوف وزيادة الجيل، ثم جلسة جديدة لهذا الجهاز.
+    db.prepare('UPDATE auth_users SET session_epoch = session_epoch + 1 WHERE id = ?').run(user.id);
+    db.prepare('DELETE FROM auth_sessions WHERE user_id = ?').run(user.id);
+    setSessionCookie(req, res, createSession(user.id, req));
     logAudit('password_change', req, user.email, 'تغيّرت كلمة المرور وأُلغيت الجلسات الأخرى');
     return res.json({ ok: true });
   });

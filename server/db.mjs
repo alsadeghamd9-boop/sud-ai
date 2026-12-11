@@ -6,7 +6,10 @@ import { fileURLToPath } from 'node:url';
 import { AsyncLocalStorage } from 'node:async_hooks';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DATA_DIR = path.resolve(__dirname, '..', 'data');
+// SUDAI_DATA_DIR: مجلد البيانات. الافتراضي data/ بجانب المشروع، ويُبدَّل في الاختبار.
+export const DATA_DIR = process.env.SUDAI_DATA_DIR
+  ? path.resolve(process.env.SUDAI_DATA_DIR)
+  : path.resolve(__dirname, '..', 'data');
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
 export const DB_PATH = process.env.NODE_ENV === 'test' && process.env.ZAPFLOW_TEST_MEMORY === '1' ? ':memory:' : path.join(DATA_DIR, 'crm.sqlite');
