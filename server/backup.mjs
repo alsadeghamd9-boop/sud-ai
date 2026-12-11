@@ -903,6 +903,43 @@ export async function restoreIfNeeded({ force = false, reason = 'بداية' } =
   return getBackupStatus();
 }
 
+// إنقاذ الحسابات: لو ضاعت القاعدة المركزية، نأخذ أحدث نسخة مستأجر فيها حسابات ونجعلها مركزية.
+// نسخة المستأجر تُنسخ من المركزية عند إنشاء الحساب، ففيها auth_users.
+// تُستدعى بعد الاستعادة وقبل فتح قواعد البيانات (في boot.mjs).
+export function recoverCentralAuth() {
+  const centralPath = path.join(DATA_DIR, 'crm.sqlite');
+  let centralUsers = inspectDbFile(centralPath).authUsers;
+  if (centralUsers > 0) return { recovered: false, users: centralUsers };
+  const tenantsDir = path.join(DATA_DIR, 'tenants');
+  let best = null;
+  try {
+    for (const entry of fs.readdirSync(tenantsDir, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const file = path.join(tenantsDir, entry.name, 'crm.sqlite');
+      const info = inspectDbFile(file);
+      if (!info.ok || info.authUsers === 0) continue;
+      if (!best || info.mtimeMs > best.info.mtimeMs) best = { file, info };
+    }
+  } catch {}
+  if (!best) {
+    warn('لا توجد قاعدة مركزية ولا نسخة مستأجر فيها حسابات: يلزم إنشاء الحساب من جديد.');
+    return { recovered: false, users: 0 };
+  }
+  try {
+    const tmp = `${centralPath}.recover-${crypto.randomBytes(4).toString('hex')}`;
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.copyFileSync(best.file, tmp);
+    for (const suffix of ['-wal', '-shm']) fs.rmSync(`${centralPath}${suffix}`, { force: true });
+    fs.renameSync(tmp, centralPath);
+    centralUsers = inspectDbFile(centralPath).authUsers;
+    log(`أُنقذت القاعدة المركزية من ${path.relative(DATA_DIR, best.file)}: ${centralUsers} حساب`);
+    return { recovered: true, users: centralUsers, from: path.relative(DATA_DIR, best.file) };
+  } catch (error) {
+    warn(`تعذّر إنقاذ القاعدة المركزية: ${String(error?.message || error)}`);
+    return { recovered: false, users: centralUsers };
+  }
+}
+
 // تشخيص محمي: كل الملفات المحلية والنسخ في GitHub.
 export async function getBackupDiagnostics() {
   const localFiles = [];
