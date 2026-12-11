@@ -302,7 +302,7 @@ export async function compareAgentsIntel(names, options) {
   const reports=[];
   for (let start=0;start<names.length;start+=4) {
     const batch=await Promise.all(names.slice(start,start+4).map(name=>analyzeAgentIntel(name,options)));
-    if(batch.some(report=>!report.ok)) return {ok:false,error:'Cadastro de agente ausente ou ambíguo.'};
+    if(batch.some(report=>!report.ok)) return {ok:false,error:'سجل الوكيل ناقص أو غامض.'};
     reports.push(...batch);
   }
   return {ok:reports.length>0,reports,comparison:{agents:reports.length},synthesis:reports.flatMap(r=>[r.agent.name,...r.findings.map(f=>f.text),r.note])};
@@ -446,7 +446,7 @@ export function investigateOperation({ question = '', periods = null } = {}) {
     });
   }
 
-  if (snap.totalContacts && !camps.some((c) => c.campaign !== '(sem campanha)')) {
+  if (snap.totalContacts && !camps.some((c) => c.campaign !== '(بلا حملة)')) {
     recommendations.push({
       problem: 'المصدر/UTM شبه غائب',
       evidence: ['معظم جهات الاتصال بلا origin_campaign'],

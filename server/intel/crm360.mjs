@@ -6,6 +6,7 @@ import { listStaleLeads, topBuyers, topCampaigns, buildOpsSnapshot } from './con
 import { extractObjectionCandidates } from './learning-auto.mjs';
 import { listLearnings, recallLearnings } from './memory.mjs';
 import { pctChange } from './periods.mjs';
+import { NO } from './ui-ar.mjs';
 
 function fold(s) {
   return String(s || '')
@@ -277,9 +278,9 @@ export function operationDiagnosis() {
       : null;
 
   const missing = [];
-  if (!snap.msgCount) missing.push('mensagens no Inbox');
-  if (!snap.orderCount) missing.push('pedidos');
-  if (!camps.some((c) => c.campaign !== '(sem campanha)')) missing.push('وسم UTM/مصدر مُسنَد');
+  if (!snap.msgCount) missing.push('الرسائل في الوارد');
+  if (!snap.orderCount) missing.push('الطلبات');
+  if (!camps.some((c) => c.campaign !== '(بلا حملة)')) missing.push('وسم UTM/مصدر مُسنَد');
   if (!objs.totalTagged) missing.push('الاعتراضات في الرسائل');
 
   return {
@@ -345,7 +346,7 @@ export function listMeetings({ contactId = null, contactName = '', limit = 30 } 
       notes: m.notes || '',
       meetUrl: m.meet_url || '',
     })),
-    unavailable: rows.length === 0 ? 'Nenhum compromisso na tabela meetings.' : null,
+    unavailable: rows.length === 0 ? NO.meetings : null,
   };
 }
 
@@ -364,7 +365,7 @@ export function trackingStats({ contactId = null, limit = 30 } = {}) {
   }
   const bySource = {};
   for (const r of rows) {
-    const k = r.source || r.campaign || '(sem source)';
+    const k = r.source || r.campaign || '(بلا مصدر)';
     bySource[k] = (bySource[k] || 0) + 1;
   }
   return {
@@ -379,7 +380,7 @@ export function trackingStats({ contactId = null, limit = 30 } = {}) {
       ref: r.ref,
       at: r.created_at,
     })),
-    unavailable: rows.length === 0 ? 'Nenhum tracking_clicks na base.' : null,
+    unavailable: rows.length === 0 ? NO.tracking : null,
   };
 }
 
@@ -423,7 +424,7 @@ export function resolveEntityName(name) {
       name: q,
       agents,
       contacts,
-      note: 'Nome existe como agente e como contato — use o contexto da pergunta.',
+      note: 'الاسم موجود كوكيل وجهة اتصال معًا — استخدم سياق السؤال.',
     };
   }
   return { kind: 'unknown', name: q, agents: [], contacts: [] };
@@ -438,7 +439,7 @@ export function messagesByAgentAndContact({ agent = '', contactName = '', contac
       .all(`%${contactName}%`);
     cid = hits[0]?.id;
   }
-  if (!ag && !cid) return { count: 0, messages: [], missing: ['agent ou contact'] };
+  if (!ag && !cid) return { count: 0, messages: [], missing: ['الوكيل أو جهة الاتصال'] };
 
   let sql = `SELECT m.id, m.contact_id, m.sender, m.agent_name, m.body, m.created_at, c.name AS contact_name
              FROM messages m JOIN contacts c ON c.id = m.contact_id WHERE 1=1`;
@@ -467,7 +468,7 @@ export function messagesByAgentAndContact({ agent = '', contactName = '', contac
       body: String(r.body || '').slice(0, 220),
       at: r.created_at,
     })),
-    unavailable: rows.length === 0 ? 'Nenhuma mensagem com esse filtro agente×contato.' : null,
+    unavailable: rows.length === 0 ? NO.agentMessages : null,
   };
 }
 
@@ -572,6 +573,6 @@ export function campaignAgentOrdersCross({ agent = '', limit = 20 } = {}) {
     WHERE ?='' OR EXISTS (${attributed} AND
       (lower(m.agent_name)=? OR lower(trim(substr(m.agent_name,1,instr(m.agent_name,' · ')-1)))=?))
     ORDER BY julianday(o.created_at) DESC LIMIT ?`).all(token,token,token,limit);
-  return {agent:agent?{agent}:null,orders:orders.map(o=>({id:o.id,contactId:o.contact_id,contactName:o.name||'(sem vínculo)',item:o.item_name,amount:o.total_amount,stage:o.op_stage,campaign:o.origin_campaign||'',agents:o.agents||''})),
+  return {agent:agent?{agent}:null,orders:orders.map(o=>({id:o.id,contactId:o.contact_id,contactName:o.name||'(بلا ربط)',item:o.item_name,amount:o.total_amount,stage:o.op_stage,campaign:o.origin_campaign||'',agents:o.agents||''})),
     note:orders.length?'الخدمات المسجلة حتى إنشاء كل طلب. إسناد البيع والدفع غير مُتحقق منه.':'لا طلب بالروابط المطلوبة.'};
 }

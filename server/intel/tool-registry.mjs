@@ -975,26 +975,26 @@ export const TOOL_DEFS = [
   },
   // === FINANCEIRO 3.0 & AI COST CONTROL ===
   ...[
-    ['financial_snapshot', 'Resumo financeiro consolidado: receitas, despesas, saldo, caixa, DRE gerencial e IA.', { days: 'number?' }],
-    ['cashflow_analysis', 'Fluxo de caixa realizado versus previsto, saldos por conta e obrigações futuras.', { days: 'number?' }],
-    ['financial_period_compare', 'Compara receita recebida, despesas e custo de IA entre período atual e anterior.', { days: 'number?' }],
-    ['accounts_receivable', 'Contas a receber em aberto, vencidas e valores negociados vs faturados.', {}],
-    ['accounts_payable', 'Contas a pagar em aberto, vencidas, fornecedores e despesas recorrentes.', {}],
-    ['expense_breakdown', 'Quebra de despesas por categoria, custos fixos/variáveis/diretos, IA e mídia.', { days: 'number?' }],
-    ['contract_financial_status', 'Contratos ativos, vencendo em 30 dias, vencidos, valor recorrente e parcelas.', {}],
-    ['project_profitability', 'Rentabilidade por projeto/centro de custo cruzando receita, despesas diretas, IA e rateio.', { days: 'number?' }],
-    ['campaign_profitability', 'Rentabilidade real por campanha (mídia + IA + receita), separando ROAS de margem.', { days: 'number?' }],
-    ['agent_profitability', 'Rentabilidade e custo de IA por agente cruzado com atendimentos, qualificados e vendas associadas.', { days: 'number?' }],
-    ['ai_usage_summary', 'Consumo total de IA: custo, tokens de entrada/saída/cache, chamadas, estimado vs faturado.', { days: 'number?' }],
-    ['ai_cost_by_model', 'Ranking de consumo e custo de IA por modelo e provedor.', { days: 'number?' }],
-    ['ai_cost_by_provider', 'Consumo e custo de IA agrupado por provedor (OpenAI, Anthropic, Gemini, Ollama).', { days: 'number?' }],
-    ['ai_cost_by_agent', 'Consumo de tokens e custo de IA por agente de atendimento.', { days: 'number?' }],
-    ['ai_context_breakdown', 'Decomposição estimada de contexto por origem (sistema, agente, histórico, CRM, ferramentas).', { days: 'number?' }],
-    ['consultation_cost_analysis', 'Análise de custos da própria Consulta (chamadas, rodadas, modelos, tokens e investigações mais caras).', { days: 'number?' }],
-    ['ai_cost_anomalies', 'Detecta desperdícios e anomalias de IA: contexto grande, retries, modelo caro em tarefa simples, picos.', { days: 'number?' }],
-    ['budget_status', 'Status de orçamentos e limites configurados (50%, 80%, 100%, projeção e bloqueios).', {}],
-    ['cost_optimization', 'Recomendações determinísticas para reduzir custos em IA, campanhas, projetos e caixa.', { days: 'number?' }],
-    ['financial_forecast', 'Previsão conservadora de caixa baseada em contas cadastradas e ritmo real de IA.', { horizonDays: 'number?' }],
+    ['financial_snapshot', 'ملخص مالي موحّد: المستلمة والمصروفات والرصيد والصندوق والنتيجة الإدارية والذكاء الاصطناعي.', { days: 'number?' }],
+    ['cashflow_analysis', 'التدفق النقدي الفعلي مقابل المتوقع، وأرصدة الحسابات والالتزامات القادمة.', { days: 'number?' }],
+    ['financial_period_compare', 'يقارن الإيراد المستلم والمصروفات وتكلفة الذكاء الاصطناعي بين الفترة الحالية والسابقة.', { days: 'number?' }],
+    ['accounts_receivable', 'مستحقات لك مفتوحة ومتأخرة وقيم تفاوضت عليها مقابل المفوتر.', {}],
+    ['accounts_payable', 'مستحقات عليك مفتوحة ومتأخرة والموردون والمصروفات المتكررة.', {}],
+    ['expense_breakdown', 'تفصيل المصروفات حسب الفئة، والتكاليف الثابتة والمتغيرة والمباشرة، والذكاء الاصطناعي والإعلان.', { days: 'number?' }],
+    ['contract_financial_status', 'العقود النشطة والتي تنتهي في 30 يومًا والمنتهية، والقيمة المتكررة والأقساط.', {}],
+    ['project_profitability', 'ربحية كل مشروع/مركز تكلفة مع الإيراد والمصروفات المباشرة والذكاء الاصطناعي والتوزيع.', { days: 'number?' }],
+    ['campaign_profitability', 'الربحية الحقيقية لكل حملة (إعلان + ذكاء اصطناعي + إيراد)، مع فصل ROAS عن الهامش.', { days: 'number?' }],
+    ['agent_profitability', 'ربحية وتكلفة الذكاء الاصطناعي لكل وكيل مع الخدمات والمؤهّلين والمبيعات المرتبطة.', { days: 'number?' }],
+    ['ai_usage_summary', 'إجمالي استهلاك الذكاء الاصطناعي: التكلفة والرموز والدخل والمخرجات والذاكرة والاستدعاءات، المقدّر مقابل المفوتر.', { days: 'number?' }],
+    ['ai_cost_by_model', 'ترتيب الاستهلاك والتكلفة حسب النموذج والمزود.', { days: 'number?' }],
+    ['ai_cost_by_provider', 'الاستهلاك والتكلفة حسب المزود (OpenAI وAnthropic وGemini وOllama).', { days: 'number?' }],
+    ['ai_cost_by_agent', 'استهلاك الرموز وتكلفة الذكاء الاصطناعي لكل وكيل خدمة.', { days: 'number?' }],
+    ['ai_context_breakdown', 'تقدير تركيب السياق حسب المصدر (النظام، الوكيل، السجل، نظام العملاء، الأدوات).', { days: 'number?' }],
+    ['consultation_cost_analysis', 'تحليل تكاليف الاستعلام نفسه (الاستدعاءات والجولات والنماذج والرموز وأغلى التحقيقات).', { days: 'number?' }],
+    ['ai_cost_anomalies', 'يكشف الهدر والشذوذ في الذكاء الاصطناعي: سياق كبير، إعادة محاولات، نموذج غالٍ في مهمة بسيطة، قمم.', { days: 'number?' }],
+    ['budget_status', 'حالة الميزانيات والحدود المضبوطة (50%، 80%، 100%، التوقع والحجب).', {}],
+    ['cost_optimization', 'توصيات ثابتة لخفض التكاليف في الذكاء الاصطناعي والحملات والمشاريع والصندوق.', { days: 'number?' }],
+    ['financial_forecast', 'توقع محافظ للصندوق اعتمادًا على الحسابات المسجّلة ووتيرة الذكاء الاصطناعي الفعلية.', { horizonDays: 'number?' }],
   ].map(([name, description, params]) => ({
     id: name,
     name,
@@ -1307,7 +1307,7 @@ async function executeToolBody(name, args, { allowSensitive }) {
     case 'compare_agents': {
       const names = [...new Set(args.agents || [args.agentA,args.agentB])].filter(Boolean);
       const data = await compareAgentsIntel(names,{window:args.window,priorWindow:args.priorWindow});
-      return {ok:data.ok,data,error:data.ok ? undefined : 'Nenhum agente identificado.'};
+      return {ok:data.ok,data,error:data.ok ? undefined : 'لم يُحدَّد أي وكيل.'};
     }
     case 'recovery_opportunities':
       return {

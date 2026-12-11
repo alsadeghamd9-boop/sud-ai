@@ -23,10 +23,10 @@ function fold(s) {
 }
 
 const ORIGIN_LABELS = {
-  auto: 'Automático · Mensagens do CRM',
-  'auto-reasoner': 'Automático · Investigação da Consulta',
-  'consulta-manual': 'Manual · Observação salva',
-  consulta: 'Consulta · Comando explícito',
+  auto: 'تلقائي · رسائل نظام العملاء',
+  'auto-reasoner': 'تلقائي · تحقيق الاستعلام',
+  'consulta-manual': 'يدوي · ملاحظة محفوظة',
+  consulta: 'الاستعلام · أمر صريح',
 };
 
 export function getAutoLearnConfig() {
@@ -83,7 +83,7 @@ export function getAutoLearnStatus() {
   const all = listLearnings({ limit: 80, includeInactive: true });
   const enriched = all.map((item) => ({
     ...item,
-    originLabel: ORIGIN_LABELS[item.origin] || item.origin || 'Consulta',
+    originLabel: ORIGIN_LABELS[item.origin] || item.origin || 'الاستعلام',
     evidences: enrichEvidenceRefs(item.sourceRefs || []),
   }));
   const activeCount = enriched.filter((x) => x.active).length;
@@ -103,9 +103,9 @@ export function getAutoLearnStatus() {
       byOrigin,
     },
     rules: [
-      `Exige ao menos ${cfg.minOccurrences} ocorrências reais em mensagens ou evidência consolidada no CRM.`,
-      `Confiança mínima de ${Math.round(cfg.minConfidence * 100)}% em investigações automáticas.`,
-      'Conversas comuns não viram memória permanente automaticamente.',
+      `يلزم ${cfg.minOccurrences} تكرارًا حقيقيًا في الرسائل أو دليلًا موثّقًا في نظام العملاء.`,
+      `الحد الأدنى للثقة ${Math.round(cfg.minConfidence * 100)}% في التحقيقات التلقائية.`,
+      'المحادثات العادية لا تصبح ذاكرة دائمة تلقائيًا.',
     ],
     items: enriched,
   };
@@ -153,7 +153,7 @@ export function runAutoLearningPass({ force = false } = {}) {
     return {
       ok: false,
       disabled: true,
-      error: 'O Autoaprender está desativado. Ative para executar a análise de padrões.',
+      error: 'التعلّم التلقائي موقوف. شغّله لتحليل الأنماط.',
       created: 0,
       learnings: [],
     };
@@ -164,19 +164,19 @@ export function runAutoLearningPass({ force = false } = {}) {
   const specs = [
     {
       key: 'objecao_preco',
-      title: 'Objeção recorrente: preço/valor',
+      title: 'اعتراض متكرر: السعر/القيمة',
       kind: 'fact',
       items: buckets.preco,
     },
     {
       key: 'objecao_depois',
-      title: 'Objeção recorrente: “depois / pensar”',
+      title: 'اعتراض متكرر: «بعدين / أفكر»',
       kind: 'fact',
       items: buckets.depois,
     },
     {
       key: 'objecao_concorrente',
-      title: 'Objeção recorrente: concorrente / já tem',
+      title: 'اعتراض متكرر: منافس / عنده حل',
       kind: 'hypothesis',
       items: buckets.concorrente,
     },
@@ -189,9 +189,9 @@ export function runAutoLearningPass({ force = false } = {}) {
       fold(L.title).includes(fold(s.title).slice(0, 20))
     );
     const body = [
-      `${s.items.length} trechos de clientes na base apontam esse padrão.`,
-      ...s.items.slice(0, 5).map((i) => `· ${i.name} (${i.stage}): “${i.body}”`),
-      'Tipo: observado nas mensagens — revisar se o funil mudar.',
+      `${s.items.length} مقتطفًا من رسائل العملاء في القاعدة يدعم هذا النمط.`,
+      ...s.items.slice(0, 5).map((i) => `· ${i.name} (${i.stage}): «${i.body}»`),
+      'النوع: ملاحظ من الرسائل — راجعه إذا تغيّر المسار.',
     ].join('\n');
     const conf = Math.min(0.85, 0.4 + s.items.length * 0.05);
     const out = saveLearning({
@@ -225,10 +225,10 @@ export function runAutoLearningPass({ force = false } = {}) {
     created: created.length,
     note:
       created.length > 0
-        ? `${created.length} padrão(ões) recorrente(s) registrado(s) com evidência.`
+        ? `سُجّل ${created.length} نمطًا متكررًا بدليل.`
         : scannedMessages < minOcc
-          ? `Base com ${scannedMessages} mensagem(ns) de clientes — nenhum padrão recorrente suficiente ainda.`
-          : `Nenhuma objeção atingiu o mínimo de ${minOcc} ocorrências nas ${scannedMessages} mensagens analisadas.`,
+          ? `القاعدة فيها ${scannedMessages} رسالة عميل — لا يوجد نمط متكرر كافٍ بعد.`
+          : `لا اعتراض بلغ الحد الأدنى ${minOcc} مرات في ${scannedMessages} رسالة محلّلة.`,
   };
   setSetting('auto_learn_config', { ...cfg, lastRunAt: now, lastSummary: summary });
 
@@ -245,7 +245,7 @@ export function maybeAutoLearnFromInvestigation(question, result) {
 
   const stale = result.data.stale?.leads;
   if (Array.isArray(stale) && stale.length >= 5) {
-    const title = `Reativar ${stale.length} leads parados`;
+    const title = `إعادة تنشيط ${stale.length} عميلًا متوقفًا`;
     const existing = listLearnings({ q: title, limit: 3 }).find((L) =>
       fold(L.title).includes('reativar')
     );
@@ -254,9 +254,9 @@ export function maybeAutoLearnFromInvestigation(question, result) {
       kind: 'recommendation',
       title,
       body: linesSafe(
-        `${stale.length} leads sem movimento (evidência SQLite).`,
+        `${stale.length} عميلًا بلا حركة (دليل من قاعدة البيانات).`,
         ...stale.slice(0, 5).map((c) => `· ${c.name} · ${c.stage}`),
-        'Recomendação — confirmar antes de follow-up em massa.'
+        'توصية — أكّد قبل المتابعة الجماعية.'
       ),
       origin: 'auto-reasoner',
       confidence: 0.65,
@@ -267,7 +267,7 @@ export function maybeAutoLearnFromInvestigation(question, result) {
   const objs = result.data.objections?.ranked?.filter((r) => r.count >= 3);
   if (objs?.length) {
     const top = objs[0];
-    const title = `Objeção recorrente: ${top.label}`;
+    const title = `اعتراض متكرر: ${top.label}`;
     const existing = listLearnings({ q: title, limit: 3 }).find((L) =>
       fold(L.title).includes(fold(top.label).slice(0, 12))
     );
@@ -276,7 +276,7 @@ export function maybeAutoLearnFromInvestigation(question, result) {
       kind: 'fact',
       title,
       body: linesSafe(
-        `${top.count} trechos tagueados como “${top.label}”.`,
+        `${top.count} مقتطفًا موسومًا بأنه «${top.label}».`,
         ...(top.samples || []).slice(0, 3).map((s) => `· ${s.name}: “${s.body}”`)
       ),
       origin: 'auto-reasoner',

@@ -13,6 +13,7 @@ import {
 } from './session-context.mjs';
 import { mentionedAgents, agentRoster, kindLabel } from './ops-intel.mjs';
 import { resolveComparePeriods } from './periods.mjs';
+import { NO, stallAr, phaseAr, toolAr } from './ui-ar.mjs';
 import { sdg } from '../money.mjs';
 
 const PRIORITY_LABELS = { alta: 'عالية', media: 'متوسطة', baixa: 'منخفضة' };
@@ -932,7 +933,7 @@ function analyzeGaps(interp, traces, question, context) {
   const search = traces.find((t) => t.tool === 'search_contacts' && t.ok && t.data?.contacts?.[0]);
   if (search && !ok('get_client_context')) {
     gaps.push({
-      reason: 'enriquecer contato encontrado',
+      reason: 'إثراء جهة الاتصال الموجودة',
       tool: 'get_client_context',
       args: { contactId: search.data.contacts[0].id },
     });
@@ -940,7 +941,7 @@ function analyzeGaps(interp, traces, question, context) {
 
   if (interp.goals.includes('campaign_agent_orders') && !ok('campaign_agent_orders')) {
     gaps.push({
-      reason: 'cruzar campanhas×agente×pedidos',
+      reason: 'تقاطع الحملات × الوكيل × الطلبات',
       tool: 'campaign_agent_orders',
       args: { agent: interp.agent || '', limit: 20 },
     });
@@ -1036,47 +1037,47 @@ function buildEvidence(traces) {
       calculated.push(
         `الفترة ${d.previous?.label || 'B'}: ${p.contacts || 0} جهة اتصال / ${p.orders || 0} طلب`
       );
-      if (d.delta?.contacts?.pct != null) calculated.push(`Δ contatos ${d.delta.contacts.pct}%`);
+      if (d.delta?.contacts?.pct != null)       calculated.push(`فرق جهات الاتصال ${d.delta.contacts.pct}%`);
       else if (d.delta?.contacts?.note) inferred.push(d.delta.contacts.note);
     }
     if (t.tool === 'campaign_agent_orders') {
-      found.push(`${(d.campaigns || []).length} campanhas · ${(d.orders || []).length} pedidos`);
+      found.push(`${(d.campaigns || []).length} حملة · ${(d.orders || []).length} طلب`);
       if (d.note) missing.push(d.note);
     }
     if (t.tool === 'resolve_entity') {
-      found.push(`Entidade “${d.name}”: ${d.kind}`);
+      found.push(`الاسم «${d.name}»: ${d.kind === 'agent' ? 'وكيل' : d.kind === 'contact' ? 'جهة اتصال' : d.kind === 'ambiguous' ? 'غامض' : 'غير معروف'}`);
     }
     if (t.tool === 'purchase_intent_scan') {
-      found.push(`${d.count || 0} contatos com sinal de intenção`);
+      found.push(`${d.count || 0} جهة اتصال فيها إشارة نية`);
       if (d.contradictions?.length) {
-        calculated.push(`${d.contradictions.length} contradições stage×msg`);
+        calculated.push(`${d.contradictions.length} تعارض بين المرحلة والرسالة`);
       }
     }
     if (t.tool === 'contact_journey' && d.ok) {
-      found.push(`Jornada ${d.contact?.name}: ${(d.events || []).length} eventos`);
-      if (d.stall) inferred.push(`Estagnação: ${d.stall.kind}`);
+      found.push(`رحلة ${d.contact?.name}: ${(d.events || []).length} حدث`);
+      if (d.stall) inferred.push(`توقف: ${stallAr(d.stall.kind)}`);
     }
     if (t.tool === 'agent_intel' && d.agent) {
-      found.push(`Agente ${d.agent.name}: ${d.messageCount || 0} msgs`);
-      if (d.improvements?.length) calculated.push(`${d.improvements.length} melhorias propostas`);
+      found.push(`الوكيل ${d.agent.name}: ${d.messageCount || 0} رسالة`);
+      if (d.improvements?.length) calculated.push(`${d.improvements.length} تحسينًا مقترحًا`);
     }
     if (t.tool === 'compare_agents' && d.comparison) {
-      for (const r of d.reports || []) found.push(r.agent.name+' · '+r.messageCount+' respostas no período');
+      for (const r of d.reports || []) found.push(r.agent.name+' · '+r.messageCount+' رد في الفترة');
     }
     if (t.tool === 'recovery_opportunities') {
-      found.push(`${d.count || 0} oportunidades de recuperação`);
+      found.push(`${d.count || 0} فرصة استعادة`);
     }
     if (t.tool === 'investigate_operation' && d.diagnosis) {
-      found.push('Investigação operacional montada');
+      found.push('تم تركيب تحقيق العمليات');
       if (d.diagnosis.conversionRatePct != null) {
-        calculated.push(`Fechados ${d.diagnosis.conversionRatePct}% da base`);
+        calculated.push(`المغلق ${d.diagnosis.conversionRatePct}% من القاعدة`);
       }
       for (const h of d.hypotheses || []) hypotheses.push(h);
     }
   }
 
   if (!found.length && !calculated.length) {
-    missing.push('Evidência insuficiente nas fontes consultadas');
+    missing.push('الدليل غير كافٍ في المصادر المفحوصة');
   }
 
   return { found, calculated, inferred, hypotheses, missing };
@@ -1230,17 +1231,17 @@ function synthesize(question, traces, context, interp, meta) {
     const c = data.client.contact;
     const last = data.client.messages?.[0];
     const nextStep = c.stage === 'fechado'
-      ? 'Próximo passo sugerido: conferir entrega e satisfação; só propor nova oferta se houver uma necessidade registrada.'
+      ? 'الخطوة المقترحة: تأكيد التسليم والرضا؛ لا تقترح عرضًا جديدًا إلا إذا كانت هناك حاجة مسجّلة.'
       : c.stage === 'proposta'
-        ? 'Próximo passo sugerido: conferir se a proposta foi enviada e preparar acompanhamento; confirme antes de enviar.'
+        ? 'الخطوة المقترحة: تأكد أن العرض أُرسل، وجهّز المتابعة؛ أكّد قبل الإرسال.'
         : last
-          ? 'Próximo passo sugerido: revisar a última conversa e preparar um retorno específico; confirme antes de enviar.'
-          : 'Próximo passo sugerido: iniciar contato e registrar a necessidade antes de propor ou agendar.';
+          ? 'الخطوة المقترحة: راجع آخر محادثة وجهّز ردًا محددًا؛ أكّد قبل الإرسال.'
+          : 'الخطوة المقترحة: ابدأ التواصل وسجّل الحاجة قبل العرض أو الموعد.';
     parts.push(
       `${c.name} في مرحلة ${c.stage || 'غير محددة'}${c.dealValue ? `، بصفقة قيمتها ${sdg(c.dealValue)}` : ''}.`,
-      last ? `Última mensagem registrada: ${String(last.body || '').slice(0, 180)}` : 'Não há mensagens registradas para avaliar a conversa.',
-      data.client.proposals?.length ? `${data.client.proposals.length} proposta(s) registrada(s).` : 'Nenhuma proposta registrada.',
-      data.client.meetings?.length ? `${data.client.meetings.length} reunião(ões) registrada(s).` : 'Nenhuma reunião registrada.',
+      last ? `آخر رسالة مسجّلة: ${String(last.body || '').slice(0, 180)}` : 'لا توجد رسائل مسجّلة لتقييم المحادثة.',
+      data.client.proposals?.length ? `${data.client.proposals.length} عرض مسجّل.` : NO.proposals,
+      data.client.meetings?.length ? `${data.client.meetings.length} موعد مسجّل.` : 'لا يوجد موعد مسجّل.',
       nextStep
     );
   } else if (clientBlock && data.client?.contact && followMetric) {
@@ -1256,10 +1257,10 @@ function synthesize(question, traces, context, interp, meta) {
         `**${c.name}** · origem:`,
         o.source || o.campaign || o.medium
           ? `· source=${o.source || '—'} · medium=${o.medium || '—'} · campaign=${o.campaign || '—'} · term=${o.term || '—'} · ref=${o.ref || '—'}`
-          : '· Origem não atribuída neste contato (campos origin_* vazios).'
+          : '· المصدر غير مسنَد لهذه الجهة (حقول المصدر فارغة).'
       );
     } else if (/\b(stage|estagio|estágio)\b/.test(ql)) {
-      parts.push(`**${c.name}** · estágio: ${c.stage}`);
+              parts.push(`**${c.name}** · المرحلة: ${c.stage}`);
     } else {
       parts.push(clientBlock);
     }
@@ -1267,7 +1268,7 @@ function synthesize(question, traces, context, interp, meta) {
     parts.push(clientBlock);
   } else if (data.contacts?.length) {
     parts.push(
-      'Contatos na base:',
+      'جهات الاتصال في القاعدة:',
       ...data.contacts.map((c) => `· ${c.name} · ${c.stage}${c.campaign ? ` · ${c.campaign}` : ''}`)
     );
   }
@@ -1278,13 +1279,13 @@ function synthesize(question, traces, context, interp, meta) {
     if (!hasFilter) {
       parts.push(
         '',
-        'Sem filtro de origem/agente na pergunta — não listo a base inteira como “origem”.',
-        'Diz a campanha/fonte (ex.: Instagram) ou o contato.'
+        'ما في فلتر مصدر أو وكيل في السؤال — لا أُدرج القاعدة كلها كمصدر.',
+        'اذكر الحملة أو المصدر (مثل Instagram) أو جهة الاتصال.'
       );
     } else {
       parts.push(
         '',
-        `Origem${f.filters?.source ? ` · ${f.filters.source}` : ''}${f.filters?.agent ? ` · agente ${f.filters.agent}` : ''}${f.filters?.withoutPurchase ? ' · sem compra' : ''}: ${f.count} lead(s)`,
+        `المصدر${f.filters?.source ? ` · ${f.filters.source}` : ''}${f.filters?.agent ? ` · الوكيل ${f.filters.agent}` : ''}${f.filters?.withoutPurchase ? ' · بلا شراء' : ''}: ${f.count} عميلًا محتملًا`,
         ...(f.leads || [])
           .slice(0, 12)
           .map(
@@ -1293,7 +1294,7 @@ function synthesize(question, traces, context, interp, meta) {
           )
       );
       if (!f.count) {
-        parts.push('Nenhum lead bateu esse cruzamento nos dados atuais (origem/agente/compra).');
+        parts.push('ما في عميل محتمل يطابق هذا التقاطع في البيانات الحالية (المصدر/الوكيل/الشراء).');
       }
     }
   }
@@ -1515,7 +1516,7 @@ function synthesize(question, traces, context, interp, meta) {
   }
   if (data.entityResolve) {
     const e = data.entityResolve;
-    parts.push('', `تحليل “${e.name}”: **${e.kind}**`);
+    parts.push('', `تحليل «${e.name}»: **${e.kind === 'agent' ? 'وكيل' : e.kind === 'contact' ? 'جهة اتصال' : e.kind === 'ambiguous' ? 'غامض' : 'غير معروف'}**`);
     if (e.agents?.length) {
       parts.push(...e.agents.slice(0, 3).map((a) => `· وكيل: ${a.name}${a.role ? ` (${a.role})` : ''}`));
     }
@@ -1594,7 +1595,7 @@ function synthesize(question, traces, context, interp, meta) {
       '',
       `الرحلة · ${j.contact?.name} (${j.contact?.stage})`,
       j.advanced?.length ? `التقدّم: ${j.advanced.join(' · ')}` : null,
-      j.stall ? `التوقف: ${j.stall.kind === 'proposal_without_order' ? 'عرض بلا طلب' : j.stall.kind === 'no_agent_reply_after_client' ? 'لا رد للوكيل بعد رسالة العميل' : j.stall.kind} — ${j.stall.evidence || ''}` : null,
+      j.stall ? `التوقف: ${stallAr(j.stall.kind)} — ${j.stall.evidence || ''}` : null,
       ...((j.events || []).slice(-8).map((e) => `· ${String(e.at || '').slice(0, 16)} · ${e.label}`))
     );
   }
@@ -1854,8 +1855,9 @@ function synthesize(question, traces, context, interp, meta) {
       evidence: evidenceRows,
       evidenceLayers: evidence,
       toolsUsed: consulted,
-      sources: [{ name: 'Reasoning Engine', note: 'بلا نتيجة' }],
+      sources: [{ name: 'محرك التحقيق', note: 'بلا نتيجة' }],
       confidence: 0.35,
+      toolLabels: Object.fromEntries(traces.map((t) => [t.tool, toolAr(t.tool)])),
       investigation: meta.investigation,
       data: { traces: consulted, needsConfirmation },
     };
@@ -1888,8 +1890,9 @@ function synthesize(question, traces, context, interp, meta) {
     toolsUsed: consulted,
 
     investigation: meta.investigation,
+    toolLabels: Object.fromEntries(traces.map((t) => [t.tool, toolAr(t.tool)])),
     sources: [
-      { name: 'Reasoning Engine', note: `${okTraces.length} أداة · ${meta.rounds} جولة` },
+      { name: 'محرك التحقيق', note: `${okTraces.length} أداة · ${meta.rounds} جولة` },
       ...okTraces.slice(0, 8).map((t) => ({ name: t.tool, ms: t.ms, note: 'ok' })),
     ],
     followUps: interp.agentIds ? ['اعرض هذه المحادثات','جهّز خطة لتحسين هذا'] : recommendations.length
@@ -2003,7 +2006,7 @@ export async function reason(question, { context = null, aiOverride = null, fetc
       intent: 'reasoner',
       confidence: 0.3,
       investigation: { steps: timeline, toolsUsed: [], rounds: 0 },
-      sources: [{ name: 'Reasoning Engine', note: 'طلب توضيح' }],
+      sources: [{ name: 'محرك التحقيق', note: 'طلب توضيح' }],
     };
   }
 
@@ -2084,7 +2087,7 @@ export async function reason(question, { context = null, aiOverride = null, fetc
     plan: steps.map((s) => s.tool),
     rounds,
     investigation: {
-      steps: timeline,
+      steps: timeline.map((step) => ({ ...step, phaseLabel: phaseAr(step.phase) })),
       toolsUsed: traces.map((t) => t.tool),
       rounds,
       ms: Date.now() - started,

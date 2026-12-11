@@ -201,7 +201,7 @@ export function topCampaigns(limit = 15) {
   const rows = db
     .prepare(
       `SELECT
-         CASE WHEN origin_campaign IS NULL OR origin_campaign = '' THEN '(sem campanha)' ELSE origin_campaign END AS campaign,
+         CASE WHEN origin_campaign IS NULL OR origin_campaign = '' THEN '(بلا حملة)' ELSE origin_campaign END AS campaign,
          COUNT(*) AS leads,
          SUM(CASE WHEN stage = 'fechado' THEN 1 ELSE 0 END) AS won,
          SUM(CASE WHEN stage = 'fechado' THEN deal_value ELSE 0 END) AS deal_sum

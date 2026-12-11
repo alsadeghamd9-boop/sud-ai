@@ -31,6 +31,7 @@ type Source = { name?: string; toolId?: string; ms?: number; note?: string };
 
 type InvestStep = {
   phase?: string;
+  phaseLabel?: string;
   label?: string;
   tool?: string;
   ok?: boolean;
@@ -102,6 +103,7 @@ type ChatTurn = {
   investigation?: Investigation;
   evidenceLayers?: EvidenceLayers;
   toolsUsed?: string[];
+  toolLabels?: Record<string, string>;
   recommendations?: Recommendation[];
   aiEngine?: AiEngineInfo;
 };
@@ -1668,8 +1670,8 @@ export function ConsultChat({
                             <ol>
                               {t.investigation.steps.slice(0, 24).map((s, i) => (
                                 <li key={i} className={s.ok === false ? 'bad' : s.ok ? 'ok' : ''}>
-                                  <span className="zf-invest-phase">{s.phase || 'step'}</span>
-                                  {s.label || s.tool || '—'}
+                                  <span className="zf-invest-phase">{s.phaseLabel || 'خطوة'}</span>
+                                  {s.label || (s.tool && t.toolLabels?.[s.tool]) || s.tool || '—'}
                                   {s.ms != null ? ` · ${s.ms}ms` : ''}
                                 </li>
                               ))}
@@ -1677,7 +1679,7 @@ export function ConsultChat({
                             {Array.isArray(t.toolsUsed) && t.toolsUsed.length > 0 && (
                               <div className="zf-intel-sources">
                                 {t.toolsUsed.slice(0, 10).map((tool, i) => (
-                                  <span key={`${tool}-${i}`}>{tool}</span>
+                                  <span key={`${tool}-${i}`}>{t.toolLabels?.[tool] || 'أداة فحص'}</span>
                                 ))}
                               </div>
                             )}

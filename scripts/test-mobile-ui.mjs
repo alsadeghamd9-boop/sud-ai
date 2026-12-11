@@ -36,6 +36,25 @@ const ui = uiFiles
   .filter((f) => !f.file.endsWith('autoTranslate.ts'));
 
 // Texto em português que o usuário via na tela (nomes de dias, valores, abas).
+// Texto do servidor (محرك التحقيق): o que o usuário lê também tem de ser árabe.
+const engineFiles = [
+  'server/consult-intel.mjs',
+  'server/consult-chat.mjs',
+  'server/consult-brain.mjs',
+  'server/consult-method.mjs',
+  ...fs
+    .readdirSync(path.join(root, 'server/intel'))
+    .filter((f) => f.endsWith('.mjs'))
+    .map((f) => `server/intel/${f}`),
+];
+const engine = engineFiles.map((file) => ({
+  file,
+  text: stripComments(fs.readFileSync(path.join(root, file), 'utf8')),
+}));
+
+// Palavras portuguesas que apareciam na tela ou nas respostas do motor.
+const PT_ENGINE = /(Nenhum|Nenhuma|nada encontrado|Recebida|Recebido|Receitas|Despesas|\bDom\b|\bSeg\b|\bQua\b|\bQui\b|\bSex\b|\bSáb\b|\bHoje\b|\bOntem\b)/;
+
 const PT_VISIBLE = [
   ["nomes de dias da semana", /'(Dom|Seg|Ter|Qua|Qui|Sex|Sáb)'(?![\w])/],
   ['valores "Recebida/Recebido"', /Recebid[ao]\b/],
@@ -80,6 +99,14 @@ const checks = [
   ['contador de novos clientes sem "+" sobrando', !/\+\{stats\.new30\}/.test(customers)],
   ['saudação da Consulta em árabe natural', /كيف <em>أساعدك<\/em> اليوم؟/.test(consult) && !/كيف يمكن لـ sud-ai/.test(consult)],
   [
+    'nenhum texto em português no motor de investigação do servidor',
+    (() => {
+      const hits = engine.filter((f) => PT_ENGINE.test(f.text)).map((f) => f.file);
+      if (hits.length) console.log(`   ↳ texto português no servidor: ${hits.join(', ')}`);
+      return hits.length === 0;
+    })(),
+  ],
+  [
     'nenhum texto em português visível na interface',
     PT_VISIBLE.map(([label, re]) => {
       const hits = ui.filter((f) => re.test(f.text)).map((f) => f.file);
@@ -101,3 +128,4 @@ for (const [label, pass] of checks) {
 
 assert.equal(failed, 0, `${failed} verificação(ões) de UI móvel falharam`);
 console.log('✅ UI móvel: menu em gaveta, tema acessível e telas sem rolagem lateral.');
+console.log('✅ Motor de investigação: respostas do servidor sem texto português.');

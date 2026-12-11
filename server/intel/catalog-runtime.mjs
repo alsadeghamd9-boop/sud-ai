@@ -43,7 +43,7 @@ export function validateCatalogPayload(tool, contentType, rawText, json, byteLen
     if (ct.startsWith('image/') && byteLength > 64) {
       return { ok: true, kind: 'binary_image', summary: `${ct.split(';')[0]} (${byteLength} bytes)` };
     }
-    return { ok: false, kind: 'bad_format', error: `Esperava imagem válida, recebeu ${ct || 'resposta vazia'}.` };
+    return { ok: false, kind: 'bad_format', error: `توقّعت صورة صالحة، وصل ${ct || 'رد فارغ'}.` };
   }
 
   const trimmed = String(rawText || '').trim();
@@ -51,14 +51,14 @@ export function validateCatalogPayload(tool, contentType, rawText, json, byteLen
 
   if (/^<!doctype html|^<html/i.test(trimmed) && !tool.expectHtml) {
     if (/cloudflare|just a moment|attention required|access denied|captcha/i.test(trimmed)) {
-      return { ok: false, kind: 'blocked', error: 'API bloqueou a requisição com proteção anti-bot.' };
+      return { ok: false, kind: 'blocked', error: 'الواجهة رفضت الطلب بحماية ضد الروبوتات.' };
     }
-    return { ok: false, kind: 'bad_format', error: 'API retornou página HTML em vez de dados estruturados.' };
+          return { ok: false, kind: 'bad_format', error: 'الواجهة أرجعت صفحة HTML بدل بيانات منظّمة.' };
   }
 
   if (json !== null && json !== undefined) {
     if (Array.isArray(json)) {
-      if (json.length === 0) return { ok: false, kind: 'empty', error: 'API retornou lista vazia para o parâmetro consultado.' };
+      if (json.length === 0) return { ok: false, kind: 'empty', error: 'ما في نتائج لهذا المدخل في الواجهة.' };
       return { ok: true, kind: 'json_array' };
     }
     if (typeof json === 'object') {
@@ -159,7 +159,7 @@ export async function hitCatalog(id, input = '', { timeoutMs = 15000 } = {}) {
       ok: false,
       toolId: id,
       toolName: tool.name,
-      error: `Falta o parâmetro. Exemplo: ${tool.sampleInput || '…'}`,
+      error: `المدخل مطلوب. مثال: ${tool.sampleInput || '…'}`,
       needInput: true,
       sampleInput: tool.sampleInput || '',
     };
@@ -222,9 +222,9 @@ export async function hitCatalog(id, input = '', { timeoutMs = 15000 } = {}) {
     if (!r.ok) {
       const friendlyError =
         r.status === 429
-          ? 'Limite de requisições atingido na API externa (HTTP 429). Aguarde alguns instantes.'
+          ? 'بلغت حد الطلبات في الواجهة الخارجية (HTTP 429). انتظر قليلًا.'
           : r.status === 401 || r.status === 403
-            ? `API externa exigiu autenticação ou negou acesso (HTTP ${r.status}). Verifique em Configurações → Conexões.`
+            ? `الواجهة الخارجية طلبت مصادقة أو رفضت الوصول (HTTP ${r.status}). تحقق في الإعدادات ← التوصيلات.`
             : `HTTP ${r.status}${json?.message ? `: ${String(json.message).slice(0, 120)}` : ''}`;
       return {
         ok: false,

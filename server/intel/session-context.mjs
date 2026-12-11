@@ -176,7 +176,7 @@ export function groundContext(question, context = null) {
         {
           id: focus.contactId,
           name: focus.focusName || 'contato',
-          reason: 'foco da investigação',
+          reason: 'محور التحقيق',
         },
       ];
     }

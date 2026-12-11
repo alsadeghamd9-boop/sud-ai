@@ -372,21 +372,21 @@ export async function dossierCnpj(cnpj, hitCatalog) {
   const cidadeUf = [company.municipio, company.uf].filter(Boolean).join(' / ');
 
   const answer = lines(
-    company.razao || 'Empresa',
-    company.fantasia ? `Fantasia: ${company.fantasia}` : null,
-    `CNPJ: ${digits.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5')} · ${company.situacao || 'situação —'}`,
-    company.tipo ? `Tipo: ${company.tipo}` : null,
-    company.abertura ? `Abertura: ${company.abertura}` : null,
-    company.porte ? `Porte: ${company.porte}` : null,
-    company.natureza ? `Natureza: ${company.natureza}` : null,
-    company.capital ? `Capital social: ${company.capital}` : null,
+    company.razao || 'شركة',
+    company.fantasia ? `الاسم التجاري: ${company.fantasia}` : null,
+    `CNPJ: ${digits.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5')} · ${company.situacao || 'الحالة —'}`,
+    company.tipo ? `النوع: ${company.tipo}` : null,
+    company.abertura ? `تاريخ الفتح: ${company.abertura}` : null,
+    company.porte ? `الحجم: ${company.porte}` : null,
+    company.natureza ? `الطبيعة القانونية: ${company.natureza}` : null,
+    company.capital ? `رأس المال: ${company.capital}` : null,
     '',
-    'Atividade',
+    'النشاط',
     company.cnae || cnaeExtra
-      ? `CNAE: ${company.cnaeCode ? `${company.cnaeCode} — ` : ''}${company.cnae || cnaeExtra}`
-      : 'CNAE: —',
+      ? `رمز النشاط: ${company.cnaeCode ? `${company.cnaeCode} — ` : ''}${company.cnae || cnaeExtra}`
+      : 'رمز النشاط: —',
     company.secundarias?.length
-      ? `ثانوية:\n${company.secundarias
+      ? `أنشطة ثانوية:\n${company.secundarias
           .slice(0, 6)
           .map((s) => `· ${clip(s, 90)}`)
           .join('\n')}`
@@ -394,13 +394,13 @@ export async function dossierCnpj(cnpj, hitCatalog) {
     '',
     'العنوان',
     endereco || '—',
-    cidadeUf ? `${cidadeUf}${company.cep ? ` · CEP ${company.cep}` : ''}` : company.cep ? `CEP ${company.cep}` : null,
+    cidadeUf ? `${cidadeUf}${company.cep ? ` · الرمز البريدي ${company.cep}` : ''}` : company.cep ? `الرمز البريدي ${company.cep}` : null,
     geoLine || null,
     '',
     'جهات اتصال عامة',
-    phones.length ? `Telefone: ${phones.join(' · ')}` : 'Telefone: —',
-    emails.length ? `E-mail: ${emails.join(' · ')}` : 'E-mail: —',
-    sites.length ? `Site: ${sites.join(' · ')}` : null,
+    phones.length ? `الهاتف: ${phones.join(' · ')}` : 'الهاتف: —',
+    emails.length ? `البريد الإلكتروني: ${emails.join(' · ')}` : 'البريد الإلكتروني: —',
+    sites.length ? `الموقع: ${sites.join(' · ')}` : null,
     '',
     company.socios?.length
       ? `الشركاء\n${company.socios
@@ -409,7 +409,7 @@ export async function dossierCnpj(cnpj, hitCatalog) {
           .join('\n')}`
       : null,
     '',
-    `Fontes: ${okSources.map((r) => r.toolName).join(', ')}`
+    `المصادر: ${okSources.map((r) => r.toolName).join(', ')}`
   );
 
   const entities = {
@@ -439,7 +439,7 @@ export async function dossierCnpj(cnpj, hitCatalog) {
       name: r.toolName,
       toolId: r.toolId,
       ms: r.ms,
-      note: r.ok ? 'ok' : r.error || `HTTP ${r.status}`,
+      note: r.ok ? 'تم' : r.error || `HTTP ${r.status}`,
     })),
     data: { company, raw: okSources.map((r) => ({ id: r.toolId, json: r.json })) },
     entities,
@@ -482,7 +482,7 @@ export async function dossierDomain(domain, hitCatalog) {
 
   const status = pick(
     Array.isArray(rdap?.status) ? rdap.status.join(', ') : '',
-    brApi?.status_code != null ? `código ${brApi.status_code}` : '',
+    brApi?.status_code != null ? `الرمز ${brApi.status_code}` : '',
     brApi?.status
   );
   const events = (rdap?.events || [])
@@ -495,17 +495,17 @@ export async function dossierDomain(domain, hitCatalog) {
 
   const answer = lines(
     host,
-    status ? `Status: ${status}` : null,
-    events.length ? `Eventos: ${events.join(' · ')}` : null,
-    brApi?.hosts?.length ? `Hosts RDAP.br: ${brApi.hosts.join(', ')}` : null,
+    status ? `الحالة: ${status}` : null,
+    events.length ? `الأحداث: ${events.join(' · ')}` : null,
+    brApi?.hosts?.length ? `الخوادم المسجّلة: ${brApi.hosts.join(', ')}` : null,
     '',
-    dnsLines.length ? `DNS\n${dnsLines.join('\n')}` : 'DNS — sem resposta A/AAAA agora',
+    dnsLines.length ? `سجلات DNS\n${dnsLines.join('\n')}` : 'سجلات DNS: لا استجابة الآن',
     '',
-    sslLines.length ? `Certificados (crt.sh)\n${sslLines.join('\n')}` : null,
+    sslLines.length ? `شهادات SSL\n${sslLines.join('\n')}` : null,
     '',
-    `Logo: https://logo.clearbit.com/${host}`,
+    `الشعار: https://logo.clearbit.com/${host}`,
     '',
-    `Fontes: ${settled.filter((r) => r.ok).map((r) => r.toolName).join(', ') || '—'}`
+    `المصادر: ${settled.filter((r) => r.ok).map((r) => r.toolName).join(', ') || '—'}`
   );
 
   const entities = {
@@ -529,7 +529,7 @@ export async function dossierDomain(domain, hitCatalog) {
       name: r.toolName,
       toolId: r.toolId,
       ms: r.ms,
-      note: r.ok ? 'ok' : r.error || `HTTP ${r.status}`,
+      note: r.ok ? 'تم' : r.error || `HTTP ${r.status}`,
     })),
     entities,
     matches,
@@ -570,7 +570,7 @@ export function findCrmMatches(entities) {
           `SELECT ${contactCols} FROM contacts WHERE REPLACE(REPLACE(REPLACE(doc, '.', ''), '/', ''), '-', '') = ?`
         )
         .all(entities.cnpj);
-      for (const r of byDoc) push(r, 'mesmo CNPJ na ficha');
+      for (const r of byDoc) push(r, 'نفس CNPJ في الملف');
     }
     for (const phone of entities.phones || []) {
       const variants = [phone];
@@ -578,14 +578,14 @@ export function findCrmMatches(entities) {
       if (phone.length === 13 && phone.startsWith('55')) variants.push(phone.slice(2));
       for (const v of variants) {
         const row = db.prepare(`SELECT ${contactCols} FROM contacts WHERE phone = ?`).get(v);
-        if (row) push(row, `telefone ${v}`);
+        if (row) push(row, `الهاتف ${v}`);
       }
     }
     for (const email of entities.emails || []) {
       const row = db
         .prepare(`SELECT ${contactCols} FROM contacts WHERE lower(email) = lower(?)`)
         .get(email);
-      if (row) push(row, `e-mail ${email}`);
+      if (row) push(row, `البريد ${email}`);
     }
     // processo / domínio no dossiê ou notes
     if (entities.processNumber) {
@@ -617,7 +617,7 @@ export function findCrmMatches(entities) {
           `SELECT ${contactCols} FROM contacts WHERE name LIKE ? COLLATE NOCASE LIMIT 5`
         )
         .all(like);
-      for (const r of rows) push(r, 'nome parecido na base');
+      for (const r of rows) push(r, 'اسم مشابه في القاعدة');
     }
   } catch {
     /* schema parcial */
@@ -661,7 +661,7 @@ export function buildActions(entities, matches = []) {
     label: 'حوّله إلى عميل محتمل',
     kind: 'crm',
     payload: {
-      name: entities.name || entities.fantasy || entities.sites?.[0] || 'Lead consulta',
+      name: entities.name || entities.fantasy || entities.sites?.[0] || 'عميل محتمل من الاستعلام',
       phone: entities.phones?.[0] || '',
       email: entities.emails?.[0] || '',
       doc: entities.cnpj || '',
@@ -735,16 +735,16 @@ function buildSeedNotes(entities) {
   if (entities.cnae) bits.push(`CNAE ${entities.cnae}`);
   if (entities.situation) bits.push(`الحالة ${entities.situation}`);
   if (entities.address) bits.push(entities.address);
-  if (entities.processNumber) bits.push(`Processo ${entities.processNumber}`);
-  if (entities.sites?.length) bits.push(`Site ${entities.sites.join(', ')}`);
-  bits.push('Origem: Consulta ZapFlow');
+  if (entities.processNumber) bits.push(`قضية ${entities.processNumber}`);
+  if (entities.sites?.length) bits.push(`الموقع ${entities.sites.join(', ')}`);
+  bits.push('المصدر: استعلام sud-ai');
   return bits.join(' · ').slice(0, 500);
 }
 
 export function attachProcessEntities(dj) {
   const entities = {
     kind: 'process',
-    name: `Processo ${dj.numeroProcesso || ''}`.trim(),
+    name: `قضية ${dj.numeroProcesso || ''}`.trim(),
     processNumber: onlyDigits(dj.numeroProcesso || ''),
     processDisplay: dj.numeroProcesso || '',
     tribunal: dj.tribunal || '',
@@ -778,7 +778,7 @@ export function applyConsultAction(body = {}) {
       prepared: true,
       draft,
       contactId: payload.contactId || null,
-      message: `Follow-up preparado para ${name} — envio manual/WA sob seu controle.`,
+      message: `جهّزت المتابعة لـ ${name} — الإرسال يدوي وتحت سيطرتك.`,
     };
   }
   if (action === 'propose_agent_prompt_patch') {
@@ -801,7 +801,7 @@ export function applyConsultAction(body = {}) {
       return enrichExisting(cur, payload, stage);
     }
     let phone = onlyDigits(payload.phone || '');
-    const name = String(payload.name || '').trim() || 'Lead consulta';
+    const name = String(payload.name || '').trim() || 'عميل محتمل من الاستعلام';
     if (!phone) {
       // telefone sintético único pra não travar lead PJ sem número público
       phone = `55${Date.now().toString().slice(-9)}`;
@@ -851,8 +851,8 @@ export function applyConsultAction(body = {}) {
       contact: { ...row, dossier },
       message:
         action === 'pipeline'
-          ? `Lead ${name} na esteira (${payload.stage || 'qualificacao'}).`
-          : `Lead ${name} criado.`,
+          ? `${name} في المسار (${payload.stage || 'qualificacao'}).`
+          : `أُنشئ عميل محتمل: ${name}.`,
     };
   }
 
@@ -902,7 +902,7 @@ function enrichExisting(cur, patch = {}, forceStage = null) {
     ok: true,
     action: 'link_customer',
     contact: { ...row, dossier: nextDossier },
-    message: `Ficha de ${cur.name} atualizada.`,
+    message: `حُدّث ملف ${cur.name}.`,
   };
 }
 
@@ -916,11 +916,11 @@ export function getMindMap(opts = {}) {
   }
   // Fallback mínimo se o grafo falhar
   return {
-    title: 'Consulta ↔ CRM',
+    title: 'الاستعلام ↔ نظام العملاء',
     live: false,
     nodes: [
       { id: 'consulta', label: 'الاستعلام', blurb: 'المحرك', group: 'hub' },
-      { id: 'crm', label: 'CRM', blurb: 'Contatos · Inbox · Pedidos', group: 'crm' },
+      { id: 'crm', label: 'نظام العملاء', blurb: 'جهات الاتصال · الرسائل · الطلبات', group: 'crm' },
       {
         id: 'apis',
         label: `${PUBLIC_API_CATALOG.length} APIs`,
@@ -933,6 +933,6 @@ export function getMindMap(opts = {}) {
       ['consulta', 'apis'],
     ],
     branches: [],
-    legend: ['Fallback — rode rebuild do grafo'],
+    legend: ['نسخة احتياطية — أعد بناء الخريطة'],
   };
 }

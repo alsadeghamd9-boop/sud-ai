@@ -225,7 +225,7 @@ export function rebuildKnowledgeGraph() {
       const mid = upsertNode({
         id: `meeting:${m.id}`,
         type: 'meeting',
-        label: m.title || 'Reunião',
+        label: m.title || 'اجتماع',
         blurb: `${m.status || 'scheduled'} · ${String(m.scheduled_at || '').slice(0, 16).replace('T', ' ')}`,
         refTable: 'meetings',
         refId: m.id,
@@ -352,7 +352,7 @@ export function rebuildKnowledgeGraph() {
           src: `contact:${refCid}`,
           dst: lid,
           rel: 'aprendizado_de',
-          meta: { evidence: `Evidência ${ref.type || 'crm'}:${ref.id || refCid}` },
+          meta: { evidence: `دليل ${ref.type || 'crm'}:${ref.id || refCid}` },
         });
       }
     }

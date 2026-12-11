@@ -177,7 +177,7 @@ export function bumpLearningHit(id) {
 export function deleteLearning(id) {
   const r = db.prepare('DELETE FROM consult_learnings WHERE id = ?').run(id);
   if (r.changes) return { ok: true, deleted: id };
-  return { ok: false, error: 'Não achei esse aprendizado.' };
+  return { ok: false, error: 'ما لقيت هذا التعلّم.' };
 }
 
 /** Busca aprendizados relevantes pra uma pergunta (lexical). */

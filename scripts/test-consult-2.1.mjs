@@ -31,7 +31,7 @@ add('agenda', 'quantas reuniões temos na agenda?', (out) => {
   const bad = out.intent?.startsWith('auto_cat') || /carnaval|feriado|confraterniza/i.test(out.answer || '');
   const good =
     /agenda|meetings|compromisso/i.test(out.answer || '') &&
-    (GT.meetings === 0 ? /nenhum|0|indispon|cadastrad/i.test(a) : true);
+    (GT.meetings === 0 ? /nenhum|0|indispon|cadastrad|لا يوجد|لا توجد|ما في/i.test(a) : true);
   return !bad && good && out.intent !== 'auto_cat_feriados';
 });
 
@@ -44,7 +44,7 @@ add('utm-fernanda', 'mostra UTMs da Fernanda', (out) => {
 add('tracking', 'tem tracking click pra algum lead?', (out) => {
   return (
     /tracking/i.test(out.answer || '') &&
-    (GT.clicks === 0 ? /nenhum|0|indispon/i.test(fold(out.answer)) : true) &&
+    (GT.clicks === 0 ? /nenhum|0|indispon|لا يوجد|لا توجد|ما في/i.test(fold(out.answer)) : true) &&
     !(/^Funil: 14/i.test(out.answer || '') && !/tracking/i.test(out.answer || ''))
   );
 });
