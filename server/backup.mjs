@@ -142,7 +142,112 @@ function decrypt(buffer) {
   return Buffer.concat([decipher.update(buffer.subarray(at)), decipher.final()]);
 }
 
+
+// ===== خزن النسخ في Postgres (Neon) بدل GitHub =====
+// سبب الوجود: GitHub API كان يرفض الطلبات (403) فيتوقف النسخ، كما أن قرص Render مؤقت.
+// Postgres خارجي ثابت، ولا يشكو من كثرة الطلبات.
+const PG_URL = String(process.env.SUDAI_BACKUP_PG_URL || process.env.DATABASE_URL || '').trim();
+let pgPool = null;
+let pgReady = null;
+
+function pgClient() {
+  if (!PG_URL) return null;
+  if (!pgPool) {
+    const { Pool } = require_pg();
+    pgPool = new Pool({ connectionString: PG_URL, ssl: PG_URL.includes('sslmode=require') ? { rejectUnauthorized: false } : undefined, max: 2 });
+  }
+  return pgPool;
+}
+
+function require_pg() {
+  // استيراد متأخر حتى لا يحتاج التطبيق مكتبة pg عندما لا يستخدم Neon.
+  try {
+    return require_pgMod;
+  } catch {
+    return { Pool: null };
+  }
+}
+
+let require_pgMod = {};
+try {
+  const mod = await import('pg');
+  require_pgMod = mod.default || mod;
+} catch {}
+
+async function pgInit() {
+  const pool = pgClient();
+  if (!pool) return false;
+  if (!pgReady) {
+    pgReady = (async () => {
+      await pool.query(`CREATE TABLE IF NOT EXISTS sudai_snapshots (
+        name text PRIMARY KEY,
+        data bytea NOT NULL,
+        md5 text NOT NULL,
+        bytes integer NOT NULL,
+        updated_at timestamptz NOT NULL DEFAULT now()
+      )`);
+      return true;
+    })().catch((error) => {
+      warn(`تعذّر تجهيز جدول نسخ Neon: ${String(error?.message || error)}`);
+      pgReady = null;
+      return false;
+    });
+  }
+  return pgReady;
+}
+
+// مع Neon لا نحتاج REPO ولا توكن GitHub، يكفي رابط القاعدة ومفتاح التشفير.
+if (PG_URL && PASS) status.configured = true;
+
+export function usingPgStore() {
+  return Boolean(PG_URL);
+}
+
+async function pgList() {
+  if (!(await pgInit())) return [];
+  const pool = pgClient();
+  const res = await pool.query('SELECT name FROM sudai_snapshots ORDER BY name');
+  return res.rows.map((row) => row.name);
+}
+
+async function pgRaw(name) {
+  if (!(await pgInit())) return null;
+  const pool = pgClient();
+  const res = await pool.query('SELECT data FROM sudai_snapshots WHERE name = $1', [name]);
+  if (!res.rows.length) return null;
+  return Buffer.from(res.rows[0].data);
+}
+
+async function pgDate(name) {
+  if (!(await pgInit())) return null;
+  const pool = pgClient();
+  const res = await pool.query('SELECT updated_at FROM sudai_snapshots WHERE name = $1', [name]);
+  if (!res.rows.length) return null;
+  const at = res.rows[0].updated_at;
+  return at ? new Date(at).getTime() : null;
+}
+
+async function pgPut(name, buffer) {
+  if (!(await pgInit())) return false;
+  const pool = pgClient();
+  const md5 = crypto.createHash('md5').update(buffer).digest('hex');
+  const existing = await pool.query('SELECT md5 FROM sudai_snapshots WHERE name = $1', [name]);
+  if (existing.rows.length && existing.rows[0].md5 === md5) return false;
+  await pool.query(
+    `INSERT INTO sudai_snapshots (name, data, md5, bytes, updated_at) VALUES ($1, $2, $3, $4, now())
+     ON CONFLICT (name) DO UPDATE SET data = EXCLUDED.data, md5 = EXCLUDED.md5, bytes = EXCLUDED.bytes, updated_at = now()`,
+    [name, buffer, md5, buffer.length]
+  );
+  return true;
+}
+
+async function pgDelete(name) {
+  if (!(await pgInit())) return;
+  await pgClient().query('DELETE FROM sudai_snapshots WHERE name = $1', [name]);
+}
+
 async function ghRaw(name) {
+  if (PG_URL) return pgRaw(name);
   // القراءة من raw.githubusercontent لا تُحسب على حد GitHub API ولا تُرجع 403 عند كثرة الطلبات.
   const rawUrl = RAW_BASE ? `${RAW_BASE}/${REPO}/${BRANCH}/snapshots/${encodeURIComponent(name)}` : '';
   try {
@@ -169,6 +274,7 @@ async function ghListCached() {
 }
 
 async function ghList() {
+  if (PG_URL) return pgList();
   const url = `${API_BASE}/repos/${REPO}/contents/snapshots?ref=${encodeURIComponent(BRANCH)}`;
   let lastStatus = 0;
   // عند الشبكة أو حد GitHub: ثلاث محاولات. فشل قائمة النسخ يعني ما في استعادة، فلا نستسلم بسرعة.
@@ -190,6 +296,7 @@ async function ghList() {
 }
 
 async function ensureBranch() {
+  if (PG_URL) return; // مع Neon لا يوجد فرع GitHub
   const refRes = await fetch(`${API_BASE}/repos/${REPO}/git/ref/heads/${encodeURIComponent(BRANCH)}`, { headers: headers() });
   if (refRes.ok) return;
   const repoRes = await fetch(`${API_BASE}/repos/${REPO}`, { headers: headers() });
@@ -215,6 +322,7 @@ function gitBlobSha(buffer) {
 
 // يرجع false عندما تكون النسخة المرفوعة مطابقة للموجودة (بلا commit جديد).
 async function ghPut(name, buffer) {
+  if (PG_URL) return pgPut(name, buffer);
   const url = `${API_BASE}/repos/${REPO}/contents/snapshots/${encodeURIComponent(name)}`;
   let sha;
   const existing = await fetch(`${url}?ref=${encodeURIComponent(BRANCH)}`, { headers: headers() });
@@ -238,6 +346,7 @@ async function ghPut(name, buffer) {
 }
 
 async function ghDelete(name, sha) {
+  if (PG_URL) return pgDelete(name);
   const url = `${API_BASE}/repos/${REPO}/contents/snapshots/${encodeURIComponent(name)}`;
   const res = await fetch(url, {
     method: 'DELETE',
@@ -711,6 +820,7 @@ export function groupSnapshots(names) {
 
 // تاريخ آخر commit للنسخة السريعة (اسمها ثابت، فالتاريخ من GitHub).
 async function snapshotCommitDate(name) {
+  if (PG_URL) return pgDate(name);
   try {
     const url = `${API_BASE}/repos/${REPO}/commits?path=${encodeURIComponent(`snapshots/${name}`)}&sha=${encodeURIComponent(BRANCH)}&per_page=1`;
     const res = await fetch(url, { headers: headers() });
