@@ -234,8 +234,16 @@ async function pgPut(name, buffer) {
   if (!(await pgInit())) return false;
   const pool = pgClient();
   const md5 = crypto.createHash('md5').update(buffer).digest('hex');
-  const existing = await pool.query('SELECT md5 FROM sudai_snapshots WHERE name = $1', [name]);
+  const existing = await pool.query('SELECT md5, bytes FROM sudai_snapshots WHERE name = $1', [name]);
   if (existing.rows.length && existing.rows[0].md5 === md5) return false;
+  // حماية: لا نستبدل نسخة كبيرة بنسخة أصغر بكثير (علامة قاعدة فارغة بعد إعادة تشغيل).
+  const prevBytes = existing.rows.length ? Number(existing.rows[0].bytes || 0) : 0;
+  if (prevBytes > 0 && buffer.length * 1.5 < prevBytes) {
+    warn(`تخطّي رفع ${name}: النسخة الجديدة (${buffer.length}) أصغر بكثير من المحفوظة (${prevBytes})`);
+    status.uploadBlocked = false;
+    status.lastSkippedShrink = `${name}: ${prevBytes} → ${buffer.length}`;
+    return false;
+  }
   await pool.query(
     `INSERT INTO sudai_snapshots (name, data, md5, bytes, updated_at) VALUES ($1, $2, $3, $4, now())
      ON CONFLICT (name) DO UPDATE SET data = EXCLUDED.data, md5 = EXCLUDED.md5, bytes = EXCLUDED.bytes, updated_at = now()`,
