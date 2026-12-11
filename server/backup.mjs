@@ -24,7 +24,9 @@ const PAT = (process.env.BACKUP_GITHUB_PAT || '').trim();
 const REPO = (process.env.BACKUP_REPO || '').trim();
 const PASS = (process.env.BACKUP_PASSPHRASE || '').trim();
 const BRANCH = (process.env.BACKUP_BRANCH || 'backup-data').trim();
-const INTERVAL_MIN = Math.max(1, Number(process.env.BACKUP_INTERVAL_MINUTES) || 2);
+// النسخ كل 30 ثانية افتراضيًا: قرص Render مؤقت، وكل دقيقة تأخير = خطر فقدان رسائل.
+const INTERVAL_SEC = Math.max(15, Number(process.env.BACKUP_INTERVAL_SECONDS) || (Number(process.env.BACKUP_INTERVAL_MINUTES) ? Number(process.env.BACKUP_INTERVAL_MINUTES) * 60 : 30));
+const INTERVAL_MIN = INTERVAL_SEC / 60;
 // عدد النسخ اليومية المحفوظة لكل ملف. صفر أو أقل يوقف التقليم.
 const KEEP_DAILY = Math.max(0, Number(process.env.BACKUP_KEEP_DAILY) || 20);
 const lastDailyKey = new Map();
@@ -64,7 +66,8 @@ const status = {
   lastReloadError: null,
   lastReloadMode: null,
   restartRequired: false,
-  intervalMinutes: INTERVAL_MIN,
+  intervalSeconds: INTERVAL_SEC,
+  intervalMinutes: Number((INTERVAL_SEC / 60).toFixed(2)),
   keepDaily: KEEP_DAILY,
   branch: BRANCH,
 };
@@ -1155,10 +1158,10 @@ export function startBackupLoop() {
     log('النسخ الاحتياطي متوقف: لم تضبط متغيرات البيئة');
     return;
   }
-  const first = setTimeout(() => { runBackup('بداية').catch(() => {}); }, Math.min(60 * 1000, INTERVAL_MIN * 60 * 1000));
+  const first = setTimeout(() => { runBackup('بداية').catch(() => {}); }, Math.min(60 * 1000, INTERVAL_SEC * 1000));
   first.unref?.();
   // أي فشل داخل الحلقة يُسجّل فقط، والحلقة تكمل.
-  const timer = setInterval(() => { runBackup('مجدول').catch(() => {}); }, INTERVAL_MIN * 60 * 1000);
+  const timer = setInterval(() => { runBackup('مجدول').catch(() => {}); }, INTERVAL_SEC * 1000);
   timer.unref?.();
   startAuthWatcher();
 }
