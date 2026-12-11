@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { db, centralDb, DB_PATH, DATA_DIR, getSetting, localDate, reloadOpenDatabases, setSetting, uid } from './db.mjs';
-import { backupWhatsAppNow, getBackupDiagnostics, getBackupStatus, runBackupNow, runRestoreNow, setDatabaseReopenHook, startAuthWatcher, startBackupLoop } from './backup.mjs';
+import { backupWhatsAppNow, getBackupDiagnostics, getBackupStatus, inspectRemoteSnapshot, runBackupNow, runRestoreNow, setDatabaseReopenHook, startAuthWatcher, startBackupLoop } from './backup.mjs';
 
 // بعد أي استعادة: نعيد فتح قواعد البيانات في نفس العملية، بدون إعادة تشغيل الخدمة.
 setDatabaseReopenHook(() => reloadOpenDatabases());
@@ -109,6 +109,16 @@ app.post('/api/backup/restore', async (_req, res) => {
 
 // تشخيص محمي: أرقام القاعدة المركزية وقاعدة المستخدم الحالي، وآخر رفع/استعادة، وحالة واتساب.
 // يُستخدم لمقارنة الأرقام قبل التغيير وبعده.
+app.get('/api/diag/snapshot', async (req, res) => {
+  try {
+    const name = String(req.query.name || '');
+    if (!name) return res.status(400).json({ ok: false, error: 'حدد اسم النسخة' });
+    res.json(await inspectRemoteSnapshot(name));
+  } catch (error) {
+    res.status(500).json({ ok: false, error: String(error?.message || error) });
+  }
+});
+
 app.get('/api/diag', async (req, res) => {
   const countTables = (conn) => {
     const out = { conversations: 0, messages: 0, contacts: 0, orders: 0, proposals: 0 };
@@ -117,7 +127,7 @@ app.get('/api/diag', async (req, res) => {
         out[table] = Number(conn.prepare(`SELECT COUNT(*) AS n FROM "${table}"`).get()?.n || 0);
       } catch {}
     }
-    out.conversations = out.contacts;
+    out.conversations = out.contacts; // لمحادثات واتساب جدول contacts في هذا المخطط
     return out;
   };
   const fileInfo = (file) => {

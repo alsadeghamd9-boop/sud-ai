@@ -607,6 +607,32 @@ export function inspectDbFile(file) {
   return out;
 }
 
+
+// فحص نسخة موجودة في GitHub بدون كتابتها فوق أي ملف: تنزيل، فك تشفير، قراءة أسماء الجداول وعدد صفوفها.
+export async function inspectRemoteSnapshot(name) {
+  if (!status.configured) return { ok: false, error: 'النسخ غير مضبوط' };
+  const plain = await downloadPlain(String(name));
+  if (!plain || !plain.length) return { ok: false, error: 'النسخة غير موجودة' };
+  const tmp = path.join(os.tmpdir(), `insp-${crypto.randomBytes(6).toString('hex')}.sqlite`);
+  fs.writeFileSync(tmp, plain);
+  const out = { ok: true, snapshot: name, bytes: plain.length, tables: {} };
+  try {
+    const conn = new DatabaseSync(tmp, { readOnly: true });
+    try {
+      const names = conn.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all();
+      for (const row of names) out.tables[row.name] = countRows(conn, row.name);
+    } finally {
+      conn.close();
+    }
+  } catch (error) {
+    out.ok = false;
+    out.error = String(error?.message || error);
+  } finally {
+    fs.rmSync(tmp, { force: true });
+  }
+  return out;
+}
+
 // اسم النسخة في GitHub (tenants__usr_x__crm.sqlite.enc) إلى مسار الملف المحلي،
 // أو auth__creds.json.enc إلى ملف داخل مجلد جلسة واتساب.
 export function restoreTargetFor(snapshotName) {
