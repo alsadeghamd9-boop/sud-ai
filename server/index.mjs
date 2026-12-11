@@ -1,3 +1,12 @@
+// حماية الخدمة من السقوط: خطأ غير معالج (غالبًا من مكتبة واتساب) كان يقتل العملية كلها
+// فتقع الخدمة وتدخل في حلقة إعادة تشغيل. نسجّل الخطأ ونكمل بدل ما نطيح.
+process.on('uncaughtException', (err) => {
+  console.error('[sud-ai] uncaughtException:', err && (err.stack || err.message || err));
+});
+process.on('unhandledRejection', (reason) => {
+  console.error('[sud-ai] unhandledRejection:', reason && (reason.stack || reason.message || reason));
+});
+
 import express from 'express';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
