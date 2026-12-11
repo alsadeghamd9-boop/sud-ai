@@ -18,6 +18,8 @@ const AUTH_PREFIX = 'auth__';
 
 // BACKUP_API_BASE: عنوان GitHub API، ويُبدَّل في الاختبار بخادم وهمي.
 const API_BASE = (process.env.BACKUP_API_BASE || 'https://api.github.com').replace(/\/+$/, '');
+// مسار الملفات الخام: لا يُحسب على حد GitHub API، ولا يُستخدم في الاختبارات المحلية.
+const RAW_BASE = (process.env.BACKUP_RAW_BASE || (API_BASE === 'https://api.github.com' ? 'https://raw.githubusercontent.com' : '')).replace(/\/+$/, '');
 const PAT = (process.env.BACKUP_GITHUB_PAT || '').trim();
 const REPO = (process.env.BACKUP_REPO || '').trim();
 const PASS = (process.env.BACKUP_PASSPHRASE || '').trim();
@@ -141,6 +143,14 @@ function decrypt(buffer) {
 }
 
 async function ghRaw(name) {
+  // القراءة من raw.githubusercontent لا تُحسب على حد GitHub API ولا تُرجع 403 عند كثرة الطلبات.
+  const rawUrl = RAW_BASE ? `${RAW_BASE}/${REPO}/${BRANCH}/snapshots/${encodeURIComponent(name)}` : '';
+  try {
+    if (!rawUrl) throw new Error('no raw');
+    const rawRes = await fetch(rawUrl, { headers: { 'User-Agent': 'sud-ai-backup' } });
+    if (rawRes.ok) return Buffer.from(await rawRes.arrayBuffer());
+    if (rawRes.status === 404) return null;
+  } catch {}
   const url = `${API_BASE}/repos/${REPO}/contents/snapshots/${encodeURIComponent(name)}?ref=${encodeURIComponent(BRANCH)}`;
   const res = await fetch(url, { headers: headers({ Accept: 'application/vnd.github.raw' }) });
   if (res.status === 404) return null;
