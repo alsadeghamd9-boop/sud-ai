@@ -544,6 +544,13 @@ export async function callBYOK({
           cacheWriteTokens = Number(data?.usage?.cache_creation_input_tokens || 0);
           cacheIncludedInInput = false;
         } else if (provider === 'gemini') {
+          // نماذج Gemini 2.5/3 تستهلك جزءاً من حد الإخراج في "التفكير" فيُقطع الرد في منتصفه.
+          // نمنع التفكير في نماذج flash ونرفع حد الإخراج حتى يكتمل الجواب.
+          const generationConfig = { temperature, maxOutputTokens: maxTokens };
+          if (/gemini-(2\.5|3)/i.test(model)) {
+            generationConfig.maxOutputTokens = Math.max(maxTokens, 512);
+            if (!/pro/i.test(model)) generationConfig.thinkingConfig = { thinkingBudget: 0 };
+          }
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
           const res = await fetchImpl(url, {
             method: 'POST',
@@ -556,7 +563,7 @@ export async function callBYOK({
                 role: m.role === 'assistant' ? 'model' : 'user',
                 parts: [{ text: m.content }],
               })),
-              generationConfig: { temperature, maxOutputTokens: maxTokens },
+              generationConfig,
             }),
           });
           const data = await res.json();
@@ -824,7 +831,7 @@ export async function processIncomingMessage(
   const askModel = (messages, temperature) => callBYOK({
     system: systemPrompt,
     messages,
-    maxTokens: 300,
+    maxTokens: 500,
     temperature,
     ...(fetchImpl ? { fetchImpl } : {}),
     ...(providerOverride ? { providerOverride } : {}),
@@ -961,7 +968,7 @@ export async function generateProposalForContact(contactId, productId) {
   const aiRes = await callBYOK({
     system: 'Escreva uma proposta comercial objetiva, persuasiva e limpa em Markdown (PT-BR) pronta para enviar no WhatsApp.',
     messages: [{ role: 'user', content: crmPayload }],
-    maxTokens: 500,
+    maxTokens: 320,
     telemetry: {
       module: 'proposals',
       feature: 'proposal_generation',
