@@ -268,7 +268,9 @@ export async function handleInboundMessage({ phone, name, text, waId, send, meta
   if (skipAutomation) return { contactId: contact.id, skipped: true };
 
   // Conversa com um atendente: a mensagem fica salva, mas nada responde por cima dele.
-  if (isAutomationPaused(contact)) return { contactId: contact.id, paused: true };
+  // A leitura é feita agora: o botão "Pausar IA" pode ter sido apertado durante este salvamento.
+  const fresh = db.prepare('SELECT ai_paused_until FROM contacts WHERE id = ?').get(contact.id);
+  if (isAutomationPaused(fresh)) return { contactId: contact.id, paused: true };
 
   const rule = pickRuleReply({ text: body, name: contact.name, isNew, lastAutoAt: lastAuto.get(contact.id) });
   if (rule) {

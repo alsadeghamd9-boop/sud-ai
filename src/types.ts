@@ -106,6 +106,13 @@ export interface ChatMessage {
     visionSummary?: string;
     transcription?: string;
     voiceProvider?: string;
+    automatica?: boolean;
+    sent?: boolean;
+    reason?: string | null;
+    byok?: boolean;
+    /** سبب فشل النموذج عندما يُرسل الرد الاحتياطي. */
+    aiError?: string | null;
+    aiProvider?: string | null;
     pix?: {
       brCode: string;
       qrDataUrl: string;

@@ -34,8 +34,9 @@ await wait(1500);
 const ana = contato('5566900000301');
 assert.equal(enviados.length, 1, 'uma resposta só para a sequência');
 assert.equal(respostasIa(ana.id).length, 1);
-assert.match(enviados[0], /^تمام/, 'a resposta de preço considerou o "quanto custa?" do meio da sequência');
-assert.match(enviados[0], /هدفك/, 'sem produto no catálogo, o ramo de preço pede o objetivo do cliente');
+// Sem produto no catálogo e sem chave: resposta curta sobre o preço pedido (sem template fixo).
+assert.match(enviados[0], /السعر|بتحقق/, 'a resposta de preço considerou o "quanto custa?" do meio da sequência');
+assert.doesNotMatch(enviados[0], /سجلت كل شيء/, 'sem o template fixo antigo');
 
 // 2) Atendente assume durante a espera: a IA não responde por cima.
 const enviados2 = [];

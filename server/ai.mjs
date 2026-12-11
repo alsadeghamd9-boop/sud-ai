@@ -48,6 +48,119 @@ export function upgradeModel(provider, model) {
   return m;
 }
 
+// --- ردود واتساب: توليد حقيقي من النموذج بلا قوالب ثابتة ---------------------
+const FALLBACK_REPEAT_WINDOW_MS = 10 * 60 * 1000;
+const MAX_REPLY_LINES = 3;
+const MAX_REPLY_CHARS = 420;
+
+// تطبيع للمقارنة: نتجاهل الترقيم والتشكيل والمسافات، فنكتشف تكرار نفس الجملة.
+function normalizeReply(value) {
+  return String(value || '')
+    .toLowerCase()
+    .replace(/[\p{P}\p{S}]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// نفس الرد السابق أو جزء منه = تكرار ممنوع.
+export function isRepeatOfPrevious(reply, previous = []) {
+  const fresh = normalizeReply(reply);
+  if (!fresh) return false;
+  return previous.some((old) => {
+    const prev = normalizeReply(old);
+    if (!prev) return false;
+    if (fresh === prev) return true;
+    return fresh.length > 24 && prev.length > 24 && (prev.includes(fresh) || fresh.includes(prev));
+  });
+}
+
+// بدون نموذج: سؤال سعر يتاخد من الكتالوج الحقيقي (بلا اختراع)، ويتغير النص كل مرة.
+function catalogPriceFallback(text, products, contactId) {
+  if (!/pre[çc]o|valor|proposta|quanto|custa|سعر|بكم|تكلفة/i.test(String(text || ''))) return '';
+  const offerable = (products || []).filter(
+    (p) =>
+      p.item_type !== 'raw_material' &&
+      p.availability !== 'paused' &&
+      (p.production_capacity
+        ? p.production_capacity.unlimited || p.production_capacity.producibleUnits > 0
+        : !p.track_stock || (p.available_stock ?? 0) > 0)
+  );
+  if (!offerable.length) return '';
+  const lastAi = db
+    .prepare("SELECT body FROM messages WHERE contact_id = ? AND sender = 'ai' ORDER BY created_at DESC LIMIT 1")
+    .get(contactId)?.body || '';
+  const pick = offerable.find((p) => !lastAi.includes(p.name)) || offerable[0];
+  const price = sdg(pick.price);
+  const variants = [
+    `"${pick.name}" متاح بسعر ${price}. تحب أرسل لك التفاصيل؟`,
+    `من المتاح عندنا: "${pick.name}" بـ ${price}. أقدر أجهّز لك عرض سريع.`,
+    `"${pick.name}" بـ ${price} وهو الأنسب لطلبك. أرسل التفاصيل ولا نحدد مكالمة قصيرة؟`,
+  ];
+  const sent = db.prepare("SELECT count(*) AS n FROM messages WHERE contact_id = ? AND sender = 'ai'").get(contactId)?.n || 0;
+  return variants[Number(sent) % variants.length];
+}
+
+// جواب محايد قصير، مختلف حسب السؤال، يُستخدم فقط لو النموذج فشل.
+export function neutralFallback(text) {
+  const q = String(text || '');
+  if (/سعر|بكم|تكلفة|قيمة|price|pre[çc]o|valor|cost|quanto|custa/i.test(q)) {
+    return 'بتحقق من السعر الحالي عند المسؤول وأرد عليك بعد قليل.';
+  }
+  if (/استشارة|موعد|اجتماع|consult|agenda|meeting/i.test(q)) {
+    return 'بسأل المسؤول عن أقرب وقت متاح وأرد عليك بعد قليل.';
+  }
+  if (/خدمة|منتج|عرض|service|produto|oferta/i.test(q)) {
+    return 'بسأل المسؤول عن التفاصيل الدقيقة وأرد عليك بعد قليل.';
+  }
+  return 'وصلتني رسالتك. بسأل المسؤول وأرد عليك بعد قليل.';
+}
+
+// رد نظيف: بلا ترقيم زائد، بحد أقصى ثلاثة أسطر، وبلا اقتباس حول النص.
+export function cleanReply(raw) {
+  const value = String(raw || '').trim().replace(/^["'«»]+|["'«»]+$/g, '').trim();
+  if (!value) return '';
+  const lines = value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  let out = lines.slice(0, MAX_REPLY_LINES).join('\n');
+  if (out.length > MAX_REPLY_CHARS) out = `${out.slice(0, MAX_REPLY_CHARS - 1).trim()}…`;
+  return out;
+}
+
+function stageLabelFor(stageId) {
+  const stages = getSetting('commercial_stages', []);
+  const hit = Array.isArray(stages) ? stages.find((stage) => stage.id === stageId) : null;
+  return hit?.label ? `${hit.label} (${stageId})` : String(stageId || 'novo');
+}
+
+// تعليمات صريحة: موظف بيع/خدمة حقيقي يرد على السؤال نفسه، بلغة العميل، بلا تكرار.
+function buildSalespersonPrompt({ agentPrompt, companyContext, skills, catalogSummary, dossier, stage, recentClientText, previousReplies, packInsight }) {
+  const banned = previousReplies.length ? previousReplies.map((r) => `«${r}»`).join(' | ') : '(لا شيء بعد)';
+  return `${agentPrompt}${companyContext}${skills}
+
+أنت موظف خدمة وبيع حقيقي على واتساب، تكتب ردك بنفسك ولا تستخدم أي قالب جاهز.
+اقرأ آخر رسالة للعميل أولاً، ثم رد على السؤال اللي فيها نفسه، لا على موضوع آخر.
+
+اللغة والأسلوب:
+- اكتب بالعربي السوداني البسيط إذا كتب العميل بالعربي. إذا كتب بلغة أخرى، رد بنفس لغته بنفس البساطة.
+- من 2 إلى 3 أسطر قصيرة بحد أقصى، بأسلوب واتساب، بلا عناوين وبلا نقاط وبلا إيموجي كثير.
+- لا تبدأ برد بتحية ثابتة ولا بعبارة مثل «وصل، فلان» أو «سجلت كل شي في ملفك». بدّل بداية كل رد.
+- لا تعيد أي جملة كتبتها قبل في هذه المحادثة. آخر ردودك (ممنوعة حرفياً): ${banned}
+- لا تكرر نفس الرد مرتين. إذا ما عندك جديد، اسأل سؤالاً واحداً مختلفاً عن اللي قبل.
+
+حدود البيع (إلزامية):
+- اذكر فقط الأسعار والخدمات المكتوبة في الكتالوج أدناه. لا تخترع سعراً أو خصماً أو موعداً أو نتيجة.
+- إذا ما عندك سعر مؤكد قل: «بتحقق من السعر وأرد عليك».
+- لا توعد بشيء غير موجود أو غير متاح. لا تعرض عنصراً مكتوباً عليه «بدون مخزون» أو «غير متاح».
+- إذا السؤال خارج نطاق الخدمة أو يحتاج صلاحية أو معلومة ما عندك، قل بصراحة: «بسأل المسؤول وأرد عليك».
+
+سياق العميل: المرحلة الحالية «${stage}».
+${recentClientText ? `آخر رسالة للعميل: «${String(recentClientText).slice(0, 400)}»` : ''}
+ملف العميل: ${JSON.stringify(dossier)}
+
+الكتالوج الحقيقي (المصدر الوحيد للأسعار):
+${catalogSummary || '(لا يوجد عنصر نشط في الكتالوج)'}
+${packInsight ? `\nمعلومة مستعلم عنها الآن: ${packInsight}` : ''}`;
+}
+
 // Família GPT-5 e o-series (raciocínio) só aceitam max_completion_tokens e temperatura padrão.
 const isOpenAiReasoning = (model) => /^(gpt-5|o\d)/i.test(String(model || '').replace(/^openai\//, ''));
 
@@ -568,7 +681,11 @@ export async function callBYOK({
 
 // live = mensagem real de um cliente no WhatsApp. Os lembretes de configuração ("conecte sua chave")
 // só aparecem no simulador: no WhatsApp eles chegariam ao cliente final.
-export async function processIncomingMessage(contactId, text, { live = false } = {}) {
+export async function processIncomingMessage(
+  contactId,
+  text,
+  { live = false, fetchImpl = null, providerOverride = null, apiKeyOverride = null } = {}
+) {
   const contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(contactId);
   if (!contact) return null;
   try { attributeFromText(contactId, text); } catch {}
@@ -576,7 +693,7 @@ export async function processIncomingMessage(contactId, text, { live = false } =
   const products = listCatalogProducts();
   const agents = db.prepare('SELECT * FROM agents WHERE active = 1').all();
   const history = db
-    .prepare('SELECT sender, body FROM messages WHERE contact_id = ? ORDER BY created_at DESC LIMIT 12')
+    .prepare('SELECT sender, body FROM messages WHERE contact_id = ? ORDER BY created_at DESC LIMIT 15')
     .all(contactId)
     .reverse();
 
@@ -661,60 +778,103 @@ export async function processIncomingMessage(contactId, text, { live = false } =
     }).join('');
   } catch {}
   const crmText = `Catálogo:\n${catalogSummary}\nDossiê:\n${JSON.stringify(dossier)}`;
-  const systemPrompt = `${agentPromptText}${companyContextText}${skillPromptText}
-اكتب الجواب بلغة رسالة العميل نفسها: العربية للعربية، والإنجليزية للإنجليزية، وهكذا. إذا كانت الرسالة قصيرة أو غامضة، استخدم العربية. لا تستخدم البرتغالية إلا إذا كتب العميل بالبرتغالية. لا تستخدم تحيات أو عبارات أو شخصيات بالبرتغالية. اكتب قصيراً وطبيعياً (2 إلى 4 أسطر، بأسلوب WhatsApp).
-احتفظ باسم sud-ai والكلمات المعروفة (WhatsApp, API, CRM, PDF) كما هي.
-قاعدة الكتالوج الإلزامية: استخدم فقط الأسعار والخيارات المذكورة أدناه. لا تعرض أبداً عنصراً مكتوباً عليه «بدون مخزون» أو «غير متاح»، ولا تختلق أسعاراً.
-الكتالوج الحقيقي المستعلم الآن:
-${catalogSummary || '(لا يوجد عنصر نشط في الكتالوج)'}
-ملف العميل الحالي: ${JSON.stringify(dossier)}
-${packInsight ? `معلومة خارجية مستعلمة الآن: ${packInsight}` : ''}`;
+  const previousReplies = history
+    .filter((m) => m.sender !== 'client')
+    .slice(-3)
+    .map((m) => String(m.body || '').trim())
+    .filter(Boolean);
+  const systemPrompt = buildSalespersonPrompt({
+    agentPrompt: agentPromptText,
+    companyContext: companyContextText,
+    skills: skillPromptText,
+    catalogSummary,
+    dossier,
+    stage: stageLabelFor(contact.stage),
+    recentClientText: text,
+    previousReplies,
+    packInsight,
+  });
 
   const aiMessages = history.map((m) => ({
     role: m.sender === 'client' ? 'user' : 'assistant',
     content: m.body,
   }));
+  // آخر رسالة لازم تكون سؤال العميل الحالي.
+  const lastTurn = aiMessages[aiMessages.length - 1];
+  if (!lastTurn || lastTurn.role !== 'user' || normalizeReply(lastTurn.content) !== normalizeReply(text)) {
+    aiMessages.push({ role: 'user', content: text });
+  }
 
-  const res = await callBYOK({
-    system: systemPrompt,
-    messages: aiMessages,
-    maxTokens: 320,
-    telemetry: {
-      module: 'agents',
-      feature: 'whatsapp_reply',
-      agentId: chosenAgent?.id || null,
-      agentName: chosenAgent?.name || 'Agente IA',
-      contactId,
-      conversationId: contactId,
-      contextParts: {
-        agent: agentPromptText,
-        crm: crmText,
-        tools: packInsight,
-        history: aiMessages.slice(0, -1).map((m) => m.content).join('\n'),
-        user: text,
-      },
+  const telemetryFor = {
+    module: 'agents',
+    feature: 'whatsapp_reply',
+    agentId: chosenAgent?.id || null,
+    agentName: chosenAgent?.name || 'Agente IA',
+    contactId,
+    conversationId: contactId,
+    contextParts: {
+      agent: agentPromptText,
+      crm: crmText,
+      tools: packInsight,
+      history: aiMessages.slice(0, -1).map((m) => m.content).join('\n'),
+      user: text,
     },
+  };
+
+  const askModel = (messages, temperature) => callBYOK({
+    system: systemPrompt,
+    messages,
+    maxTokens: 300,
+    temperature,
+    ...(fetchImpl ? { fetchImpl } : {}),
+    ...(providerOverride ? { providerOverride } : {}),
+    ...(apiKeyOverride ? { apiKeyOverride } : {}),
+    telemetry: telemetryFor,
   });
 
-  let replyText = res.text?.trim();
+  let res = await askModel(aiMessages, 0.75);
+  let replyText = cleanReply(res.text);
+  // نفس الرد السابق ممنوع: محاولة ثانية بتعليم صريح، وإن كرر نرد بجملة محايدة.
+  if (replyText && isRepeatOfPrevious(replyText, previousReplies)) {
+    res = await askModel(
+      [...aiMessages, { role: 'system', content: 'ممنوع تكرار أي رد سابق. اكتب رداً جديداً مختلفاً تماماً، يجيب سؤال العميل الحالي في 2-3 أسطر.' }],
+      0.9
+    );
+    const second = cleanReply(res.text);
+    replyText = second && !isRepeatOfPrevious(second, previousReplies) ? second : '';
+  }
+
+  const aiCfgNow = getSetting('ai_config', {});
+  const envAiNow = getEnvAiConfig();
+  const aiProvider = String(aiCfgNow.provider || envAiNow?.provider || '');
+  const aiModel = String(aiCfgNow.model || envAiNow?.model || '');
+  let aiError = null;
   if (!replyText) {
-    // Clean deterministic fallback when user hasn't pasted an API key yet
+    aiError = res.noKey
+      ? 'مفتاح الذكاء الاصطناعي غير مضبوط، فما تولّد رد من النموذج. اضبط المفتاح في التوصيلات → الذكاء الاصطناعي.'
+      : formatFriendlyAiError(res.error || '', aiProvider, aiModel);
     if (packInsight) {
-      replyText = packInsight + (live ? '' : `\n\n(ملاحظة: اربط مفتاح الذكاء الاصطناعي في تبويب التوصيلات لردود مخصصة بالكامل من الوكيل ${chosenAgent?.name || 'IA'}.)`);
-    } else if (/pre[çc]o|valor|proposta|quanto/i.test(text)) {
-      // Mesma regra do resumo do catálogo: não oferecer insumo, item pausado ou sem estoque.
-      const canOffer = (p) =>
-        p.item_type !== 'raw_material' &&
-        p.availability !== 'paused' &&
-        (p.production_capacity
-          ? p.production_capacity.unlimited || p.production_capacity.producibleUnits > 0
-          : !p.track_stock || (p.available_stock ?? 0) > 0);
-      const rec = products.find(canOffer);
-      replyText = rec
-        ? `تمام، ${contact.name.split(' ')[0]}! حسب ما ذكرت، الأنسب هو "${rec.name}" (${sdg(rec.price)}). أرسل لك العرض التفصيلي الآن أم تفضّل مكالمة سريعة في Meet؟`
-        : 'تمام! أخبرني باختصار ما هدفك الأول لأدلّك على الخيار الأنسب.';
+      replyText = cleanReply(packInsight);
     } else {
-      replyText = `وصل، ${contact.name.split(' ')[0]}! سجّلت كل شيء في ملفك. ما أهم أولوية عندك اليوم لأدلّك على الطريق الأفضل؟${live ? '' : ' (اضبط مفتاح BYOK في التوصيلات لتشغيل النموذج المباشر.)'}`;
+      replyText = catalogPriceFallback(text, products, contactId);
+    }
+    if (replyText) {
+      if (!live) replyText = `${replyText}\n(للتجربة فقط: ${aiError})`;
+    } else {
+      // رسالة محايدة قصيرة، مرة واحدة فقط: ما نكررها للعميل في نفس المحادثة.
+      const neutral = neutralFallback(text);
+      const lastAi = db
+        .prepare("SELECT body, created_at FROM messages WHERE contact_id = ? AND sender = 'ai' ORDER BY created_at DESC LIMIT 1")
+        .get(contactId);
+      const sameRecent = lastAi
+        && Date.now() - Date.parse(lastAi.created_at) < FALLBACK_REPEAT_WINDOW_MS
+        && (lastAi.body || '').includes(neutral);
+      if (sameRecent) {
+        replyText = '';
+        aiError = `${aiError} (ما تكرر الرد المحايد حتى لا يزعج العميل.)`;
+      } else {
+        replyText = live ? neutral : `${neutral}\n(للتجربة فقط: ${aiError})`;
+      }
     }
   }
 
@@ -746,10 +906,32 @@ ${packInsight ? `معلومة خارجية مستعلمة الآن: ${packInsigh
     contactId
   );
 
+  // ما في رد جديد (توليد فشل والرد المحايد اتكرر): ما نكتب ولا نرسل شي.
+  if (!replyText) {
+    return {
+      messageId: null,
+      agentName: chosenAgent?.name || 'Agente IA',
+      replyText: '',
+      packInsight,
+      dossier: nextDossier,
+      usedBYOK: res.ok,
+      aiError,
+      skippedRepeat: true,
+    };
+  }
+
   const msgId = uid('msg');
   db.prepare(
     'INSERT INTO messages (id, contact_id, sender, agent_name, body, meta_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
-  ).run(msgId, contactId, 'ai', chosenAgent?.name || 'Agente IA', replyText, JSON.stringify({ packInsight, byok: res.ok }), now);
+  ).run(
+    msgId,
+    contactId,
+    'ai',
+    chosenAgent?.name || 'Agente IA',
+    replyText,
+    JSON.stringify({ packInsight, byok: res.ok, aiError, aiProvider: aiProvider || null, aiModel: aiModel || null }),
+    now
+  );
 
   return {
     messageId: msgId,
@@ -758,6 +940,7 @@ ${packInsight ? `معلومة خارجية مستعلمة الآن: ${packInsigh
     packInsight,
     dossier: nextDossier,
     usedBYOK: res.ok,
+    aiError,
   };
 }
 

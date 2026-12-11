@@ -2107,6 +2107,11 @@ export default function App() {
                                 ) : (
                                   <TextoWhatsapp texto={m.body} />
                                 )}
+                                {!isClient && (m.meta as any)?.aiError && (
+                                  <div style={{ fontSize: 11.5, color: '#b45309', marginTop: 4, maxWidth: 320 }}>
+                                    رد احتياطي — {(m.meta as any).aiError}
+                                  </div>
+                                )}
                                 <span className="msg-foot">
                                   {hhmm}
                                   {!isClient &&
