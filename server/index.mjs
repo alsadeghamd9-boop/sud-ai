@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { db, getSetting, localDate, setSetting, uid } from './db.mjs';
-import { getBackupStatus, startBackupLoop } from './backup.mjs';
+import { getBackupDiagnostics, getBackupStatus, runRestoreNow, startBackupLoop } from './backup.mjs';
 import { handleInboundMessage, getAutoReplyConfig, saveAutoReplyConfig, pickRuleReply, pauseAutomation, resumeAutomation } from './inbound.mjs';
 import {
   securityHeadersMiddleware,
@@ -75,6 +75,24 @@ app.use(requireAuthMiddleware);
 
 app.get('/api/backup/status', (_req, res) => {
   res.json(getBackupStatus());
+});
+
+// تشخيص محمي: الملفات المحلية وعدد النسخ في GitHub (بدون محتوى).
+app.get('/api/backup/diagnose', async (_req, res) => {
+  try {
+    res.json(await getBackupDiagnostics());
+  } catch (err) {
+    res.status(500).json({ ok: false, error: `تعذّر التشخيص: ${err?.message || err}` });
+  }
+});
+
+// استعادة يدوية من النسخ الاحتياطية. الملفات المفتوحة تُطبَّق بعد إعادة تشغيل الخدمة.
+app.post('/api/backup/restore', async (_req, res) => {
+  try {
+    res.json(await runRestoreNow());
+  } catch (err) {
+    res.status(500).json({ ok: false, error: `تعذّرت الاستعادة: ${err?.message || err}` });
+  }
 });
 
 const MEDIA_DIR = path.resolve(__dirname, '..', 'data', 'media');

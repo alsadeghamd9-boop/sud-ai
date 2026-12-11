@@ -129,6 +129,23 @@ type ApiHealthSummary = {
   attentionItems: { id: string; name: string; category: string; healthStatus: string; validationNote: string }[];
 };
 
+type BackupStatus = {
+  configured: boolean;
+  lastSuccessAt: string | null;
+  lastError: string | null;
+  lastRestoreAt: string | null;
+  lastRestoreAttemptAt: string | null;
+  lastRestoreCount: number;
+  lastRestoreError: string | null;
+  lastRestoreReason: string | null;
+  restoredFiles: string[];
+  skippedFiles: number;
+  localFileCount?: number;
+  localFiles?: { file: string; bytes: number; tables: number; rows: number; businessRows: number; modifiedAt: string | null }[];
+  remoteSnapshotCount?: number;
+  remoteError?: string | null;
+};
+
 type GuardrailsState = {
   pausa: { ligado: boolean };
   modoTeste: { ligado: boolean; numeros: string[] };
@@ -247,6 +264,10 @@ export function ConnectionsHub({
   // System config state
   const [sysConfig, setSysConfig] = useState<SystemConfig | null>(null);
   const [dbInfo, setDbInfo] = useState<{ engine: string; path: string }>({ engine: 'SQLite local', path: 'data/crm.sqlite' });
+  const [backup, setBackup] = useState<BackupStatus | null>(null);
+  const [backupBusy, setBackupBusy] = useState(false);
+  const [confirmRestore, setConfirmRestore] = useState(false);
+  const [restoreNote, setRestoreNote] = useState('');
   const [openConfigSection, setOpenConfigSection] = useState<string | null>(null);
   const [cfgDraft, setCfgDraft] = useState<Partial<SystemConfig>>({});
   const [newOpDrawer, setNewOpDrawer] = useState(false);
@@ -327,6 +348,46 @@ export function ConnectionsHub({
     }
   }, []);
 
+  const loadBackup = useCallback(async () => {
+    try {
+      const r = await fetch('/api/backup/diagnose');
+      const out = await r.json();
+      if (r.ok) setBackup(out);
+    } catch {
+      /* بدون شبكة: البطاقة تبقى كما هي */
+    }
+  }, []);
+
+  const restoreNow = async () => {
+    setBackupBusy(true);
+    setRestoreNote('');
+    try {
+      const r = await fetch('/api/backup/restore', { method: 'POST' });
+      const out = await r.json();
+      if (!r.ok) throw new Error(out.error || `استجاب الخادم ${r.status}`);
+      await loadBackup();
+      if (out.lastRestoreCount > 0) {
+        setRestoreNote(
+          `تمت استعادة ${out.lastRestoreCount} ملف. أعد تشغيل الخدمة لتظهر البيانات في التطبيق.`
+        );
+        onToast(`تمت استعادة ${out.lastRestoreCount} ملف من النسخة الاحتياطية`);
+      } else if (out.lastRestoreError) {
+        setRestoreNote(out.lastRestoreError);
+        onToast('الاستعادة فيها مشكلة. راجع الخبر الأحمر في البطاقة.');
+      } else {
+        setRestoreNote('ما في ملف يحتاج استعادة. البيانات المحلية أحدث من النسخ.');
+        onToast('ما في حاجة للاستعادة');
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'تعذّر الاتصال بالخادم.';
+      setRestoreNote(`تعذّرت الاستعادة: ${message}`);
+      onToast(`تعذّرت الاستعادة: ${message}`);
+    } finally {
+      setBackupBusy(false);
+      setConfirmRestore(false);
+    }
+  };
+
   const loadGuardrails = useCallback(async () => {
     const r = await fetch('/api/system/guardrails');
     const out = await r.json();
@@ -342,7 +403,8 @@ export function ConnectionsHub({
     loadSystemConfig();
     loadGuardrails();
     loadApiHealth();
-  }, [loadConnections, loadKeys, loadSystemConfig, loadGuardrails, loadApiHealth]);
+    loadBackup();
+  }, [loadConnections, loadKeys, loadSystemConfig, loadGuardrails, loadApiHealth, loadBackup]);
 
   const activeGroup = useMemo(() => groups.find((g) => g.id === selectedGroupId) || groups[0] || null, [groups, selectedGroupId]);
   const groupSummary = activeGroup ? resumo[activeGroup.id] || { ativo: null, provedores: {} } : { ativo: null, provedores: {} };
@@ -1434,7 +1496,7 @@ export function ConnectionsHub({
                 </span>
               </span>
               <span className="sys-expand-right">
-                <span>{openConfigSection === 'system' ? 'إغلاق' : 'Editar'}</span>
+                <span>{openConfigSection === 'system' ? 'إغلاق' : 'تعديل'}</span>
                 <ChevronRight size={16} className="sys-chev" />
               </span>
             </button>
@@ -1471,9 +1533,66 @@ export function ConnectionsHub({
             <span className="sys-icon-chip sm"><Database size={15} /></span>
             <div>
               <strong>قاعدة البيانات</strong>
-              <p>{dbInfo.engine} em <code className="mono">{dbInfo.path}</code>.</p>
+              <p>{dbInfo.engine} على <code className="mono">{dbInfo.path}</code>.</p>
             </div>
           </div>
+
+          <section className="folha" style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div className="folha-titulo">
+              <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Database size={15} /> النسخ الاحتياطي
+              </span>
+              <span className={`selo ${backup?.configured ? 'selo-ok' : ''}`}>
+                {backup ? (backup.configured ? 'مفعّل' : 'غير مضبوط') : 'جارٍ الفحص...'}
+              </span>
+            </div>
+
+            {!backup && <p style={{ margin: 0, color: 'var(--tinta-2)', fontSize: 13.5 }}>جارٍ قراءة حالة النسخ...</p>}
+
+            {backup && !backup.configured && (
+              <p style={{ margin: 0, color: 'var(--tinta-2)', fontSize: 13.5 }}>
+                النسخ الاحتياطي غير مضبوط. لازم تضبط بيانات الريبو وكلمة السر في إعدادات الخادم.
+              </p>
+            )}
+
+            {backup && backup.configured && (
+              <div style={{ display: 'grid', gap: 6, fontSize: 13.5, color: 'var(--tinta-2)' }}>
+                <span>آخر نسخة مرفوعة: {backup.lastSuccessAt ? new Date(backup.lastSuccessAt).toLocaleString('ar') : 'ما في بعد'}</span>
+                <span>آخر استعادة: {backup.lastRestoreAt ? new Date(backup.lastRestoreAt).toLocaleString('ar') : 'ما حصلت بعد'}</span>
+                <span>ملفات استُعيدت في آخر مرة: {backup.lastRestoreCount}</span>
+                <span>ملفات محلية: {backup.localFileCount ?? 0} · نسخ في GitHub: {backup.remoteSnapshotCount ?? 0}</span>
+                {backup.lastRestoreError && (
+                  <span role="alert" style={{ color: '#dc2626' }}>خطأ الاستعادة: {backup.lastRestoreError}</span>
+                )}
+                {backup.lastError && (
+                  <span role="alert" style={{ color: '#dc2626' }}>خطأ الرفع: {backup.lastError}</span>
+                )}
+              </div>
+            )}
+
+            {backup?.configured && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+                <button
+                  type="button"
+                  className={`btn ${confirmRestore ? 'btn-perigo' : ''}`}
+                  disabled={backupBusy}
+                  onClick={() => (confirmRestore ? restoreNow() : setConfirmRestore(true))}
+                >
+                  {backupBusy ? 'جارٍ الاستعادة...' : confirmRestore ? 'تأكيد الاستعادة' : 'استعادة الآن'}
+                </button>
+                <button type="button" className="btn" disabled={backupBusy} onClick={() => { setConfirmRestore(false); loadBackup(); }}>
+                  تحديث الحالة
+                </button>
+              </div>
+            )}
+
+            {confirmRestore && (
+              <p style={{ margin: 0, fontSize: 13, color: 'var(--tinta-2)' }}>
+                الاستعادة بتجيب أحدث نسخة من GitHub. الملفات المفتوحة الآن بتتحدث بعد إعادة تشغيل الخدمة. الملفات القديمة بتتحفظ جنب الجديدة.
+              </p>
+            )}
+            {restoreNote && <p style={{ margin: 0, fontSize: 13, color: 'var(--tinta-2)' }}>{restoreNote}</p>}
+          </section>
 
           <div className="sys-team-head">
             <h4 className="sys-label-caps">من يدخل لوحة التحكم</h4>

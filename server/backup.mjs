@@ -29,6 +29,12 @@ const status = {
   lastSuccessAt: null,
   lastError: null,
   lastRestoreAt: null,
+  lastRestoreAttemptAt: null,
+  lastRestoreCount: 0,
+  lastRestoreError: null,
+  lastRestoreReason: null,
+  restoredFiles: [],
+  skippedFiles: 0,
   intervalMinutes: INTERVAL_MIN,
   keepDaily: KEEP_DAILY,
   branch: BRANCH,
@@ -83,11 +89,23 @@ async function ghRaw(name) {
 
 async function ghList() {
   const url = `https://api.github.com/repos/${REPO}/contents/snapshots?ref=${encodeURIComponent(BRANCH)}`;
-  const res = await fetch(url, { headers: headers() });
-  if (res.status === 404) return [];
-  if (!res.ok) throw new Error(`list: HTTP ${res.status}`);
-  const items = await res.json();
-  return Array.isArray(items) ? items.map((i) => i.name) : [];
+  let lastStatus = 0;
+  // عند الشبكة أو حد GitHub: ثلاث محاولات. فشل قائمة النسخ يعني ما في استعادة، فلا نستسلم بسرعة.
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      const res = await fetch(url, { headers: headers() });
+      if (res.status === 404) return [];
+      if (res.ok) {
+        const items = await res.json();
+        return Array.isArray(items) ? items.map((i) => i.name) : [];
+      }
+      lastStatus = res.status;
+    } catch (error) {
+      lastStatus = lastStatus || 0;
+    }
+    if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 1500 * (attempt + 1)));
+  }
+  throw new Error(`list: HTTP ${lastStatus || 'network'}`);
 }
 
 async function ensureBranch() {
@@ -219,24 +237,33 @@ async function uploadAll() {
   await ensureBranch();
   let count = 0;
   for (const file of files) {
+    // ملف واحد فاشل ما يوقف رفع باقي الملفات ولا يوقف حلقة النسخ.
     const relative = path.relative(DATA_DIR, file);
-    const raw = snapshotDb(file);
-    if (raw.length < MIN_BYTES) { warn(`skip ${relative}: too small`); continue; }
-    const payload = encrypt(zlib.gzipSync(raw, { level: 6 }));
-    if (payload.length > MAX_UPLOAD_BYTES) { warn(`skip ${relative}: too large`); continue; }
-    if (await ghPut(snapshotNameFor(relative), payload)) count += 1;
-    // Keep one extra copy per day, so one bad snapshot cannot wipe good history.
-    const dayKey = new Date().toISOString().slice(0, 10);
-    if (lastDailyKey.get(relative) !== dayKey) {
-      try {
-        await ghPut(`daily__${snapshotNameFor(relative).replace(/\.enc$/, '')}-${dayKey}.enc`, payload);
-        lastDailyKey.set(relative, dayKey);
-      } catch (error) {
-        warn(`failed daily copy for ${relative}: ${String(error?.message || error)}`);
+    try {
+      const raw = snapshotDb(file);
+      if (raw.length < MIN_BYTES) { warn(`تخطي ${relative}: الحجم صغير`); continue; }
+      const payload = encrypt(zlib.gzipSync(raw, { level: 6 }));
+      if (payload.length > MAX_UPLOAD_BYTES) { warn(`تخطي ${relative}: الحجم كبير`); continue; }
+      if (await ghPut(snapshotNameFor(relative), payload)) count += 1;
+      // Keep one extra copy per day, so one bad snapshot cannot wipe good history.
+      const dayKey = new Date().toISOString().slice(0, 10);
+      if (lastDailyKey.get(relative) !== dayKey) {
+        try {
+          await ghPut(`daily__${snapshotNameFor(relative).replace(/\.enc$/, '')}-${dayKey}.enc`, payload);
+          lastDailyKey.set(relative, dayKey);
+        } catch (error) {
+          warn(`تعذّر رفع النسخة اليومية لـ ${relative}: ${String(error?.message || error)}`);
+        }
       }
+    } catch (error) {
+      warn(`تعذّر رفع ${relative}: ${String(error?.message || error)}`);
     }
   }
-  await pruneDaily();
+  try {
+    await pruneDaily();
+  } catch (error) {
+    warn(`تعذّر تقليم النسخ اليومية: ${String(error?.message || error)}`);
+  }
   return count;
 }
 
@@ -257,51 +284,268 @@ async function runBackup(reason) {
   }
 }
 
-function hasData(file) {
+// جداول تُحسب في كل ملف: وجودها يمكن الملف وجدول settings يُثبت أن التهيئة تمت.
+// الجداول التجارية تقيس وجود بيانات حقيقية (محادثات، عملاء، طلبات).
+const COUNTED_TABLES = ['settings', 'contacts', 'messages', 'proposals', 'orders', 'products', 'auth_users'];
+const BUSINESS_TABLES = ['contacts', 'messages', 'proposals', 'orders', 'products'];
+
+function countRows(conn, table) {
   try {
-    if (!fs.existsSync(file)) return false;
+    const row = conn.prepare(`SELECT count(*) AS n FROM "${table}"`).get();
+    return Number(row?.n || 0);
+  } catch {
+    return 0;
+  }
+}
+
+// يفتح ملف قاعدة ويقول: موجود؟ سليم؟ كم جدول وكم صف؟
+export function inspectDbFile(file) {
+  const out = { exists: false, ok: false, mtimeMs: 0, tables: 0, rows: 0, businessRows: 0 };
+  try {
+    if (!fs.existsSync(file)) return out;
+    out.exists = true;
+    out.mtimeMs = fs.statSync(file).mtimeMs;
     const conn = new DatabaseSync(file, { readOnly: true });
     try {
-      const row = conn.prepare("SELECT count(*) AS n FROM sqlite_master WHERE type = 'table'").get();
-      return Number(row?.n || 0) > 0;
+      const tables = conn.prepare("SELECT count(*) AS n FROM sqlite_master WHERE type = 'table'").get();
+      out.tables = Number(tables?.n || 0);
+      out.ok = out.tables > 0;
+      for (const table of COUNTED_TABLES) out.rows += countRows(conn, table);
+      for (const table of BUSINESS_TABLES) out.businessRows += countRows(conn, table);
     } finally {
       conn.close();
     }
   } catch {
-    return false;
+    out.ok = false;
+  }
+  return out;
+}
+
+// اسم النسخة في GitHub (tenants__usr_x__crm.sqlite.enc) إلى مسار الملف المحلي.
+export function restoreTargetFor(snapshotName) {
+  const base = String(snapshotName).replace(/^daily__/, '').replace(/\.enc$/, '');
+  if (!base.endsWith('crm.sqlite')) return null;
+  const target = path.resolve(DATA_DIR, base.split('__').join(path.sep));
+  if (!target.startsWith(DATA_DIR + path.sep)) return null;
+  return target;
+}
+
+// قرار الاستعادة لملف واحد: إذا كان محلياً سليماً وفيه بيانات وأحدث من النسخة، ما نلمسه.
+export function shouldRestore(local, newestSnapshotMs, force = false) {
+  if (force) return true;
+  if (!local?.ok || !local?.rows) return true;
+  if (!newestSnapshotMs) return false;
+  return local.mtimeMs < newestSnapshotMs;
+}
+
+// يجمع النسخ السريعة واليومية في مجموعات، كل مجموعة لملف واحد.
+export function groupSnapshots(names) {
+  const groups = new Map();
+  for (const name of names) {
+    if (!name.endsWith('.enc')) continue;
+    if (name.startsWith('daily__')) {
+      const match = name.match(/^(daily__.*)-(\d{4}-\d{2}-\d{2})\.enc$/);
+      if (!match) continue;
+      const key = `${match[1].replace(/^daily__/, '')}.enc`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push({ name, dateMs: Date.parse(`${match[2]}T23:59:59Z`) });
+    } else {
+      if (!groups.has(name)) groups.set(name, []);
+      groups.get(name).push({ name, dateMs: null });
+    }
+  }
+  return groups;
+}
+
+// تاريخ آخر commit للنسخة السريعة (اسمها ثابت، فالتاريخ من GitHub).
+async function snapshotCommitDate(name) {
+  try {
+    const url = `https://api.github.com/repos/${REPO}/commits?path=${encodeURIComponent(`snapshots/${name}`)}&sha=${encodeURIComponent(BRANCH)}&per_page=1`;
+    const res = await fetch(url, { headers: headers() });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const date = Array.isArray(data) ? data[0]?.commit?.committer?.date || data[0]?.commit?.author?.date : null;
+    return date ? Date.parse(date) : null;
+  } catch {
+    return null;
   }
 }
 
-// Restore only when the local database is missing or empty. Must run before the app opens it.
-export async function restoreIfNeeded() {
-  if (!status.configured) return;
-  const central = path.join(DATA_DIR, 'crm.sqlite');
-  if (hasData(central)) return;
+// ينزّل النسخة ويفك تشفيرها في ملف مؤقت جوّا مجلد الهدف، ويتحقق منها قبل الاستبدال.
+async function downloadSnapshot(name, target) {
+  const body = await ghRaw(name);
+  if (!body) return null;
+  const plain = zlib.gunzipSync(decrypt(body));
+  if (plain.length < MIN_BYTES) return null;
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  const tmp = path.join(path.dirname(target), `.restore-${crypto.randomBytes(6).toString('hex')}.sqlite`);
+  fs.writeFileSync(tmp, plain);
+  const check = inspectDbFile(tmp);
+  return { tmp, check };
+}
+
+// يكتب الملف بعد التحقق، ويحتفظ بنسخة من الملف المحلي القديم قبل الاستبدال.
+function commitRestore(target, tmp, snapshotName, check) {
+  const hadLocal = fs.existsSync(target) && fs.statSync(target).size > 0;
+  if (hadLocal) {
+    try {
+      fs.copyFileSync(target, `${target}.pre-restore.bak`);
+    } catch (error) {
+      warn(`تعذّر حفظ نسخة أمان من ${target}: ${String(error?.message || error)}`);
+    }
+  }
+  for (const suffix of ['-wal', '-shm']) fs.rmSync(`${target}${suffix}`, { force: true });
+  try {
+    fs.renameSync(tmp, target);
+  } catch {
+    fs.copyFileSync(tmp, target);
+    fs.rmSync(tmp, { force: true });
+  }
+  const after = inspectDbFile(target);
+  if (after.ok && after.tables > 0) {
+    return { ok: true, snapshot: snapshotName, tables: after.tables, rows: after.rows, businessRows: after.businessRows, hadLocal };
+  }
+  // الكتابة لم تنتج قاعدة سليمة: نرجّع الملف القديم إن كان موجوداً.
+  try {
+    if (hadLocal) fs.copyFileSync(`${target}.pre-restore.bak`, target);
+    else fs.rmSync(target, { force: true });
+  } catch {}
+  return { ok: false, error: `النسخة ${snapshotName} كُتبت لكنها لم تُفتح بعد الكتابة` };
+}
+
+// يجرّب النسخ بالترتيب (الأحدث أولاً)، ويفضّل أي نسخة فيها بيانات تجارية حقيقية
+// حتى لو كانت النسخة الأحدث فارغة (نسخة أخذت بعد نشر ضاع فيه البيانات).
+async function restoreOne(target, candidates) {
+  let emptyFallback = null;
+  let lastError = '';
+  for (const candidate of candidates) {
+    let got = null;
+    try {
+      got = await downloadSnapshot(candidate.name, target);
+    } catch (error) {
+      lastError = String(error?.message || error);
+      continue;
+    }
+    if (!got) continue;
+    if (!got.check.ok) {
+      lastError = `النسخة ${candidate.name} تالفة`;
+      fs.rmSync(got.tmp, { force: true });
+      continue;
+    }
+    if (got.check.businessRows > 0) {
+      if (emptyFallback) fs.rmSync(emptyFallback.tmp, { force: true });
+      return commitRestore(target, got.tmp, candidate.name, got.check);
+    }
+    if (!emptyFallback) emptyFallback = got;
+    else fs.rmSync(got.tmp, { force: true });
+  }
+  if (emptyFallback) return commitRestore(target, emptyFallback.tmp, emptyFallback.name, emptyFallback.check);
+  return { ok: false, error: lastError || 'ما في نسخة صالحة' };
+}
+
+// الاستعادة: كل ملف على حدة. يُستعاد الملف الغائب أو الفارغ أو الأقدم من النسخة.
+// لازم تشتغل قبل ما التطبيق يفتح قواعد البيانات.
+export async function restoreIfNeeded({ force = false, reason = 'بداية' } = {}) {
+  if (!status.configured) return getBackupStatus();
+  status.lastRestoreAttemptAt = new Date().toISOString();
+  status.lastRestoreReason = reason;
+  const restored = [];
+  const failed = [];
+  let skipped = 0;
   try {
     const names = await ghList();
-    let restored = 0;
-    for (const name of names.filter((n) => n.endsWith('.enc') && !n.startsWith('daily__'))) {
-      const body = await ghRaw(name);
-      if (!body) continue;
-      const plain = zlib.gunzipSync(decrypt(body));
-      if (plain.length < MIN_BYTES) continue;
-      const relative = name.replace(/\.enc$/, '').split('__').join(path.sep);
-      const target = path.join(DATA_DIR, relative);
-      fs.mkdirSync(path.dirname(target), { recursive: true });
-      for (const suffix of ['', '-wal', '-shm']) fs.rmSync(`${target}${suffix}`, { force: true });
-      fs.writeFileSync(target, plain);
-      restored += 1;
+    const groups = groupSnapshots(names);
+    if (!groups.size) {
+      log('ما في نسخة احتياطية للاستعادة');
     }
-    if (restored > 0) {
-      status.lastRestoreAt = new Date().toISOString();
-      log(`تمت استعادة ${restored} ملف من النسخة الاحتياطية`);
-    } else {
-      log('لا توجد نسخة احتياطية للاستعادة');
+    for (const [baseName, list] of groups) {
+      const target = restoreTargetFor(baseName);
+      if (!target) continue;
+      const relative = path.relative(DATA_DIR, target).split(path.sep).join('/');
+      try {
+        const local = inspectDbFile(target);
+        let newest = 0;
+        for (const item of list) {
+          if (item.dateMs == null) item.dateMs = await snapshotCommitDate(item.name);
+          if (item.dateMs && item.dateMs > newest) newest = item.dateMs;
+        }
+        if (!shouldRestore(local, newest, force)) {
+          skipped += 1;
+          continue;
+        }
+        const candidates = list
+          .map((item, index) => ({ ...item, index }))
+          .sort((a, b) => {
+            // النسخة السريعة (بدون تاريخ) أولاً، بعدها اليومية من الأحدث للأقدم.
+            if (a.dateMs == null && b.dateMs == null) return a.index - b.index;
+            if (a.dateMs == null) return -1;
+            if (b.dateMs == null) return 1;
+            return b.dateMs - a.dateMs;
+          });
+        const result = await restoreOne(target, candidates);
+        if (result.ok) {
+          restored.push(relative);
+          log(`تمت استعادة ${relative} (${result.rows} صف، ${result.tables} جدول)`);
+        } else {
+          failed.push(`${relative}: ${result.error}`);
+          warn(`تعذّرت استعادة ${relative}: ${result.error}`);
+        }
+      } catch (error) {
+        failed.push(`${relative}: ${String(error?.message || error)}`);
+        warn(`تعذّرت استعادة ${relative}: ${String(error?.message || error)}`);
+      }
     }
+    status.lastRestoreAt = restored.length > 0 ? new Date().toISOString() : status.lastRestoreAt;
+    status.lastRestoreCount = restored.length;
+    status.restoredFiles = restored;
+    status.skippedFiles = skipped;
+    status.lastRestoreError = failed.length > 0 ? `تعذّرت استعادة: ${failed.join('، ')}` : null;
+    log(`الاستعادة (${reason}): ${restored.length} ملف مستعاد، ${skipped} ملف محلي أحدث ما اتلمس${failed.length ? `، ${failed.length} فشل` : ''}`);
   } catch (error) {
-    status.lastError = String(error?.message || error);
-    warn(`فشلت الاستعادة: ${status.lastError}`);
+    status.lastRestoreError = `فشلت الاستعادة: ${String(error?.message || error)}`;
+    warn(status.lastRestoreError);
   }
+  return getBackupStatus();
+}
+
+// تشخيص محمي: كل الملفات المحلية والنسخ في GitHub.
+export async function getBackupDiagnostics() {
+  const localFiles = [];
+  for (const file of dbFiles()) {
+    const info = inspectDbFile(file);
+    localFiles.push({
+      file: path.relative(DATA_DIR, file).split(path.sep).join('/'),
+      bytes: fs.existsSync(file) ? fs.statSync(file).size : 0,
+      tables: info.tables,
+      rows: info.rows,
+      businessRows: info.businessRows,
+      modifiedAt: info.mtimeMs ? new Date(info.mtimeMs).toISOString() : null,
+    });
+  }
+  let snapshots = [];
+  let remoteError = null;
+  if (status.configured) {
+    try {
+      snapshots = await ghList();
+    } catch (error) {
+      remoteError = String(error?.message || error);
+    }
+  }
+  return {
+    ...getBackupStatus(),
+    localFileCount: localFiles.length,
+    localFiles,
+    remoteSnapshotCount: snapshots.length,
+    remoteSnapshots: snapshots.sort().slice(-60),
+    remoteError,
+  };
+}
+
+// زر «استعادة الآن»: استعادة كاملة من النسخ حتى لو الملف المحلي أحدث.
+// الملفات المفتوحة في العملية الحالية لا تتغير إلا بعد إعادة تشغيل الخدمة.
+export async function runRestoreNow() {
+  const result = await restoreIfNeeded({ force: true, reason: 'يدوي' });
+  return { ...result, restartRequired: result.lastRestoreCount > 0 };
 }
 
 export async function runBackupNow(reason = 'يدوي') {
@@ -314,8 +558,9 @@ export function startBackupLoop() {
     log('النسخ الاحتياطي متوقف: لم تضبط متغيرات البيئة');
     return;
   }
-  const first = setTimeout(() => { runBackup('بداية'); }, Math.min(60 * 1000, INTERVAL_MIN * 60 * 1000));
+  const first = setTimeout(() => { runBackup('بداية').catch(() => {}); }, Math.min(60 * 1000, INTERVAL_MIN * 60 * 1000));
   first.unref?.();
-  const timer = setInterval(() => { runBackup('مجدول'); }, INTERVAL_MIN * 60 * 1000);
+  // أي فشل داخل الحلقة يُسجّل فقط، والحلقة تكمل.
+  const timer = setInterval(() => { runBackup('مجدول').catch(() => {}); }, INTERVAL_MIN * 60 * 1000);
   timer.unref?.();
 }
