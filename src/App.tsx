@@ -1062,7 +1062,7 @@ export default function App() {
   };
   const skillCategories = ['الكل', ...Array.from(new Set(allAgentSkills.map((skill) => skill.category)))];
   const visibleAgentSkills = allAgentSkills.filter((skill) => {
-    const matchesCategory = skillCategoryFilter === 'Todas' || skill.category === skillCategoryFilter;
+    const matchesCategory = skillCategoryFilter === 'الكل' || skillCategoryFilter === 'Todas' || skill.category === skillCategoryFilter;
     const query = skillSearch.trim().toLowerCase();
     return matchesCategory && (!query || `${skill.name} ${skill.description} ${skill.category}`.toLowerCase().includes(query));
   });
