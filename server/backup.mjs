@@ -25,7 +25,27 @@ const REPO = (process.env.BACKUP_REPO || '').trim();
 const PASS = (process.env.BACKUP_PASSPHRASE || '').trim();
 const BRANCH = (process.env.BACKUP_BRANCH || 'backup-data').trim();
 // النسخ كل 30 ثانية افتراضيًا: قرص Render مؤقت، وكل دقيقة تأخير = خطر فقدان رسائل.
-const INTERVAL_SEC = Math.max(15, Number(process.env.BACKUP_INTERVAL_SECONDS) || (Number(process.env.BACKUP_INTERVAL_MINUTES) ? Number(process.env.BACKUP_INTERVAL_MINUTES) * 60 : 30));
+// الحد الأدنى 30 ثانية: فترات أصغر تغرق GitHub بالطلبات فيرد بـ 403/429 ويتوقف النسخ تمامًا.
+const INTERVAL_SEC = Math.max(30, Number(process.env.BACKUP_INTERVAL_SECONDS) || (Number(process.env.BACKUP_INTERVAL_MINUTES) ? Number(process.env.BACKUP_INTERVAL_MINUTES) * 60 : 30));
+
+// تبريد GitHub: عند 403/429 نوقف الرفع مدة بدل ما نضرب الحد أكثر ونبقى محجوبين.
+const GH_COOLDOWN_DEFAULT_MS = 10 * 60 * 1000;
+const GH_COOLDOWN_MAX_MS = 30 * 60 * 1000;
+let ghCooldownUntil = 0;
+function ghCooldownActive() {
+  return Date.now() < ghCooldownUntil;
+}
+function noteGhBlock(httpStatus, response) {
+  if (httpStatus !== 403 && httpStatus !== 429) return false;
+  let waitMs = GH_COOLDOWN_DEFAULT_MS;
+  const retryAfter = Number(response?.headers?.get?.('retry-after'));
+  if (Number.isFinite(retryAfter) && retryAfter > 0) waitMs = Math.min(retryAfter * 1000, GH_COOLDOWN_MAX_MS);
+  ghCooldownUntil = Date.now() + waitMs;
+  status.uploadCooldownUntil = new Date(ghCooldownUntil).toISOString();
+  status.lastError = `حد GitHub (HTTP ${httpStatus}): الرفع متوقف ${Math.ceil(waitMs / 60000)} دقيقة`;
+  warn(status.lastError);
+  return true;
+}
 const INTERVAL_MIN = INTERVAL_SEC / 60;
 // عدد النسخ اليومية المحفوظة لكل ملف. صفر أو أقل يوقف التقليم.
 const KEEP_DAILY = Math.max(0, Number(process.env.BACKUP_KEEP_DAILY) || 20);
@@ -66,6 +86,7 @@ const status = {
   lastReloadError: null,
   lastReloadMode: null,
   restartRequired: false,
+  uploadCooldownUntil: null,
   intervalSeconds: INTERVAL_SEC,
   intervalMinutes: Number((INTERVAL_SEC / 60).toFixed(2)),
   keepDaily: KEEP_DAILY,
@@ -303,6 +324,7 @@ async function ghList() {
     }
     if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 6000 * (attempt + 1)));
   }
+  if (lastStatus === 403 || lastStatus === 429) noteGhBlock(lastStatus, null);
   throw new Error(`list: HTTP ${lastStatus || 'network'}`);
 }
 
@@ -352,7 +374,10 @@ async function ghPut(name, buffer) {
       ...(sha ? { sha } : {}),
     }),
   });
-  if (!res.ok) throw new Error(`write ${name}: HTTP ${res.status}`);
+  if (!res.ok) {
+    noteGhBlock(res.status, res);
+    throw new Error(`write ${name}: HTTP ${res.status}`);
+  }
   return true;
 }
 
@@ -485,6 +510,11 @@ async function uploadAll() {
   // حلقة النسخ كل دقيقتين: ما ترفع أي ملف قبل ما تخلص الاستعادة.
   if (restoreInProgress) {
     warn('تخطي الرفع: استعادة شغّالة الآن');
+    return 0;
+  }
+  // تبريد بعد 403/429: ننتظر بدل ما نكرر الطلبات ونطول الحجب.
+  if (ghCooldownActive()) {
+    warn(`تخطي الرفع: تبريد GitHub لحد ${new Date(ghCooldownUntil).toISOString()}`);
     return 0;
   }
   // لو الاستعادة فشلت، الرفع ممكن يكتب قاعدة فارغة فوق نسخة سليمة. نوقف الرفع بالكامل.

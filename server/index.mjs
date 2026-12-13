@@ -85,6 +85,24 @@ app.use(express.json({ limit: '10mb', verify: captureTrackingBody }));
 registerAuthRoutes(app);
 app.use(requireAuthMiddleware);
 
+// فحص عام وآمن للنسخ الاحتياطي: بدون بيانات عملاء وبدون مفاتيح، لمراقبة النسخ عن بعد.
+app.get('/api/health/backup', (_req, res) => {
+  const backup = getBackupStatus();
+  res.json({
+    ok: true,
+    configured: backup.configured,
+    lastUploadAt: backup.lastSuccessAt,
+    lastError: backup.lastError,
+    cooldownUntil: backup.uploadCooldownUntil || null,
+    intervalSeconds: backup.intervalSeconds,
+    uploadBlocked: backup.uploadBlocked,
+    uploadBlockedReason: backup.uploadBlockedReason,
+    restoring: backup.restoring,
+    lastRestoreAt: backup.lastRestoreAt,
+    at: new Date().toISOString(),
+  });
+});
+
 app.get('/api/backup/status', (_req, res) => {
   res.json(getBackupStatus());
 });

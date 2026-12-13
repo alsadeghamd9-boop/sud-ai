@@ -416,6 +416,7 @@ function verifyBearerToken(req) {
 // Public API allowlist (strictly minimal!)
 const PUBLIC_API_PATHS = new Set([
   '/api/health',
+  '/api/health/backup',
   '/api/auth/status',
   '/api/auth/setup',
   '/api/auth/register',
