@@ -16,21 +16,21 @@ $dest = Join-Path $env:LOCALAPPDATA 'SudAIMetaAgent'
 
 Write-Host ''
 Write-Host '  ============================================'
-Write-Host '   بوت sud-ai: فيسبوك وماسنجر وإنستجرام'
+Write-Host '   sud-ai bot: Facebook / Messenger / Instagram'
 Write-Host '  ============================================'
 Write-Host ''
 
 if (-not $Token) {
-  Write-Host 'خذ التوكن من التطبيق: الإعدادات ← MCP ← التوكن.'
-  $Token = Read-Host 'الصق التوكن هنا'
+  Write-Host 'Get the token from the app: Settings -> MCP -> Token.'
+  $Token = Read-Host 'Paste the token here'
 }
 $Token = ("$Token").Trim()
-if (-not $Token) { throw 'التوكن مطلوب. ما نقدر نكمل.' }
+if (-not $Token) { throw 'Token is required. Cannot continue.' }
 
 # ١) ملفات البوت
 New-Item -ItemType Directory -Force -Path $dest | Out-Null
 $zip = Join-Path $env:TEMP 'sudai-meta-agent.zip'
-Write-Host 'بننزّل ملفات البوت...'
+Write-Host 'Downloading bot files...'
 Invoke-WebRequest -Uri "$Server/downloads/meta-agent.zip" -OutFile $zip -UseBasicParsing
 Expand-Archive -Path $zip -DestinationPath $dest -Force
 
@@ -38,7 +38,7 @@ Expand-Archive -Path $zip -DestinationPath $dest -Force
 $nodeCmd = Get-Command node -ErrorAction SilentlyContinue
 if ($nodeCmd) {
   $nodeExe = $nodeCmd.Source
-  Write-Host 'Node.js موجود على الجهاز.'
+  Write-Host 'Node.js found on this PC.'
 } else {
   $runtimeRoot = Join-Path $dest 'runtime'
   $nodeExe = $null
@@ -47,7 +47,7 @@ if ($nodeCmd) {
   }
   if (-not $nodeExe) {
     $nodeZip = Join-Path $env:TEMP 'sudai-node-win.zip'
-    Write-Host 'بننزّل Node.js (مرة واحدة)...'
+    Write-Host 'Downloading Node.js (one time)...'
     Invoke-WebRequest -Uri "https://nodejs.org/dist/$nodeVersion/node-$nodeVersion-win-x64.zip" -OutFile $nodeZip -UseBasicParsing
     Expand-Archive -Path $nodeZip -DestinationPath $runtimeRoot -Force
     $nodeExe = Get-ChildItem $runtimeRoot -Recurse -Filter node.exe | Select-Object -First 1 -ExpandProperty FullName
@@ -61,14 +61,28 @@ $npxCmd = Join-Path $nodeDir 'npx.cmd'
 # ٣) المكتبات والمتصفح
 Push-Location $dest
 try {
-  if (-not (Test-Path (Join-Path $dest 'node_modules'))) {
-    Write-Host 'بننصّب المكتبات (ممكن ياخد دقيقتين)...'
-    & $npmCmd install --silent
-    if ($LASTEXITCODE -ne 0) { throw 'فشل تنصيب المكتبات. تأكد من الإنترنت وجرّب تاني.' }
+  $playwrightDir = Join-Path $dest 'node_modules\playwright'
+  if (-not (Test-Path $playwrightDir)) {
+    Write-Host 'Installing packages (about two minutes)...'
+    $npmLog = Join-Path $dest 'npm-install.log'
+    & $npmCmd install --no-audit --no-fund 2>&1 | Tee-Object -FilePath $npmLog
+    if ($LASTEXITCODE -ne 0) {
+      Write-Host ''
+      Write-Host 'First try failed. Trying the official npm registry...'
+      & $npmCmd install --no-audit --no-fund --registry https://registry.npmjs.org/ 2>&1 | Tee-Object -FilePath $npmLog -Append
+    }
+    if ($LASTEXITCODE -ne 0) {
+      Write-Host ''
+      Write-Host 'npm install failed. Last lines of the log:'
+      Get-Content $npmLog -Tail 25 | ForEach-Object { Write-Host "  $_" }
+      Write-Host ""
+      Write-Host "Full log: $npmLog"
+      throw 'Package install failed. Check internet, then run the command again.'
+    }
   }
   $browserDir = Join-Path $env:LOCALAPPDATA 'ms-playwright'
   if (-not (Test-Path $browserDir)) {
-    Write-Host 'بننزّل المتصفح اللي البوت بيستخدمه (ممكن ياخد شوية)...'
+    Write-Host 'Downloading the browser (may take a while)...'
     & $npxCmd playwright install chromium
   }
 
@@ -88,13 +102,13 @@ try {
   $config | ConvertTo-Json -Depth 5 | Set-Content -Path (Join-Path $dest 'config.json') -Encoding UTF8
 
   Write-Host ''
-  Write-Host 'خلص التنصيب. بنشغّل البوت...'
-  Write-Host 'أول مرة بتفتح نوافذ: سجّل دخولك في ماسنجر وإنستجرام.'
+  Write-Host 'Install finished. Starting the bot...'
+  Write-Host 'Windows will open: sign in to Messenger and Instagram.'
   Write-Host ''
   Start-Process -FilePath $nodeExe -ArgumentList 'index.mjs' -WorkingDirectory $dest
 } finally {
   Pop-Location
 }
 
-Write-Host "المجلد: $dest"
-Write-Host 'كل مرة بعد كدا: دوس على «تشغيل البوت.bat» اللي في نفس المجلد.'
+Write-Host "Folder: $dest"
+Write-Host 'Next time: run "run-bot.bat" in the same folder.'
