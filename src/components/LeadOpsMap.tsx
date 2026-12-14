@@ -284,7 +284,7 @@ export function LeadOpsMap({
             {matches.map((m) => (
               <Fact
                 key={m.id}
-                label={`في القاعدة · ${m.stage || 'cliente'}`}
+                label={`في القاعدة · ${m.stage || 'عميل'}`}
                 value={m.name}
                 action={
                   link

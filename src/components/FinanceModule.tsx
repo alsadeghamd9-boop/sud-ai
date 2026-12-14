@@ -1768,11 +1768,11 @@ export function FinanceModule({
                 type="button"
                 className="btn btn-quieto"
                 onClick={() => {
-                  const ptLabel = { clients: 'clientes', agents: 'agentes', campaigns: 'campanhas', projects: 'projetos' }[profTab];
+                  const ptLabel = { clients: 'العملاء', agents: 'الوكلاء', campaigns: 'الحملات', projects: 'المشاريع' }[profTab];
                   openConsult(`حلّل الربحية في ${ptLabel} في آخر ${days} يوماً وأبرز الهوامش المنخفضة أو التكاليف غير المتناسبة.`);
                 }}
               >
-                <Bot size={13} /> تحليل {({ clients: 'clientes', agents: 'agentes', campaigns: 'campanhas', projects: 'projetos' } as Record<string, string>)[profTab]}
+                <Bot size={13} /> تحليل {({ clients: 'العملاء', agents: 'الوكلاء', campaigns: 'الحملات', projects: 'المشاريع' } as Record<string, string>)[profTab]}
               </button>
             </div>
           </div>

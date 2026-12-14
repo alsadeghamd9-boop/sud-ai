@@ -1299,7 +1299,7 @@ export function TrackingModule({
                             {extra > 0 && <span className="trk-mini-av is-more mono">+{extra}</span>}
                           </div>
                           <span className="trk-folder-count mono">
-                            {folder.items.length} {folder.items.length === 1 ? 'contato' : 'contatos'}
+                            {folder.items.length} {folder.items.length === 1 ? 'جهة اتصال' : 'جهات اتصال'}
                           </span>
                         </div>
                       </div>
@@ -1504,7 +1504,7 @@ export function TrackingModule({
                           <span className="trk-stage-label">{st.label}</span>
                           <strong className="mono">{st.isCurrency ? brl(countNum) : countNum}</strong>
                           <span className="trk-stage-rate mono">
-                            {st.rateFromPrev != null ? `${st.rateFromPrev}%` : hasContacts ? 'ver contatos' : '—'}
+                            {st.rateFromPrev != null ? `${st.rateFromPrev}%` : hasContacts ? 'عرض جهات الاتصال' : '—'}
                           </span>
                         </button>
                         {idx < activeFunnelLayer.length - 1 && (
