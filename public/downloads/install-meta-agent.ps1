@@ -1,12 +1,11 @@
 ﻿# بوت sud-ai للقنوات (فيسبوك/ماسنجر/إنستجرام) — مثبّت بنقرة واحدة.
 # التشغيل: عشان تبغى تشغيله اكتب في PowerShell:
 #   powershell -ExecutionPolicy Bypass -Command "iwr https://sud-ai.onrender.com/downloads/install-meta-agent.ps1 -UseBasicParsing | iex"
-param(
-  [string]$Token = '',
-  [string]$Server = 'https://sud-ai.onrender.com'
-)
-
 $ErrorActionPreference = 'Stop'
+
+# ما بنستخدم param هنا: الملف بيتشغّل بـ iex، وبلوك param بيكسر التشغيل بالطريقة دي.
+$Server = 'https://sud-ai.onrender.com'
+$Token = "$env:SUDAI_TOKEN"
 $nodeVersion = 'v20.18.1'
 $dest = Join-Path $env:LOCALAPPDATA 'SudAIMetaAgent'
 
