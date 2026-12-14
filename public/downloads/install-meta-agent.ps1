@@ -119,7 +119,8 @@ try {
       instagram = @{ enabled = $true; url = 'https://www.instagram.com/direct/inbox/' }
     }
   }
-  $config | ConvertTo-Json -Depth 5 | Set-Content -Path (Join-Path $dest 'config.json') -Encoding UTF8
+  $configJson = $config | ConvertTo-Json -Depth 5
+  [System.IO.File]::WriteAllText((Join-Path $dest 'config.json'), $configJson, (New-Object System.Text.UTF8Encoding($false)))
 
   Write-Host ''
   Write-Host 'Install finished. Starting the bot...'

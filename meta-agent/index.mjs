@@ -27,7 +27,9 @@ function loadConfig() {
     console.error('ما لقيت ملف الإعدادات. انسخ config.example.json إلى config.json وعدّل القيم.');
     process.exit(1);
   }
-  const cfg = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
+  // بعض برامج ويندوز بتكتب علامة BOM في أول الملف، وJSON.parse بيرفضها.
+  const rawConfig = fs.readFileSync(CONFIG_PATH, 'utf8').replace(/^\uFEFF/, '');
+  const cfg = JSON.parse(rawConfig);
   if (!cfg.serverUrl) throw new Error('serverUrl ناقص في config.json');
   if (!cfg.token || String(cfg.token).startsWith('حط هنا')) {
     throw new Error('التوكن ناقص في config.json: خذه من التطبيق > الإعدادات > MCP');
