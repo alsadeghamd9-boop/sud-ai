@@ -1,7 +1,12 @@
 ﻿# بوت sud-ai للقنوات (فيسبوك/ماسنجر/إنستجرام) — مثبّت بنقرة واحدة.
-# التشغيل: عشان تبغى تشغيله اكتب في PowerShell:
-#   powershell -ExecutionPolicy Bypass -Command "iwr https://sud-ai.onrender.com/downloads/install-meta-agent.ps1 -UseBasicParsing | iex"
+# التشغيل (من Command Prompt أو PowerShell):
+#   powershell -ExecutionPolicy Bypass -Command "iwr https://sud-ai.onrender.com/downloads/install-meta-agent.ps1 -OutFile $env:TEMP\sudai-install.ps1; & $env:TEMP\sudai-install.ps1"
 $ErrorActionPreference = 'Stop'
+
+# عشان العربي يظهر صح في نافذة الأوامر.
+try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
+try { $OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
+try { chcp 65001 > $null } catch {}
 
 # ما بنستخدم param هنا: الملف بيتشغّل بـ iex، وبلوك param بيكسر التشغيل بالطريقة دي.
 $Server = 'https://sud-ai.onrender.com'
@@ -11,7 +16,7 @@ $dest = Join-Path $env:LOCALAPPDATA 'SudAIMetaAgent'
 
 Write-Host ''
 Write-Host '  ============================================'
-Write-Host '   بوت sud-ai — فيسبوك وماسنجر وإنستجرام'
+Write-Host '   بوت sud-ai: فيسبوك وماسنجر وإنستجرام'
 Write-Host '  ============================================'
 Write-Host ''
 
