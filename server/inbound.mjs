@@ -3,6 +3,7 @@
 // (palavra-chave, boas-vindas, fora do horário) e, se nada bater, a IA.
 import { db, getSetting, setSetting, uid } from './db.mjs';
 import { processIncomingMessage } from './ai.mjs';
+import { guardReplyLanguage, looksPortuguese } from './lang-guard.mjs';
 
 const FUSO = 'America/Sao_Paulo';
 
@@ -42,15 +43,33 @@ export const AUTO_REPLY_DEFAULTS = {
   ],
 };
 
+// نص محفوظ برتغالي (من إصدار قديم) ما يتبعتش للعميل: نرجع النص العربي الافتراضي.
+function arabicTextOr(stored, fallback) {
+  const text = String(stored || '').trim();
+  if (!text) return fallback;
+  if (looksPortuguese(text)) return fallback;
+  return text;
+}
+
 export function getAutoReplyConfig() {
   const cur = getSetting('auto_reply_rules', {}) || {};
+  const welcome = { ...AUTO_REPLY_DEFAULTS.welcome, ...(cur.welcome || {}) };
+  welcome.text = arabicTextOr(welcome.text, AUTO_REPLY_DEFAULTS.welcome.text);
+  const away = { ...AUTO_REPLY_DEFAULTS.away, ...(cur.away || {}) };
+  away.text = arabicTextOr(away.text, AUTO_REPLY_DEFAULTS.away.text);
+  const followup = { ...AUTO_REPLY_DEFAULTS.followup, ...(cur.followup || {}) };
+  followup.text = arabicTextOr(followup.text, AUTO_REPLY_DEFAULTS.followup.text);
+  const keywords = (Array.isArray(cur.keywords) ? cur.keywords : AUTO_REPLY_DEFAULTS.keywords).map((k) => {
+    const def = AUTO_REPLY_DEFAULTS.keywords.find((d) => d.id === k.id);
+    return { ...k, reply: arabicTextOr(k.reply, def?.reply || '') };
+  });
   return {
     ...AUTO_REPLY_DEFAULTS,
     ...cur,
-    welcome: { ...AUTO_REPLY_DEFAULTS.welcome, ...(cur.welcome || {}) },
-    away: { ...AUTO_REPLY_DEFAULTS.away, ...(cur.away || {}) },
-    followup: { ...AUTO_REPLY_DEFAULTS.followup, ...(cur.followup || {}) },
-    keywords: Array.isArray(cur.keywords) ? cur.keywords : AUTO_REPLY_DEFAULTS.keywords,
+    welcome,
+    away,
+    followup,
+    keywords,
   };
 }
 
@@ -202,8 +221,14 @@ async function replyWithAi(contactId, text, send) {
   // Atendente assumiu durante a espera: a IA não responde por cima dele.
   const contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(contactId);
   if (isAutomationPaused(contact)) return null;
-  const reply = await processIncomingMessage(contactId, pendingClientText(contactId) || text, { live: true }); // já salva a mensagem da IA
-  if (reply?.replyText) recordSendResult(reply.messageId, await sendSafely(send, reply.replyText));
+  const clientText = pendingClientText(contactId) || text;
+  const reply = await processIncomingMessage(contactId, clientText, { live: true }); // já salva a mensagem da IA
+  if (reply?.replyText) {
+    // حماية أخيرة: العميل اللي كتب بالعربي ما يستقبل رد برتغالي.
+    const guarded = guardReplyLanguage(reply.replyText, clientText);
+    if (guarded.replaced) console.warn('[inbound] اتصلح رد برتغالي قبل الإرسال:', reply.replyText.slice(0, 80));
+    recordSendResult(reply.messageId, await sendSafely(send, guarded.text));
+  }
   return reply;
 }
 
@@ -275,6 +300,8 @@ export async function handleInboundMessage({ phone, name, text, waId, send, meta
   const rule = pickRuleReply({ text: body, name: contact.name, isNew, lastAutoAt: lastAuto.get(contact.id) });
   if (rule) {
     if (rule.kind === 'fora-do-horario') lastAuto.set(contact.id, Date.now());
+    const guardedRule = guardReplyLanguage(rule.text, body);
+    rule.text = guardedRule.text;
     const ruleMsgId = uid('msg');
     db.prepare(
       "INSERT INTO messages (id, contact_id, sender, agent_name, body, meta_json, created_at) VALUES (?, ?, 'ai', 'Resposta automática', ?, ?, ?)"
