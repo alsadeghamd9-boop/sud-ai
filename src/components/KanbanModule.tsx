@@ -538,7 +538,7 @@ export function KanbanModule({
       {editingStages && (
         <section className="folha" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div className="folha-titulo">
-            <span>تخصيص المراحل ({funnelMode === 'comercial' ? 'Funil Comercial' : 'Funil Operacional'})</span>
+            <span>تخصيص المراحل ({funnelMode === 'comercial' ? 'مسار الصفقات التجاري' : 'مسار الصفقات التشغيلي'})</span>
             <button className="btn btn-quieto" type="button" onClick={() => setEditingStages(false)}>إغلاق</button>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
