@@ -1,0 +1,12 @@
+{
+  "serverUrl": "https://sud-ai.onrender.com",
+  "token": "حط هنا توكن التكامل من: التطبيق > الإعدادات > MCP > توكن",
+  "pollMs": 5000,
+  "replyDelayMs": 2000,
+  "typingDelayMs": 1200,
+  "headed": true,
+  "channels": {
+    "messenger": { "enabled": true, "url": "https://www.messenger.com/" },
+    "instagram": { "enabled": true, "url": "https://www.instagram.com/direct/inbox/" }
+  }
+}
