@@ -80,10 +80,29 @@ try {
       throw 'Package install failed. Check internet, then run the command again.'
     }
   }
-  $browserDir = Join-Path $env:LOCALAPPDATA 'ms-playwright'
-  if (-not (Test-Path $browserDir)) {
-    Write-Host 'Downloading the browser (may take a while)...'
-    & $npxCmd playwright install chromium
+  # بنستخدم Edge أو Chrome المثبّت على الجهاز، عشان ما ننزل 300 ميجا.
+  $browserChannel = ''
+  $edge = @(
+    (Join-Path $env:ProgramFiles 'Microsoft\Edge\Application\msedge.exe'),
+    (Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe')
+  ) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+  $chrome = @(
+    (Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'),
+    (Join-Path ${env:ProgramFiles(x86)} 'Google\Chrome\Application\chrome.exe')
+  ) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+
+  if ($edge) {
+    $browserChannel = 'msedge'
+    Write-Host "Using installed Microsoft Edge: $edge"
+  } elseif ($chrome) {
+    $browserChannel = 'chrome'
+    Write-Host "Using installed Google Chrome: $chrome"
+  } else {
+    $browserDir = Join-Path $env:LOCALAPPDATA 'ms-playwright'
+    if (-not (Test-Path $browserDir)) {
+      Write-Host 'No Edge or Chrome found. Downloading the browser (may take a while)...'
+      & $npxCmd playwright install chromium
+    }
   }
 
   # ٤) الإعدادات
@@ -94,6 +113,7 @@ try {
     replyDelayMs = 2000
     typingDelayMs = 1200
     headed = $true
+    browserChannel = $browserChannel
     channels = @{
       messenger = @{ enabled = $true; url = 'https://www.messenger.com/' }
       instagram = @{ enabled = $true; url = 'https://www.instagram.com/direct/inbox/' }

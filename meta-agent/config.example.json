@@ -5,8 +5,15 @@
   "replyDelayMs": 2000,
   "typingDelayMs": 1200,
   "headed": true,
+  "browserChannel": "msedge",
   "channels": {
-    "messenger": { "enabled": true, "url": "https://www.messenger.com/" },
-    "instagram": { "enabled": true, "url": "https://www.instagram.com/direct/inbox/" }
+    "messenger": {
+      "enabled": true,
+      "url": "https://www.messenger.com/"
+    },
+    "instagram": {
+      "enabled": true,
+      "url": "https://www.instagram.com/direct/inbox/"
+    }
   }
 }

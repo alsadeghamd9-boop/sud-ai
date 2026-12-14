@@ -161,11 +161,27 @@ async function main() {
   }
 
   fs.mkdirSync(PROFILE_DIR, { recursive: true });
-  const context = await chromium.launchPersistentContext(PROFILE_DIR, {
+  const launchOptions = {
     headless: !cfg.headed,
     viewport: null,
     args: ['--disable-blink-features=AutomationControlled'],
-  });
+  };
+  // المتصفح: بنستخدم المثبّت على الويندوز (Edge أو Chrome) عشان ما ننزل 300 ميجا.
+  // لو ما موجود، بنرجع للمتصفح اللي بيجي مع المكتبة.
+  const channel = String(cfg.browserChannel || '').trim();
+  let context = null;
+  if (channel) {
+    try {
+      context = await chromium.launchPersistentContext(PROFILE_DIR, { ...launchOptions, channel });
+      log(`استخدمنا المتصفح المثبّت: ${channel}`);
+    } catch (err) {
+      log(`ما قدرنا نفتح ${channel} (${err.message}). بنجرب المتصفح الافتراضي.`);
+    }
+  }
+  if (!context) {
+    context = await chromium.launchPersistentContext(PROFILE_DIR, launchOptions);
+    log('استخدمنا متصفح المكتبة.');
+  }
   context.on('close', () => {
     log('المتصفح اتقفل. بنوقف.');
     process.exit(0);
