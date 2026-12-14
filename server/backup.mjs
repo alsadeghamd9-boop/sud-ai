@@ -91,6 +91,8 @@ const status = {
   intervalMinutes: Number((INTERVAL_SEC / 60).toFixed(2)),
   keepDaily: KEEP_DAILY,
   branch: BRANCH,
+  // اسم الريبو اللي بترفع عليه النسخ (بدون أي مفاتيح)، عشان نعرف وين بتروح النسخة.
+  repo: REPO || null,
 };
 
 export function getBackupStatus() {

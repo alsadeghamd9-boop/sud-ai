@@ -100,6 +100,8 @@ app.get('/api/health/backup', (_req, res) => {
     uploadBlockedReason: backup.uploadBlockedReason,
     restoring: backup.restoring,
     lastRestoreAt: backup.lastRestoreAt,
+    repo: backup.repo || null,
+    branch: backup.branch || null,
     at: new Date().toISOString(),
   });
 });
