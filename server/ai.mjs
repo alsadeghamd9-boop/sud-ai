@@ -6,6 +6,7 @@ import { listCatalogProducts } from './catalog-v3.mjs';
 import { AGENT_SKILL_INSTRUCTIONS } from './agent-skills.mjs';
 import { CONNECTION_GROUPS, getDecryptedConnectionConfig } from './garimpo-system.mjs';
 import { getEnvAiConfig, getEnvAiKey } from './ai-env.mjs';
+import { guardReplyLanguage, looksPortuguese } from './lang-guard.mjs';
 import {
   calculateAiCost,
   checkAndReserveBudget,
@@ -849,6 +850,18 @@ export async function processIncomingMessage(
     );
     const second = cleanReply(res.text);
     replyText = second && !isRepeatOfPrevious(second, previousReplies) ? second : '';
+  }
+
+  // العميل اللي بيكتب بالعربي ما يستقبل رد برتغالي: محاولة تانية بتعليم صريح، وإن رجعت برتغالي نرد بعربي محايد.
+  if (replyText && looksPortuguese(replyText) && guardReplyLanguage(replyText, text).replaced) {
+    res = await askModel(
+      [...aiMessages, { role: 'system', content: 'ممنوع الكتابة بالبرتغالية نهائياً. اكتب الرد بالعربي السوداني البسيط فقط، 2-3 أسطر، ويجيب سؤال العميل.' }],
+      0.7
+    );
+    const retry = cleanReply(res.text);
+    replyText = retry && !looksPortuguese(retry) && !isRepeatOfPrevious(retry, previousReplies)
+      ? retry
+      : guardReplyLanguage(replyText, text).text;
   }
 
   const aiCfgNow = getSetting('ai_config', {});
