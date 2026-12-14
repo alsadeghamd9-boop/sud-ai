@@ -1,0 +1,5 @@
+node_modules/
+profile/
+logs/
+seen.json
+config.json

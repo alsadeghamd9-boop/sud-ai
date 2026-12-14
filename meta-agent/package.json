@@ -1,0 +1,15 @@
+{
+  "name": "sudai-meta-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "وكيل محلي يربط فيسبوك وماسنجر وإنستجرام بتطبيق sud-ai",
+  "scripts": {
+    "start": "node index.mjs",
+    "diagnose": "node index.mjs --diagnose",
+    "install-browser": "playwright install chromium"
+  },
+  "dependencies": {
+    "playwright": "^1.49.0"
+  }
+}

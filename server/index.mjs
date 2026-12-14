@@ -62,6 +62,7 @@ import { listKanbanHistory, moveKanbanCard, recordKanbanHistory, updateBoardStag
 import { fetchGitHubSkill } from './agent-skills.mjs';
 import { createAgentUpdateHandler } from './agent-update.mjs';
 import { getGoogleCalendarStatus, listMeetingsDetailed, registerGoogleCalendarRoutes } from './google-calendar.mjs';
+import { handleChannelInbound } from './channels.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(__dirname, '..', 'dist');
@@ -511,6 +512,21 @@ app.post('/api/settings/pix', (req, res) => {
 
 // --- WhatsApp Baileys ---
 app.get('/api/whatsapp/status', (_req, res) => res.json(getWhatsAppStatus()));
+// --- قنوات المحادثة الجديدة (فيسبوك/ماسنجر/إنستجرام) ---
+// الوكيل المحلي على جهاز صاحب التطبيق هو اللي بيبعت ويستقبل، والسيرفر بيرد بنص الرد.
+app.get('/api/v1/channels/ping', (_req, res) => {
+  res.json({ ok: true, channels: ['facebook', 'messenger', 'instagram'], at: new Date().toISOString() });
+});
+
+app.post('/api/v1/channels/inbox', async (req, res) => {
+  try {
+    const result = await handleChannelInbound(req.body || {});
+    res.json(result);
+  } catch (err) {
+    res.status(400).json({ ok: false, error: String(err?.message || err) });
+  }
+});
+
 app.post('/api/whatsapp/connect', async (_req, res) => res.json(await connectWhatsApp()));
 app.post('/api/whatsapp/disconnect', async (req, res) => res.json(await disconnectWhatsApp(Boolean(req.body?.wipe))));
 // نسخة يدوية فورية من مجلد جلسة واتساب (محمية بتسجيل الدخول).
