@@ -3178,7 +3178,7 @@ export default function App() {
                   <aside className="agent-team-summary">
                     <div className="agent-summary-heading"><span>ملخص الفريق</span><Bot size={19} /></div>
                     <div className="agent-summary-number"><strong>{data.agents.filter(agent => agent.active).length.toString().padStart(2, '0')}</strong><span>وكلاء نشطون<br />في عملياتك</span></div>
-                    <div className="agent-summary-section"><span>توزيع المهارات</span>{data.agents.map((agent, index) => <button key={agent.id} type="button" onClick={() => setSelectedAgentId(agent.id)}>{renderAgentAvatar(agent.name, index)}<span>{agent.name.split(' · ')[0]}<small>{(agent.skills || []).length ? `${(agent.skills || []).length} habilidades vinculadas` : 'بدون مهارات مرتبطة'}</small></span><ArrowUpRight size={14} /></button>)}</div>
+                    <div className="agent-summary-section"><span>توزيع المهارات</span>{data.agents.map((agent, index) => <button key={agent.id} type="button" onClick={() => setSelectedAgentId(agent.id)}>{renderAgentAvatar(agent.name, index)}<span>{agent.name.split(' · ')[0]}<small>{(agent.skills || []).length ? `${(agent.skills || []).length} مهارة مرتبطة` : 'بدون مهارات مرتبطة'}</small></span><ArrowUpRight size={14} /></button>)}</div>
                     <div className="agent-summary-note"><span>المكتبة</span><strong>{allAgentSkills.length} قدرات متاحة</strong><p>افتح ملفاً لتحديد التعليمات التي يستخدمها كل وكيل في خدمة العملاء.</p></div>
                     <button className="agent-summary-library" type="button" onClick={() => { setSkillSearch(''); setAgentsSubTab('skills'); }}>استكشاف المهارات <ArrowUpRight size={17} /></button>
                   </aside>
